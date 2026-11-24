@@ -261,11 +261,11 @@ you computed. Keep both citations (old and new) in the re-run report.
 python -m marina_rules.check fills.csv --strict      # [--no-tick] [--band-tolerance-pct X] [--rows] | --list-scopes
 ```
 
-Emits `rules-verified@<data version>:<hash>` when no scope facts are merely declared and every fill respects the price band, the tick in force
+Emits `rules-verified@<data version>:<hash>` on a clean, unrelaxed run when no scope facts are merely declared and every fill respects the price band, the tick in force
 (`PRICE_OFF_TICK`) and the statutory fee floor that day; non-finite prices and dates not written `YYYY-MM-DD` are `ROW_INVALID`. The stamp
-commits to every input column (date, code, side, price, prev_close, scope, market, decimals, fee,
+hash commits to every input column a price, tick or fee check used (date, code, side, price, prev_close, scope, market, decimals, fee,
 turnover; canonical form in `marina_rules.check`). The stamp says nothing about look-ahead, survivorship, or statistics.
-If a clean, unrelaxed log rests on any declared facts, it gets `rules-checked-as-declared@…` instead, with `rules_verified: false` and `stamp_kind: "as_declared"`: this is not a verification of the security’s classification. Read `declared_facts` and per-row `facts`; supply context columns, `list_date`, or adapter `--st` / `--listing` tables to check agreement (`supplied` is not independently confirmed by Marina).
+If a clean, unrelaxed log rests on any declared facts, it gets `rules-checked-as-declared@…` instead, with `rules_verified: false` and `stamp_kind: "as_declared"`: this is not a verification of the security’s classification. Neither stamp confirms a listing date, ST status or board history: Marina holds rules, not security histories, and `rules-verified@…` means only that the log's own context agrees with its scopes. The hash does not cover the context columns (`st`, `list_date`, `listing_day_index`, …) that decide the prefix, so the two prefixes carry the same hash for the same fills: to verify a stamp, re-run the same file, context columns included, and compare the whole string, prefix included. Report an as-declared stamp with its full prefix; never describe it as "rules verified" or as confirming ST or listing status. Read `declared_facts` and per-row `facts`; supply context columns, `list_date`, or adapter `--st` / `--listing` tables to check agreement (`supplied` is not independently confirmed by Marina).
 China A-share fills only: a Hong Kong or US row is reported as `MARKET_UNSUPPORTED` and not checked.
 A stamp never rests on your own standard or on unreadable input: a `decimals` cell that is not the recorded tick
 makes the run relaxed (no stamp; `decimals_override`); a `scope` cell contradicted by the row's own `st` / `board` /

@@ -68,7 +68,9 @@ Checks (each produces a finding on failure):
                           empty) or not greater than 0 — reported even when the band is unlimited; a fee, turnover,
                           decimals, list_date or scope-context cell that is present but cannot be read; two cells
                           of the row that state different things (``st`` and ``st_status``; a market or board
-                          that is not the stock code's; a trade before its list_date); or a date that is not
+                          that is not the stock code's; a trade before its list_date; a listing_day_index the
+                          calendar rules out next to list_date: not 1 on the listing date, above d + 1 d days
+                          later); or a date that is not
                           YYYY-MM-DD (20200102, 2020/1/2; a time after the day is accepted): dates are compared
                           as ISO text, so another spelling would be checked against the wrong rule interval — the
                           row is refused, not guessed
@@ -161,9 +163,12 @@ classification. A run with and a run without it can both be stamped, with differ
 
 Output: JSON with findings, counts, the dataset digest, and per-fact provenance for every row the checks ran on.
 ``row_status`` (``--rows`` / ``per_row=True``) includes ``facts`` for applicable keys asserted by the scope:
-  code       board derived from a recognised A-share stock code and consistent with the scope;
+  code       board derived from a recognised A-share stock code (a 900… / 200… B-share code: main board) and
+             consistent with the scope;
   supplied   stated by a context cell (including adapter tables), or listing-day bounds from list_date that
-             satisfy every applicable assertion, and consistent with the scope; NOT confirmed by Marina;
+             satisfy every applicable assertion, and consistent with the scope; NOT confirmed by Marina. A
+             listing_day_index cell wins over list_date; list_date alone supports "past every listing window"
+             only beyond LIST_DATE_MARGIN_DAYS (a longer suspension inside the first days would defeat it);
   declared   holds only because the log named the scope; Marina checked the fill against that scope's rule,
              but did not check this fact about the security;
   assumed    used to derive the scope under --assume-seasoned / --assume-not-st (already relaxed and unstamped).
@@ -179,7 +184,8 @@ Relaxed or failing runs have ``stamp: null`` and ``stamp_kind: null``. Exit code
 The data version is ``VERSION`` (the marina-rules release; ``marina_rules_version`` in the report); hash32 is the
 first 32 hex characters of sha256(dataset_digest ‖ "\n" ‖ sha256(canonical fill log)). Both stamp kinds use the same
 hash formula and canonical log. Context cells next to an explicit scope and list_date can change the kind or stop
-a row, but do not change the hash or the rule checked. The stamp can be recomputed with the same log and dataset.
+a row, but do not change the hash or the rule checked; so the two kinds share a hash for the same fills, and a
+stamp is verified by re-running the same file (context columns included) and comparing the whole string. The stamp can be recomputed with the same log and dataset.
 ``columns_not_read`` lists ignored input columns; ``code_version`` names the marina-rules-core version.
 
 Canonical fill log (``CANON_VERSION`` = 2): the UTF-8 bytes of
@@ -379,6 +385,17 @@ def row_problems(r: dict, c: dict) -> list:
             bad.append(f"list_date {ld[1]!r} is not a date (YYYY-MM-DD or YYYYMMDD)")
         elif c["date"] and c["date"] < iso:
             bad.append(f"trade date {c['date']} is before list_date {iso}")
+        elif c["date"] and seen.get("listing_day_index") is not None:
+            # The cell wins over the list_date heuristics (a stock suspended inside its first days), but never over the
+            # calendar: day 1 is the listing day, and d calendar days later the index is at most d + 1.
+            try:
+                n = parse_context_value("listing_day_index", seen["listing_day_index"][1])
+            except ValueError:
+                n = None                                   # an unreadable cell is reported by the context checks
+            lo, hi = listing_index_bounds(c["date"], iso)
+            if isinstance(n, int) and not isinstance(n, bool) and lo is not None and not lo <= n <= hi:
+                bad.append(f"listing_day_index {n} is impossible {c['date']} with list_date {iso} "
+                           f"(it can be {lo}" + ("" if lo == hi else f" to {hi}") + ")")
     digits = code_digits(c["code"])
     bm = board_for_code(digits) if digits else None
     home = bm[1] if bm is not None else B_SHARE_MARKETS.get(digits[:3]) if digits else None
@@ -632,6 +649,8 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
     list_date = raw.pop("list_date", None)
     ctx = {k: parse_context_value(k, v) for k, v in raw.items() if k in keys}
     bm = board_for_code(code)
+    if bm is None and B_SHARE_MARKETS.get((code_digits(code) or "")[:3]):
+        bm = ("main_board", B_SHARE_MARKETS[code_digits(code)[:3]])   # a 900… / 200… code is a main-board B share
     if bm is not None:
         ctx["board"] = bm[0]
     bounds = None
@@ -650,7 +669,11 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
         ctx["st_status"] = False
     facts = {}
     for key, entries in specs.items():
-        entries = [e for e in entries if _applies(e, ctx, date)]
+        # an entry conditioned on a key the row does not state (``when``) is not known NOT to apply: count it, so that
+        # an undecidable condition errs towards ``declared``, never towards silence
+        entries = [e for e in entries if _applies(e, ctx, date) or
+                   (any(k not in ctx for k in (e.get("when") or {}))
+                    and _applies({q: v for q, v in e.items() if q != "when"}, ctx, date))]
         if not entries:
             continue
         basis = "declared"
@@ -665,13 +688,6 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
         facts[key] = basis
     return facts
 
-
-def _tracking_summary(market: str):
-    tt = tracked_through(market or None)
-    if tt is not None:
-        return tt
-    per_scope = tracked_scopes(market)
-    return {"scopes": per_scope} if per_scope else None
 
 
 def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
@@ -897,7 +913,10 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
         "summary": summary,
         "hints": _basis_hints(out_of_range, per_row),
         "tracking": {"rows_beyond_tracked_through": trk_beyond, "rows_untracked": trk_untracked,
-                     "tracked_through": {m: _tracking_summary(m) for m in sorted({k[0] or "" for k in trk_dates})},
+                     "tracked_through": {m: tracked_through(m or None) for m in sorted({k[0] or "" for k in trk_dates})},
+                     # markets tracked per scope only (BJSE): tracked_through stays None for them, as before
+                     "tracked_scopes": {m: tracked_scopes(m) for m in sorted({k[0] or "" for k in trk_dates})
+                                        if m and tracked_through(m) is None and tracked_scopes(m)},
                      "note": "not findings: a row dated after its market's tracked_through, or on an untracked market, may "
                              "rest on rules carried forward past the date the official sources were last checked"},
     }

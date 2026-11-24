@@ -32,7 +32,8 @@ not a reference to boat marinas.)
 A clean, unrelaxed fill log gets `rules-verified@…` only with no declared scope facts; otherwise it gets
 `rules-checked-as-declared@…` (`rules_verified: false`, `stamp_kind: "as_declared"`), which is not verification of
 the security’s classification. Read `declared_facts` and row `facts`; supplied context is checked for agreement,
-not independently confirmed by Marina.
+not independently confirmed by Marina. Neither stamp confirms a listing date or ST status. Report an as-declared stamp
+with its full prefix; never describe it as "rules verified".
 
 ## Documents
 
