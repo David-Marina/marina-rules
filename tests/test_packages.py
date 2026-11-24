@@ -288,7 +288,8 @@ def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tm
     for name in data_required:
         assert (data / name).read_bytes() == (root / name).read_bytes()
 
-    if importlib.util.find_spec("build") is not None:
+    # --no-isolation needs the backend installed too; without it the archives are checked by release.yml instead
+    if importlib.util.find_spec("build") is not None and importlib.util.find_spec("setuptools") is not None:
         import tarfile
         # Stage both projects: building must not leave egg-info or build products in the source checkout.
         code_project = tmp_path / "core"

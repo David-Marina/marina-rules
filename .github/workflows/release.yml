@@ -56,6 +56,14 @@ jobs:
           else
             python -m build --outdir dist/
           fi
+      - name: the source distribution carries the changelog (and, for data, the conformance runner and vectors)
+        run: |
+          S=$(ls dist/*.tar.gz); echo "$S"
+          tar tzf "$S" | grep -q '^[^/]*/CHANGELOG.md$' || { echo "$S lacks CHANGELOG.md"; exit 1; }
+          if [ "${{ steps.kind.outputs.kind }}" = data ]; then
+            tar tzf "$S" | grep -q '^[^/]*/conformance/run.py$' || { echo "$S lacks conformance/run.py"; exit 1; }
+            tar tzf "$S" | grep -q '^[^/]*/conformance/vectors/.*\.json$' || { echo "$S lacks conformance vectors"; exit 1; }
+          fi
       # A data release is installed with the marina-rules-core already on PyPI (what users will get); a code release
       # with the dataset built from this checkout (the data on PyPI was precompiled by the previous code release).
       - name: the built wheel, installed into a clean environment, must report the repository's dataset
