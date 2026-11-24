@@ -84,6 +84,10 @@ def test_limit_price_matches_the_library_and_says_unlimited():
                                       "market": "XSHG+XSHE"})
     assert mr.limit_price(10.0, "ipo_first5_main", "2024-01-30", "XSHG+XSHE") is None
     assert ipo["unlimited"] is True and ipo["limit_up"] is None and "unlimited" in ipo["note"]
+    for result in (got, ipo):
+        assert result["scope_basis"] == "declared"
+        assert result["scope_note"] == ("The scope was chosen by the caller; Marina did not check that the security "
+                                         "belonged to it on that date.")
 
 
 def test_limit_price_without_a_tick_to_round_at_is_not_answered():
@@ -138,7 +142,10 @@ def test_check_fills_is_check_rows_on_the_inline_rows():
     assert got == check_rows([dict(r) for r in ROWS]) and got["citation"] == CITE
     assert [f["check"] for f in got["findings"]] == ["LIMIT_BUY_ABOVE_UP", "PRICE_OUTSIDE_BAND"]
     clean = ms.run_tool("check_fills", {"rows": ROWS[:1]})
-    assert clean["rules_verified"] is True and clean["stamp"] == check_rows([dict(ROWS[0])])["stamp"]
+    assert clean["rules_verified"] is False and clean["stamp_kind"] == "as_declared"
+    assert clean["stamp"].startswith("rules-checked-as-declared@")
+    assert clean["declared_facts"]["by_fact"] == {"st_status": 1}
+    assert clean["stamp"] == check_rows([dict(ROWS[0])])["stamp"]
     # numbers and booleans are read as the CSV text they stand for
     typed = [dict(ROWS[0], price=10.49, prev_close=10, scope="", board="main_board", st_status=True,
                   listing_day_index=500)]

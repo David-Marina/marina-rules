@@ -61,8 +61,22 @@ def test_filters_and_identity(tmp_path):
 
 
 def _git_ok():
+    # Source distributions and plain source copies have no history. Do not probe Git (or parent repositories)
+    # when this project has no .git directory/file of its own.
+    if not os.path.exists(os.path.join(os.path.dirname(__file__), "..", ".git")):
+        return False
     import subprocess
     return subprocess.run(["git", "rev-parse", "2026.10.24b"], capture_output=True).returncode == 0
+
+
+def test_source_copy_does_not_probe_git(monkeypatch):
+    import subprocess
+    exists = os.path.exists
+    monkeypatch.setattr(os.path, "exists", lambda path: False if os.path.basename(path) == ".git" else exists(path))
+    def refuse(*args, **kwargs):
+        pytest.fail("a source copy must not invoke Git")
+    monkeypatch.setattr(subprocess, "run", refuse)
+    assert _git_ok() is False
 
 
 @pytest.mark.skipif(not _git_ok(), reason="tags not available (shallow clone)")

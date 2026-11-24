@@ -9,7 +9,8 @@ HDR = "date,code,side,price,prev_close,scope,market,fee,turnover\n"
 
 def test_clean_log_gets_stamp():
     out = check_rows(_rows(HDR + "2021-03-01,300001,buy,11.50,10.00,chinext,XSHE,5.10,115000\n"))
-    assert out["rules_verified"] is True and out["stamp"].startswith("rules-verified@")
+    assert out["rules_verified"] is False and out["stamp"].startswith("rules-checked-as-declared@")
+    assert out["stamp_kind"] == "as_declared" and out["clean"]
 
 def test_buy_above_limit_up_is_flagged():
     out = check_rows(_rows(HDR + "2020-08-21,300001,buy,11.50,10.00,chinext,XSHE,5.10,115000\n"))
@@ -21,7 +22,7 @@ def test_fee_below_statutory_is_flagged():
 
 def test_unlimited_scope_never_flags_price():
     out = check_rows(_rows(HDR + "2024-01-30,603375,buy,45.00,30.12,ipo_first5_main,XSHG,6.0,250000\n"))
-    assert out["rules_verified"] is True
+    assert out["rules_verified"] is False and out["stamp_kind"] == "as_declared" and out["clean"]
 
 def test_stamp_is_deterministic():
     rows = _rows(HDR + "2021-03-01,300001,buy,11.50,10.00,chinext,XSHE,5.10,115000\n")

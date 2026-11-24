@@ -261,10 +261,11 @@ you computed. Keep both citations (old and new) in the re-run report.
 python -m marina_rules.check fills.csv --strict      # [--no-tick] [--band-tolerance-pct X] [--rows] | --list-scopes
 ```
 
-Emits `rules-verified@<data version>:<hash>` when every fill respects the price band, the tick in force
+Emits `rules-verified@<data version>:<hash>` when no scope facts are merely declared and every fill respects the price band, the tick in force
 (`PRICE_OFF_TICK`) and the statutory fee floor that day; non-finite prices and dates not written `YYYY-MM-DD` are `ROW_INVALID`. The stamp
 commits to every input column (date, code, side, price, prev_close, scope, market, decimals, fee,
 turnover; canonical form in `marina_rules.check`). The stamp says nothing about look-ahead, survivorship, or statistics.
+If a clean, unrelaxed log rests on any declared facts, it gets `rules-checked-as-declared@…` instead, with `rules_verified: false` and `stamp_kind: "as_declared"`: this is not a verification of the security’s classification. Read `declared_facts` and per-row `facts`; supply context columns, `list_date`, or adapter `--st` / `--listing` tables to check agreement (`supplied` is not independently confirmed by Marina).
 China A-share fills only: a Hong Kong or US row is reported as `MARKET_UNSUPPORTED` and not checked.
 A stamp never rests on your own standard or on unreadable input: a `decimals` cell that is not the recorded tick
 makes the run relaxed (no stamp; `decimals_override`); a `scope` cell contradicted by the row's own `st` / `board` /
@@ -276,8 +277,9 @@ is recorded — read `fee_check` and `tick_check` and do not report "fees verifi
 they count as not checked. `columns_not_read` lists the input columns that were ignored. The fee floor is that of A-share stocks only;
 fund, convertible-bond and B-share rows are never fee-checked. A row the adapter could not read as one statement
 (two columns or two tables that disagree, a turnover that is not price × quantity) carries a `row_error` and is
-`ROW_INVALID`; `--map field=COLUMN` says which of two columns a field is. A `scope` cell with no context beside it
-is taken as given: supply `st`, `list_date` or `listing_day_index` when you have them, so that the scope is checked.
+`ROW_INVALID`; `--map field=COLUMN` says which of two columns a field is. An asserted fact absent from both context
+and code is marked `declared`: supply `st`, `list_date`, `listing_day_index`, `issue_regime` or other relevant
+context to check agreement with the scope.
 
 - `prev_close` must be on the same basis as `price`: unadjusted; on an ex-rights day the exchange's ex-rights
   reference price. Never an adjusted close. `hints` in the output names codes whose rows look off by a constant factor.

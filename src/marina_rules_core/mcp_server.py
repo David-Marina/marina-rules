@@ -177,7 +177,10 @@ def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] 
     strict = _flag("strict", strict)
     band = mr.limit_price(prev_close, scope, date, market, strict=strict, as_of=as_of)
     rec = mr.record_at("price_limit_pct", date, scope, market, strict, as_of=as_of)
-    out = {"prev_close": prev_close, "scope": scope, "date": date, "market": market}
+    out = {"prev_close": prev_close, "scope": scope, "date": date, "market": market,
+           "scope_basis": "declared",
+           "scope_note": "The scope was chosen by the caller; Marina did not check that the security belonged "
+                         "to it on that date."}
     if as_of is not None:
         out["as_of"] = as_of
     if band is None:
@@ -277,7 +280,8 @@ DESCRIPTIONS = {
         "floor. When no daily limit applied (e.g. the first five trading days of a main-board IPO since 2023-04-10), "
         "returns unlimited: true with null prices — a finding, not a gap. date must be YYYY-MM-DD; pass market (XSHG / XSHE / "
         "BJSE) for exact rounding rules. The scope must be the security's scope on that day (list_scopes; ST and "
-        "IPO scopes differ); this tool does not check context, resolve does."),
+        "IPO scopes differ); scope_basis is declared: the caller chose the scope and Marina did not check the "
+        "security's membership on that date. Use resolve to check supplied context for agreement."),
     "statutory_fees": (
         "Statutory fees of one China A-share stock fill (成交): stamp duty 印花税 of the side and transfer fee 过户费, "
         "per component with rate, record id and amount, and their sum (statutory_fee_floor). Broker commission is not "
@@ -307,7 +311,8 @@ DESCRIPTIONS = {
         f"(YYYY-MM-DD), code, side (buy/sell), price, prev_close (same price basis, unadjusted), scope or its context "
         f"(board, st_status, listing_day_index …), market, and optional fee, turnover, day_high, day_low. Values as "
         f"strings are checked exactly as written (the tick check compares the written price). A file path is not "
-        f"accepted. Returns findings per row, counts, hints and, for a strict clean run, a rules-verified stamp. "
+        f"accepted. Returns findings per row, counts, hints and, for a clean run with nothing relaxed, "
+        f"rules-verified when no facts are declared or rules-checked-as-declared when any are declared. "
         f"China A-shares only."),
     "citation": (
         "The citation line and version of the rule dataset this server answers from (marina-rules version, dataset "

@@ -5,7 +5,8 @@
     python scripts/vendor_data.py --code     # only SKILL.md into the marina-rules-core package (the code)
 
 marina-rules (packages/marina-rules/): copies the forwarding module src/marina_rules/*.py into marina_rules/, data/ into
-marina_rules/data/, and README.md, LICENSE and LICENSE-DATA beside the pyproject; checks that data/SCHEMA is the highest
+marina_rules/data/, and README.md, CHANGELOG.md, LICENSE, LICENSE-DATA and conformance/ beside the pyproject;
+writes MANIFEST.in to include the changelog and conformance runner/vectors in the sdist; checks that data/SCHEMA is the highest
 ``schema:`` of the data files; and writes data/compiled.json into the copy: the YAML loaders' output
 (marina_rules_core._precompiled), so the installed dataset is not parsed on first use. Building it runs every load-time
 check; invalid data stops the build here. The repository's data/ stays the only source: the copy is git-ignored and
@@ -53,8 +54,15 @@ def vendor_data(out_pkg: str = DATA_PKG) -> str:
     shutil.copytree(os.path.join(ROOT, "src", "marina_rules"), pkg,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "data"))
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", _precompiled.FILE))
-    for name in ("README.md", "LICENSE", "LICENSE-DATA"):
+    for name in ("README.md", "CHANGELOG.md", "LICENSE", "LICENSE-DATA"):
         shutil.copyfile(os.path.join(ROOT, name), os.path.join(out_pkg, name))
+    conformance = os.path.join(out_pkg, "conformance")
+    if os.path.isdir(conformance):
+        shutil.rmtree(conformance)
+    shutil.copytree(os.path.join(ROOT, "conformance"), conformance,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    with open(os.path.join(out_pkg, "MANIFEST.in"), "w", encoding="utf-8") as fh:
+        fh.write("include CHANGELOG.md\nrecursive-include conformance *.py *.json *.md\n")
     n = sum(len(f) for _, _, f in os.walk(dst))
     print(f"vendored {n} files into {os.path.relpath(dst, ROOT)} and the module marina_rules beside them")
     # precompiled loader output, checked at run time against the YAML beside it and the loader revision that wrote it

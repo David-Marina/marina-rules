@@ -2,7 +2,7 @@
 
 **把 A 股、期货（中金所；上期所、上期能源、郑商所、广期所的商品期货自 2024 年起，大商所未覆盖）、港股、美股的交易制度做成按时间点可查的数据：涨跌停幅度、印花税和过户费、交易时段、最小报价单位、T+N 交收——每条规则从哪天起生效、依据哪份官方文件，都有记录。给回测引擎和 AI Agent 用。**
 
-它的用处是让回测**可以被别人复核**：按成交日取当天的规则，而不是把今天的写死；`marina-check` 逐笔核对成交是否遵守当天的规则，没有放宽任何检查、且没有发现问题时给出一个验证印章，任何人拿着同一份成交记录、同一版数据都能重算出来；`citation()` 写明结果用的是哪一版规则。印章只说明成交遵守了这些规则，不说明回测没有未来函数、幸存者偏差或过拟合。
+它的用处是让回测**可以被别人复核**：按成交日取当天的规则，而不是把今天的写死；`marina-check` 逐笔核对成交是否遵守当天的规则，没有放宽任何检查、且没有发现问题时给出一个检查印章，任何人拿着同一份成交记录、同一版数据都能重算出来；`citation()` 写明结果用的是哪一版规则。印章只说明成交遵守了这些规则，不说明回测没有未来函数、幸存者偏差或过拟合。没有「仅凭声明」的分类事实时用 `rules-verified@…`；否则用 `rules-checked-as-declared@…`，不代表 Marina 验证了证券的分类。
 
 A 股回测里最常见的一类错误不是策略写错，而是交易规则用错：把创业板涨跌幅写死成 20%（2020-08-24 之前是 10%），忘了 ST 股另有涨跌幅（主板 ST 在 2026-07-06 之前是 5%），用今天的印花税率算十年前的成交，或者用 `round()` 算涨跌停价（沪深交易所四舍五入；北交所规则没写取整方式，按价格不得超出涨跌幅推得向前收盘价方向取整；`round()` 两样都不是）。Marina 把这些规则连同生效日期和出处放进一张公开的表里，查询时按交易日返回当天实际有效的规则；查不到就报错，不猜。
 
@@ -34,6 +34,8 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001：2023-08-28 �
 pip install marina-rules       # 规则数据，读数据的代码（marina-rules-core）作为依赖一起装上；运行时不联网
 pip install -U marina-rules    # 以后每周升级这一个：规则更新；只有新数据需要时才会连带升级代码
 ```
+
+源码检出不带预编译数据，每个进程首次加载都会解析 YAML（通常几秒，慢机器更久）；`pip install marina-rules` 自带预编译文件。运行 `python scripts/vendor_data.py --data` 会生成 `packages/marina-rules/marina_rules/data/compiled.json`，将该文件复制到源码的 `data/compiled.json`，即可在数据未变时使用同样的快速加载路径。
 
 Marina 分成两个包，做法和时区数据库一样。**`marina-rules`** 是你安装和升级的那个：装的是规则数据，按日期编版本（`YYYY.MM.DD`），数据有变化就发，通常每周一次。**`marina-rules-core`** 是读数据的代码（查询接口、成交检查器、适配器、命令行），按语义化版本编号，只在新功能或修正做好时才发。`marina-rules` 依赖它，所以 `pip install marina-rules` 两个都装；想不等下一次数据发布就用上新代码，执行 `pip install -U marina-rules-core`。导入时一律写 `import marina_rules`。代码在导入时会检查装着的数据能不能读，读不了就直接报错并说明该装或该升级哪个包。拆分之前的版本是代码和数据合在一个包里，从那些版本 `pip install -U marina-rules` 照常升级即可。
 
@@ -105,6 +107,8 @@ resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE", {"board": "main_boar
 ```bash
 python -m marina_rules.check fills.csv
 ```
+
+无发现且未放宽的运行中，`stamp_kind` 为 `verified` 或 `as_declared`：前者盖 `rules-verified@…`，后者盖 `rules-checked-as-declared@…` 且 `rules_verified` 为 false（两者哈希计算不变）；失败或放宽时，印章及 `stamp_kind` 均为 null。`declared_facts` 始终统计「仅凭声明」的事实；`--rows` 下的 `facts` 逐项标记代码推导（`code`）、日志提供且一致（`supplied`）、仅凭声明（`declared`）、放宽假设（`assumed`）。补充上下文列、`list_date` 或经 `marina-rules adapt` 的 `--st` / `--listing` 表可检查一致性；`supplied` 不代表 Marina 独立确认了事实，`--strict` 与这个区分无关。
 
 逐笔核对回测或实盘的成交：买入价不高于涨停价、卖出价不低于跌停价、价格落在当日有效的最小报价单位上、费用不低于法定下限。目前只检查 A 股成交。`prev_close` 必须和成交价同一口径（都不复权；除权除息日用交易所公布的除权参考价）。验证印章不会建立在你自己改过的标准或读不出的输入上：`decimals` 与当日交易所最小报价单位不一致时，本次运行按放宽模式处理、不给印章；`scope` 与同一行的 ST / 板块 / 上市日信息或股票代码矛盾时报 `SCOPE_CONTEXT_CONFLICT`；同一行里两处说法不一致（`st` 与 `st_status`、`market` 与代码所属交易所），或 `fee`、`turnover`、`list_date` 填了但读不出（如 `nan`），报 `ROW_INVALID`；同一代码同一天的两行前收盘价不同，报 `ROWS_DISAGREE`。经适配器（`--format`）读入时，两列或两张表对同一项给出不同的值，也按 `ROW_INVALID` 拒绝，不替你挑一个（用 `--map 字段=列名` 指明用哪一列）；列名不区分大小写。费用只在 A 股股票、且同时给出 `fee` 和 `turnover` 的行上检查（基金、可转债、B 股的费用不检查），最小报价单位只在当日有记录的行上检查（没有记录时，A 股股票的涨跌停价按 0.01 取整，即 2006-07-01 之前，已知缺口 G-0005；基金和 B 股的行报 `RULE_MISSING`，不按 0.01 猜），输出里的 `fee_check`、`tick_check` 写明各检查了多少行、没检查多少行；检查器没有读的列列在 `columns_not_read` 里。全部选项和各类发现的含义见英文版的 [Check a fill log](README.md#check-a-fill-log)。
 

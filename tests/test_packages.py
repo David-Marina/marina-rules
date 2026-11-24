@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 import pytest
 import yaml
@@ -267,6 +268,52 @@ def test_generated_package_is_found_and_used_precompiled(layout):
     for name, ref in (("LICENSE", "LICENSE"), ("LICENSE-DATA", "LICENSE-DATA"), ("README.md", "README.md")):
         with open(os.path.join(layout["pkg"], name), encoding="utf-8") as fh:
             assert fh.read() == _read(ref)
+
+
+def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tmp_path):
+    """Build archives offline if build is installed; otherwise check the manifests and every vendored input.
+
+    MANIFEST.in is setuptools' sdist inclusion list. No network or build-tool installation is needed for this test.
+    """
+    root, data = Path(ROOT), Path(layout["pkg"])
+    assert (root / "MANIFEST.in").read_text().splitlines() == ["include CHANGELOG.md"]
+    assert (data / "MANIFEST.in").read_text().splitlines() == [
+        "include CHANGELOG.md", "recursive-include conformance *.py *.json *.md"]
+    core_required = {"CHANGELOG.md"}
+    data_required = {"CHANGELOG.md"} | {
+        str(p.relative_to(root)) for p in (root / "conformance").rglob("*")
+        if p.is_file() and p.suffix in {".py", ".json", ".md"}}
+    assert "conformance/run.py" in data_required
+    assert any(p.startswith("conformance/vectors/") for p in data_required)
+    for name in data_required:
+        assert (data / name).read_bytes() == (root / name).read_bytes()
+
+    if importlib.util.find_spec("build") is not None:
+        import tarfile
+        # Stage both projects: building must not leave egg-info or build products in the source checkout.
+        code_project = tmp_path / "core"
+        code_project.mkdir()
+        for name in ("pyproject.toml", "MANIFEST.in", "CHANGELOG.md", "README.md", "LICENSE"):
+            shutil.copyfile(root / name, code_project / name)
+        shutil.copytree(root / "src" / "marina_rules_core", code_project / "src" / "marina_rules_core")
+        data_project = tmp_path / "data"
+        shutil.copytree(data, data_project)
+        shutil.copyfile(root.joinpath(*DATA_PYPROJECT), data_project / "pyproject.toml")
+        for project, required in ((code_project, core_required), (data_project, data_required)):
+            output = project / "dist"
+            result = subprocess.run([sys.executable, "-B", "-m", "build", "--sdist", "--no-isolation",
+                                     "--outdir", str(output), str(project)], cwd=ROOT,
+                                    capture_output=True, text=True, timeout=300)
+            assert result.returncode == 0, result.stdout + result.stderr
+            with tarfile.open(next(output.glob("*.tar.gz"))) as archive:
+                names = {name.partition("/")[2] for name in archive.getnames()}
+            assert required <= names
+
+    # run.py imports only the installed package and stdlib; run the vendored copy against the installed-like layout.
+    probe = f"import runpy; runpy.run_path({str(data / 'conformance' / 'run.py')!r}, run_name='__main__')"
+    result = _run([layout["site"], layout["pkg"]], code=probe)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "0 failures" in result.stdout
 
 
 def test_code_without_data_says_what_to_install(layout):

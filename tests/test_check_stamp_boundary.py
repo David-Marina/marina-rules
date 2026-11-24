@@ -32,9 +32,14 @@ def checks(out):
     return [f["check"] for f in out["findings"]]
 
 
+def as_declared(out):
+    return (out["stamp_kind"] == "as_declared" and out["rules_verified"] is False
+            and out["stamp"].startswith("rules-checked-as-declared@") and out["declared_facts"]["rows"] > 0)
+
+
 def test_base_row_is_stamped_and_says_what_was_checked():
     out = run()
-    assert out["rules_verified"] and out["stamp"] and not out["relaxed"] and out["findings"] == []
+    assert as_declared(out) and out["stamp"] and not out["relaxed"] and out["findings"] == []
     assert out["decimals_override"] == 0
     assert out["fee_check"]["rows_checked"] == 1 and out["fee_check"]["rows_not_checked"] == 0
     assert out["row_status"][0].get("fee_checked") is True
@@ -59,10 +64,10 @@ def test_decimals_other_than_the_recorded_tick_withholds_the_stamp(dec):
 
 def test_decimals_equal_to_the_recorded_tick_changes_nothing_but_the_hash():
     plain, same = run(), run(decimals="2")
-    assert same["rules_verified"] and same["stamp"] and not same["relaxed"] and same["decimals_override"] == 0
+    assert as_declared(same) and same["stamp"] and not same["relaxed"] and same["decimals_override"] == 0
     assert same["stamp"] != plain["stamp"]                  # the stamp commits to the cell as written
     out = run(scope="etf", code="510050", price="10.001", decimals="3")   # ETF tick is 0.001: the override IS the exchange grid
-    assert out["rules_verified"] and out["stamp"] and out["decimals_override"] == 0
+    assert as_declared(out) and out["stamp"] and out["decimals_override"] == 0
 
 
 def test_decimals_cannot_stand_in_for_a_missing_market():
@@ -70,7 +75,7 @@ def test_decimals_cannot_stand_in_for_a_missing_market():
     out = run(scope="b_share", code="900901", market="", decimals="3", fee="", turnover="")
     assert out["relaxed"] and out["stamp"] is None and out["decimals_override"] == 1
     out = run(scope="b_share", code="900901", market="XSHG", decimals="3", fee="", turnover="")
-    assert out["rules_verified"] and out["decimals_override"] == 0
+    assert as_declared(out) and out["decimals_override"] == 0
 
 
 def test_decimals_where_no_tick_is_recorded():
@@ -104,7 +109,7 @@ def test_decimals_for_a_fund_without_a_tick_record_is_the_callers_grid():
 
 def test_a_fund_from_its_first_tick_record_is_checked_as_before():
     out = run(**dict(FUND_2005, date="2006-07-03"))
-    assert checks(out) == [] and out["rules_verified"] and out["tick_check"]["rows_checked"] == 1
+    assert checks(out) == [] and as_declared(out) and out["tick_check"]["rows_checked"] == 1
 
 
 @pytest.mark.parametrize("dec", ["400", "-1", "2.5", "abc", str(MAX_DECIMALS + 1), "1e2"])
@@ -159,11 +164,12 @@ def test_board_and_listing_window_conflicts():
 def test_context_that_agrees_or_cannot_decide_leaves_the_row_alone():
     plain = run()
     agree = run(board="main_board", st_status="false", listing_day_index="500")
-    assert agree["rules_verified"] and agree["stamp"] == plain["stamp"]    # context cells are not part of the hash
+    assert agree["rules_verified"] and agree["stamp_kind"] == "verified" and as_declared(plain)
+    assert agree["stamp"].split(":")[1] == plain["stamp"].split(":")[1]  # context changes kind, never hash
     recent = run(list_date="2024-06-01")     # 13 days: the trading-day index is unknown, nothing to contradict
-    assert recent["rules_verified"]
+    assert as_declared(recent)
     only_some = run(listing_day_index="500")                               # absent keys are not demanded here
-    assert only_some["rules_verified"]
+    assert as_declared(only_some)
 
 
 def test_unreadable_context_cell_and_unknown_scope():
@@ -192,7 +198,7 @@ def test_unreadable_fee_or_turnover_is_an_invalid_row(cells):
 @pytest.mark.parametrize("cells", [dict(fee=""), dict(turnover=""), dict(fee="", turnover=""), dict(fee=None)])
 def test_absent_fee_or_turnover_is_reported_as_not_checked(cells):
     out = run(**cells)
-    assert out["rules_verified"] and out["stamp"]                # the stamp still commits to the empty cells
+    assert as_declared(out) and out["stamp"]                # the stamp still commits to the empty cells
     assert out["fee_check"]["rows_checked"] == 0 and out["fee_check"]["rows_not_checked"] == 1
     assert "fee_checked" not in out["row_status"][0]
     assert "says nothing about fees" in out["fee_check"]["note"]
@@ -226,7 +232,7 @@ def test_two_columns_that_give_one_context_key_two_values():
     assert invalid(run(st="true", st_status="false", price="10.95"), "st", "st_status", "two values")
     assert invalid(run(st_status="false", st="true"), "two values")
     assert invalid(check_rows([dict(BASE, scope="", st="true", st_status="false")], strict=True), "two values")
-    assert run(st="0", st_status="false")["rules_verified"]            # two spellings of one value agree
+    assert as_declared(run(st="0", st_status="false"))            # two spellings of one value agree
 
 
 def test_context_keys_of_the_fund_scopes_are_compared_too():
@@ -244,7 +250,7 @@ def test_the_code_itself_is_compared_with_the_scope_and_the_market():
     assert invalid(run(market="XSHE"), "market", "contradicts code")                 # 600001 is an SSE code
     assert invalid(run(board="chinext", scope=""), "board", "contradicts code")
     assert invalid(run(code="300001", scope="chinext", market="XSHE", board="main_board"), "board")
-    assert run(code="600001.SH")["rules_verified"] and run(market="XSHG+XSHE")["rules_verified"]
+    assert as_declared(run(code="600001.SH")) and as_declared(run(market="XSHG+XSHE"))
     b = dict(code="200002", scope="b_share", price="4.565", prev_close="4.500", fee="", turnover="")
     assert invalid(run(**b, market="XSHG"), "B-share")                              # an SZSE B share labelled SSE
     assert checks(run(**b, market="XSHE")) == ["PRICE_OFF_TICK"]
@@ -273,20 +279,20 @@ def test_a_missing_code_and_a_date_with_a_tail_are_invalid():
 
 def test_rows_of_one_code_on_one_day_must_agree():
     two = lambda **second: check_rows([dict(BASE), dict(BASE, **second)], strict=True)
-    assert two()["rules_verified"] and two(price="10.50")["rules_verified"]
+    assert as_declared(two()) and as_declared(two(price="10.50"))
     out = two(prev_close="10.50", price="10.50")
     assert checks(out) == ["ROWS_DISAGREE"] and out["findings"][0]["row"] == 2 and out["stamp"] is None
     assert "prev_close" in out["findings"][0]["detail"] and "row 1" in out["findings"][0]["detail"]
     assert checks(two(scope="st_main")) == ["ROWS_DISAGREE"]
     # a row that names no market is the same instrument as the one that does: compared, and here they agree
-    assert two(market="")["rules_verified"]
+    assert as_declared(two(market=""))
     assert checks(two(market="", prev_close="10.50", price="10.50")) == ["ROWS_DISAGREE"]
     # the same digits on two exchanges are two instruments (an unrecognised code: nothing says which exchange)
     x = lambda mk, pc: dict(BASE, code="X12345", market=mk, prev_close=pc, price=pc)
-    assert check_rows([x("XSHG", "10.00"), x("XSHE", "20.00")], strict=True)["rules_verified"]
+    assert as_declared(check_rows([x("XSHG", "10.00"), x("XSHE", "20.00")], strict=True))
     assert checks(check_rows([x("XSHG", "10.00"), x("XSHG", "20.00")], strict=True)) == ["ROWS_DISAGREE"]
-    assert two(prev_close="10.0")["rules_verified"]                    # another spelling of the same number
-    assert two(date="2024-06-17", prev_close="10.50", price="10.50")["rules_verified"]   # another day
+    assert as_declared(two(prev_close="10.0"))                    # another spelling of the same number
+    assert as_declared(two(date="2024-06-17", prev_close="10.50", price="10.50"))   # another day
 
 
 def test_tick_check_says_which_rows_rest_on_a_recorded_tick():
@@ -297,7 +303,7 @@ def test_tick_check_says_which_rows_rest_on_a_recorded_tick():
     cb = dict(date="2012-01-05", code="128001", scope="convertible", market="XSHE", price="110.1234",
               prev_close="105.000", fee="", turnover="")
     strict = run(**cb)
-    assert strict["rules_verified"] and strict["tick_check"] == dict(strict["tick_check"], rows_checked=0, rows_not_checked=1)
+    assert as_declared(strict) and strict["tick_check"] == dict(strict["tick_check"], rows_checked=0, rows_not_checked=1)
     assert strict["row_status"][0]["tick_not_checked"] is True
     assert checks(check_rows([dict(BASE, **cb)], strict=False)) == ["PRICE_OFF_TICK"]
     assert run({"tick": False})["tick_check"]["rows_not_checked"] == 1
@@ -328,7 +334,7 @@ def test_b_share_without_a_market_is_a_finding_not_an_exception():
 
 def test_columns_the_checker_does_not_read_are_listed():
     out = check_rows([dict(BASE, is_st="1", note="x", st="false", fund_type="")], strict=True)
-    assert out["columns_not_read"] == ["is_st", "note"] and out["rules_verified"]
+    assert out["columns_not_read"] == ["is_st", "note"] and as_declared(out)
     assert run()["columns_not_read"] == []
 
 
@@ -487,8 +493,8 @@ def test_a_column_name_with_white_space_around_it_is_still_read(name):
 def test_two_columns_whose_names_differ_only_in_white_space():
     out = check_rows([{**BASE, "fee ": "0"}], strict=True)
     assert checks(out) == ["ROW_INVALID"] and "two columns are named 'fee'" in out["findings"][0]["detail"]
-    assert check_rows([{**BASE, "fee ": "5.1"}], strict=True)["rules_verified"]          # same cell twice
-    assert check_rows([{**BASE, "fee ": ""}], strict=True)["rules_verified"]             # one of them empty
+    assert as_declared(check_rows([{**BASE, "fee ": "5.1"}], strict=True))          # same cell twice
+    assert as_declared(check_rows([{**BASE, "fee ": ""}], strict=True))             # one of them empty
 
 
 @pytest.mark.parametrize("cells", [
@@ -506,7 +512,7 @@ def test_a_b_share_code_under_an_a_share_scope_is_a_conflict(code, market):
     out = run(code=code, market=market, fee="", turnover="")
     assert checks(out) == ["SCOPE_CONTEXT_CONFLICT"] and "B-share code" in out["findings"][0]["detail"]
     ok = run(code=code, market=market or "XSHG", scope="b_share", fee="", turnover="")
-    assert ok["rules_verified"], ok["findings"]
+    assert as_declared(ok), ok["findings"]
 
 
 @pytest.mark.parametrize("code", ["900901", "sh900901", "900901.SH", "SH.900901"])
@@ -535,13 +541,13 @@ def test_a_fund_or_bond_code_under_a_stock_scope_is_a_conflict(code):
 @pytest.mark.parametrize("market", ["xshg", "Xshg"])
 def test_a_market_in_lower_case_is_the_same_market(market):
     out = run(market=market)
-    assert out["rules_verified"] and out["stamp"] == run()["stamp"]
+    assert as_declared(out) and out["stamp"] == run()["stamp"]
 
 
 def test_funds_and_bonds_with_their_own_codes_are_checked_as_before():
-    assert run(scope="etf", code="510050", price="10.001", fee="", turnover="")["rules_verified"]
-    assert run(scope="convertible", code="113001", price="10.001", fee="", turnover="")["rules_verified"]
-    assert run(scope="etf", code="X1", fee="", turnover="")["rules_verified"]            # an unrecognised code
+    assert as_declared(run(scope="etf", code="510050", price="10.001", fee="", turnover=""))
+    assert as_declared(run(scope="convertible", code="113001", price="10.001", fee="", turnover=""))
+    assert as_declared(run(scope="etf", code="X1", fee="", turnover=""))            # an unrecognised code
 
 
 @pytest.mark.parametrize("tail,ok", [(" 09:31:00", True), ("T09:31", True), (" 09:31:00.123456", True),
@@ -552,7 +558,7 @@ def test_funds_and_bonds_with_their_own_codes_are_checked_as_before():
 def test_only_a_time_may_follow_the_day(tail, ok):
     out = run(date="2024-06-14" + tail)
     if ok:
-        assert out["rules_verified"] and out["stamp"] == run()["stamp"]
+        assert as_declared(out) and out["stamp"] == run()["stamp"]
     else:
         assert checks(out) == ["ROW_INVALID"] and "not a time" in out["findings"][0]["detail"]
 
@@ -562,7 +568,7 @@ def test_two_spellings_of_one_code_are_one_code_for_rows_that_disagree(other):
     rows = [dict(BASE), dict(BASE, code=other, prev_close="9.60")]
     out = check_rows(rows, strict=True)
     assert [f["check"] for f in out["findings"]] == ["ROWS_DISAGREE"] and out["stamp"] is None
-    assert check_rows([dict(BASE), dict(BASE, code=other)], strict=True)["rules_verified"]
+    assert as_declared(check_rows([dict(BASE), dict(BASE, code=other)], strict=True))
 
 
 @pytest.mark.parametrize("cells", [dict(date="", scope="", st_status="false"), dict(date="", scope="", board="main_board"),
@@ -575,7 +581,7 @@ def test_a_row_without_a_date_is_an_invalid_row_not_a_crash(cells):
 def test_the_fee_of_a_fund_bond_or_b_share_is_not_held_to_the_stock_floor():
     # stock stamp duty and transfer fee are not what a fund pays: fee 0.5 on 10000 is not a finding for an ETF
     out = run(scope="etf", code="510050", fee="0.5")
-    assert out["rules_verified"] and out["fee_check"] == dict(out["fee_check"], rows_checked=0, rows_not_checked=1)
+    assert as_declared(out) and out["fee_check"] == dict(out["fee_check"], rows_checked=0, rows_not_checked=1)
     for scope, code in (("convertible", "113001"), ("b_share", "900901")):
         out = run(scope=scope, code=code, fee="0")
         assert "FEE_BELOW_STATUTORY" not in out["counts"] and out["fee_check"]["rows_checked"] == 0
@@ -589,8 +595,8 @@ def test_a_combined_market_on_a_recognised_code_is_checked_on_the_codes_exchange
     # SZSE has floored the band at one tick since 2011-02-28, SSE only since 2023-04-10
     low = dict(date="2015-01-05", code="000001", side="buy", price="0.05", prev_close="0.04", scope="main_board",
                fee="", turnover="")
-    assert check_rows([dict(low, market="XSHE")], strict=True)["rules_verified"]
-    assert check_rows([dict(low, market="XSHG+XSHE")], strict=True)["rules_verified"]
+    assert as_declared(check_rows([dict(low, market="XSHE")], strict=True))
+    assert as_declared(check_rows([dict(low, market="XSHG+XSHE")], strict=True))
     sse = dict(low, code="600000")
     for market in ("XSHG", "XSHG+XSHE"):
         assert "LIMIT_BUY_ABOVE_UP" in check_rows([dict(sse, market=market)], strict=True)["counts"]
@@ -640,9 +646,9 @@ def test_a_b_share_row_naming_both_exchanges_is_checked_on_its_codes_exchange(co
     row = dict(date="2024-06-14", code=code, side="buy", price=grid, prev_close="10.00", scope="b_share",
                market="XSHG+XSHE")
     out = check_rows([row], strict=True)
-    assert out["rules_verified"] and out["tick_check"]["rows_checked"] == 1, out["findings"]
+    assert as_declared(out) and out["tick_check"]["rows_checked"] == 1, out["findings"]
     home = "XSHG" if "900901" in code else "XSHE"
-    assert out["stamp"] and check_rows([dict(row, market=home)], strict=True)["rules_verified"]
+    assert out["stamp"] and as_declared(check_rows([dict(row, market=home)], strict=True))
     off = check_rows([dict(row, price="10.9005")], strict=True)
     assert "PRICE_OFF_TICK" in off["counts"]
 
@@ -653,7 +659,7 @@ def test_both_exchanges_on_a_code_that_does_not_say_which_is_market_required_whe
     out = check_rows([row], strict=True)
     assert checks(out) == ["MARKET_REQUIRED"] and "differs by exchange" in out["findings"][0]["detail"]
     # where both exchanges record the same tick the row is checked: funds, and convertible bonds from 2022-08-01
-    assert check_rows([dict(row, scope="etf", code="X2", price="10.901")], strict=True)["rules_verified"]
+    assert as_declared(check_rows([dict(row, scope="etf", code="X2", price="10.901")], strict=True))
 
 
 # --- round 5: the third review — what the adapter, the vendor tables and the MCP tool still settled --------------------
@@ -786,4 +792,4 @@ def test_the_mcp_tool_does_not_merge_two_columns_into_one():
 
 
 def test_an_empty_row_error_from_a_dataframe_is_empty():
-    assert run(row_error=float("nan"))["rules_verified"]
+    assert as_declared(run(row_error=float("nan")))

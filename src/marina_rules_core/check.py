@@ -30,8 +30,9 @@ Input: CSV with columns  date, code, side, price, prev_close, scope  [, market, 
                 and the kind of security its code is (the board of a recognised stock code; a B-share code; a
                 fund or bond code under a stock scope). A contradiction (scope ``main_board`` with ``st`` true;
                 an IPO scope of the main board on a ChiNext code) is SCOPE_CONTEXT_CONFLICT, as
-                ``contract.resolve`` refuses such context. What the row does NOT say is not demanded: a scope
-                cell with no context beside it is taken as given. See ``scope_conflict`` and ``row_problems``.
+                ``contract.resolve`` refuses such context. An asserted fact absent from both context and code is marked
+                ``declared``: the fill is checked against the named scope, without verifying that fact.
+                See ``scope_conflict`` and ``row_problems``.
   * column names are read in any case and without surrounding white space (``Fee``, ``"fee "``); two columns that
                 are the same name by that rule and hold different values are ROW_INVALID.
   * row_error   written by the adapter (``marina_rules.adapt``, ``--format``) when the input did not make one
@@ -155,16 +156,31 @@ never fires. A hint can also mean a wrong scope (e.g. a 10%-band stock labelled 
 first HINT_ROW_INDEXES (20) row indexes (all with ``--rows``) and the total in ``rows``.
 
 ``--strict`` is not a relaxation and not its opposite: it makes the checks use only records that are not
-``unverified`` (``strict=True`` in Python). A run with and a run without it can both be stamped, with different stamps.
+``unverified`` (``strict=True`` in Python). It is unrelated to fact bases and does not verify a security's
+classification. A run with and a run without it can both be stamped, with different hashes.
 
-Output: JSON with findings, counts, the dataset digest, and a ``rules-verified`` stamp when a run with nothing
-relaxed has zero findings: ``rules-verified@<data version>:<first 32 hex of the hash>``, where the data version
-is ``VERSION`` (the marina-rules release, the dataset; ``marina_rules_version`` in the report) and the hash is
-sha256(dataset_digest ‖ "\n" ‖ sha256(canonical fill log)). It can be recomputed by anyone holding the same log and the
-same dataset. It commits to every input a check is computed from; context cells next to an explicit scope,
-``list_date`` and the other rows of the log can only stop a row (a finding, so no stamp), never change what a stamped
-row was checked against. ``columns_not_read`` lists the input columns the checker ignored. The report also names the
-marina-rules-core version that ran the checks (``code_version``).
+Output: JSON with findings, counts, the dataset digest, and per-fact provenance for every row the checks ran on.
+``row_status`` (``--rows`` / ``per_row=True``) includes ``facts`` for applicable keys asserted by the scope:
+  code       board derived from a recognised A-share stock code and consistent with the scope;
+  supplied   stated by a context cell (including adapter tables), or listing-day bounds from list_date that
+             satisfy every applicable assertion, and consistent with the scope; NOT confirmed by Marina;
+  declared   holds only because the log named the scope; Marina checked the fill against that scope's rule,
+             but did not check this fact about the security;
+  assumed    used to derive the scope under --assume-seasoned / --assume-not-st (already relaxed and unstamped).
+Keys appearing only in when/unless qualifiers are not asserted facts. Scopes with no asserts have no facts.
+``declared_facts`` is always present: rows with declared facts, counts by_fact and by_scope, the first 20 1-based
+row_indexes, and a note explaining how to supply context (or list_date, or --st / --listing via marina-rules adapt).
+
+A clean run with nothing relaxed gets one of two stamp kinds:
+  ``stamp_kind: "verified"``, ``rules_verified: true`` and ``rules-verified@<data version>:<hash32>`` when no fact
+  is declared; otherwise ``stamp_kind: "as_declared"``, ``rules_verified: false`` and
+  ``rules-checked-as-declared@<data version>:<hash32>``. The latter does not verify the security's classification.
+Relaxed or failing runs have ``stamp: null`` and ``stamp_kind: null``. Exit codes are unchanged.
+The data version is ``VERSION`` (the marina-rules release; ``marina_rules_version`` in the report); hash32 is the
+first 32 hex characters of sha256(dataset_digest ‖ "\n" ‖ sha256(canonical fill log)). Both stamp kinds use the same
+hash formula and canonical log. Context cells next to an explicit scope and list_date can change the kind or stop
+a row, but do not change the hash or the rule checked. The stamp can be recomputed with the same log and dataset.
+``columns_not_read`` lists ignored input columns; ``code_version`` names the marina-rules-core version.
 
 Canonical fill log (``CANON_VERSION`` = 2): the UTF-8 bytes of
     marina-check-canon/2 strict=<0|1>\n
@@ -192,7 +208,7 @@ from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 
 from . import (RuleConflict, citation, dataset_digest, limit_price, market_prefix_for, record_at, scopes, tick_family,
-               tick_size, tracked_through, VERSION, __version__, _agreed_tick, _check_date, _rounding_tick,
+               tick_size, tracked_through, tracked_scopes, VERSION, __version__, _agreed_tick, _check_date, _rounding_tick,
                statutory_fee_floor)
 from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, _iso, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
@@ -522,8 +538,8 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
       scope; a fund or bond code (5xxxxx, 1xxxxx) under a stock scope;
     * ``list_date`` inside the margin: the trade is at least one day after it, so not on listing day 1 — a scope
       that asserts listing day 1 is contradicted. Whether such a trade is still inside the first five trading days
-      cannot be told without a calendar (a suspension stretches them), so a first-five-days scope is taken as given
-      there: give ``listing_day_index`` to have it checked.
+      cannot always be told without a calendar (a suspension stretches them). Agreement with some possible indexes
+      avoids a conflict; fact_bases separately requires agreement with every possible index for ``supplied``.
 
     A B-share code whose ``market`` cell names the other exchange is ROW_INVALID, as is a context cell that cannot
     be read. A scope that is not in the registry is left to RULE_MISSING."""
@@ -585,6 +601,79 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
         " — correct the scope, or leave the scope cell empty to have it chosen from the context")
 
 
+def _bounds_satisfy(entries: list[dict], lo: int, hi: int) -> bool:
+    """Every integer in inclusive listing bounds satisfies every applicable assertion.
+
+    Check endpoints for ranges/equality and interior membership for in/not_in, without enumerating decades of days.
+    """
+    from .contract import _holds
+    for e in entries:
+        if not _holds(e, lo) or not _holds(e, hi):
+            return False
+        if "in" in e and len({v for v in e["in"] if v in range(lo, hi + 1)}) != hi - lo + 1:
+            return False
+        if any(v in range(lo, hi + 1) for v in e.get("not_in", [])):
+            return False
+    return True
+
+
+def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = False,
+               not_st: bool = False) -> dict:
+    """Basis of each applicable asserted key, for a row admitted to the checks (never a refused row)."""
+    from .contract import _applies, _holds
+    asserts = (scopes().get(scope) or {}).get("asserts") or {}
+    if not asserts:
+        return {}
+    specs = {key: spec if isinstance(spec, list) else [spec if isinstance(spec, dict) else {"eq": spec}]
+             for key, spec in asserts.items()}
+    keys = set(asserts) | {key for entries in specs.values() for e in entries
+                           for qualifier in ("when", "unless") for key in (e.get(qualifier) or {})}
+    raw = _row_context(r, all_context_keys())
+    list_date = raw.pop("list_date", None)
+    ctx = {k: parse_context_value(k, v) for k, v in raw.items() if k in keys}
+    bm = board_for_code(code)
+    if bm is not None:
+        ctx["board"] = bm[0]
+    bounds = None
+    if "listing_day_index" not in ctx and list_date is not None:
+        lo, hi = listing_index_bounds(date, list_date)
+        idx, _ = listing_index_from_list_date(date, list_date)
+        if idx is not None:
+            # The existing 60-day margin establishes a lower bound, not an exact index.
+            lo = idx
+            ctx["listing_day_index"] = idx
+        if lo is not None:
+            bounds = (lo, hi)
+    if assumed:
+        ctx["listing_day_index"] = seasoned_listing_day_index()
+    if not_st:
+        ctx["st_status"] = False
+    facts = {}
+    for key, entries in specs.items():
+        entries = [e for e in entries if _applies(e, ctx, date)]
+        if not entries:
+            continue
+        basis = "declared"
+        if key == "board" and bm is not None and all(_holds(e, bm[0]) for e in entries):
+            basis = "code"
+        elif (key == "listing_day_index" and assumed) or (key == "st_status" and not_st):
+            basis = "assumed"
+        elif key in raw and all(_holds(e, ctx[key]) for e in entries):
+            basis = "supplied"
+        elif key == "listing_day_index" and bounds and _bounds_satisfy(entries, *bounds):
+            basis = "supplied"
+        facts[key] = basis
+    return facts
+
+
+def _tracking_summary(market: str):
+    tt = tracked_through(market or None)
+    if tt is not None:
+        return tt
+    per_scope = tracked_scopes(market)
+    return {"scopes": per_scope} if per_scope else None
+
+
 def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
                per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
                assume_not_st: bool = False) -> dict:
@@ -613,6 +702,10 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     columns: dict = {}
     trk_beyond = trk_untracked = 0
     trk_dates: dict = {}
+    declared_rows = 0
+    declared_by_fact: dict = {}
+    declared_by_scope: dict = {}
+    declared_indexes: list = []
     head = (f"marina-check-canon/3 strict={int(bool(strict))} day_range=1\n" if day_range
             else f"marina-check-canon/{CANON_VERSION} strict={int(bool(strict))}\n")
     canon = hashlib.sha256(head.encode())
@@ -676,6 +769,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
         date, code, side, scope = c["date"], c["code"], c["side"], c["scope"]
         excesses: list = []
         flags: dict = {}
+        facts: dict = {}
         if not row_f:
             flags = _check_one(i, c, strict, tick, tol, row_f, within, foreign, out_of_range, excesses) or {}
             n_dec += bool(flags.get("decimals_override"))
@@ -685,6 +779,15 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
                 n_tick += flags["tick_checked"]
                 n_no_tick += not flags["tick_checked"]
             if date and flags:   # rows the checks ran on; a row refused before them rests on no rule
+                facts = fact_bases(r, scope, date, code, assumed=assumed, not_st=not_st)
+                declared = [k for k, basis in facts.items() if basis == "declared"]
+                if declared:
+                    declared_rows += 1
+                    declared_by_scope[scope] = declared_by_scope.get(scope, 0) + 1
+                    if len(declared_indexes) < 20:
+                        declared_indexes.append(i)
+                    for k in declared:
+                        declared_by_fact[k] = declared_by_fact.get(k, 0) + 1
                 mk = c["market"] or None
                 key = (mk, scope)
                 if key not in trk_dates:
@@ -716,6 +819,8 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
                   "status": "findings" if checks else ("within_tolerance" if within else "ok")}
             if checks:
                 st["checks"] = checks
+            if facts:
+                st["facts"] = facts
             if within:
                 st["within_tolerance"] = within
             if derived:
@@ -735,6 +840,8 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     relaxed = relaxed or n_dec > 0      # a row that sets its own price grid is not checked against the exchange's
     clean = not findings
     ok = clean and not relaxed
+    stamp_kind = ("as_declared" if declared_rows else "verified") if ok else None
+    stamp_prefix = "rules-checked-as-declared" if declared_rows else "rules-verified"
     stamp = hashlib.sha256((dg + "\n" + canon.hexdigest()).encode()).hexdigest() if ok else None
     counts: dict[str, int] = {}
     for f in findings:
@@ -751,8 +858,16 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     out = {
         "marina_rules_version": VERSION, "code_version": __version__, "dataset_sha256": dg, "citation": citation(),
         "rows": len(rows), "findings": findings, "counts": counts,
-        "rules_verified": ok,
-        "stamp": (f"rules-verified@{VERSION}:{stamp[:32]}" if ok else None),
+        "rules_verified": stamp_kind == "verified",
+        "stamp": (f"{stamp_prefix}@{VERSION}:{stamp[:32]}" if ok else None),
+        "stamp_kind": stamp_kind,
+        "declared_facts": {
+            "rows": declared_rows, "by_fact": dict(sorted(declared_by_fact.items())),
+            "by_scope": dict(sorted(declared_by_scope.items())), "row_indexes": declared_indexes,
+            "note": "A declared fact holds only because the log named the scope: Marina checked the fill against "
+                    "that scope's rule but did not check the fact. Supply context columns (or list_date, or --st / "
+                    "--listing tables through marina-rules adapt) to check agreement; supplied means stated by the "
+                    "log and consistent with the scope, not confirmed by Marina."},
         "disclaimer": "Checks fills against price-limit and fee rules only. Not a statement about "
                       "look-ahead bias, survivorship, capacity, or statistical validity.",
         "options": {"strict": bool(strict), "tick": bool(tick), "band_tolerance_pct": tol,
@@ -782,7 +897,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
         "summary": summary,
         "hints": _basis_hints(out_of_range, per_row),
         "tracking": {"rows_beyond_tracked_through": trk_beyond, "rows_untracked": trk_untracked,
-                     "tracked_through": {m: tracked_through(m or None) for m in sorted({k[0] or "" for k in trk_dates})},
+                     "tracked_through": {m: _tracking_summary(m) for m in sorted({k[0] or "" for k in trk_dates})},
                      "note": "not findings: a row dated after its market's tracked_through, or on an untracked market, may "
                              "rest on rules carried forward past the date the official sources were last checked"},
     }

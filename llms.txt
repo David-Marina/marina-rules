@@ -29,6 +29,11 @@ not a reference to boat marinas.)
   server; stdio; tools resolve, limit_price, statutory_fees, coverage, list_scopes, list_rules, check_fills, citation).
 - Dates are `YYYY-MM-DD`; markets are ISO 10383 codes (XSHG, XSHE, BJSE, XHKG, XNYS, XNAS, CCFX, XSGE, XINE, XZCE, GFEX).
 
+A clean, unrelaxed fill log gets `rules-verified@…` only with no declared scope facts; otherwise it gets
+`rules-checked-as-declared@…` (`rules_verified: false`, `stamp_kind: "as_declared"`), which is not verification of
+the security’s classification. Read `declared_facts` and row `facts`; supplied context is checked for agreement,
+not independently confirmed by Marina.
+
 ## Documents
 
 - [README](https://raw.githubusercontent.com/David-Marina/marina-rules/main/README.md): what it is, coverage per market, examples

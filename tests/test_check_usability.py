@@ -30,14 +30,14 @@ def _stamp_by_hand(rows, strict=False):
     for r in rows:
         c = canonical_row(r)
         h.update((json.dumps([c[k] for k in CANON_FIELDS], ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-    return f"rules-verified@{VERSION}:" + hashlib.sha256((dataset_digest() + "\n" + h.hexdigest()).encode()).hexdigest()[:32]
+    return f"rules-checked-as-declared@{VERSION}:" + hashlib.sha256((dataset_digest() + "\n" + h.hexdigest()).encode()).hexdigest()[:32]
 
 
-# --- default behaviour is unchanged --------------------------------------------------------------------------------
+# --- default findings and hashes are unchanged; declared facts change the stamp kind --------------------------------------------------------------------------------
 
 def test_default_output_on_examples_unchanged():
     ok = check_rows(_load("fills_ok.csv"))
-    assert ok["rules_verified"] is True and ok["findings"] == [] and ok["counts"] == {}
+    assert ok["rules_verified"] is False and ok["stamp_kind"] == "as_declared" and ok["findings"] == [] and ok["counts"] == {}
     assert ok["stamp"] == _stamp_by_hand(_load("fills_ok.csv"))
     assert check_rows(_load("fills_ok.csv"), strict=True)["stamp"] == _stamp_by_hand(_load("fills_ok.csv"), strict=True)
     bad = check_rows(_load("fills_bad.csv"))
@@ -81,7 +81,8 @@ def test_tolerance_moves_small_excess_out_of_findings():
     assert out["findings"] == [] and out["counts"] == {} and out["within_tolerance"] == 1
     assert out["row_status"][0]["status"] == "within_tolerance"
     assert out["row_status"][0]["within_tolerance"][0]["excess_pct"] == pytest.approx(100 * 0.04 / 12)
-    assert out["row_status"][1] == {"row": 2, "scope": "chinext", "status": "ok"}
+    assert out["row_status"][1] == {"row": 2, "scope": "chinext", "status": "ok",
+                                    "facts": {"board": "code", "st_status": "declared", "listing_day_index": "declared"}}
     # a tolerance below the excess still flags it
     assert check_rows(_rows(SLIP), band_tolerance_pct=0.3)["counts"]["PRICE_OUTSIDE_BAND"] == 1
 
@@ -91,7 +92,7 @@ def test_relaxed_run_never_carries_a_stamp():
         out = check_rows(_rows(SLIP if "band_tolerance_pct" in kw else HDR + "2021-03-01,300001,buy,11.503,10.00,chinext,XSHE\n"), **kw)
         assert out["clean"] is True and out["relaxed"] is True
         assert out["rules_verified"] is False and out["stamp"] is None and "nothing relaxed" in out["stamp_withheld"]
-    # the same clean log, strict, keeps the stamp exactly as before
+    # the same clean, unrelaxed log retains its hash and now uses the declared stamp kind
     clean = HDR + "2021-03-01,300001,buy,11.50,10.00,chinext,XSHE\n"
     assert check_rows(_rows(clean))["stamp"] == _stamp_by_hand(_rows(clean))
 

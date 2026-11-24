@@ -48,7 +48,7 @@ import yaml
 __all__ = ["rule_at", "record_at", "records", "scopes", "known_gaps", "gaps_for", "coverage", "market_prefix_for", "limit_price", "tick_size", "tick_family", "lookup_scope", "min_tick_band", "round_half_up",
            "citation", "dataset_digest", "DATA_DIR", "VERSION", "DATA_VERSION", "MIN_DATA_VERSION", "DATA_SCHEMAS",
            "DataNotInstalled", "IncompatibleData", "Record", "RuleConflict", "NotYetPublished",
-           "PublicationUnknown", "ContractRequired", "parse_contract", "contract_matches", "tracked_through",
+           "PublicationUnknown", "ContractRequired", "parse_contract", "contract_matches", "tracked_through", "tracked_scopes",
            "tracking_registry", "tracking_state", "BeyondTracking", "rules_for", "statutory_fee_floor",
            "statutory_fee_components", "skill_text", "markets_recorded"]
 
@@ -1204,11 +1204,26 @@ def tracked_through(market: str | None, scope: str | None = None) -> str | None:
     """Last date (ISO) up to which the official sources for ``market`` (and ``scope``) were checked for rule changes, or
     ``None`` when untracked. A '+' market ('XNYS+XNAS') takes the earliest of its members and is untracked if any member
     is. ``scope`` None asks about every scope of the market: the earliest date of the entries, or None if some scope with
-    records is not covered. ``market`` None → None (no market, no tracking statement)."""
+    records is not covered. ``market`` None → None (no market, no tracking statement).
+    Use ``tracked_scopes(market)`` for the scope → date map of scope-level entries, even when this returns None
+    for the whole market (for example BJSE)."""
     if market is None:
         return None
     dates = [_tracked_one(m, scope) for m in str(market).split("+")]
     return None if any(d is None for d in dates) else min(dates)
+
+
+def tracked_scopes(market: str) -> dict[str, str]:
+    """Scope → tracked-through date for scope-level registry entries of ``market``; empty if none.
+
+    Family patterns are expanded by the registry loader. A '+' market includes only scopes tracked on every
+    member, using the earliest date, just like ``tracked_through(market, scope)``.
+    """
+    members = set(str(market).split("+"))
+    names = {s for e in _tracking_entries() if members.intersection(e["markets"]) and e["scopes"] is not None
+             for s in e["scopes"]}
+    dates = {s: tracked_through(market, s) for s in sorted(names)}
+    return {s: date for s, date in dates.items() if date is not None}
 
 
 def tracking_state(market: str | None, scope: str | None, date: str) -> dict:
