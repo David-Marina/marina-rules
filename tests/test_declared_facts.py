@@ -36,7 +36,7 @@ def hash_by_hand(rows, strict=False, day_range=False):
 def test_reproduction_and_supplied_context_keep_the_original_hash(strict, day_range):
     row = dict(IPO, **(dict(day_high="16.00", day_low="9.00") if day_range else {}))
     out = check_rows([row], strict=strict, per_row=True)
-    suffix = "@2026.11.23:" + hash_by_hand([row], strict, day_range)
+    suffix = f"@{mr.VERSION}:" + hash_by_hand([row], strict, day_range)
     assert out["clean"] and not out["relaxed"]
     assert out["stamp_kind"] == "as_declared" and out["rules_verified"] is False
     assert out["stamp"] == "rules-checked-as-declared" + suffix

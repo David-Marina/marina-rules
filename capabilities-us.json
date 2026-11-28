@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
- "ruleset_version": "2026.11.23",
- "ruleset_hash": "7c8e8b8ff3c2ef67a1c116f5db554dec5d5571c1188e7e41743d7400cbf0ae62",
+ "ruleset_version": "2026.11.30",
+ "ruleset_hash": "bf91eef6c330aa961bf9c479912669a0f73505838d92ffbcf989342f2f7910a1",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -81,7 +81,7 @@
    "earliest_effective_from": "2013-03-18",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 2
+    "single-source": 4
    }
   },
   "finra_taf_sell": {
@@ -112,6 +112,21 @@
    "has_open_interval": true,
    "records_by_verification": {
     "single-source": 6
+   }
+  },
+  "luld_band_overnight": {
+   "scopes": [
+    "us_etf",
+    "us_stock"
+   ],
+   "markets": [
+    "XNAS",
+    "XNYS"
+   ],
+   "earliest_effective_from": "2026-12-06",
+   "has_open_interval": false,
+   "records_by_verification": {
+    "single-source": 2
    }
   },
   "min_holding_days": {
@@ -485,6 +500,30 @@
    },
    "severity": "medium",
    "status": "open"
+  },
+  {
+   "gap_id": "G-US-0016",
+   "market": "XNYS+XNAS",
+   "scope": "us_stock",
+   "rule": "luld_band_overnight",
+   "interval": {
+    "from": "2027-02-10",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-US-0017",
+   "market": "XNYS+XNAS",
+   "scope": "us_etf",
+   "rule": "luld_band_overnight",
+   "interval": {
+    "from": "2027-02-10",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
   }
  ],
  "tracking": {
@@ -492,9 +531,9 @@
    {
     "market": "XNYS+XNAS",
     "scopes": null,
-    "tracked_through": "2026-11-17",
-    "basis": "SEC fee-rate advisories, the FINRA trading-activity-fee page, CAT fee alerts and Nasdaq equity trader alerts (to no. 2026-71), read on 2026-11-19; SEC documents in the Federal Register published 2026-11-04 to 2026-11-19, read by title. Not read - NYSE trader updates and FINRA regulatory notices (their lists could not be read).",
-    "updated": "2026-11-19"
+    "tracked_through": "2026-11-25",
+    "basis": "SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).",
+    "updated": "2026-11-28"
    }
   ],
   "untracked_markets": [],

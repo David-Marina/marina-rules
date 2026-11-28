@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marina-rules-core"
-version = "1.0.0"
+version = "1.1.0"
 description = "The code of marina-rules (point-in-time exchange trading rules as data): lookups, fill checker, engine adapters, command line. Install marina-rules, which holds the rules and depends on this."
 readme = "README.md"
 requires-python = ">=3.9"
