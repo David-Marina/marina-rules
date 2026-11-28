@@ -1662,10 +1662,12 @@ def test_us_loads_scopes_and_gaps():
             assert r.value == {"open_call": None, "continuous": [["09:30", "16:00"]], "close_call": None,
                                "open_cross": "09:30", "close_cross": "16:00"} and r.unit is None, r.id
         elif r.rule == "extended_hours":
-            assert set(r.value) in ({"pre_market", "post_market"}, {"pre_market", "post_market", "overnight"}), r.id
+            assert set(r.value) in ({"pre_market", "post_market"},
+                                    {"pre_market", "post_market", "overnight", "overnight_start_weekdays"}), r.id
             assert r.unit is None and all(_window(r.value[k]) for k in ("pre_market", "post_market")), r.id
             if "overnight" in r.value:
                 assert r.value["overnight"] == ["21:00", "03:55"], r.id
+                assert r.value["overnight_start_weekdays"] == ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], r.id
             assert r.value["pre_market"][1] == "09:30" and r.value["post_market"][0] == "16:00", r.id
         elif r.rule == "luld_band":   # also validated at load (brackets cover every positive price once)
             assert set(r.value) == {"tier_1", "tier_2", "hours"} and r.unit == "USD" and _window(r.value["hours"]), r.id

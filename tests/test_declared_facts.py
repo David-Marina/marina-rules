@@ -1,4 +1,5 @@
 """Security facts are provenance, distinct from verification of the rules or of a supplied security history."""
+import datetime
 import hashlib
 import json
 
@@ -247,12 +248,15 @@ def test_bjse_scope_tracking_is_exported_and_counts_by_scope():
     assert mr.tracked_scopes is core.tracked_scopes and "tracked_scopes" in core.__all__
     dates = mr.tracked_scopes("BJSE")
     assert dates and mr.tracked_through("BJSE") is None
-    assert all(date == mr.tracked_through("BJSE", scope) == "2026-11-18" for scope, date in dates.items())
+    assert all(date == mr.tracked_through("BJSE", scope) for scope, date in dates.items())
+    last = dates["bse"]                                   # whatever the registry says this week
+    after = (datetime.date.fromisoformat(last) + datetime.timedelta(days=1)).isoformat()
+    later = (datetime.date.fromisoformat(last) + datetime.timedelta(days=2)).isoformat()
     assert mr.tracked_scopes("UNKNOWN") == {} and mr.tracked_scopes("XSHG") == {}
     assert list(dates) == sorted(dates)
-    rows = [dict(MAIN, code="830799", market="BJSE", scope="bse", date="2026-11-18"),
-            dict(MAIN, code="830799", market="BJSE", scope="bse", date="2026-11-19"),
-            dict(MAIN, code="830799", market="BJSE", scope="stock", date="2026-11-20")]
+    rows = [dict(MAIN, code="830799", market="BJSE", scope="bse", date=last),
+            dict(MAIN, code="830799", market="BJSE", scope="bse", date=after),
+            dict(MAIN, code="830799", market="BJSE", scope="stock", date=later)]   # another day: one code, one scope a day
     out = check_rows(rows)
     assert out["tracking"]["tracked_through"] == {"BJSE": None}          # unchanged shape: str or None
     assert out["tracking"]["tracked_scopes"] == {"BJSE": dates}

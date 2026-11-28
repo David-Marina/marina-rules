@@ -86,10 +86,11 @@ def test_example_citation_of_the_previous_split_is_not_accepted(repo):
 
 
 def test_dataset_must_accept_this_code_version(repo):
+    # a lower bound above any 1.x code version: the dataset would refuse the code it is released with
     _edit(repo / "packages" / "marina-rules" / "pyproject.toml", '"marina-rules-core>=1.0.0,<2"',
-          '"marina-rules-core>=1.1.0,<2"')
+          '"marina-rules-core>=1.999.0,<2"')
     assert any("excludes the code version" in e for e in _check(repo))
-    _edit(repo / "packages" / "marina-rules" / "pyproject.toml", '"marina-rules-core>=1.1.0,<2"', '"marina-rules-core"')
+    _edit(repo / "packages" / "marina-rules" / "pyproject.toml", '"marina-rules-core>=1.999.0,<2"', '"marina-rules-core"')
     assert any("has no dependency" in e for e in _check(repo))
 
 
