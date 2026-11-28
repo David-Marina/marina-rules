@@ -14,7 +14,8 @@ def test_xnas_execution_hours_cutover(scope):
     assert mr.rule_at("extended_hours", "2026-12-05", scope, "XNAS") == DAY_EXTENDED
     for date in ("2026-12-06", "2026-12-07"):
         assert mr.rule_at("extended_hours", date, scope, "XNAS") == {
-            **DAY_EXTENDED, "overnight": ["21:00", "03:55"]}
+            **DAY_EXTENDED, "overnight": ["21:00", "03:55"],
+            "overnight_start_weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]}
 
 
 @pytest.mark.parametrize("scope", SCOPES)
@@ -70,7 +71,7 @@ def test_daytime_luld_is_unchanged(scope, market):
 
 @pytest.mark.parametrize("scope", SCOPES)
 @pytest.mark.parametrize("rule,published,eve", (
-    ("extended_hours", "2026-11-20", "2026-11-19"),
+    ("extended_hours", "2026-11-06", "2026-11-05"),
     ("luld_band_overnight", "2026-11-10", "2026-11-09"),
 ))
 def test_publication_not_recording_controls_as_of(scope, rule, published, eve):

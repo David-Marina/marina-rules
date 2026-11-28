@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.30",
- "ruleset_hash": "bf91eef6c330aa961bf9c479912669a0f73505838d92ffbcf989342f2f7910a1",
+ "ruleset_hash": "3b3b5d2f03e791eefe8d3203d8bc661e3f1a6e87da8487f559ecbbffdecbee1c",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -472,9 +472,9 @@
    {
     "market": "XHKG",
     "scopes": null,
-    "tracked_through": "2026-11-18",
-    "basis": "HKEX register of amendments to the Rules of the Exchange, HKEX trading-fee, settlement-fee, trading-hours and minimum-spread pages, the IRD stamp-duty pages and the government's daily press-release index, read on 2026-11-19 for 2026-11-04 to 2026-11-18. Not read - the SFC's own news list and HKEX circulars outside the CT series (neither could be listed without a script); the SFC levy was checked on HKEX's fee page only.",
-    "updated": "2026-11-19"
+    "tracked_through": "2026-11-27",
+    "basis": "HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread and short-selling pages, HKEX news releases and the government's daily press-release index, read on 2026-11-28 for 2026-11-19 to 2026-11-27. Announced in the window - settlement services on half-day trading days from 2027-01-29 (HKEX news release of 2026-11-27; its circulars were not read). Not read - the SFC's own news list, HKEX circulars of 2026-11-19 to 2026-11-26 (the list shows only the latest batch) and the stamp-duty rate page on gov.hk; the stamp duty and the SFC levy were checked on HKEX's fee page only.",
+    "updated": "2026-11-28"
    }
   ],
   "untracked_markets": [],

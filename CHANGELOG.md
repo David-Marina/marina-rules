@@ -29,21 +29,23 @@ How to read an entry:
 hydroxide futures (listed 2026-11-26) and the US overnight session announced for 2026-12-06 (Nasdaq's night session, the
 overnight Limit Up-Limit Down bands as a new rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt
 lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
-night session conditional on the consolidated feeds being ready, and no document showing that was found by 2026-11-28.
+night session conditional on the consolidated feeds being ready and on a confirming Nasdaq filing, and no document showing
+that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:bf91eef6c330aa96` · 2888 records (1423 `verified`, 1464 `single-source`, 1 `unverified`).
+Dataset: `sha256:3b3b5d2f03e791ee` · 2888 records (1423 `verified`, 1464 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
 
 ### Added
 - **Nasdaq night session from 2026-12-06** (`us.extended_hours.us_stock.xnas.2026-12-06`, and the same for `us_etf`;
-  `single-source`). The value of `extended_hours` gains an optional key, `overnight: ["21:00", "03:55"]`: Eastern time,
-  starting on the calendar day before its trade date, so the session that opens on Sunday 2026-12-06 at 21:00 belongs to
-  trade date 2026-12-07. Pre-market (04:00-09:30) and post-market (16:00-20:00) are unchanged; nothing trades from
-  20:00 to 21:00; all open orders are cancelled at 03:55 (Equity Trader Alert 2026-72 of 2026-11-20 moved the end from
-  04:00 and says the time may be revised). The two records of 2013-03-18 end on 2026-12-06 (`regime_change` in the
+  `single-source`). The value of `extended_hours` gains two optional keys: `overnight: ["21:00", "03:55"]`, Eastern time,
+  starting on the calendar day before its trade date, and `overnight_start_weekdays` (Sunday to Thursday: no session
+  starts on a Friday or Saturday evening). The session that opens on Sunday 2026-12-06 at 21:00 belongs to trade date
+  2026-12-07. Pre-market (04:00-09:30) and post-market (16:00-20:00) are unchanged; nothing trades from
+  20:00 to 21:00; all open orders are cancelled at 03:55 (the end has been 03:55 in Nasdaq's alerts since 2026-11-06 at
+  the latest - the alert of 2026-08-17 said 04:00 - and is marked as subject to revision). The two records of 2013-03-18 end on 2026-12-06 (`regime_change` in the
   diff). **NYSE itself (XNYS) has no night session**: the one on NYSE Arca is another exchange's and is not recorded.
 - **Overnight Limit Up-Limit Down bands, a new rule** (`luld_band_overnight`, `us_stock` and `us_etf`, market
   `XNYS+XNAS`, 2026-12-06 to 2027-02-10, `single-source`): Phase 1 of Amendment 27 to the Plan (SEC, 2026-08-05). For
@@ -53,18 +55,25 @@ Dataset: `sha256:bf91eef6c330aa96` · 2888 records (1423 `verified`, 1464 `singl
   the leverage ratio for a leveraged product; touching a band does not start a trading pause. It is an overlay for
   the overnight hours and never a substitute for `luld_band`, whose daytime values are unchanged. The 19:30 reference
   time rests on a temporary order that lapses no later than 2027-02-10; from that date the rule is a declared gap
-  (G-US-0016, G-US-0017) until a further order is found.
+  (G-US-0016, G-US-0017) until a further order is found; the session starting on 2027-02-09 is the last one covered.
 - **Level 3 circuit-breaker halts** (`us.mwcb_decline_levels.*`, notes and sources; values unchanged): from 2026-12-06
-  FINRA Rule 6121.02 keeps trading halted "until 4:00 a.m. Eastern Time or later on the following trading day", not for
-  the remainder of the day. There is no new overnight trigger: the decline is still measured from 09:30 to 16:00.
-- **The condition on all of the above.** The date 2026-12-06 is the one in the notices of Nasdaq, FINRA and NYSE. The
-  SEC's approval (Federal Register 2026-07259) lets the night session start only once the consolidated data plans have
-  said they are ready and Nasdaq has filed to confirm it; no document showing those conditions met was found by
-  2026-11-28. The records say so in their notes and are `single-source`. If the launch moves, they will be corrected
-  in the next release and listed under "Corrected".
-- **GFEX lithium hydroxide futures** (scope `gfex_li`, listed 2026-11-26; 5 records, all `single-source`, from the
-  listing notice 广期所公告〔2026〕71号 of 2026-11-13): margin 11%, trading fee 0.01% of turnover, no close-today fee and
-  same-day closing from 2026-11-26; daily band 9% from 2026-11-27 (the notice makes 9% conditional on the contract
+  FINRA Rule 6121.02(c)(2) keeps off-exchange trading halted "until 4:00 a.m. Eastern Time or later on the following
+  trading day", so the intervening overnight session does not reopen. Nasdaq's and NYSE's filings carry the same
+  wording; their own implementation notices were not found. There is no new overnight trigger: the decline is still
+  measured from 09:30 to 16:00.
+- **The condition on all of the above.** The date 2026-12-06 is the one in the notices of Nasdaq, FINRA and NYSE Arca.
+  The SEC's approval (Federal Register 2026-07259) lets the night session start only once the consolidated data plans
+  have said they are ready and Nasdaq has filed to confirm it. No document showing those conditions met was found by
+  2026-11-28 in Nasdaq's alerts (to no. 2026-74) or by a subject search of the Federal Register (to 2026-11-27; its
+  full list of SEC documents after 2026-11-19 was not read). The notes of the records begin with "ANNOUNCED, NOT
+  OBSERVED", and the records are `single-source`. `luld_band_overnight` has an end date, so an answer from it carries
+  no carry-forward warning: read its notes. If the launch moves, the records will be corrected in the first release
+  after the change is known and listed under "Corrected"; 2026-12-14 is the first weekly release that can confirm the
+  launch. (The CAT fee below is not recorded although it too is announced: its own alert makes it "subject to fee
+  filings", whereas these notices state their date without reservation.)
+- **GFEX lithium hydroxide futures** (scope `gfex_li`, listed 2026-11-26; 5 records, all `single-source`). From the
+  listing notice 广期所公告〔2026〕71号 of 2026-11-13: margin 11%, trading fee 0.01% of turnover and no close-today fee
+  from 2026-11-26 (same-day closing, as for the other GFEX products, is read from the settlement rules); daily band 9% from 2026-11-27 (the notice makes 9% conditional on the contract
   having traded on the listing day, and the exchange's daily quotes show volume in all six listed contracts). The
   listing day's band, 18% of the listing benchmark price, is a declared gap (G-0516), as is the session schedule
   (G-0517, like the other GFEX products). The notice was read on the exchange's own site, which refuses scripted
@@ -87,8 +96,8 @@ Dataset: `sha256:bf91eef6c330aa96` · 2888 records (1423 `verified`, 1464 `singl
   were compared with the records: no difference outside the listed gaps. CZCE contracts that have not traded since
   listing still show the doubled listing band (strong wheat, three cotton yarn months); the records hold the
   ordinary band. INE notices were again read only where shfe.com.cn republishes them.
-- GFEX: 2026-11-18 → 2026-11-27 (daily settlement parameters and the notice list; the only change is a hedging
-  margin, which Marina does not record).
+- GFEX: 2026-11-18 → 2026-11-27 (daily settlement parameters and the notice list; apart from the new listing, the
+  only change is a hedging margin, which Marina does not record).
 - BSE (BJSE), stock-trading scopes: 2026-11-18 → 2026-11-27. One document was added to the trading-management column,
   the margin-financing ratio notice of 2026-11-22 (in force 2026-11-30); it is not a rule Marina records.
 - US (XNYS, XNAS): 2026-11-17 → 2026-11-25. NYSE trader updates and FINRA regulatory notices, not read before, were

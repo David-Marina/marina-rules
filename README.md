@@ -27,7 +27,7 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001: halved to 0.00
 Use it to check that a backtest applied the rules in force on each day — China A-share daily price limits (limit-up / limit-down), stamp duty and transfer fees, tick sizes and sessions; futures margins, limits and fees; Hong Kong and US equity rules — and to validate a fill log against them (`marina-check`). It holds rules only: no prices, index constituents, ST or suspension lists, adjustment factors or trading calendars.
 
 ```
-rules: marina-rules@2026.11.30 sha256:bf91eef6c330aa96 code: marina-rules-core@1.1.0
+rules: marina-rules@2026.11.30 sha256:3b3b5d2f03e791ee code: marina-rules-core@1.1.0
 ```
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
@@ -188,7 +188,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish. A result without it cannot be reproduced; a result with it can be re-run by anyone against the same bytes. For a reference list, [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project; the version and digest still come from `mr.citation()`.
 
 ```
-rules: marina-rules@2026.11.30 sha256:bf91eef6c330aa96 code: marina-rules-core@1.1.0
+rules: marina-rules@2026.11.30 sha256:3b3b5d2f03e791ee code: marina-rules-core@1.1.0
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`, the version of the `marina-rules` package) and `sha256:…` the

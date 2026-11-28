@@ -3065,8 +3065,7 @@ records:
     hash_kind: text
   notes: 'Thresholds are recalculated daily against the previous trading day S&P 500 closing value. All times Eastern on
     ordinary full trading days: Level 1 and Level 2 halt trading for at least 15 minutes only before 15:25; at or after
-    15:25 trading continues unless Level 3 is reached. Each of Levels 1 and 2 can trigger only once per day. Level 3 ends
-    trading for the remainder of the day at any time. Early closes and reopening auction mechanics are not encoded. Nasdaq
+    15:25 trading continues unless Level 3 is reached. Each of Levels 1 and 2 can trigger only once per day. Level 3 ends trading for the remainder of the day at any time (before 2026-12-06; see below). Early closes and reopening auction mechanics are not encoded. Nasdaq
     and NYSE each independently confirm the implementation date; their circuit-breaker guidance confirms the parameters.
     For dates on or after 2026-12-06, FINRA Rule 6121.02(c)(2) requires that, following a Level 3 Market Decline, off-exchange
     trading in all NMS stocks remain halted until 4:00 a.m. Eastern Time or later on the following trading day. This is
@@ -3074,8 +3073,7 @@ records:
     day''s S&P 500 close. A Level 3 halt prevents the intervening overnight session from reopening. The 7%/13%/20% decline
     levels are unchanged. Nasdaq Rule 4121(b)(ii) and NYSE Rule 7.12(b)(ii) filings provide corresponding wording, but
     their exact coordinated implementation notices were not found. The 04:00 lower bound does not override venue session
-    times: XNYS primary-listed securities resume after 09:30; the quoted NYSE 07:00 time is for UTP securities, outside
-    this dataset''s exchange-session scope.'
+    times: XNYS primary-listed securities resume after 09:30; the quoted NYSE 07:00 time is for UTP securities, outside this dataset''s exchange-session scope. The 2026-12-06 date is FINRA''s and belongs to the announced launch of overnight trading, which is conditional and had not been shown to have met its conditions by 2026-11-28 (see the notes of `us.extended_hours.us_stock.xnas.2026-12-06`).'
 - id: us.mwcb_decline_levels.us_etf.2010-01-01
   scope: us_etf
   rule: mwcb_decline_levels
@@ -3261,8 +3259,7 @@ records:
     hash_kind: text
   notes: 'Thresholds are recalculated daily against the previous trading day S&P 500 closing value. All times Eastern on
     ordinary full trading days: Level 1 and Level 2 halt trading for at least 15 minutes only before 15:25; at or after
-    15:25 trading continues unless Level 3 is reached. Each of Levels 1 and 2 can trigger only once per day. Level 3 ends
-    trading for the remainder of the day at any time. Early closes and reopening auction mechanics are not encoded. Nasdaq
+    15:25 trading continues unless Level 3 is reached. Each of Levels 1 and 2 can trigger only once per day. Level 3 ends trading for the remainder of the day at any time (before 2026-12-06; see below). Early closes and reopening auction mechanics are not encoded. Nasdaq
     and NYSE each independently confirm the implementation date; their circuit-breaker guidance confirms the parameters.
     For dates on or after 2026-12-06, FINRA Rule 6121.02(c)(2) requires that, following a Level 3 Market Decline, off-exchange
     trading in all NMS stocks remain halted until 4:00 a.m. Eastern Time or later on the following trading day. This is
@@ -3270,8 +3267,7 @@ records:
     day''s S&P 500 close. A Level 3 halt prevents the intervening overnight session from reopening. The 7%/13%/20% decline
     levels are unchanged. Nasdaq Rule 4121(b)(ii) and NYSE Rule 7.12(b)(ii) filings provide corresponding wording, but
     their exact coordinated implementation notices were not found. The 04:00 lower bound does not override venue session
-    times: XNYS primary-listed securities resume after 09:30; the quoted NYSE 07:00 time is for UTP securities, outside
-    this dataset''s exchange-session scope.'
+    times: XNYS primary-listed securities resume after 09:30; the quoted NYSE 07:00 time is for UTP securities, outside this dataset''s exchange-session scope. The 2026-12-06 date is FINRA''s and belongs to the announced launch of overnight trading, which is conditional and had not been shown to have met its conditions by 2026-11-28 (see the notes of `us.extended_hours.us_stock.xnas.2026-12-06`).'
 - id: us.extended_hours.us_stock.xnas.2013-03-18
   market: XNAS
   scope: us_stock
@@ -5396,9 +5392,15 @@ records:
     overnight:
     - '21:00'
     - 03:55
+    overnight_start_weekdays:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
   effective_from: '2026-12-06'
   effective_to: null
-  published_at: '2026-11-20'
+  published_at: '2026-11-06'
   recorded_at: '2026-11-28'
   verification: single-source
   sources:
@@ -5407,10 +5409,10 @@ records:
     title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
     date: '2026-11-20'
     kind: official
-    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m.
-      ET*. Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for
-      connections and market data multicast feeds begin broadcasting system status and reference data messages 09:00
-      p.m. ET - Trading commences 3:55 a.m. ET - Trading ends and all open orders are cancelled
+    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET*.
+      Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections
+      and market data multicast feeds begin broadcasting system status and reference data messages 09:00 p.m. ET - Trading
+      commences 3:55 a.m. ET - Trading ends and all open orders are cancelled
     content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
     hash_kind: text
   - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
@@ -5426,22 +5428,22 @@ records:
     title: 'Equity Trader Alert #2026-46: New Trading Hours Effective December 6, 2026'
     date: '2026-08-17'
     kind: official
-    quote: Trades executed between 9 p.m. ET and midnight will be assigned the next trading day's trade date. Trades
-      executed from midnight through 8 p.m. ET will carry the current day’s trade date. Settlement processing will continue
-      to be based on trade date.
+    quote: Trades executed between 9 p.m. ET and midnight will be assigned the next trading day's trade date. Trades executed
+      from midnight through 8 p.m. ET will carry the current day’s trade date. Settlement processing will continue to be
+      based on trade date.
     content_sha256: 6930a9d17612f09b08b7a64d574f7fcd2d7a19b365fd23ba72cbbd6ccd589a0b
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20605.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4121 Concerning the Resumption of Trading Following a Level 3 Market-Wide Circuit
-      Breaker Halt in Connection With the Industry's Expansion of Trading Hours to 23 Hours per Day, 5 Days per Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4121 Concerning the Resumption of Trading Following a Level 3 Market-Wide Circuit Breaker
+      Halt in Connection With the Industry's Expansion of Trading Hours to 23 Hours per Day, 5 Days per Week
     date: '2026-10-08'
     kind: official
     quote: 'Currently, the Exchange operates three market sessions as follows: a Pre-Market Hours session from 4:00 a.m.
-      to 9:30 a.m. ET; a Regular Market Hours session commencing at 9:30 a.m. with the execution of the Nasdaq Opening
-      Cross and continuing until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m. with the execution
-      of the Nasdaq Closing Cross and continuing until 8:00 p.m. ET.'
+      to 9:30 a.m. ET; a Regular Market Hours session commencing at 9:30 a.m. with the execution of the Nasdaq Opening Cross
+      and continuing until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m. with the execution of the
+      Nasdaq Closing Cross and continuing until 8:00 p.m. ET.'
     content_sha256: 60ae5acacdf2c8868c6c216b11b57c243a591cace0ffc3bc3f8b301a0b66e51e
     hash_kind: text
   - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-66
@@ -5454,73 +5456,74 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and
-      Order Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend
-      the Exchange's Trading Hours to 23 Hours a Day, Five Days a Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and Order
+      Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
     date: '2026-04-15'
     kind: official
-    quote: On a holiday or another day when the Exchange is closed for business, the closure will be effective as of
-      8:00 p.m. ET on the calendar day prior to the closure date, and the market will reopen at 9:00 p.m. ET on the closure
-      date, unless the closure date is a Friday, in which case the market will reopen on Sunday evening at 9:00 p.m.
-      ET.\23\ On a day when Nasdaq closes the market early, it will resume trading at 9:00 p.m. ET on the same calendar
-      day, unless again, the early closure date is a Friday, in which case the Exchange will resume trading on Sunday
-      evening at 9:00 p.m. ET.
+    quote: On a holiday or another day when the Exchange is closed for business, the closure will be effective as of 8:00
+      p.m. ET on the calendar day prior to the closure date, and the market will reopen at 9:00 p.m. ET on the closure date,
+      unless the closure date is a Friday, in which case the market will reopen on Sunday evening at 9:00 p.m. ET.\23\ On
+      a day when Nasdaq closes the market early, it will resume trading at 9:00 p.m. ET on the same calendar day, unless
+      again, the early closure date is a Friday, in which case the Exchange will resume trading on Sunday evening at 9:00
+      p.m. ET.
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-06-04/html/2026-11142.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Provide for a Momentary Handoff, Upon the Exchange Commencing Trading of NMS Stocks and
-      Exchange Traded Products
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Provide for a Momentary Handoff, Upon the Exchange Commencing Trading of NMS Stocks and Exchange Traded
+      Products
     date: '2026-06-04'
     kind: official
     quote: The Exchange intends for the transition from the Night Session to the Day Session to be as seamless as possible,
       but to ensure that the transition is orderly, it will be necessary for trading to be in abeyance momentarily during
-      that transition. Specifically, this new proposed handoff (the ``Night-to-Day Handoff'') will enable the Exchange
-      to avoid reporting overlapping quoting information to the SIP during the transition between sessions. Unlike the
-      Day-to-Night Pause, the Exchange expects that the Night- to-Day Handoff will be short and of de minimis duration.
-      The Exchange will publish a more specific estimate of the duration of the Night-to- Day Handoff in a Nasdaq Trader
-      Alert prior to the launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the Exchange proposes
-      to amend Rule 4120(a)(10)(C) to state that it will cancel all open orders outstanding in the Night Session ``just
-      prior to'' rather than ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue to accept
-      new orders again when the Exchange commences the Day Session at 4:00 a.m. ET.
+      that transition. Specifically, this new proposed handoff (the ``Night-to-Day Handoff'') will enable the Exchange to
+      avoid reporting overlapping quoting information to the SIP during the transition between sessions. Unlike the Day-to-Night
+      Pause, the Exchange expects that the Night- to-Day Handoff will be short and of de minimis duration. The Exchange
+      will publish a more specific estimate of the duration of the Night-to- Day Handoff in a Nasdaq Trader Alert prior
+      to the launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the Exchange proposes to amend Rule
+      4120(a)(10)(C) to state that it will cancel all open orders outstanding in the Night Session ``just prior to'' rather
+      than ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue to accept new orders again
+      when the Exchange commences the Day Session at 4:00 a.m. ET.
     content_sha256: 240da151bda442a305b76a68a2a2c345eece807fbe2738d995d097ecf3eceb99
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and
-      Order Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend
-      the Exchange's Trading Hours to 23 Hours a Day, Five Days a Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and Order
+      Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
     date: '2026-04-15'
     kind: official
     quote: the Exchange shall not commence operation of the Night Session unless the Equity Data Plans (1) have established
-      a mechanism to collect, consolidate, process and disseminate quotation and transaction information at all times
-      during the Night Session that is equivalent to the mechanism established for Exchange trading hours during Regular
-      Market Hours, and (2) have provided the Exchange with notification that they are prepared to collect, consolidate,
-      process and disseminate quotation and transaction information to accommodate the Night Session; (2) that prior
-      to commencing operation during the Night Session, the Exchange will file a proposed rule change pursuant to Section
-      19(b) of the Exchange Act and the rules thereunder to amend its rules confirming that the Exchange is able to comply
-      with its obligations under the Exchange Act and the rules thereunder during the Night Session and that such Equity
-      Data Plans are prepared to collect, consolidate, process and disseminate quotation and transaction information
-      at all times during the Night Session (``Night Session Proposed Rule Change''); and (3) that if the Night Session
-      Proposed Rule Change is not filed within 18 months of the SEC's approval of this proposed rule change, the Exchange
-      will promptly file a proposed rule change to remove the rules that apply to the Night Session
+      a mechanism to collect, consolidate, process and disseminate quotation and transaction information at all times during
+      the Night Session that is equivalent to the mechanism established for Exchange trading hours during Regular Market
+      Hours, and (2) have provided the Exchange with notification that they are prepared to collect, consolidate, process
+      and disseminate quotation and transaction information to accommodate the Night Session; (2) that prior to commencing
+      operation during the Night Session, the Exchange will file a proposed rule change pursuant to Section 19(b) of the
+      Exchange Act and the rules thereunder to amend its rules confirming that the Exchange is able to comply with its obligations
+      under the Exchange Act and the rules thereunder during the Night Session and that such Equity Data Plans are prepared
+      to collect, consolidate, process and disseminate quotation and transaction information at all times during the Night
+      Session (``Night Session Proposed Rule Change''); and (3) that if the Night Session Proposed Rule Change is not filed
+      within 18 months of the SEC's approval of this proposed rule change, the Exchange will promptly file a proposed rule
+      change to remove the rules that apply to the Night Session
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
-  notes: 'Announced production implementation is Sunday 2026-12-06 at 21:00 America/New_York; the first session carries
-    trade date 2026-12-07. effective_from preserves the explicitly announced civil implementation date, not the approval
-    date. Overnight starts on the previous calendar day of its assigned trade date. Ordinary weeks: Sunday through Thursday
-    evenings, ending Monday through Friday. Latest ETA2026-72 ends trading at 03:55 and cancels all open orders; 03:55-04:00
-    is the Night-to-Day Handoff, and 20:00-21:00 is the daily pause. This supersedes ETA2026-46''s 04:00 execution end,
-    but not the LULD protected-hours end. The 03:55 time remains subject to a future ETA. Holiday closure and reopening
-    follow Equity 1 Section 1(a)(19); no overnight leading into a closed business day. Orders must be re-entered for
-    subsequent sessions. Launch remains subject to Equity Data Plan readiness notification and the effective Night Session
-    Proposed Rule Change; completion of those prerequisites was not found in the sources read. New ports and clearing
-    authorization are required. Half-open execution intervals; core session unchanged. This record rests on an announced implementation, not on an observed launch. Nothing trades on XNAS
-    during 20:00-21:00. XNYS itself has no night session; NYSE Arca is not XNYS. The launch date comes from Nasdaq, FINRA
-    and NYSE notices. The SEC order makes the Nasdaq night session conditional on the consolidated feeds (SIPs) being
-    ready and on a confirming Nasdaq filing. No document showing those conditions met was found by 2026-11-28; if the
-    launch moves, this record will be corrected.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and 2026-72).
+    The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated data
+    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no document
+    showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
+    (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is known.
+    Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date 2026-12-07, and
+    effective_from is the announced calendar date, not a trade date. `overnight` is a half-open execution interval that
+    starts on the calendar day before its trade date; sessions start on the evenings named in `overnight_start_weekdays`,
+    so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open orders are cancelled; 03:55-04:00
+    is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since 2026-11-06 at the latest (the alert of
+    2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
+    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market closes at 20:00 on the eve of a closure
+    date and reopens at 21:00 on the closure date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
+    this value is not a trading calendar. Pre-market and post-market are unchanged. XNYS itself has no night session; NYSE
+    Arca is not XNYS.'
 - id: us.extended_hours.us_etf.xnas.2026-12-06
   scope: us_etf
   market: XNAS
@@ -5535,9 +5538,15 @@ records:
     overnight:
     - '21:00'
     - 03:55
+    overnight_start_weekdays:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
   effective_from: '2026-12-06'
   effective_to: null
-  published_at: '2026-11-20'
+  published_at: '2026-11-06'
   recorded_at: '2026-11-28'
   verification: single-source
   sources:
@@ -5546,10 +5555,10 @@ records:
     title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
     date: '2026-11-20'
     kind: official
-    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m.
-      ET*. Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for
-      connections and market data multicast feeds begin broadcasting system status and reference data messages 09:00
-      p.m. ET - Trading commences 3:55 a.m. ET - Trading ends and all open orders are cancelled
+    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET*.
+      Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections
+      and market data multicast feeds begin broadcasting system status and reference data messages 09:00 p.m. ET - Trading
+      commences 3:55 a.m. ET - Trading ends and all open orders are cancelled
     content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
     hash_kind: text
   - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
@@ -5565,22 +5574,22 @@ records:
     title: 'Equity Trader Alert #2026-46: New Trading Hours Effective December 6, 2026'
     date: '2026-08-17'
     kind: official
-    quote: Trades executed between 9 p.m. ET and midnight will be assigned the next trading day's trade date. Trades
-      executed from midnight through 8 p.m. ET will carry the current day’s trade date. Settlement processing will continue
-      to be based on trade date.
+    quote: Trades executed between 9 p.m. ET and midnight will be assigned the next trading day's trade date. Trades executed
+      from midnight through 8 p.m. ET will carry the current day’s trade date. Settlement processing will continue to be
+      based on trade date.
     content_sha256: 6930a9d17612f09b08b7a64d574f7fcd2d7a19b365fd23ba72cbbd6ccd589a0b
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20605.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4121 Concerning the Resumption of Trading Following a Level 3 Market-Wide Circuit
-      Breaker Halt in Connection With the Industry's Expansion of Trading Hours to 23 Hours per Day, 5 Days per Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4121 Concerning the Resumption of Trading Following a Level 3 Market-Wide Circuit Breaker
+      Halt in Connection With the Industry's Expansion of Trading Hours to 23 Hours per Day, 5 Days per Week
     date: '2026-10-08'
     kind: official
     quote: 'Currently, the Exchange operates three market sessions as follows: a Pre-Market Hours session from 4:00 a.m.
-      to 9:30 a.m. ET; a Regular Market Hours session commencing at 9:30 a.m. with the execution of the Nasdaq Opening
-      Cross and continuing until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m. with the execution
-      of the Nasdaq Closing Cross and continuing until 8:00 p.m. ET.'
+      to 9:30 a.m. ET; a Regular Market Hours session commencing at 9:30 a.m. with the execution of the Nasdaq Opening Cross
+      and continuing until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m. with the execution of the
+      Nasdaq Closing Cross and continuing until 8:00 p.m. ET.'
     content_sha256: 60ae5acacdf2c8868c6c216b11b57c243a591cace0ffc3bc3f8b301a0b66e51e
     hash_kind: text
   - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-66
@@ -5593,73 +5602,74 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and
-      Order Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend
-      the Exchange's Trading Hours to 23 Hours a Day, Five Days a Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and Order
+      Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
     date: '2026-04-15'
     kind: official
-    quote: On a holiday or another day when the Exchange is closed for business, the closure will be effective as of
-      8:00 p.m. ET on the calendar day prior to the closure date, and the market will reopen at 9:00 p.m. ET on the closure
-      date, unless the closure date is a Friday, in which case the market will reopen on Sunday evening at 9:00 p.m.
-      ET.\23\ On a day when Nasdaq closes the market early, it will resume trading at 9:00 p.m. ET on the same calendar
-      day, unless again, the early closure date is a Friday, in which case the Exchange will resume trading on Sunday
-      evening at 9:00 p.m. ET.
+    quote: On a holiday or another day when the Exchange is closed for business, the closure will be effective as of 8:00
+      p.m. ET on the calendar day prior to the closure date, and the market will reopen at 9:00 p.m. ET on the closure date,
+      unless the closure date is a Friday, in which case the market will reopen on Sunday evening at 9:00 p.m. ET.\23\ On
+      a day when Nasdaq closes the market early, it will resume trading at 9:00 p.m. ET on the same calendar day, unless
+      again, the early closure date is a Friday, in which case the Exchange will resume trading on Sunday evening at 9:00
+      p.m. ET.
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-06-04/html/2026-11142.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Provide for a Momentary Handoff, Upon the Exchange Commencing Trading of NMS Stocks and
-      Exchange Traded Products
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Provide for a Momentary Handoff, Upon the Exchange Commencing Trading of NMS Stocks and Exchange Traded
+      Products
     date: '2026-06-04'
     kind: official
     quote: The Exchange intends for the transition from the Night Session to the Day Session to be as seamless as possible,
       but to ensure that the transition is orderly, it will be necessary for trading to be in abeyance momentarily during
-      that transition. Specifically, this new proposed handoff (the ``Night-to-Day Handoff'') will enable the Exchange
-      to avoid reporting overlapping quoting information to the SIP during the transition between sessions. Unlike the
-      Day-to-Night Pause, the Exchange expects that the Night- to-Day Handoff will be short and of de minimis duration.
-      The Exchange will publish a more specific estimate of the duration of the Night-to- Day Handoff in a Nasdaq Trader
-      Alert prior to the launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the Exchange proposes
-      to amend Rule 4120(a)(10)(C) to state that it will cancel all open orders outstanding in the Night Session ``just
-      prior to'' rather than ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue to accept
-      new orders again when the Exchange commences the Day Session at 4:00 a.m. ET.
+      that transition. Specifically, this new proposed handoff (the ``Night-to-Day Handoff'') will enable the Exchange to
+      avoid reporting overlapping quoting information to the SIP during the transition between sessions. Unlike the Day-to-Night
+      Pause, the Exchange expects that the Night- to-Day Handoff will be short and of de minimis duration. The Exchange
+      will publish a more specific estimate of the duration of the Night-to- Day Handoff in a Nasdaq Trader Alert prior
+      to the launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the Exchange proposes to amend Rule
+      4120(a)(10)(C) to state that it will cancel all open orders outstanding in the Night Session ``just prior to'' rather
+      than ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue to accept new orders again
+      when the Exchange commences the Day Session at 4:00 a.m. ET.
     content_sha256: 240da151bda442a305b76a68a2a2c345eece807fbe2738d995d097ecf3eceb99
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and
-      Order Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend
-      the Exchange's Trading Hours to 23 Hours a Day, Five Days a Week
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing of Amendment Nos. 2 and 3 and Order
+      Granting Accelerated Approval of a Proposed Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
     date: '2026-04-15'
     kind: official
     quote: the Exchange shall not commence operation of the Night Session unless the Equity Data Plans (1) have established
-      a mechanism to collect, consolidate, process and disseminate quotation and transaction information at all times
-      during the Night Session that is equivalent to the mechanism established for Exchange trading hours during Regular
-      Market Hours, and (2) have provided the Exchange with notification that they are prepared to collect, consolidate,
-      process and disseminate quotation and transaction information to accommodate the Night Session; (2) that prior
-      to commencing operation during the Night Session, the Exchange will file a proposed rule change pursuant to Section
-      19(b) of the Exchange Act and the rules thereunder to amend its rules confirming that the Exchange is able to comply
-      with its obligations under the Exchange Act and the rules thereunder during the Night Session and that such Equity
-      Data Plans are prepared to collect, consolidate, process and disseminate quotation and transaction information
-      at all times during the Night Session (``Night Session Proposed Rule Change''); and (3) that if the Night Session
-      Proposed Rule Change is not filed within 18 months of the SEC's approval of this proposed rule change, the Exchange
-      will promptly file a proposed rule change to remove the rules that apply to the Night Session
+      a mechanism to collect, consolidate, process and disseminate quotation and transaction information at all times during
+      the Night Session that is equivalent to the mechanism established for Exchange trading hours during Regular Market
+      Hours, and (2) have provided the Exchange with notification that they are prepared to collect, consolidate, process
+      and disseminate quotation and transaction information to accommodate the Night Session; (2) that prior to commencing
+      operation during the Night Session, the Exchange will file a proposed rule change pursuant to Section 19(b) of the
+      Exchange Act and the rules thereunder to amend its rules confirming that the Exchange is able to comply with its obligations
+      under the Exchange Act and the rules thereunder during the Night Session and that such Equity Data Plans are prepared
+      to collect, consolidate, process and disseminate quotation and transaction information at all times during the Night
+      Session (``Night Session Proposed Rule Change''); and (3) that if the Night Session Proposed Rule Change is not filed
+      within 18 months of the SEC's approval of this proposed rule change, the Exchange will promptly file a proposed rule
+      change to remove the rules that apply to the Night Session
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
-  notes: 'Announced production implementation is Sunday 2026-12-06 at 21:00 America/New_York; the first session carries
-    trade date 2026-12-07. effective_from preserves the explicitly announced civil implementation date, not the approval
-    date. Overnight starts on the previous calendar day of its assigned trade date. Ordinary weeks: Sunday through Thursday
-    evenings, ending Monday through Friday. Latest ETA2026-72 ends trading at 03:55 and cancels all open orders; 03:55-04:00
-    is the Night-to-Day Handoff, and 20:00-21:00 is the daily pause. This supersedes ETA2026-46''s 04:00 execution end,
-    but not the LULD protected-hours end. The 03:55 time remains subject to a future ETA. Holiday closure and reopening
-    follow Equity 1 Section 1(a)(19); no overnight leading into a closed business day. Orders must be re-entered for
-    subsequent sessions. Launch remains subject to Equity Data Plan readiness notification and the effective Night Session
-    Proposed Rule Change; completion of those prerequisites was not found in the sources read. New ports and clearing
-    authorization are required. Half-open execution intervals; core session unchanged. This record rests on an announced implementation, not on an observed launch. Nothing trades on XNAS
-    during 20:00-21:00. XNYS itself has no night session; NYSE Arca is not XNYS. The launch date comes from Nasdaq, FINRA
-    and NYSE notices. The SEC order makes the Nasdaq night session conditional on the consolidated feeds (SIPs) being
-    ready and on a confirming Nasdaq filing. No document showing those conditions met was found by 2026-11-28; if the
-    launch moves, this record will be corrected.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and 2026-72).
+    The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated data
+    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no document
+    showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
+    (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is known.
+    Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date 2026-12-07, and
+    effective_from is the announced calendar date, not a trade date. `overnight` is a half-open execution interval that
+    starts on the calendar day before its trade date; sessions start on the evenings named in `overnight_start_weekdays`,
+    so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open orders are cancelled; 03:55-04:00
+    is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since 2026-11-06 at the latest (the alert of
+    2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
+    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market closes at 20:00 on the eve of a closure
+    date and reopens at 21:00 on the closure date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
+    this value is not a trading calendar. Pre-market and post-market are unchanged. XNYS itself has no night session; NYSE
+    Arca is not XNYS.'
 - id: us.luld_band_overnight.us_stock.2026-12-06
   scope: us_stock
   market: XNYS+XNAS
@@ -5712,31 +5722,29 @@ records:
     hash_kind: bytes
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: 'Second, Amendment 27 sets out how the Primary Listing Exchange would calculate the Overnight Price Bands.
-      Specifically, under the Phase 1 framework, the Primary Listing Exchange for each NMS Stock calculates an Overnight
-      Lower Price Band and an Overnight Upper Price Band for application during Overnight Protected Hours. The bands
-      are based on two reference prices, each adjusted for relevant corporate actions: (i) the official closing price
-      reported by the listing market for the NMS Stock (``Closing Price''''); and (ii) the consolidated last round lot
-      sale as of 7:30 p.m. ET \12\ (``Consolidated Price''''). The Overnight Lower Price Band is 20 percent below the
-      lower of the two reference prices, and the Overnight Upper Price Band is 20 percent above the higher of the two
-      reference prices. For a leveraged ETP, the Overnight Percentage Parameter is 20 percent multiplied by the leverage
-      ratio of such product. --------------------------------------------------------------------------- \12\ Amendment
-      27 established the consolidated last round lot sale as of 7:45 p.m. ET as one of the two reference prices, but
-      Amendment 29 subsequently changed that time to 7:30 p.m. ET. See Securities Exchange Act Release No. 106624 (October
-      7, 2026), 91 FR 65016 (October 13, 2026) (Notice of Filing and Order of Summary Effectiveness on a Temporary Basis
-      Not To Exceed 120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan to Address Extraordinary
-      Market Volatility to Revise the Time for Calculating the Consolidated price in Connection with Overnight Trading
-      (File No. 4-631). --------------------------------------------------------------------------- The framework also
-      establishes minimum Price Bands. For an NMS Stock with a Closing Price of less than $1.00, the minimum Overnight
-      Upper Price Band and minimum Overnight Lower Price Band are each $1.00 from the applicable Overnight Reference
-      Price. For an NMS Stock with a Closing Price of $1.00 or more, each minimum threshold is $3.00 from the applicable
-      Overnight Reference Price. For a leveraged ETP, the minimum thresholds are multiplied by the product''s leverage
-      ratio.'
+    quote: 'Second, Amendment 27 sets out how the Primary Listing Exchange would calculate the Overnight Price Bands. Specifically,
+      under the Phase 1 framework, the Primary Listing Exchange for each NMS Stock calculates an Overnight Lower Price Band
+      and an Overnight Upper Price Band for application during Overnight Protected Hours. The bands are based on two reference
+      prices, each adjusted for relevant corporate actions: (i) the official closing price reported by the listing market
+      for the NMS Stock (``Closing Price''''); and (ii) the consolidated last round lot sale as of 7:30 p.m. ET \12\ (``Consolidated
+      Price''''). The Overnight Lower Price Band is 20 percent below the lower of the two reference prices, and the Overnight
+      Upper Price Band is 20 percent above the higher of the two reference prices. For a leveraged ETP, the Overnight Percentage
+      Parameter is 20 percent multiplied by the leverage ratio of such product. ---------------------------------------------------------------------------
+      \12\ Amendment 27 established the consolidated last round lot sale as of 7:45 p.m. ET as one of the two reference
+      prices, but Amendment 29 subsequently changed that time to 7:30 p.m. ET. See Securities Exchange Act Release No. 106624
+      (October 7, 2026), 91 FR 65016 (October 13, 2026) (Notice of Filing and Order of Summary Effectiveness on a Temporary
+      Basis Not To Exceed 120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan to Address Extraordinary
+      Market Volatility to Revise the Time for Calculating the Consolidated price in Connection with Overnight Trading (File
+      No. 4-631). --------------------------------------------------------------------------- The framework also establishes
+      minimum Price Bands. For an NMS Stock with a Closing Price of less than $1.00, the minimum Overnight Upper Price Band
+      and minimum Overnight Lower Price Band are each $1.00 from the applicable Overnight Reference Price. For an NMS Stock
+      with a Closing Price of $1.00 or more, each minimum threshold is $3.00 from the applicable Overnight Reference Price.
+      For a leveraged ETP, the minimum thresholds are multiplied by the product''s leverage ratio.'
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
   - url: https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_(Arca_Equities)_(11.10.2026).pdf
@@ -5744,17 +5752,17 @@ records:
     title: 'NYSE Arca Regulatory Memo RM-26-08: Extended Hours Trading for Equities'
     date: '2026-11-10'
     kind: official
-    quote: 'The Overnight Price Bands are static and will be calculated as follows: • 20% lower than the lesser of the
-      official closing price of the NMS security as reported by the listing market or the last round lot sale as of 7:30
-      p.m. ET (the “Overnight Lower Price Band”); and • 20% higher than the greater of the official closing price of
-      the NMS security as reported by the listing market or the last round lot sale as of 7:30 p.m. ET (the “Overnight
-      Upper Price Band”). 18 In addition: • For any NMS security with an official closing price of less than $1.00, the
-      minimum Overnight Price Bands will be $1.00 higher (or lower) than the higher (or lower) of either the official
-      closing price or the last round lot sale at 7:30 p.m. ET.19 As a result, the Overnight Lower Price Band will be
-      $0.00. • For any NMS security with an official closing price of $1.00 or greater, the minimum Overnight Price Bands
-      will be $3.00 higher (or lower) than the higher (or lower) of either the official closing price or the last round
-      lot sale at 7:30 p.m. ET.20 • The minimum price band amounts for a leveraged ETP will be multiplied by the leverage
-      ratio of such product.21 The primary listing exchanges will calculate and transmit'
+    quote: 'The Overnight Price Bands are static and will be calculated as follows: • 20% lower than the lesser of the official
+      closing price of the NMS security as reported by the listing market or the last round lot sale as of 7:30 p.m. ET
+      (the “Overnight Lower Price Band”); and • 20% higher than the greater of the official closing price of the NMS security
+      as reported by the listing market or the last round lot sale as of 7:30 p.m. ET (the “Overnight Upper Price Band”).
+      18 In addition: • For any NMS security with an official closing price of less than $1.00, the minimum Overnight Price
+      Bands will be $1.00 higher (or lower) than the higher (or lower) of either the official closing price or the last
+      round lot sale at 7:30 p.m. ET.19 As a result, the Overnight Lower Price Band will be $0.00. • For any NMS security
+      with an official closing price of $1.00 or greater, the minimum Overnight Price Bands will be $3.00 higher (or lower)
+      than the higher (or lower) of either the official closing price or the last round lot sale at 7:30 p.m. ET.20 • The
+      minimum price band amounts for a leveraged ETP will be multiplied by the leverage ratio of such product.21 The primary
+      listing exchanges will calculate and transmit'
     content_sha256: af4a96ae9495c25d6e62c79af81f2bd4731df42703aa2e66ab367286f1ae72ec
     hash_kind: bytes
   - url: https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_(Arca_Equities)_(11.10.2026).pdf
@@ -5767,19 +5775,19 @@ records:
     hash_kind: bytes
   - url: https://www.govinfo.gov/content/pkg/FR-2026-08-10/html/2026-16201.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Order Granting Approval of the Twenty-Seventh Amendment to the National Market System
-      Plan To Address Extraordinary Market Volatility To Establish Temporary Price Band Protections in Overnight Trading
+    title: Joint Industry Plan; Order Granting Approval of the Twenty-Seventh Amendment to the National Market System Plan
+      To Address Extraordinary Market Volatility To Establish Temporary Price Band Protections in Overnight Trading
     date: '2026-08-10'
     kind: official
-    quote: '``Overnight Protected Hours'''' (defined as 9:00 p.m. Eastern Time on Sunday through Thursday to 4:00 a.m.
-      Eastern Time on the next calendar day)'
+    quote: '``Overnight Protected Hours'''' (defined as 9:00 p.m. Eastern Time on Sunday through Thursday to 4:00 a.m. Eastern
+      Time on the next calendar day)'
     content_sha256: 8a9a326c7e6f1459d34b425af31d2465b50915178a141589234c78ec4690ce18
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24068.htm
     publisher: FINRA (filing reproduced in Federal Register / govinfo)
     title: Self-Regulatory Organizations; Financial Industry Regulatory Authority, Inc.; Notice of Filing and Immediate
-      Effectiveness of Proposed Rule Change To Amend FINRA Rule 6190 To Incorporate Overnight Price Bands Established
-      Under the Regulation NMS Plan To Address Extraordinary Market Volatility
+      Effectiveness of Proposed Rule Change To Amend FINRA Rule 6190 To Incorporate Overnight Price Bands Established Under
+      the Regulation NMS Plan To Address Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
     quote: The LULD Overnight Amendment--Phase 1--will become effective on December 6, 2026.
@@ -5787,22 +5795,22 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed
-      120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market
-      Volatility To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
+    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed 120
+      Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market Volatility
+      To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
     date: '2026-10-13'
     kind: official
     quote: The Participants will announce the operative date of Amendment No. 29, which will be subject to the completion
       of certain systems changes by the Processors for the Unlisted Trading Privileges (UTP) Plan and Consolidated Tape
-      Association (CTA) Plan.\14\ The Participants anticipate that Amendment No. 29 will become operative on December
-      6, 2026.
+      Association (CTA) Plan.\14\ The Participants anticipate that Amendment No. 29 will become operative on December 6,
+      2026.
     content_sha256: 83dce06894d55d4237fd955dbef7c5e19783647c3701204dc8393c614c328bb7
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed
-      120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market
-      Volatility To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
+    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed 120
+      Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market Volatility
+      To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
     date: '2026-10-13'
     kind: official
     quote: that Amendment No. 29 to the Plan (File No. 4-631) be, and it hereby is, put into effect summarily on a temporary
@@ -5811,52 +5819,53 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: the Exchange will transmit the calculated Overnight Price Bands to the Processors no later than 8:55 p.m.
-      ET, except that if there is an issue or error with calculating or transmitting the Overnight Price Bands at 8:55
-      p.m. ET, the Exchange may transmit corrected or replacement Overnight Price Bands, at any time during the Night
-      Session.
+    quote: the Exchange will transmit the calculated Overnight Price Bands to the Processors no later than 8:55 p.m. ET,
+      except that if there is an issue or error with calculating or transmitting the Overnight Price Bands at 8:55 p.m.
+      ET, the Exchange may transmit corrected or replacement Overnight Price Bands, at any time during the Night Session.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: Fourth, unlike the LULD framework during Regular Trading Hours, Phase 1 does not provide for an automatic
-      Trading Pause when an Overnight Price Band is reached. Instead, Amendment 27 provides that the Primary Listing
-      Exchange may, but is not required to, declare a Regulatory Halt in accordance with its rules. The Primary Listing
-      Exchange must notify the Processor if it declares a Regulatory Halt. An NMS Stock subject to a Regulatory Halt
-      pursuant to the provisions of Amendment 27 will not reopen during Overnight Protected Hours.
+    quote: Fourth, unlike the LULD framework during Regular Trading Hours, Phase 1 does not provide for an automatic Trading
+      Pause when an Overnight Price Band is reached. Instead, Amendment 27 provides that the Primary Listing Exchange may,
+      but is not required to, declare a Regulatory Halt in accordance with its rules. The Primary Listing Exchange must
+      notify the Processor if it declares a Regulatory Halt. An NMS Stock subject to a Regulatory Halt pursuant to the provisions
+      of Amendment 27 will not reopen during Overnight Protected Hours.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
-  notes: 'Announced operative date is 2026-12-06; Sunday 21:00 begins the session assigned to trade date 2026-12-07 (Nasdaq
-    trade-date rule). Applies to NMS stocks in both tiers, including the two dataset scopes, at trading centers operating
-    during Overnight Protected Hours, regardless of whether the primary listing exchange itself operates overnight. XNYS
-    primary-listed stocks can therefore have national-plan overnight protections without an XNYS overnight session. SEC
-    approved Amendment 27 on 2026-08-05 (published 2026-08-10). Amendment 29 temporarily replaces 19:45 by 19:30; its
-    2026-10-13 legal effectiveness is not the operational start. effective_to uses the order''s stated expiration date
-    2027-02-10 as an exclusive date boundary; the exact intraday cutoff is not stated, so the expiry day and all later
-    dates are left for review, with no automatic reversion to 19:45. The lower/upper reference prices are respectively
-    the lesser/greater of the two corporate-action-adjusted prices. Use max(pct * reference, minimum absolute width),
-    not the daytime abs_cap/min operation; a leveraged ETP multiplies both pct and the minimum width by its product leverage
-    ratio, supplied by the caller. Floor the lower band at zero. Price classes use Closing Price: there are no overnight
-    $3 or $0.75 brackets, and no doubled windows. Static is not rolling five-minute recalculation; corrected/replacement
-    bands may be transmitted during the Night Session. There is no automatic Trading Pause on touching a band; a primary-listing
-    Regulatory Halt may occur and does not reopen during protected hours. Regular-hours luld_band records remain in force
-    unchanged; neither pre-market 04:00-09:30 nor post-market 16:00-20:00 is newly covered by this overlay. Kept at single-source for the complete value and interval: the zero lower-price floor is explicit only in the NYSE
-    memo, and the 19:30 expiration is established only by the SEC temporary order. Multiple publishers confirm many other
-    parameters and the announced December implementation. This is an overlay for 21:00-04:00, never a substitute for
-    luld_band. Width per side is max(pct * reference price, minimum dollar width); the lower band never falls below 0.
-    The launch date comes from Nasdaq, FINRA and NYSE notices. The SEC order makes the Nasdaq night session conditional
-    on the consolidated feeds (SIPs) being ready and on a confirming Nasdaq filing. No document showing those conditions
-    met was found by 2026-11-28; if the launch moves, this record will be corrected.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The operative date 2026-12-06 is the one in NYSE Arca''s regulatory memo RM-26-08 and
+    in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the conditions the SEC set for Nasdaq''s
+    night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated
+    data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no
+    document showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal
+    Register (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is
+    known. An overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs
+    to trade date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
+    are not covered by it. It applies to NMS stocks of both tiers wherever they trade overnight, so an XNYS-listed stock
+    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper = higher
+    reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the lower band
+    never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3 or USD 0.75
+    brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies both pct and
+    the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the consolidated
+    price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell out the Sunday
+    case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent during the session.
+    Touching a band starts no trading pause; the primary listing market may declare a regulatory halt. Amendment 27 (SEC
+    approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published 2026-10-13) changes it to
+    19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s operative date (anticipated 2026-12-06)
+    and no separate announcement was found, but the memo of 2026-11-10 and Nasdaq''s filing published 2026-11-27 both state
+    19:30. effective_to is that expiry as an exclusive calendar date: the session starting on 2027-02-09 is the last one
+    covered, and from 2027-02-10 the rule is a declared gap, with no reversion to 19:45 assumed. Kept at single-source:
+    the zero floor is explicit only in the NYSE Arca memo and the expiry only in the SEC order.'
   unit: USD
 - id: us.luld_band_overnight.us_etf.2026-12-06
   scope: us_etf
@@ -5910,31 +5919,29 @@ records:
     hash_kind: bytes
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: 'Second, Amendment 27 sets out how the Primary Listing Exchange would calculate the Overnight Price Bands.
-      Specifically, under the Phase 1 framework, the Primary Listing Exchange for each NMS Stock calculates an Overnight
-      Lower Price Band and an Overnight Upper Price Band for application during Overnight Protected Hours. The bands
-      are based on two reference prices, each adjusted for relevant corporate actions: (i) the official closing price
-      reported by the listing market for the NMS Stock (``Closing Price''''); and (ii) the consolidated last round lot
-      sale as of 7:30 p.m. ET \12\ (``Consolidated Price''''). The Overnight Lower Price Band is 20 percent below the
-      lower of the two reference prices, and the Overnight Upper Price Band is 20 percent above the higher of the two
-      reference prices. For a leveraged ETP, the Overnight Percentage Parameter is 20 percent multiplied by the leverage
-      ratio of such product. --------------------------------------------------------------------------- \12\ Amendment
-      27 established the consolidated last round lot sale as of 7:45 p.m. ET as one of the two reference prices, but
-      Amendment 29 subsequently changed that time to 7:30 p.m. ET. See Securities Exchange Act Release No. 106624 (October
-      7, 2026), 91 FR 65016 (October 13, 2026) (Notice of Filing and Order of Summary Effectiveness on a Temporary Basis
-      Not To Exceed 120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan to Address Extraordinary
-      Market Volatility to Revise the Time for Calculating the Consolidated price in Connection with Overnight Trading
-      (File No. 4-631). --------------------------------------------------------------------------- The framework also
-      establishes minimum Price Bands. For an NMS Stock with a Closing Price of less than $1.00, the minimum Overnight
-      Upper Price Band and minimum Overnight Lower Price Band are each $1.00 from the applicable Overnight Reference
-      Price. For an NMS Stock with a Closing Price of $1.00 or more, each minimum threshold is $3.00 from the applicable
-      Overnight Reference Price. For a leveraged ETP, the minimum thresholds are multiplied by the product''s leverage
-      ratio.'
+    quote: 'Second, Amendment 27 sets out how the Primary Listing Exchange would calculate the Overnight Price Bands. Specifically,
+      under the Phase 1 framework, the Primary Listing Exchange for each NMS Stock calculates an Overnight Lower Price Band
+      and an Overnight Upper Price Band for application during Overnight Protected Hours. The bands are based on two reference
+      prices, each adjusted for relevant corporate actions: (i) the official closing price reported by the listing market
+      for the NMS Stock (``Closing Price''''); and (ii) the consolidated last round lot sale as of 7:30 p.m. ET \12\ (``Consolidated
+      Price''''). The Overnight Lower Price Band is 20 percent below the lower of the two reference prices, and the Overnight
+      Upper Price Band is 20 percent above the higher of the two reference prices. For a leveraged ETP, the Overnight Percentage
+      Parameter is 20 percent multiplied by the leverage ratio of such product. ---------------------------------------------------------------------------
+      \12\ Amendment 27 established the consolidated last round lot sale as of 7:45 p.m. ET as one of the two reference
+      prices, but Amendment 29 subsequently changed that time to 7:30 p.m. ET. See Securities Exchange Act Release No. 106624
+      (October 7, 2026), 91 FR 65016 (October 13, 2026) (Notice of Filing and Order of Summary Effectiveness on a Temporary
+      Basis Not To Exceed 120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan to Address Extraordinary
+      Market Volatility to Revise the Time for Calculating the Consolidated price in Connection with Overnight Trading (File
+      No. 4-631). --------------------------------------------------------------------------- The framework also establishes
+      minimum Price Bands. For an NMS Stock with a Closing Price of less than $1.00, the minimum Overnight Upper Price Band
+      and minimum Overnight Lower Price Band are each $1.00 from the applicable Overnight Reference Price. For an NMS Stock
+      with a Closing Price of $1.00 or more, each minimum threshold is $3.00 from the applicable Overnight Reference Price.
+      For a leveraged ETP, the minimum thresholds are multiplied by the product''s leverage ratio.'
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
   - url: https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_(Arca_Equities)_(11.10.2026).pdf
@@ -5942,17 +5949,17 @@ records:
     title: 'NYSE Arca Regulatory Memo RM-26-08: Extended Hours Trading for Equities'
     date: '2026-11-10'
     kind: official
-    quote: 'The Overnight Price Bands are static and will be calculated as follows: • 20% lower than the lesser of the
-      official closing price of the NMS security as reported by the listing market or the last round lot sale as of 7:30
-      p.m. ET (the “Overnight Lower Price Band”); and • 20% higher than the greater of the official closing price of
-      the NMS security as reported by the listing market or the last round lot sale as of 7:30 p.m. ET (the “Overnight
-      Upper Price Band”). 18 In addition: • For any NMS security with an official closing price of less than $1.00, the
-      minimum Overnight Price Bands will be $1.00 higher (or lower) than the higher (or lower) of either the official
-      closing price or the last round lot sale at 7:30 p.m. ET.19 As a result, the Overnight Lower Price Band will be
-      $0.00. • For any NMS security with an official closing price of $1.00 or greater, the minimum Overnight Price Bands
-      will be $3.00 higher (or lower) than the higher (or lower) of either the official closing price or the last round
-      lot sale at 7:30 p.m. ET.20 • The minimum price band amounts for a leveraged ETP will be multiplied by the leverage
-      ratio of such product.21 The primary listing exchanges will calculate and transmit'
+    quote: 'The Overnight Price Bands are static and will be calculated as follows: • 20% lower than the lesser of the official
+      closing price of the NMS security as reported by the listing market or the last round lot sale as of 7:30 p.m. ET
+      (the “Overnight Lower Price Band”); and • 20% higher than the greater of the official closing price of the NMS security
+      as reported by the listing market or the last round lot sale as of 7:30 p.m. ET (the “Overnight Upper Price Band”).
+      18 In addition: • For any NMS security with an official closing price of less than $1.00, the minimum Overnight Price
+      Bands will be $1.00 higher (or lower) than the higher (or lower) of either the official closing price or the last
+      round lot sale at 7:30 p.m. ET.19 As a result, the Overnight Lower Price Band will be $0.00. • For any NMS security
+      with an official closing price of $1.00 or greater, the minimum Overnight Price Bands will be $3.00 higher (or lower)
+      than the higher (or lower) of either the official closing price or the last round lot sale at 7:30 p.m. ET.20 • The
+      minimum price band amounts for a leveraged ETP will be multiplied by the leverage ratio of such product.21 The primary
+      listing exchanges will calculate and transmit'
     content_sha256: af4a96ae9495c25d6e62c79af81f2bd4731df42703aa2e66ab367286f1ae72ec
     hash_kind: bytes
   - url: https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_(Arca_Equities)_(11.10.2026).pdf
@@ -5965,19 +5972,19 @@ records:
     hash_kind: bytes
   - url: https://www.govinfo.gov/content/pkg/FR-2026-08-10/html/2026-16201.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Order Granting Approval of the Twenty-Seventh Amendment to the National Market System
-      Plan To Address Extraordinary Market Volatility To Establish Temporary Price Band Protections in Overnight Trading
+    title: Joint Industry Plan; Order Granting Approval of the Twenty-Seventh Amendment to the National Market System Plan
+      To Address Extraordinary Market Volatility To Establish Temporary Price Band Protections in Overnight Trading
     date: '2026-08-10'
     kind: official
-    quote: '``Overnight Protected Hours'''' (defined as 9:00 p.m. Eastern Time on Sunday through Thursday to 4:00 a.m.
-      Eastern Time on the next calendar day)'
+    quote: '``Overnight Protected Hours'''' (defined as 9:00 p.m. Eastern Time on Sunday through Thursday to 4:00 a.m. Eastern
+      Time on the next calendar day)'
     content_sha256: 8a9a326c7e6f1459d34b425af31d2465b50915178a141589234c78ec4690ce18
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24068.htm
     publisher: FINRA (filing reproduced in Federal Register / govinfo)
     title: Self-Regulatory Organizations; Financial Industry Regulatory Authority, Inc.; Notice of Filing and Immediate
-      Effectiveness of Proposed Rule Change To Amend FINRA Rule 6190 To Incorporate Overnight Price Bands Established
-      Under the Regulation NMS Plan To Address Extraordinary Market Volatility
+      Effectiveness of Proposed Rule Change To Amend FINRA Rule 6190 To Incorporate Overnight Price Bands Established Under
+      the Regulation NMS Plan To Address Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
     quote: The LULD Overnight Amendment--Phase 1--will become effective on December 6, 2026.
@@ -5985,22 +5992,22 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed
-      120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market
-      Volatility To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
+    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed 120
+      Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market Volatility
+      To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
     date: '2026-10-13'
     kind: official
     quote: The Participants will announce the operative date of Amendment No. 29, which will be subject to the completion
       of certain systems changes by the Processors for the Unlisted Trading Privileges (UTP) Plan and Consolidated Tape
-      Association (CTA) Plan.\14\ The Participants anticipate that Amendment No. 29 will become operative on December
-      6, 2026.
+      Association (CTA) Plan.\14\ The Participants anticipate that Amendment No. 29 will become operative on December 6,
+      2026.
     content_sha256: 83dce06894d55d4237fd955dbef7c5e19783647c3701204dc8393c614c328bb7
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
     publisher: SEC (Federal Register / govinfo)
-    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed
-      120 Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market
-      Volatility To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
+    title: Joint Industry Plan; Notice of Filing and Order of Summary Effectiveness on a Temporary Basis Not To Exceed 120
+      Days of Proposed Twenty-Ninth Amendment to the National Market System Plan To Address Extraordinary Market Volatility
+      To Revise the Time for Calculating the Consolidated Price in Connection With Overnight Trading
     date: '2026-10-13'
     kind: official
     quote: that Amendment No. 29 to the Plan (File No. 4-631) be, and it hereby is, put into effect summarily on a temporary
@@ -6009,50 +6016,51 @@ records:
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: the Exchange will transmit the calculated Overnight Price Bands to the Processors no later than 8:55 p.m.
-      ET, except that if there is an issue or error with calculating or transmitting the Overnight Price Bands at 8:55
-      p.m. ET, the Exchange may transmit corrected or replacement Overnight Price Bands, at any time during the Night
-      Session.
+    quote: the Exchange will transmit the calculated Overnight Price Bands to the Processors no later than 8:55 p.m. ET,
+      except that if there is an issue or error with calculating or transmitting the Overnight Price Bands at 8:55 p.m.
+      ET, the Exchange may transmit corrected or replacement Overnight Price Bands, at any time during the Night Session.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
   - url: https://www.govinfo.gov/content/pkg/FR-2026-11-27/html/2026-24065.htm
     publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
-    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of
-      Proposed Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS
-      Plan To Address Extraordinary Market Volatility
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing and Immediate Effectiveness of Proposed
+      Rule Change To Amend Rule 4120 To Incorporate Overnight Price Bands Established Under the Regulation NMS Plan To Address
+      Extraordinary Market Volatility
     date: '2026-11-27'
     kind: official
-    quote: Fourth, unlike the LULD framework during Regular Trading Hours, Phase 1 does not provide for an automatic
-      Trading Pause when an Overnight Price Band is reached. Instead, Amendment 27 provides that the Primary Listing
-      Exchange may, but is not required to, declare a Regulatory Halt in accordance with its rules. The Primary Listing
-      Exchange must notify the Processor if it declares a Regulatory Halt. An NMS Stock subject to a Regulatory Halt
-      pursuant to the provisions of Amendment 27 will not reopen during Overnight Protected Hours.
+    quote: Fourth, unlike the LULD framework during Regular Trading Hours, Phase 1 does not provide for an automatic Trading
+      Pause when an Overnight Price Band is reached. Instead, Amendment 27 provides that the Primary Listing Exchange may,
+      but is not required to, declare a Regulatory Halt in accordance with its rules. The Primary Listing Exchange must
+      notify the Processor if it declares a Regulatory Halt. An NMS Stock subject to a Regulatory Halt pursuant to the provisions
+      of Amendment 27 will not reopen during Overnight Protected Hours.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
-  notes: 'Announced operative date is 2026-12-06; Sunday 21:00 begins the session assigned to trade date 2026-12-07 (Nasdaq
-    trade-date rule). Applies to NMS stocks in both tiers, including the two dataset scopes, at trading centers operating
-    during Overnight Protected Hours, regardless of whether the primary listing exchange itself operates overnight. XNYS
-    primary-listed stocks can therefore have national-plan overnight protections without an XNYS overnight session. SEC
-    approved Amendment 27 on 2026-08-05 (published 2026-08-10). Amendment 29 temporarily replaces 19:45 by 19:30; its
-    2026-10-13 legal effectiveness is not the operational start. effective_to uses the order''s stated expiration date
-    2027-02-10 as an exclusive date boundary; the exact intraday cutoff is not stated, so the expiry day and all later
-    dates are left for review, with no automatic reversion to 19:45. The lower/upper reference prices are respectively
-    the lesser/greater of the two corporate-action-adjusted prices. Use max(pct * reference, minimum absolute width),
-    not the daytime abs_cap/min operation; a leveraged ETP multiplies both pct and the minimum width by its product leverage
-    ratio, supplied by the caller. Floor the lower band at zero. Price classes use Closing Price: there are no overnight
-    $3 or $0.75 brackets, and no doubled windows. Static is not rolling five-minute recalculation; corrected/replacement
-    bands may be transmitted during the Night Session. There is no automatic Trading Pause on touching a band; a primary-listing
-    Regulatory Halt may occur and does not reopen during protected hours. Regular-hours luld_band records remain in force
-    unchanged; neither pre-market 04:00-09:30 nor post-market 16:00-20:00 is newly covered by this overlay. Kept at single-source for the complete value and interval: the zero lower-price floor is explicit only in the NYSE
-    memo, and the 19:30 expiration is established only by the SEC temporary order. Multiple publishers confirm many other
-    parameters and the announced December implementation. This is an overlay for 21:00-04:00, never a substitute for
-    luld_band. Width per side is max(pct * reference price, minimum dollar width); the lower band never falls below 0.
-    The launch date comes from Nasdaq, FINRA and NYSE notices. The SEC order makes the Nasdaq night session conditional
-    on the consolidated feeds (SIPs) being ready and on a confirming Nasdaq filing. No document showing those conditions
-    met was found by 2026-11-28; if the launch moves, this record will be corrected.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The operative date 2026-12-06 is the one in NYSE Arca''s regulatory memo RM-26-08 and
+    in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the conditions the SEC set for Nasdaq''s
+    night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated
+    data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no
+    document showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal
+    Register (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is
+    known. An overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs
+    to trade date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
+    are not covered by it. It applies to NMS stocks of both tiers wherever they trade overnight, so an XNYS-listed stock
+    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper = higher
+    reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the lower band
+    never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3 or USD 0.75
+    brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies both pct and
+    the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the consolidated
+    price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell out the Sunday
+    case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent during the session.
+    Touching a band starts no trading pause; the primary listing market may declare a regulatory halt. Amendment 27 (SEC
+    approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published 2026-10-13) changes it to
+    19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s operative date (anticipated 2026-12-06)
+    and no separate announcement was found, but the memo of 2026-11-10 and Nasdaq''s filing published 2026-11-27 both state
+    19:30. effective_to is that expiry as an exclusive calendar date: the session starting on 2027-02-09 is the last one
+    covered, and from 2027-02-10 the rule is a declared gap, with no reversion to 19:45 assumed. Kept at single-source:
+    the zero floor is explicit only in the NYSE Arca memo and the expiry only in the SEC order.'
   unit: USD

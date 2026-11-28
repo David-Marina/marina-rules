@@ -7606,10 +7606,17 @@
     "overnight": [
      "21:00",
      "03:55"
+    ],
+    "overnight_start_weekdays": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday"
     ]
    }
   },
-  "oracle": "Nasdaq ETA2026-72 (2026-11-20): Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET*. Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections and market data multicast feeds begin broadcasting system status and reference data messages 09:00 p.m. ET - Trading commences 3:55 a.m. ET - Trading ends and all open orders are cancelled",
+  "oracle": "Nasdaq ETA2026-72 (2026-11-20): Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET*. Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections and market data multicast feeds begin broadcasting system status and reference data messages 09:00 p.m. ET - Trading commences 3:55 a.m. ET - Trading ends and all open orders are cancelled Nasdaq ETA2026-66 (2026-11-06): Trading is available Sunday through Thursday, from 9:00 p.m. ET until 3:55 a.m. ET* the following day.",
   "tags": [
    "us",
    "overnight",
@@ -7738,10 +7745,17 @@
     "overnight": [
      "21:00",
      "03:55"
+    ],
+    "overnight_start_weekdays": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday"
     ]
    }
   },
-  "oracle": "Nasdaq ETA2026-72, published 2026-11-20, announces 21:00-03:55 execution from December 6; candidate pre_market and post_market are unchanged. Publication, not recorded_at 2026-11-28, controls as_of.",
+  "oracle": "Nasdaq ETA2026-72, published 2026-11-20, announces 21:00-03:55 execution from December 6; candidate pre_market and post_market are unchanged. Publication (2026-11-06 at the latest), not recorded_at 2026-11-28, controls as_of. Nasdaq ETA2026-66 (2026-11-06): Trading is available Sunday through Thursday, from 9:00 p.m. ET until 3:55 a.m. ET* the following day.",
   "tags": [
    "us",
    "overnight",
