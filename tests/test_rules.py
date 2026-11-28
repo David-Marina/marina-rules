@@ -1576,7 +1576,7 @@ def test_hk_order_limit_validation_accepts():
 US_FLOOR, US_END = "2010-01-01", "2026-11-04"
 # Federal and national-plan rules: one record for both exchanges (market XNYS+XNAS).
 US_RULES = ("sec_fee_rate_sell", "finra_taf_sell", "settlement_cycle_days", "min_holding_days", "min_quote_increment",
-            "price_limit_pct", "luld_band", "mwcb_decline_levels", "single_stock_pause_pct", "cat_fee_per_share",
+            "price_limit_pct", "luld_band", "luld_band_overnight", "mwcb_decline_levels", "single_stock_pause_pct", "cat_fee_per_share",
             "cat_historical_assessment_per_share", "short_sale_price_test", "pattern_day_trader_min_equity")
 # Per-exchange rules: market XNYS or XNAS = the security's primary listing exchange; never XNYS+XNAS.
 US_EXCHANGE_RULES = ("session_schedule", "extended_hours")
@@ -1586,6 +1586,7 @@ US_KEYS = [(s, r) for s in US_SCOPES for r in US_RULES + US_EXCHANGE_RULES]
 # (the LULD Plan's phase I began on 2013-04-08; the trading-pause pilot on 2010-06-11, for ETFs on 2010-09-14; CAT LLC
 # first billed September 2024 transactions for its fee and October 2024 transactions for the historical assessment).
 US_START = {**{(s, "luld_band"): "2013-04-08" for s in US_SCOPES},
+            **{(s, "luld_band_overnight"): "2026-12-06" for s in US_SCOPES},
             ("us_stock", "single_stock_pause_pct"): "2010-06-11", ("us_etf", "single_stock_pause_pct"): "2010-09-14",
             **{(s, "cat_fee_per_share"): "2024-09-01" for s in US_SCOPES},
             **{(s, "cat_historical_assessment_per_share"): "2024-10-01" for s in US_SCOPES}}
@@ -1609,6 +1610,8 @@ US_GAPS = {   # gap id -> (market, scope, rule, from, to)
     "G-US-0013": ("XNYS+XNAS", "us_etf", "single_stock_pause_pct", "2013-04-08", "2013-12-08"),
     "G-US-0014": ("XNYS+XNAS", "us_stock", "pattern_day_trader_min_equity", "2026-06-04", None),
     "G-US-0015": ("XNYS+XNAS", "us_etf", "pattern_day_trader_min_equity", "2026-06-04", None),
+    "G-US-0016": ("XNYS+XNAS", "us_stock", "luld_band_overnight", "2027-02-10", None),
+    "G-US-0017": ("XNYS+XNAS", "us_etf", "luld_band_overnight", "2027-02-10", None),
 }
 _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
@@ -1634,8 +1637,8 @@ def _window(w):
 
 def test_us_loads_scopes_and_gaps():
     us = _us()
-    assert len(us) == 107 and {r.market for r in us} == {"XNYS+XNAS", "XNYS", "XNAS"} and all(r.id.startswith("us.") for r in us)
-    assert sum(r.verification == "verified" for r in us) == 14 and sum(r.verification == "single-source" for r in us) == 93
+    assert len(us) == 111 and {r.market for r in us} == {"XNYS+XNAS", "XNYS", "XNAS"} and all(r.id.startswith("us.") for r in us)
+    assert sum(r.verification == "verified" for r in us) == 14 and sum(r.verification == "single-source" for r in us) == 97
     assert {(r.scope, r.rule) for r in us} == set(US_KEYS) - {("us_stock", "price_limit_pct"), ("us_etf", "price_limit_pct")}
     for r in us:   # national rules name both exchanges; sessions name one, and say so in the id
         if r.rule in US_EXCHANGE_RULES:
@@ -1659,14 +1662,19 @@ def test_us_loads_scopes_and_gaps():
             assert r.value == {"open_call": None, "continuous": [["09:30", "16:00"]], "close_call": None,
                                "open_cross": "09:30", "close_cross": "16:00"} and r.unit is None, r.id
         elif r.rule == "extended_hours":
-            assert set(r.value) == {"pre_market", "post_market"} and r.unit is None, r.id
-            assert all(_window(w) for w in r.value.values()), r.id
+            assert set(r.value) in ({"pre_market", "post_market"}, {"pre_market", "post_market", "overnight"}), r.id
+            assert r.unit is None and all(_window(r.value[k]) for k in ("pre_market", "post_market")), r.id
+            if "overnight" in r.value:
+                assert r.value["overnight"] == ["21:00", "03:55"], r.id
             assert r.value["pre_market"][1] == "09:30" and r.value["post_market"][0] == "16:00", r.id
         elif r.rule == "luld_band":   # also validated at load (brackets cover every positive price once)
             assert set(r.value) == {"tier_1", "tier_2", "hours"} and r.unit == "USD" and _window(r.value["hours"]), r.id
             for tier in ("tier_1", "tier_2"):
                 assert [set(b) & {"gt", "ge", "lt", "le"} for b in r.value[tier]] == [{"gt"}, {"ge", "le"}, {"lt"}], r.id
                 assert all(0 < b["pct"] <= 0.75 for b in r.value[tier]), r.id
+        elif r.rule == "luld_band_overnight":
+            assert r.unit == "USD" and r.value["hours"] == ["21:00", "04:00"], r.id
+            assert r.value["pct"] == 0.2 and r.value["automatic_trading_pause"] is False, r.id
         elif r.rule == "mwcb_decline_levels":
             assert set(r.value) == {"reference", "levels"} and r.unit is None, r.id
             assert r.value["reference"] in ("djia_quarterly_points", "sp500_prev_close"), r.id
@@ -1713,8 +1721,10 @@ def test_us_values_are_clean_decimals():
 
 @pytest.mark.parametrize("scope,rule,market", US_COVER)
 def test_us_records_and_gaps_cover_the_window(scope, rule, market):
-    """Every (scope, rule, market) is answered or declared a known gap on every day from its start to 2026-11-04."""
+    """Every US key is covered through the historical window, or its later temporary overnight interval."""
     start, stop = US_START.get((scope, rule), US_FLOOR), US_STOP.get((scope, rule), US_END)
+    if rule == "luld_band_overnight":
+        stop = "2027-02-10"   # the later overlay's complete temporary interval; expiry gaps tested separately
     c = mr.coverage(market, scope, [rule], start, stop)
     assert c["scope_known"] and not c["conflicts"]
     if c["status"] == "unsupported":   # no record at all: declared gaps must tile the whole window, open-ended

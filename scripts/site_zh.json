@@ -149,6 +149,7 @@
   "limit_price_min_tick": "涨跌停价至少偏离一个最小报价单位的规则",
   "limit_price_rounding": "涨跌停价取整规则",
   "luld_band": "涨跌停限制带（LULD）",
+  "luld_band_overnight": "隔夜涨跌停限制带（LULD）",
   "margin_ratio": "交易保证金比例",
   "min_holding_days": "最短持有天数（T+0 / T+1）",
   "min_quote_increment": "最小报价增量（Rule 612）",

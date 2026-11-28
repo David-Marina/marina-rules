@@ -1123,8 +1123,9 @@ New rules:
 | `finra_taf_sell` | `{per_share, max_per_trade}` + `unit: USD` | FINRA Trading Activity Fee on each sale of a covered equity security: `per_share` × shares sold, capped at `max_per_trade` per trade (USD). A member-level fee; a broker pass-through is not a separately mandated customer charge. |
 | `min_quote_increment` | `{threshold, at_or_above, below}` + `unit: USD` | Regulation NMS Rule 612 minimum pricing increment for quotations and orders: `at_or_above` for prices ≥ `threshold`, `below` under it (USD). A quotation floor, not a trade-price increment; not `tick_size`. |
 | `session_schedule` (US) | `{open_call: null, continuous: [[start, end]], close_call: null, open_cross, close_cross}` | Core continuous-trading hours and instantaneous opening / closing single-price crosses (auctions) at `open_cross` / `close_cross` (`HH:MM`, Eastern time); null call windows mean no separate call-auction session. Per exchange (market = primary listing exchange). |
-| `extended_hours` | `{pre_market: [start, end], post_market: [start, end]}` | Pre-market and post-market continuous-trading intervals on the named exchange, Eastern time, each half-open `[start, end)`. |
+| `extended_hours` | `{pre_market: [start, end], post_market: [start, end], overnight?: [start, end]}` | Pre-market and post-market continuous-trading intervals on the named exchange, Eastern time, each half-open `[start, end)`. Optional `overnight` is a half-open Eastern-time interval that starts on the previous calendar day of its trade date; an end earlier than the start is on the next calendar day. |
 | `luld_band` | `{hours: [start, end], tier_1: [bracket, …], tier_2: [bracket, …]}` + `unit: USD` | Tier-specific intraday Limit Up-Limit Down price-band parameters: per price bracket (`gt` \| `ge` lower bound, `lt` \| `le` upper bound, USD; a missing bound = from 0 / unbounded) the percentage parameter `pct`, optional absolute cap `abs_cap` (the band is the lesser of `abs_cap` and `pct` × reference price) and `doubled`, the windows in which the parameters are doubled; `hours` = the Plan's operating hours. The brackets of a tier cover every positive price exactly once (checked at load). The tier (and a leveraged ETP's ratio) is the caller's. Not a daily price limit. |
+| `luld_band_overnight` | `{hours, start_weekdays, phase, static, pct, reference_prices, minimum_width_by_closing_price, leverage_multiplier_applies_to, lower_price_floor, automatic_trading_pause}` + `unit: USD` | National-plan overnight overlay for both tiers, separate from and never a substitute for daytime `luld_band`. Eastern time; USD prices and widths. `hours`: Half-open Overnight Protected Hours `[21:00, 04:00)`, crossing midnight to the next calendar day. This overlay does not extend XNAS execution past 03:55 or create an XNYS night session. `start_weekdays`: Calendar weekdays on which the interval starts: Sunday through Thursday. A Sunday evening session belongs to Monday's trade date; holiday closures remain subject to the exchange rules in `notes`. `phase`: `1` identifies the initial overnight protections under Amendment 27. No Phase 2 values or implementation date are encoded. `static`: `true` means static overnight bands rather than a rolling five-minute reference price. Corrected or replacement bands may still be transmitted. `pct`: `0.2` is the percentage parameter for both tiers. Each side's width is `max(pct × that side's reference price, minimum dollar width)`. `reference_prices`: The two corporate-action-adjusted reference prices and how they select the lower and upper references; its six keys follow. `reference_prices.closing_price`: `primary_listing_market_official_close` selects the official Closing Price of the primary listing market. This price also selects the minimum-width bracket. `reference_prices.consolidated_price`: `consolidated_last_round_lot_sale` selects the last consolidated round-lot sale at or before the snapshot time. `reference_prices.consolidated_snapshot_et`: `19:30` is the Eastern-time snapshot under temporary Amendment 29. Coverage stops at the exclusive date boundary 2027-02-10, with no automatic reversion to 19:45. `reference_prices.corporate_action_adjusted`: `true` requires corporate-action adjustment of both reference prices. `reference_prices.lower_reference`: `min_of_two` uses the lesser of the two adjusted prices for the lower band. `reference_prices.upper_reference`: `max_of_two` uses the greater of the two adjusted prices for the upper band. `minimum_width_by_closing_price`: Brackets select the minimum dollar width per side from Closing Price: `lt: 1.0` means below USD 1 and `ge: 1.0` means at least USD 1. Their `min_abs_width` values are USD 1 and USD 3 respectively; these are minimum widths, not daytime absolute caps. `leverage_multiplier_applies_to`: A leveraged ETP multiplies both listed parameters, `pct` and `min_abs_width`, by its product leverage ratio. The caller supplies that ratio. `lower_price_floor`: `0.0` floors the calculated lower band at zero. `automatic_trading_pause`: `false` means touching a band does not start an automatic Trading Pause. Regulatory halts remain possible, as described in `notes`. |
 | `mwcb_decline_levels` | `{reference, levels: [l1, l2, l3]}` | Market-wide circuit-breaker decline fractions (Levels 1–3) and the index reference used to calculate their thresholds (`reference` values below). Halt durations and cut-off times are in `notes`. |
 | `single_stock_pause_pct` | `{<group>: [bracket, …], …, hours: [start, end], lookback_minutes}` + `unit: USD` | Group-specific percentage moves over a rolling lookback that trigger an individual-security trading pause, subject to qualifying-trade filters. Per security group (group keys below) a list of price brackets (`gt` \| `ge` lower bound, `lt` \| `le` upper bound, USD, as for `luld_band`; a group without price brackets is one `{gt: 0.0, pct}`) with the trigger fraction `pct`; `hours` = the monitoring window (Eastern time), `lookback_minutes` = the comparison window. Each group's brackets cover every positive price exactly once (checked at load). Group membership is the caller's; Marina stores no constituents. The pause length and venue-specific trade filters are in `notes`. Not a daily price limit or a LULD band. |
 | `cat_fee_per_share` | USD number + `unit: USD` | CAT LLC prospective funding charge in USD per executed equivalent share, per Industry Member buyer or seller executing-broker role: charged once to the CAT Executing Broker for the Buyer and once to the one for the Seller (both roles to the executing broker where an off-exchange report names no Industry Member contra side). An Industry Member fee, not a legally mandated customer charge (brokers may pass it through). Dates are charged transaction months, not invoice dates. |
@@ -1174,7 +1175,7 @@ exchange's own rule filing (even as printed in the Federal Register) and its own
 LLC is another publisher, but its fee alerts are cited from archived copies, which keeps a record `single-source`; the
 SEC's approval of a FINRA filing and FINRA's own notice count as one publisher. 14 records are `verified` (the T+2 and
 T+1 switches, the Section 31 rates from 2010-01-15 and from 2026-04-04, the market-wide circuit-breaker levels from
-2013-04-08, the trading-pause thresholds from 2011-08-08 and the Rule 201 short-sale price test from 2011-02-28), 93
+2013-04-08, the trading-pause thresholds from 2011-08-08 and the Rule 201 short-sale price test from 2011-02-28), 97
 `single-source`.
 
 Timelines (`us_stock` and `us_etf` share every record's value and sources unless stated):
@@ -1221,13 +1222,24 @@ Timelines (`us_stock` and `us_etf` share every record's value and sources unless
   approval that made the Plan permanent does not date the cutover): no opening doubling, and no closing doubling for
   Tier 2 above USD 3; the other brackets stay doubled 15:35–16:00. Before 2013-04-08 there is no record and no gap (the
   Plan did not exist). The 15-second limit state, the five-minute pause, reference-price computation and reopening
-  are in `notes`; overnight bands planned from 2026-12-06 are outside the window.
+  are in `notes`; from 2026-12-06 the separate overnight overlay below leaves these daytime values unchanged.
+- **Overnight Limit Up-Limit Down** (`luld_band_overnight`, both scopes, `single-source`): announced Phase 1
+  from **2026-12-06** through **2027-02-09**, protected hours 21:00–04:00. Static bands use 20% and minimum
+  widths of USD 1 / USD 3 below / at or above USD 1 Closing Price, the two adjusted reference prices, the
+  temporary 19:30 snapshot, leverage adjustment and zero floor described above; touching a band does not
+  automatically pause trading. This is an overlay, never a substitute for daytime `luld_band`, including for
+  XNYS-listed securities trading at centers that operate overnight. The SEC temporary order expires on
+  2027-02-10; its intraday cutoff is unspecified, so that date and later dates are gaps G-US-0016 / G-US-0017.
 - **Market-wide circuit breakers** (`mwcb_decline_levels`): `{reference: djia_quarterly_points, levels: [0.1, 0.2,
   0.3]}` from the coverage floor (the old regime's start was not located; `single-source`; Level 1 halts one hour before
   14:00, 30 minutes 14:00–14:30, none after; Level 2 two hours before 13:00, one hour 13:00–14:00, the rest of the day
   after; Level 3 the rest of the day) → **`{reference: sp500_prev_close, levels: [0.07, 0.13, 0.2]}` from 2013-04-08**
   (`verified`: Nasdaq and NYSE notices and guidance): Levels 1 and 2 halt for 15 minutes only before 15:25, each once a
-  day; Level 3 ends the day at any time.
+  day; Level 3 ends the day at any time. Date-qualified notes add FINRA Rule 6121.02's requirement from
+  2026-12-06 to halt until 4:00 a.m. Eastern Time or later on the following trading day, preventing the
+  intervening overnight session from reopening. Nasdaq and NYSE filings contain corresponding wording;
+  their separate coordinated implementation notices were not found. Decline levels are unchanged, and
+  the earliest resumption time does not override an exchange's own session hours.
 - **Trading sessions** (`session_schedule`, `single-source`, from the coverage floor, open-ended; Eastern time,
   ordinary full trading day): `{open_call: null, continuous: [["09:30","16:00"]], close_call: null, open_cross: "09:30",
   close_cross: "16:00"}` for `us_stock` on `XNYS` (NYSE-listed, Tape A stocks: core session and the opening and closing
@@ -1241,7 +1253,12 @@ Timelines (`us_stock` and `us_etf` share every record's value and sources unless
 - **Extended hours** (`extended_hours`, `XNAS`, both scopes, `single-source`): pre-market 07:00 and post-market to
   20:00 before 2013-03-18 are documented, but not the old regime's start (known gaps G-US-0003 / G-US-0004) →
   **`{pre_market: ["04:00","09:30"], post_market: ["16:00","20:00"]}` from 2013-03-18** (Nasdaq's production notice;
-  the filing's 2013-03-05 operative date is not the go-live). `XNYS`: known gaps G-US-0008 / G-US-0009 (NYSE-listed
+  the filing's 2013-03-05 operative date is not the go-live) → from **2026-12-06**, add
+  **`overnight: ["21:00","03:55"]`**, leaving pre/post-market unchanged. All open orders are cancelled at
+  03:55; 03:55–04:00 is a handoff, and the notice says the ending time may be revised. No trading occurs
+  20:00–21:00. The session opening Sunday 2026-12-06 at 21:00 belongs to trade date 2026-12-07;
+  `effective_from` records the announced civil launch date. XNYS itself has no night session; NYSE Arca is
+  not XNYS. `XNYS`: known gaps G-US-0008 / G-US-0009 (NYSE-listed
   securities have pre-opening order entry only, the 2018 early session is for Tape B / C non-primary securities, and no
   text on a post-market session for NYSE-listed securities was found).
 - **Single-stock trading pause** (`single_stock_pause_pct`; the pilot that preceded LULD): a five-minute pause after a
@@ -1298,7 +1315,7 @@ passages); the trading-pause pilot started later for ETFs (2010-09-14), so their
 own analysis), ETP-specific cross price thresholds and the closing-price fallback of an ETP without a closing cross (in
 `notes`).
 
-**Gaps.** `data/us/known_gaps.yaml` declares 15; queries inside them raise `KeyError` (`OUT_OF_COVERAGE` with the gap id in
+**Gaps.** `data/us/known_gaps.yaml` declares 17; queries inside them raise `KeyError` (`OUT_OF_COVERAGE` with the gap id in
 `resolve()`):
 
 - G-US-0001 / G-US-0002 `us_stock` / `us_etf` / `price_limit_pct` [2010-01-01, open): no official text was found that
@@ -1334,6 +1351,11 @@ own analysis), ETP-specific cross price thresholds and the closing-price fallbac
   mixed applicability as a rule phased in security by security). After 2027-10-20 the special requirement is gone at
   every member, which is outside the window and not recorded.
 
+- G-US-0016 / G-US-0017 `us_stock` / `us_etf` / `luld_band_overnight` [2027-02-10, open): no permanent
+  approval of Amendment 29 or extension of the temporary 19:30 snapshot order was found by 2026-11-28.
+  The order does not specify an intraday expiry time; the records stop at this exclusive date boundary,
+  without assuming either reversion to 19:45 or removal of overnight protections.
+
 **Not yet encoded** (researched, no records):
 
 - **CAT** (encoded: `cat_fee_per_share`, `cat_historical_assessment_per_share`, above). Not encoded: Participant
@@ -1350,9 +1372,12 @@ own analysis), ETP-specific cross price thresholds and the closing-price fallbac
   exempt (the broker-dealer above-NBB provision, delayed delivery, odd lots, domestic and international arbitrage,
   over-allotments and lay-off sales, riskless principal, VWAP) and venue-specific auction handling are in `notes` only;
   there is no blanket market-making exemption.
-- **23-hour trading** on Nasdaq and NYSE Arca planned from 2026-12-06 (Nasdaq's
-  [2026 filing](https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20605.htm)): after the window, not
-  encoded.
+- **Overnight follow-up**: Nasdaq execution hours and Phase 1 national-plan bands announced for 2026-12-06
+  are encoded above. The launch dates come from Nasdaq, FINRA and NYSE notices; the SEC order conditions the
+  Nasdaq night session on consolidated-feed (SIP) readiness and a confirming Nasdaq filing. No document
+  showing those conditions met was found by 2026-11-28; the records will be corrected if launch moves.
+  NYSE Arca sessions are outside the dataset's markets. Phase 2 bands, post-expiry snapshot arrangements,
+  and any overnight-specific Rule 201, quotation-increment or fee changes remain unencoded.
 
 **Fill checks.** `marina-check` does not support US equities either: a row with market `XNYS` / `XNAS` or scope
 `us_stock` / `us_etf` is reported as `MARKET_UNSUPPORTED` and no other check runs on it.

@@ -316,9 +316,9 @@ def test_hk_capabilities_are_committed_and_generated_from_data():
 def test_us_capabilities_are_committed_and_generated_from_data():
     caps = capabilities("us")
     assert set(caps["scopes"]) == {"us_stock", "us_etf"}
-    assert [g["gap_id"] for g in caps["known_gaps"]] == [f"G-US-{n:04d}" for n in range(1, 16)]
+    assert [g["gap_id"] for g in caps["known_gaps"]] == [f"G-US-{n:04d}" for n in range(1, 18)]
     assert set(caps["rules"]) == {"sec_fee_rate_sell", "finra_taf_sell", "settlement_cycle_days", "min_holding_days",
-                                  "min_quote_increment", "luld_band", "mwcb_decline_levels", "session_schedule",
+                                  "min_quote_increment", "luld_band", "luld_band_overnight", "mwcb_decline_levels", "session_schedule",
                                   "extended_hours", "single_stock_pause_pct", "cat_fee_per_share",
                                   "cat_historical_assessment_per_share", "short_sale_price_test",
                                   "pattern_day_trader_min_equity"}

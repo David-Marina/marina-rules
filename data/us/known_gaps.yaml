@@ -369,3 +369,33 @@ gaps:
     still requires minimum equity of $2,000 and firms may impose higher house requirements; intraday trading in a cash account
     must be paid for with settled funds.'
   status: open
+- gap_id: G-US-0016
+  market: XNYS+XNAS
+  scope: us_stock
+  rule: luld_band_overnight
+  interval:
+    from: '2027-02-10'
+    to: null
+  severity: medium
+  reason: No permanent approval of Amendment 29 or subsequent order extending the 19:30 reference time was found. The
+    Federal Register Twenty-Ninth/Volatility search returned six results through 2026-11-28; the temporary order lasts
+    no later than 2027-02-10. The exact intraday cutoff is not stated, so coverage stops at that date boundary. No automatic
+    reversion to 19:45 or disappearance of overnight protections is inferred.
+  evidence:
+  - https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
+  status: open
+- gap_id: G-US-0017
+  market: XNYS+XNAS
+  scope: us_etf
+  rule: luld_band_overnight
+  interval:
+    from: '2027-02-10'
+    to: null
+  severity: medium
+  reason: No permanent approval of Amendment 29 or subsequent order extending the 19:30 reference time was found. The
+    Federal Register Twenty-Ninth/Volatility search returned six results through 2026-11-28; the temporary order lasts
+    no later than 2027-02-10. The exact intraday cutoff is not stated, so coverage stops at that date boundary. No automatic
+    reversion to 19:45 or disappearance of overnight protections is inferred.
+  evidence:
+  - https://www.govinfo.gov/content/pkg/FR-2026-10-13/html/2026-20799.htm
+  status: open

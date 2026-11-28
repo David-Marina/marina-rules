@@ -7583,5 +7583,169 @@
    "verification-bar"
   ],
   "ruleset_version_min": "2026.11.23"
+ },
+ {
+  "id": "US-OVN-0001",
+  "query": {
+   "rule": "extended_hours",
+   "trade_date": "2026-12-06",
+   "scope": "us_stock",
+   "market": "XNAS"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": {
+    "pre_market": [
+     "04:00",
+     "09:30"
+    ],
+    "post_market": [
+     "16:00",
+     "20:00"
+    ],
+    "overnight": [
+     "21:00",
+     "03:55"
+    ]
+   }
+  },
+  "oracle": "Nasdaq ETA2026-72 (2026-11-20): Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET*. Key Information Related to the New Hours 8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections and market data multicast feeds begin broadcasting system status and reference data messages 09:00 p.m. ET - Trading commences 3:55 a.m. ET - Trading ends and all open orders are cancelled",
+  "tags": [
+   "us",
+   "overnight",
+   "first-day-of-new-rule"
+  ]
+ },
+ {
+  "id": "US-OVN-0002",
+  "query": {
+   "rule": "luld_band_overnight",
+   "trade_date": "2027-02-09",
+   "scope": "us_etf",
+   "market": "XNYS"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": {
+    "hours": [
+     "21:00",
+     "04:00"
+    ],
+    "start_weekdays": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday"
+    ],
+    "phase": 1,
+    "static": true,
+    "pct": 0.2,
+    "reference_prices": {
+     "closing_price": "primary_listing_market_official_close",
+     "consolidated_price": "consolidated_last_round_lot_sale",
+     "consolidated_snapshot_et": "19:30",
+     "corporate_action_adjusted": true,
+     "lower_reference": "min_of_two",
+     "upper_reference": "max_of_two"
+    },
+    "minimum_width_by_closing_price": [
+     {
+      "lt": 1.0,
+      "min_abs_width": 1.0
+     },
+     {
+      "ge": 1.0,
+      "min_abs_width": 3.0
+     }
+    ],
+    "leverage_multiplier_applies_to": [
+     "pct",
+     "min_abs_width"
+    ],
+    "lower_price_floor": 0.0,
+    "automatic_trading_pause": false
+   }
+  },
+  "oracle": "NYSE RM-26-08 (2026-11-10), Amendment 27 and temporary Amendment 29: the input candidate specifies 21:00-04:00, static 20% bands; widths are max(percentage width, USD 1 below USD 1 Closing Price or USD 3 at/above it), with adjusted min/max reference prices, a 19:30 snapshot, leverage multipliers and zero floor; no automatic pause. The temporary order lasts no later than 2027-02-10.",
+  "tags": [
+   "us",
+   "overnight",
+   "last-day-of-old-rule"
+  ]
+ },
+ {
+  "id": "US-OVN-0003",
+  "query": {
+   "rule": "luld_band_overnight",
+   "trade_date": "2027-02-10",
+   "scope": "us_stock",
+   "market": "XNAS"
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-US-0016"
+   ]
+  },
+  "oracle": "SEC temporary Amendment 29 order (2026-10-13): not to exceed February 10, 2027. No intraday cutoff or extension found; the exclusive expiry date is gap G-US-0016 in known_gaps_additions.yaml.",
+  "tags": [
+   "us",
+   "overnight",
+   "known-gap",
+   "expiry"
+  ]
+ },
+ {
+  "id": "US-OVN-0004",
+  "query": {
+   "rule": "luld_band_overnight",
+   "trade_date": "2026-12-06",
+   "scope": "us_etf",
+   "market": "XNAS",
+   "as_of": "2026-11-01"
+  },
+  "expect": {
+   "status": "NOT_YET_PUBLISHED"
+  },
+  "oracle": "NYSE RM-26-08 dated 2026-11-10 supplies the announced 2026-12-06 operative date; candidate published_at is 2026-11-10, later than as_of 2026-11-01.",
+  "tags": [
+   "us",
+   "overnight",
+   "publication"
+  ]
+ },
+ {
+  "id": "US-OVN-0005",
+  "query": {
+   "rule": "extended_hours",
+   "trade_date": "2026-12-07",
+   "scope": "us_etf",
+   "market": "XNAS",
+   "as_of": "2026-11-20"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": {
+    "pre_market": [
+     "04:00",
+     "09:30"
+    ],
+    "post_market": [
+     "16:00",
+     "20:00"
+    ],
+    "overnight": [
+     "21:00",
+     "03:55"
+    ]
+   }
+  },
+  "oracle": "Nasdaq ETA2026-72, published 2026-11-20, announces 21:00-03:55 execution from December 6; candidate pre_market and post_market are unchanged. Publication, not recorded_at 2026-11-28, controls as_of.",
+  "tags": [
+   "us",
+   "overnight",
+   "publication"
+  ]
  }
 ]
