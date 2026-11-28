@@ -7994,3 +7994,130 @@ records:
   notes: Contracts pd2606 carry the fee specified in GFEX notice dated 2026-04-23; every listed contract-day agrees with the
     settlement parameters; selector boundaries reflect notice changes or the expiry of named contracts, and an open end is
     checked only through 2026-11-02.
+- id: cn.futures.margin_ratio.gfex_li.2026-11-26
+  scope: gfex_li
+  rule: margin_ratio
+  value: 0.11
+  effective_from: '2026-11-26'
+  effective_to: null
+  published_at: '2026-11-13'
+  recorded_at: '2026-11-28'
+  verification: single-source
+  sources:
+  - url: http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+    publisher: 广州期货交易所
+    title: 关于氢氧化锂期货合约上市交易有关事项的通知（广期所公告〔2026〕71号）
+    date: '2026-11-13'
+    kind: official
+    quote: 氢氧化锂期货合约自2026年11月26日（星期四）起上市交易。
+    content_sha256: 0160c12b307c45a35d3f44e8e68cf8dcfadfadff10cd9c6c82a8d54ab825e084
+    hash_kind: text
+  - url: http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+    publisher: 广州期货交易所
+    title: 关于氢氧化锂期货合约上市交易有关事项的通知（广期所公告〔2026〕71号）
+    date: '2026-11-13'
+    kind: official
+    quote: 上市首日，氢氧化锂期货合约交易保证金水平为合约价值的11%，涨跌停板幅度为挂牌基准价的18%。如合约有成交，则下一交易日起，交易保证金水平为合约价值的11%，涨跌停板幅度为上一交易日结算价的9%；如合约无成交，则下一交易日继续按照上市首日的交易保证金水平和涨跌停板幅度执行。
+    content_sha256: 0160c12b307c45a35d3f44e8e68cf8dcfadfadff10cd9c6c82a8d54ab825e084
+    hash_kind: text
+  notes: 'Exchange speculative general-month margin as a fraction of contract value, as set by the listing notice for the
+    listing day and after. The delivery-month ladder of this product is not cited here (its detailed rules were not retrieved);
+    the first listed contract is LI2706, so no contract approaches its delivery month before 2027-05. The two quotations
+    are passages of one notice, not independent sources. The notice was read on the exchange''s own site on 2026-11-28 (the
+    site refuses scripted requests, and no archive copy existed that day); its hash is that of the page text. Daily values
+    checked against the exchange settlement-parameter page: all six contracts show 0.11 on 2026-11-26 and 2026-11-27. Observed
+    through 2026-11-27; a null end means no later change is established, not a forecast.'
+- id: cn.futures.min_holding_days.gfex_li.2026-11-26
+  scope: gfex_li
+  rule: min_holding_days
+  value: 0
+  effective_from: '2026-11-26'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-11-28'
+  verification: single-source
+  sources:
+  - url: https://web.archive.org/web/20220704200225id_/http://www.gfex.com.cn/gfex/ywbf/202206/021fda81239d4664b547d93eb173c864.shtml
+    publisher: 广州期货交易所（存档）
+    title: 广州期货交易所结算管理办法
+    date: null
+    kind: official
+    quote: 第四十六条 期货合约以当日结算价作为计算当日盈亏的依据。具体计算公式如下： 当日盈亏=平仓盈亏+持仓盈亏 平仓盈亏=平历史仓盈亏+平当日仓盈亏 平历史仓盈亏=｛Σ [（卖出平仓价－上一交易日结算价）×卖出平仓量]+ Σ
+      [（上一交易日结算价－买入平仓价）×买入平仓量]｝×交易单位（或合约乘数） 平当日仓盈亏=｛Σ [（当日卖出平仓价－当日买入开仓价）×卖出平仓量]+Σ[（当日卖出开仓价－当日买入平仓价）×买入平仓量]｝×交易单位（或合约乘数）
+      持仓盈亏=历史持仓盈亏+当日开仓持仓盈亏 历史持仓盈亏=｛Σ [（上一日结算价－当日结算价）×卖出历史持仓量]+ Σ[（当日结算价－上一日结算价）×买入历史持仓量]｝×交易单位（或合约乘数） 当日开仓持仓盈亏 =｛Σ[（卖出开仓价－当日结算价）×卖出开仓量]+Σ
+      [（当日结算价－买入开仓价）×买入开仓量] ｝×交易单位（或合约乘数） 期权合约不计算当日盈亏。
+    content_sha256: 7e0bf97ea9c623c617db00afef14c459bb06251adfeeed17d5b941474d3e4774
+    hash_kind: text
+  notes: Same-day closing is inferred from the exchange settlement formula for closing a position opened on the same day.
+    This does not imply actual trades, zero fees or unrestricted opening. Coverage begins at the research-window boundary
+    for existing products and at the documented listing date for new products; the inception of the general settlement rule
+    is not asserted.
+- id: cn.futures.price_limit_pct_of_prev_settlement.gfex_li.2026-11-27
+  scope: gfex_li
+  rule: price_limit_pct_of_prev_settlement
+  value: 0.09
+  effective_from: '2026-11-27'
+  effective_to: null
+  published_at: '2026-11-13'
+  recorded_at: '2026-11-28'
+  verification: single-source
+  sources:
+  - url: http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+    publisher: 广州期货交易所
+    title: 关于氢氧化锂期货合约上市交易有关事项的通知（广期所公告〔2026〕71号）
+    date: '2026-11-13'
+    kind: official
+    quote: 上市首日，氢氧化锂期货合约交易保证金水平为合约价值的11%，涨跌停板幅度为挂牌基准价的18%。如合约有成交，则下一交易日起，交易保证金水平为合约价值的11%，涨跌停板幅度为上一交易日结算价的9%；如合约无成交，则下一交易日继续按照上市首日的交易保证金水平和涨跌停板幅度执行。
+    content_sha256: 0160c12b307c45a35d3f44e8e68cf8dcfadfadff10cd9c6c82a8d54ab825e084
+    hash_kind: text
+  notes: 'Ordinary general-month price-limit fraction of previous settlement; delivery-month exceptions, one-sided-market
+    expansions and the listing-day band are excluded. This is a notice-based policy value, not a daily band observation.
+    The notice makes 9% conditional on the contract having traded on the listing day: the exchange''s daily quotes for 2026-11-26
+    show volume in all six listed contracts (LI2706 to LI2711), so 9% applies to all of them from 2026-11-27. The listing
+    day itself (18% of the listing benchmark price) is known gap G-0516. The notice was read on the exchange''s own site
+    on 2026-11-28 (the site refuses scripted requests, and no archive copy existed that day); its hash is that of the page
+    text. Observed through 2026-11-27; a null end means no later change is established, not a forecast.'
+- id: cn.futures.trans_fee_rate.gfex_li.2026-11-26
+  scope: gfex_li
+  rule: trans_fee_rate
+  value: 0.0001
+  effective_from: '2026-11-26'
+  effective_to: null
+  published_at: '2026-11-13'
+  recorded_at: '2026-11-28'
+  verification: single-source
+  sources:
+  - url: http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+    publisher: 广州期货交易所
+    title: 关于氢氧化锂期货合约上市交易有关事项的通知（广期所公告〔2026〕71号）
+    date: '2026-11-13'
+    kind: official
+    quote: 氢氧化锂期货合约交易手续费为成交金额的万分之一，免收日内平今仓交易手续费，套期保值交易手续费为成交金额的万分之零点五。
+    content_sha256: 0160c12b307c45a35d3f44e8e68cf8dcfadfadff10cd9c6c82a8d54ab825e084
+    hash_kind: text
+  notes: All listed contracts carry the fee specified in GFEX notice dated 2026-11-13 (speculative trades; the hedging rate
+    of 0.00005 in the same sentence is not recorded). The settlement parameters of 2026-11-26 and 2026-11-27 agree for all
+    six contracts. The notice was read on the exchange's own site on 2026-11-28 (the site refuses scripted requests, and
+    no archive copy existed that day); its hash is that of the page text. An open end is checked only through 2026-11-27.
+- id: cn.futures.close_today_fee_rate.gfex_li.2026-11-26
+  scope: gfex_li
+  rule: close_today_fee_rate
+  value: 0.0
+  effective_from: '2026-11-26'
+  effective_to: null
+  published_at: '2026-11-13'
+  recorded_at: '2026-11-28'
+  verification: single-source
+  sources:
+  - url: http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+    publisher: 广州期货交易所
+    title: 关于氢氧化锂期货合约上市交易有关事项的通知（广期所公告〔2026〕71号）
+    date: '2026-11-13'
+    kind: official
+    quote: 氢氧化锂期货合约交易手续费为成交金额的万分之一，免收日内平今仓交易手续费，套期保值交易手续费为成交金额的万分之零点五。
+    content_sha256: 0160c12b307c45a35d3f44e8e68cf8dcfadfadff10cd9c6c82a8d54ab825e084
+    hash_kind: text
+  notes: The listing notice of 2026-11-13 waives the fee for closing a position opened the same day. The settlement parameters
+    of 2026-11-26 and 2026-11-27 show 0 for all six contracts. The notice was read on the exchange's own site on 2026-11-28
+    (the site refuses scripted requests, and no archive copy existed that day); its hash is that of the page text. An open
+    end is checked only through 2026-11-27.

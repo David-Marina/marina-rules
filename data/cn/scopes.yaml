@@ -483,3 +483,6 @@ scopes:
   gfex_pd:
     description: GFEX palladium futures (PD, listed 2025-11-27), all contract months; Marina coverage from 2025-11-27. margin_ratio = speculative (non-hedge) position margin.
     requires: []
+  gfex_li:
+    description: GFEX lithium hydroxide futures (LI, listed 2026-11-26), all contract months; Marina coverage from 2026-11-26. margin_ratio = speculative (non-hedge) position margin.
+    requires: []

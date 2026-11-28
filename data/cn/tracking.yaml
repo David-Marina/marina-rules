@@ -47,7 +47,9 @@ tracking:
     read - the attachments of the business-rule amendments of 2026-11-06 and 2026-11-17.
   updated: '2026-11-19'
 - market: GFEX
-  tracked_through: '2026-11-18'
-  basis: GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-11-18, and the notice list for
-    2026-10-28 to 2026-11-18 read on 2026-11-19. Daily bands are not published; bands rest on notices.
-  updated: '2026-11-19'
+  tracked_through: '2026-11-27'
+  basis: GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-11-27, and the notice list for
+    2026-10-28 to 2026-11-27 read on 2026-11-28 (the only change since 2026-11-18 is a hedging margin of SI2612,
+    which Marina does not record; lithium hydroxide futures listed 2026-11-26). Daily bands are not published;
+    bands rest on notices.
+  updated: '2026-11-28'

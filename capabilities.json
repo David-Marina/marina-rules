@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.23",
- "ruleset_hash": "3e159d81e1175d71f66c51ce8973a265f9753fc025120ebac951d393787f29e7",
+ "ruleset_hash": "7c8e8b8ff3c2ef67a1c116f5db554dec5d5571c1188e7e41743d7400cbf0ae62",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -106,6 +106,7 @@
     "czce_so",
     "czce_ur",
     "gfex_lc",
+    "gfex_li",
     "gfex_pd",
     "gfex_ps",
     "gfex_pt",
@@ -134,7 +135,7 @@
    "earliest_effective_from": "2015-08-26",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 176,
+    "single-source": 177,
     "verified": 7
    },
    "contract_keyed_scopes": [
@@ -294,6 +295,7 @@
     "czce_wh",
     "czce_zc",
     "gfex_lc",
+    "gfex_li",
     "gfex_pd",
     "gfex_ps",
     "gfex_pt",
@@ -335,7 +337,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 650,
-    "single-source": 307
+    "single-source": 308
    }
   },
   "min_holding_days": {
@@ -387,6 +389,7 @@
     "etf_gold",
     "etf_money",
     "gfex_lc",
+    "gfex_li",
     "gfex_pd",
     "gfex_ps",
     "gfex_pt",
@@ -432,7 +435,7 @@
    "earliest_effective_from": "1995-01-01",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 73,
+    "single-source": 74,
     "verified": 18
    }
   },
@@ -529,6 +532,7 @@
     "czce_ur",
     "czce_wh",
     "gfex_lc",
+    "gfex_li",
     "gfex_pd",
     "gfex_ps",
     "gfex_pt",
@@ -570,7 +574,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 548,
-    "single-source": 393
+    "single-source": 394
    }
   },
   "retail_risk_disclosure_required": {
@@ -770,6 +774,7 @@
     "czce_so",
     "czce_ur",
     "gfex_lc",
+    "gfex_li",
     "gfex_pd",
     "gfex_ps",
     "gfex_pt",
@@ -802,7 +807,7 @@
    "earliest_effective_from": "2015-08-03",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 120,
+    "single-source": 121,
     "verified": 31
    },
    "contract_keyed_scopes": [
@@ -1565,6 +1570,13 @@
   },
   "gfex_lc": {
    "description": "GFEX lithium carbonate futures (LC), all contract months; Marina coverage from 2024-01-01. margin_ratio = speculative (non-hedge) position margin.",
+   "requires": [],
+   "excludes": [],
+   "asserts": {},
+   "rule_asserts": {}
+  },
+  "gfex_li": {
+   "description": "GFEX lithium hydroxide futures (LI, listed 2026-11-26), all contract months; Marina coverage from 2026-11-26. margin_ratio = speculative (non-hedge) position margin.",
    "requires": [],
    "excludes": [],
    "asserts": {},
@@ -9752,6 +9764,30 @@
    },
    "severity": "medium",
    "status": "open"
+  },
+  {
+   "gap_id": "G-0516",
+   "market": "GFEX",
+   "scope": "gfex_li",
+   "rule": "price_limit_pct_of_prev_settlement",
+   "interval": {
+    "from": "2026-11-26",
+    "to": "2026-11-27"
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0517",
+   "market": "GFEX",
+   "scope": "gfex_li",
+   "rule": "session_schedule",
+   "interval": {
+    "from": "2026-11-26",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
   }
  ],
  "tracking": {
@@ -9801,9 +9837,9 @@
    {
     "market": "GFEX",
     "scopes": null,
-    "tracked_through": "2026-11-18",
-    "basis": "GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-11-18, and the notice list for 2026-10-28 to 2026-11-18 read on 2026-11-19. Daily bands are not published; bands rest on notices.",
-    "updated": "2026-11-19"
+    "tracked_through": "2026-11-27",
+    "basis": "GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-11-27, and the notice list for 2026-10-28 to 2026-11-27 read on 2026-11-28 (the only change since 2026-11-18 is a hedging margin of SI2612, which Marina does not record; lithium hydroxide futures listed 2026-11-26). Daily bands are not published; bands rest on notices.",
+    "updated": "2026-11-28"
    }
   ],
   "untracked_markets": [

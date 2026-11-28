@@ -722,13 +722,14 @@ def test_czce_fee_keys_covered_by_records_or_gaps():
 
 GFEX_FEE_KEYS = {
     (f"gfex_{p}", rule): start
-    for p, start in (("si", "2024-01-01"), ("lc", "2024-01-01"), ("ps", "2024-12-26"), ("pt", "2025-11-27"), ("pd", "2025-11-27"))
+    for p, start in (("si", "2024-01-01"), ("lc", "2024-01-01"), ("ps", "2024-12-26"), ("pt", "2025-11-27"), ("pd", "2025-11-27"),
+                     ("li", "2026-11-26"))
     for rule in ("trans_fee_rate", "close_today_fee_rate")
 }
 
 
 def test_gfex_fee_keys_covered_by_records_or_gaps():
-    _fee_keys_covered("GFEX", GFEX_FEE_KEYS, (99, 67, 80, 49))
+    _fee_keys_covered("GFEX", GFEX_FEE_KEYS, (101, 67, 80, 49))
 
 
 def _fee_keys_covered(market, keys, counts):
@@ -1038,11 +1039,20 @@ def test_gfex_futures_rules():
     assert gap["market"] == "GFEX" and gap["interval"] == {"from": "2024-04-29", "to": "2024-09-27"}
     d = resolve("margin_ratio", "2024-06-14", "gfex_lc", "GFEX")
     assert d["status"] == "OUT_OF_COVERAGE" and d["known_gap_ids"] == [gap["gap_id"]]
-    # sessions: declared gaps for all five products
+    # sessions: declared gaps for all six products
     for scope, day in (("gfex_si", "2024-06-14"), ("gfex_lc", "2024-06-14"), ("gfex_ps", "2025-06-16"),
-                       ("gfex_pt", "2026-06-15"), ("gfex_pd", "2026-06-15")):
+                       ("gfex_pt", "2026-06-15"), ("gfex_pd", "2026-06-15"), ("gfex_li", "2026-11-27")):
         d = resolve("session_schedule", day, scope, "GFEX")
         assert d["status"] == "OUT_OF_COVERAGE" and len(d["known_gap_ids"]) == 1
+    # lithium hydroxide, listed 2026-11-26: the listing-day band (18% of the benchmark price) is a declared gap
+    assert mr.rule_at("margin_ratio", "2026-11-26", "gfex_li", "GFEX") == 0.11
+    assert mr.rule_at("trans_fee_rate", "2026-11-26", "gfex_li", "GFEX") == 0.0001
+    assert mr.rule_at("close_today_fee_rate", "2026-11-26", "gfex_li", "GFEX") == 0.0
+    assert mr.rule_at("min_holding_days", "2026-11-26", "gfex_li", "GFEX") == 0
+    assert mr.rule_at(band, "2026-11-27", "gfex_li", "GFEX") == 0.09
+    d = resolve(band, "2026-11-26", "gfex_li", "GFEX")
+    assert d["status"] == "OUT_OF_COVERAGE" and d["known_gap_ids"] == ["G-0516"]
+    assert resolve("margin_ratio", "2026-11-25", "gfex_li", "GFEX")["status"] == "OUT_OF_COVERAGE"
     # bands rest on the notice alone; T+0 inferred from the settlement rules
     assert resolve(band, "2024-03-15", "gfex_si", "GFEX", min_verification="verified")["status"] == "UNVERIFIED"
     assert resolve("min_holding_days", "2024-06-14", "gfex_lc", "GFEX",

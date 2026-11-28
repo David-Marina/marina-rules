@@ -720,10 +720,12 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
 ## Rule names · GFEX commodity futures (2026.11.02)
 
 Data file: `data/cn/gfex_futures.yaml`. Market `GFEX` (ISO 10383 MIC of the Guangzhou Futures Exchange; MIC and
-operating MIC are both `GFEX`), asset class `commodity_futures`; one scope per product (5), read from the contract code
+operating MIC are both `GFEX`), asset class `commodity_futures`; one scope per product (6), read from the contract code
 (`SI2501` → SI): `gfex_si` (industrial silicon), `gfex_lc` (lithium carbonate), `gfex_ps` (polysilicon, listed
-2024-12-26), `gfex_pt` (platinum) and `gfex_pd` (palladium), both listed 2025-11-27. **Coverage starts 2024-01-01**
-(polysilicon from its listing day 2024-12-26, platinum and palladium from 2025-11-27, each the date of the exchange's
+2024-12-26), `gfex_pt` (platinum) and `gfex_pd` (palladium), both listed 2025-11-27, and `gfex_li` (lithium hydroxide, listed
+2026-11-26). **Coverage starts 2024-01-01**
+(polysilicon from its listing day 2024-12-26, platinum and palladium from 2025-11-27, lithium hydroxide from
+2026-11-26, each the date of the exchange's
 listing notice and the first day the product appears in the settlement parameters): earlier queries find no record
 (`KeyError`, `OUT_OF_COVERAGE`). Industrial silicon and lithium carbonate start 2024 inside a gap (margin until
 2024-02-07, band until 2024-02-08): the settlement parameters show both raised from 2023-12-28, but no New Year notice

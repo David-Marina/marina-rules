@@ -10738,3 +10738,32 @@ gaps:
     spelling has an archive capture as checked on 2026-11-19. The transcription cannot supply source bytes or a
     source hash.
   status: open
+- gap_id: G-0516
+  market: GFEX
+  scope: gfex_li
+  rule: price_limit_pct_of_prev_settlement
+  interval:
+    from: '2026-11-26'
+    to: '2026-11-27'
+  severity: medium
+  reason: On the listing day the band was 18% of the listing benchmark price (GFEX notice of 2026-11-13), not a fraction
+    of a previous settlement price; the benchmark prices are in a separate notice (2026-11-25, 75000 yuan per tonne for
+    LI2706). No listing-day band record is asserted (as for CZCE sunflower seed oil, G-0514).
+  evidence:
+  - http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+  - http://www.gfex.com.cn/gfex/tzts/202611/dda6bc8fcfdd4cc9b2ee3875d70ff7b1.shtml
+  status: open
+- gap_id: G-0517
+  market: GFEX
+  scope: gfex_li
+  rule: session_schedule
+  interval:
+    from: '2026-11-26'
+    to: null
+  severity: medium
+  reason: The listing notice gives daytime sessions (9:00-10:15, 10:30-11:30, 13:30-15:00) "and other times the exchange
+    specifies". As for the other GFEX products, no complete dated product-membership and schedule chain for night sessions
+    was located. Neither a night session nor its absence is asserted, and no schedule is recorded.
+  evidence:
+  - http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
+  status: open
