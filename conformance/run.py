@@ -8,10 +8,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import marina_rules as mr
 from marina_rules.contract import resolve
 
+def _ver(s):
+    return tuple(int(x) for x in s.split(".")[:3])
+
+SKIPPED = []   # ids of vectors that describe a later marina-rules-core than the one under test (code_version_min)
+
 def run():
-    fails = []; n = 0
+    fails = []; n = 0; del SKIPPED[:]
     for p in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "vectors", "*.json"))):
         for vec in json.load(open(p, encoding="utf-8")):
+            if "code_version_min" in vec and _ver(vec["code_version_min"]) > _ver(mr.__version__):
+                SKIPPED.append(vec["id"]); continue
             n += 1; q = vec["query"]; e = vec["expect"]; got = {}
             try:
                 if "prev_close" in q:
@@ -50,9 +57,12 @@ def run():
 if __name__ == "__main__":
     n, fails = run()
     if "--json" in sys.argv:
-        print(json.dumps({"vectors": n, "failures": fails, "citation": mr.citation()}, ensure_ascii=False, indent=1))
+        print(json.dumps({"vectors": n, "failures": fails, "skipped": list(SKIPPED), "citation": mr.citation()},
+                         ensure_ascii=False, indent=1))
     else:
         for f in fails:
             print(f"FAIL {f['id']}\n   expect {f['expect']}\n   got    {f['got']}\n   oracle {f['oracle'][:140]}")
+        if SKIPPED:
+            print(f"skipped {len(SKIPPED)} vectors written for a later marina-rules-core: {', '.join(SKIPPED)}")
         print(f"{n} vectors, {len(fails)} failures — {mr.citation()}")
     sys.exit(1 if fails else 0)

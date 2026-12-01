@@ -42,4 +42,6 @@ and appear as `OUT_OF_COVERAGE` vectors with their `known_gap_ids`.
 
 **Versioning.** Vectors pin `ruleset_version_min`: the first Marina release whose data they describe.
 A later release that changes an expected value must either be a documented correction (see
-`diff_rules`) or a bug in the vector; either way the vector file changes in the same PR.
+`diff_rules`) or a bug in the vector; either way the vector file changes in the same PR. A vector may also carry
+`code_version_min`: the first `marina-rules-core` whose behaviour it describes (the dataset alone does not decide the
+answer, e.g. which answers carry a carry-forward warning). `run.py` skips such a vector on an older core and says so.

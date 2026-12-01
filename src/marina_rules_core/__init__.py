@@ -1075,9 +1075,9 @@ def gaps_for(market: str | None, scope: str, rule: str, start: str, end: str, ma
 
 # ------------------------------------------------------------------------------------------------- tracking registry
 # data/<prefix>/tracking.yaml says, per market (and optionally per scope family), up to which date the maintainer has
-# checked the official sources for rule changes (docs/SCHEMA.md "Tracking registry"). For a date <= tracked_through an
-# open-ended record (effective_to: null) states what the sources said; for a later date it is a carry-forward, not a
-# finding. A market without an entry is untracked: nothing is defaulted. Not part of dataset_digest().
+# checked the official sources for rule changes (docs/SCHEMA.md "Tracking registry"). For a date <= tracked_through a
+# record states what the sources said; for a later date its value is a carry-forward, not a finding (also when the
+# record has an end date after tracked_through: the end is announced, not yet checked). A market without an entry is untracked: nothing is defaulted. Not part of dataset_digest().
 TRACKING_PREFIXES = ("cn", "hk", "us")
 _TRACKING_KEYS = frozenset({"market", "scopes", "tracked_through", "basis", "updated"})
 
@@ -1234,14 +1234,15 @@ def tracking_state(market: str | None, scope: str | None, date: str) -> dict:
 
 
 class BeyondTracking(KeyError):
-    """``require_tracked=True`` and the answer would come from an open-ended record (``effective_to`` null) on a date
-    after the market's ``tracked_through`` — or the market is untracked. The value would be a carry-forward, not a
-    checked finding. Attributes: ``record``, ``date``, ``tracked_through`` (None = untracked)."""
+    """``require_tracked=True`` and the answer would be for a date after the market's ``tracked_through`` (whether the
+    record is open-ended or ends on a later date) — or from an open-ended record of an untracked market. The value would
+    be a carry-forward, not a checked finding. Attributes: ``record``, ``date``, ``tracked_through`` (None = untracked)."""
 
     def __init__(self, record: "Record", date: str, tracked: str | None):
         self.record, self.date, self.tracked_through = record, date, tracked
         why = (f"tracked only through {tracked}" if tracked else "not tracked (no entry in data/<prefix>/tracking.yaml)")
-        super().__init__(f"{record.id} is open-ended and {date} is beyond what was checked: market {record.market} is "
+        end = "is open-ended" if record.effective_to is None else f"ends on {record.effective_to}, a date not yet checked,"
+        super().__init__(f"{record.id} {end} and {date} is beyond what was checked: market {record.market} is "
                          f"{why}; the value would be a carry-forward, not a finding")
 
     def __str__(self):
@@ -1249,10 +1250,11 @@ class BeyondTracking(KeyError):
 
 
 def _require_tracked(rec: "Record", date: str, market: str | None, scope: str) -> "Record":
-    if rec.effective_to is not None:
-        return rec    # a closed record's end is a sourced fact
     tt = tracked_through(market or rec.market, scope)
-    if tt is None or date > tt:
+    if tt is None:
+        if rec.effective_to is None:   # untracked market: a closed record is what its source said, an open one is carried
+            raise BeyondTracking(rec, date, tt)
+    elif date > tt:                    # after tracked_through an end date is an announcement too, not yet checked
         raise BeyondTracking(rec, date, tt)
     return rec
 
@@ -1277,9 +1279,10 @@ def record_at(rule: str, date: str, scope: str = "stock", market: str | None = N
     is always safe for futures scopes. Its product must be the scope's (``ValueError`` otherwise).
     See docs/SCHEMA.md "Contract selectors".
 
-    ``require_tracked`` (keyword-only, default False = unchanged): refuse a carry-forward. When the record found is
-    open-ended (``effective_to`` null) and ``date`` is after ``tracked_through(market or record.market, scope)``, or that
-    market is untracked, raise ``BeyondTracking`` (a ``KeyError``). A closed record is never refused: its end is sourced.
+    ``require_tracked`` (keyword-only, default False = unchanged): refuse a carry-forward. When ``date`` is after
+    ``tracked_through(market or record.market, scope)`` - or the market is untracked and the record found is open-ended
+    (``effective_to`` null) - raise ``BeyondTracking`` (a ``KeyError``). A closed record answering a date on or before
+    ``tracked_through``, or on an untracked market, is never refused: its interval is what the source said.
     See docs/SCHEMA.md "Tracking registry".
     """
     as_of = _check_as_of(as_of)
@@ -1358,7 +1361,7 @@ def coverage(market: str, scope: str, rules: Iterable[str], start: str, end: str
     Tracking (docs/SCHEMA.md "Tracking registry"; additive keys, always present): ``tracking`` = ``{tracked_through,
     beyond}`` for (market, scope) — ``beyond`` is the part ``{from, to}`` of the window after ``tracked_through`` (None if
     there is none; both None when the market is untracked) — and ``beyond_tracking`` ([{rule, from, to, record_ids}]):
-    ranges answered by an open-ended record after ``tracked_through`` (or anywhere, when untracked), i.e. carry-forwards.
+    ranges answered after ``tracked_through`` (or by an open-ended record anywhere, when untracked), i.e. carry-forwards.
     They do not change ``status`` unless ``require_tracked=True`` (keyword-only), which makes them ``partial``.
     ``complete`` means: no gaps, no conflicts, for exactly these rules, this scope, this interval.
     It says nothing about rules or scopes not asked for. ``unsupported`` means no record of any asked
@@ -1435,7 +1438,8 @@ def coverage(market: str, scope: str, rules: Iterable[str], start: str, end: str
                         ids = [r.id for r in active if publication_state(r, as_of) == st]
                         if ids:
                             out[key].append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(), "record_ids": ids})
-                open_ids = [r.id for r in active if r.effective_to is None]
+                # carry-forwards: after tracked_through every record in force; on an untracked market the open-ended ones
+                open_ids = [r.id for r in active if r.effective_to is None or tt_next is not None]
                 lo = a if tt_next is None else max(a, tt_next)
                 if open_ids and lo < b:
                     out["beyond_tracking"].append({"rule": rule, "from": lo.isoformat(), "to": b.isoformat(),

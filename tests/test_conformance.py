@@ -26,3 +26,19 @@ def test_tracking_vectors_follow_the_registry():
     with open(tv.PATH, encoding="utf-8") as fh:
         vectors = json.load(fh)
     assert tv.build(vectors) == vectors, "run: python conformance/tracking_vectors.py"
+
+
+def test_vectors_written_for_a_later_core_are_skipped_not_failed(monkeypatch):
+    """code_version_min: a vector that states behaviour of a later marina-rules-core is skipped on an older one
+    (the data package ships the vectors and may be read by an older core) and counted on this one."""
+    import marina_rules as mr
+    import run as runner
+    vectors = [v for p in glob.glob(os.path.join(os.path.dirname(__file__), "..", "conformance", "vectors", "*.json"))
+               for v in json.load(open(p, encoding="utf-8"))]
+    pinned = sorted(v["id"] for v in vectors if "code_version_min" in v)
+    assert pinned == ["TRK-0006", "TRK-0007"] and all(v["code_version_min"] == "1.1.0" for v in vectors if v["id"] in pinned)
+    n, fails = runner.run()
+    assert n == len(vectors) and not fails and runner.SKIPPED == []
+    monkeypatch.setattr(mr, "__version__", "1.0.0")
+    n_old, _ = runner.run()            # only the count is of interest: this code is not 1.0.0
+    assert n_old == len(vectors) - 2 and runner.SKIPPED == pinned

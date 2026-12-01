@@ -376,9 +376,11 @@ markets were researched once up to a cut-off date, so an exchange may have chang
 with. `mr.tracked_through(market, scope=None)` gives the last date for which the maintainer checked the official sources
 of that market for changes (`None` = not wholly tracked; table under [Coverage](#coverage)). `mr.tracked_scopes(market)` returns the scope → date map for scope-level tracking (empty if none), including BJSE’s tracked stock scopes even though `mr.tracked_through("BJSE")` is None; the checker lists them under `tracking.tracked_scopes` (its `tracking.tracked_through` stays `None` for such a market). On or before it, an open-ended
 record states what the sources said; after it, the value is the last checked rule **carried forward, not a finding**.
-Every `resolve()` answer carries `tracking: {tracked_through, beyond}`, and a determined answer from an open-ended record
-beyond that date (or on an untracked market) carries the warning `CARRY_FORWARD_BEYOND_TRACKED` (`CARRY_FORWARD_UNTRACKED`).
-A closed record is never flagged: its end date is sourced. To refuse carry-forwards instead, opt in:
+Every `resolve()` answer carries `tracking: {tracked_through, beyond}`, and a determined answer for a date after
+`tracked_through` carries the warning `CARRY_FORWARD_BEYOND_TRACKED` (an open-ended record of an untracked market:
+`CARRY_FORWARD_UNTRACKED`). Since `marina-rules-core` 1.1.0 this holds for a record with an end date too: an end
+announced for a date nobody has checked yet is an announcement, not a finding. A record answering a date on or before
+`tracked_through` is never flagged. To refuse carry-forwards instead, opt in:
 
 ```python
 mr.tracked_through("XSGE")                                                          # '2026-11-27'

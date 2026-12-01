@@ -4,7 +4,7 @@
     python conformance/tracking_vectors.py --check    # exit 1 if the file is not what this script writes
 
 The tracked-through dates move with every weekly data release. The vectors keep what they test - the last checked
-day is within, the day after is a carry-forward, a closed record is never refused, an untracked market is refused on
+day is within, the day after is a carry-forward whether or not the record has an end date, an untracked market is refused on
 request - and take the dates from the registry. Values (0.001, 0.0005) and statuses stay as written in the file: this
 script changes ``query.trade_date``, ``expect.tracking`` and the first sentence of ``oracle`` only. Run it on every
 data release; tests/test_conformance.py fails when it was forgotten.

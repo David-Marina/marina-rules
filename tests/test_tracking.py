@@ -176,7 +176,11 @@ def test_resolve_within_beyond_closed_untracked(frozen):
     d = _schema_ok(resolve("session_schedule", "2026-11-03", "shfe_cu", "XSGE"))
     assert d["status"] == "DETERMINED" and d["result"] is not None and d["warnings"] == [WARNING_BEYOND]
     d = _schema_ok(resolve("finra_taf_sell", "2026-12-01", "us_stock", "XNYS+XNAS"))
-    assert d["tracking"]["beyond"] is True and d["result"]["effective_to"] == "2027-01-01" and d["warnings"] == []
+    # a closed record whose end lies after tracked_through: the end is announced, not yet checked (core 1.1.0)
+    assert d["tracking"]["beyond"] is True and d["result"]["effective_to"] == "2027-01-01"
+    assert d["status"] == "DETERMINED" and d["warnings"] == [WARNING_BEYOND]
+    d = _schema_ok(resolve("finra_taf_sell", "2026-10-15", "us_stock", "XNYS+XNAS"))   # same record, a checked date
+    assert d["tracking"]["beyond"] is False and d["result"]["effective_to"] == "2027-01-01" and d["warnings"] == []
     d = _schema_ok(resolve("margin_ratio", "2026-11-10", "cffex_if", "CCFX"))
     assert d["tracking"] == {"tracked_through": None, "beyond": None} and d["warnings"] == [WARNING_UNTRACKED]
 
@@ -211,9 +215,13 @@ def test_require_tracked_refuses_only_carry_forwards(frozen):
     assert "2026-11-02" in d["reason"] and d["warnings"] == [WARNING_BEYOND]
     d = _schema_ok(resolve("stamp_duty_sell", "2026-11-10", "stock", "BJSE", require_tracked=True))
     assert d["status"] == "BEYOND_TRACKING" and "not tracked" in d["reason"]
-    for q in (("session_schedule", "2026-11-02", "shfe_cu", "XSGE"), ("finra_taf_sell", "2026-12-01", "us_stock", "XNYS+XNAS"),
+    for q in (("session_schedule", "2026-11-02", "shfe_cu", "XSGE"), ("finra_taf_sell", "2026-10-15", "us_stock", "XNYS+XNAS"),
               ("stamp_duty_sell", "2022-01-04", "stock", "BJSE")):
         assert resolve(*q, require_tracked=True) == resolve(*q)
+    # a record with an end date is refused too once the date is after tracked_through
+    d = _schema_ok(resolve("finra_taf_sell", "2026-12-01", "us_stock", "XNYS+XNAS", require_tracked=True))
+    assert d["status"] == "BEYOND_TRACKING" and d["result"] is None and d["warnings"] == [WARNING_BEYOND]
+    assert "ends on 2027-01-01" in d["reason"] and "open-ended" not in d["reason"]
 
 
 def test_default_resolve_answers_are_unchanged_except_additive_keys():
@@ -266,7 +274,10 @@ def test_record_at_opt_in_raises_beyond_tracking(frozen):
     assert mr.rule_at("stamp_duty_sell", "2026-11-10", "stock", "XSHE", require_tracked=True) == 0.0005
     assert mr.rule_at("session_schedule", "2026-11-02", "shfe_cu", "XSGE", require_tracked=True)
     assert mr.rule_at("stamp_duty_sell", "2022-01-04", "stock", "BJSE", require_tracked=True) == 0.001   # closed record
-    assert mr.record_at("finra_taf_sell", "2026-12-01", "us_stock", "XNYS+XNAS", require_tracked=True).effective_to
+    assert mr.record_at("finra_taf_sell", "2026-10-15", "us_stock", "XNYS+XNAS", require_tracked=True).effective_to
+    with pytest.raises(mr.BeyondTracking) as ei2:   # the fee holiday's end is announced for a date not yet checked
+        mr.record_at("finra_taf_sell", "2026-12-01", "us_stock", "XNYS+XNAS", require_tracked=True)
+    assert ei2.value.record.effective_to == "2027-01-01" and "ends on 2027-01-01" in str(ei2.value)
 
 
 # --- coverage -------------------------------------------------------------------------------------------------------
@@ -285,8 +296,11 @@ def test_coverage_reports_tracking_without_changing_status(frozen):
     assert u["status"] == "complete" and u["tracking"] == {"tracked_through": None, "beyond": None}
     assert u["beyond_tracking"] == [{"rule": "stamp_duty_sell", "from": "2023-08-28", "to": "2026-12-01",
                                      "record_ids": ["cn.fee.stamp_duty_sell.2023-08-28"]}]   # closed records are facts
+    t = mr.coverage("XNYS+XNAS", "us_stock", ["finra_taf_sell"], "2026-10-01", "2026-11-03", require_tracked=True)
+    assert t["status"] == "complete" and t["beyond_tracking"] == []                  # closed fee holiday, checked dates
     t = mr.coverage("XNYS+XNAS", "us_stock", ["finra_taf_sell"], "2026-10-01", "2026-12-31", require_tracked=True)
-    assert t["status"] == "complete" and t["beyond_tracking"] == []                           # closed fee holiday
+    assert t["status"] == "partial" and t["beyond_tracking"] == [                    # its announced end is not yet checked
+        {"rule": "finra_taf_sell", "from": "2026-11-04", "to": "2026-12-31", "record_ids": ["us.finra_taf_sell.us_stock.2026-10-01"]}]
 
 
 # --- marina-check ----------------------------------------------------------------------------------------------------

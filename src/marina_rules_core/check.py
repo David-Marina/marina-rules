@@ -142,7 +142,7 @@ Exit codes: 0 = no findings under the options used (``clean``; in a relaxed run 
 Tracking (not findings, never affect the stamp or the exit code): ``tracking`` counts the checked rows dated after
 the ``tracked_through`` date of their market and scope (``rows_beyond_tracked_through``) and the rows whose market is not
 tracked at all (``rows_untracked``; a row without a market counts here), and lists ``tracked_through`` per market seen.
-Such rows were checked against open-ended rules carried forward past the date the official sources were last checked
+Such rows were checked against rules carried forward past the date the official sources were last checked
 for changes (docs/SCHEMA.md "Tracking registry"). Only rows the checks ran on are counted: not a row refused
 before them (ROW_INVALID, MARKET_UNSUPPORTED, SCOPE_UNDETERMINED, SCOPE_CONTEXT_CONFLICT, ROWS_DISAGREE).
 

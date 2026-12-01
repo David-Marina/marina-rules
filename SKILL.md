@@ -199,7 +199,7 @@ picks a tier. Passing `contract` where nothing differs by contract is harmless, 
 Every `resolve()` answer carries `tracking: {tracked_through, beyond}`: the last date for which the official sources of
 the market were checked for rule changes, and whether `trade_date` is after it (both `null`: the market is not tracked).
 When `tracking.beyond` is true, or `warnings` holds `CARRY_FORWARD_BEYOND_TRACKED` / `CARRY_FORWARD_UNTRACKED`, the value
-comes from an open-ended record carried forward past what was checked — the exchange may have changed the rule since.
+comes from a record carried forward past what was checked — the exchange may have changed the rule since.
 Do one of two things, never neither:
 
 - tell the user, with the answer: "carried forward beyond `<tracked_through>` (not tracked: say so); not checked against
@@ -208,7 +208,8 @@ Do one of two things, never neither:
   status), `rule_at` / `record_at(..., require_tracked=True)` raise `BeyondTracking` (a `KeyError`),
   `coverage(..., require_tracked=True)` turns the `beyond_tracking` ranges into `partial`.
 
-A closed record (`effective_to` set) is not flagged: its end is sourced. Tracking dates per market are in capabilities
+A record answering a date on or before `tracked_through` is never flagged. After it every answer is, also from a record
+with an end date (`effective_to` set): the end is announced, not yet checked. Tracking dates per market are in capabilities
 (`tracking`) and `mr.tracking_registry()`.
 
 ## 5. Cite the bytes you ran against

@@ -1510,10 +1510,12 @@ tracking:
   updated: '2026-11-14'            # when the entry was last written
 ```
 
-**Meaning.** For a date on or before `tracked_through`, an open-ended record (`effective_to: null`) states what the
-sources said on that date. For a later date it is a **carry-forward** of the last checked rule, not a finding. A closed
-record is unaffected: its `effective_to` is itself sourced. A market or scope with no entry is **untracked** — no date is
-defaulted, and every open-ended answer on it is a carry-forward.
+**Meaning.** For a date on or before `tracked_through`, a record states what the sources said on that date. For a
+later date its value is a **carry-forward** of the last checked rule, not a finding — for an open-ended record
+(`effective_to: null`) and, since `marina-rules-core` 1.1.0, for a record whose `effective_to` lies after
+`tracked_through` as well: that end is announced, and nobody has checked since whether the announcement still stands
+(1.0.0 flagged open-ended records only). A market or scope with no entry is **untracked** — no date is defaulted, and
+every open-ended answer on it is a carry-forward; a closed record of an untracked market is not flagged.
 
 **Validated at load** (a bad file refuses to load): exactly the keys above; both dates valid ISO dates;
 `tracked_through` ≤ `updated`; every market has records under `data/<prefix>/`; every scope (or pattern) names a scope in
@@ -1536,9 +1538,9 @@ Untracked: `BJSE` under scope `stock` (stamp duty, transfer fee) and `CCFX`.
 
 | API | without opt-in | `require_tracked=True` |
 |---|---|---|
-| `contract.resolve()` | `tracking: {tracked_through, beyond}` on every decision (`beyond` = `trade_date` > `tracked_through`; both `null` when untracked; the market is the query's, else the answering record's). `warnings`: `CARRY_FORWARD_BEYOND_TRACKED` / `CARRY_FORWARD_UNTRACKED` on a DETERMINED answer from an open-ended record beyond tracking / on an untracked market | that answer becomes status `BEYOND_TRACKING`: `result` null, `record_id` / evidence kept |
+| `contract.resolve()` | `tracking: {tracked_through, beyond}` on every decision (`beyond` = `trade_date` > `tracked_through`; both `null` when untracked; the market is the query's, else the answering record's). `warnings`: `CARRY_FORWARD_BEYOND_TRACKED` / `CARRY_FORWARD_UNTRACKED` on a DETERMINED answer for a date beyond tracking / from an open-ended record on an untracked market | that answer becomes status `BEYOND_TRACKING`: `result` null, `record_id` / evidence kept |
 | `record_at()` / `rule_at()` | unchanged | `BeyondTracking` (subclass of `KeyError`; `record`, `date`, `tracked_through`) in the same case |
-| `coverage()` | `tracking: {tracked_through, beyond: {from, to} \| null}` and `beyond_tracking` [{rule, from, to, record_ids}]: ranges answered by an open-ended record after `tracked_through` (anywhere when untracked); `status` unchanged | non-empty `beyond_tracking` → `partial` |
+| `coverage()` | `tracking: {tracked_through, beyond: {from, to} \| null}` and `beyond_tracking` [{rule, from, to, record_ids}]: ranges answered after `tracked_through` (by an open-ended record anywhere when untracked); `status` unchanged | non-empty `beyond_tracking` → `partial` |
 | `marina-check` | `tracking`: `rows_beyond_tracked_through`, `rows_untracked` (a row without a market counts as untracked), `tracked_through` per market; not findings, no effect on the stamp or exit code | — |
 | capabilities | `tracking`: `entries`, `untracked_markets` | — |
 

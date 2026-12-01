@@ -66,8 +66,9 @@ Dataset: `sha256:2bcf3b7a0a3344ce` · 2894 records (1423 `verified`, 1470 `singl
   have said they are ready and Nasdaq has filed to confirm it. No document showing those conditions met was found by
   2026-11-28 in Nasdaq's alerts (to no. 2026-74) or by a subject search of the Federal Register (to 2026-11-27; its
   full list of SEC documents after 2026-11-19 was not read). The notes of the records begin with "ANNOUNCED, NOT
-  OBSERVED", and the records are `single-source`. `luld_band_overnight` has an end date, so an answer from it carries
-  no carry-forward warning: read its notes. If the launch moves, the records will be corrected in the first release
+  OBSERVED", and the records are `single-source`. `luld_band_overnight` has an end date: with `marina-rules-core`
+  1.1.0 an answer from it for a date after the tracked-through date carries `CARRY_FORWARD_BEYOND_TRACKED` like any
+  other (1.0.0 gives no warning for a record with an end date: read its notes). If the launch moves, the records will be corrected in the first release
   after the change is known and listed under "Corrected"; 2026-12-14 is the first weekly release that can confirm the
   launch. (The CAT fee below is not recorded although it too is announced: its own alert makes it "subject to fee
   filings", whereas these notices state their date without reservation.)
@@ -145,6 +146,17 @@ canonical fill logs and stamp hashes are unchanged.
   cover those context columns: verify a stamp by re-running the same file and comparing the whole string.
   Supplied facts mean stated by the log and consistent with the scope, not confirmed by Marina. `--strict`
   and exit codes are unchanged; relaxed or failing runs remain unstamped.
+- **An answer for a date after `tracked_through` is a carry-forward whether or not the record has an end date.**
+  Until now only an open-ended record (`effective_to` null) carried `CARRY_FORWARD_BEYOND_TRACKED`, on the reasoning
+  that a closed record's end is sourced. But an end announced for a date nobody has checked yet is an announcement:
+  the overnight Limit Up-Limit Down bands (to 2027-02-10), the Nasdaq hours record that ends on 2026-12-06 and the
+  FINRA fee holiday (to 2027-01-01) were answered without a warning for dates after the last check. Now `resolve`
+  warns, `require_tracked=True` refuses (`BEYOND_TRACKING`, `BeyondTracking`) and `coverage` lists the range under
+  `beyond_tracking`, for every record in force after `tracked_through`. Unchanged: a record answering a date on or
+  before `tracked_through` is never flagged; on an untracked market only open-ended records are. Six records are
+  affected in this dataset. Conformance vectors TRK-0006 and TRK-0007 state the new behaviour and carry
+  `code_version_min: "1.1.0"` (`conformance/run.py` skips them on 1.0.0); TRK-0015 and TRK-0016 keep the checked-date
+  case.
 - **A `listing_day_index` cell the calendar rules out is `ROW_INVALID`.** It still takes precedence over the
   `list_date` heuristics (a stock suspended inside its first trading days), but on the listing date it must be 1,
   and d calendar days later at most d + 1; before, an impossible cell was taken as given.

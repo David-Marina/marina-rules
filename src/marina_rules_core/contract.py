@@ -12,8 +12,8 @@ Returns a plain dict (JSON-serialisable, schema in ``contract_schema()``) whose 
   NOT_YET_PUBLISHED ``as_of`` given: the record in force on trade_date was published after ``as_of``
                     (record_id names it; never answered with the predecessor)
   UNKNOWN_PUBLICATION ``as_of`` given: the record in force has no ``published_at`` — unknown, not absent
-  BEYOND_TRACKING   only with ``require_tracked=True``: the answer would come from an open-ended record on a date after
-                    the market's ``tracked_through`` (or the market is untracked) — a carry-forward, refused
+  BEYOND_TRACKING   only with ``require_tracked=True``: the answer would be for a date after the market's
+                    ``tracked_through`` (or from an open-ended record of an untracked market) — a carry-forward, refused
 
 Only DETERMINED carries a ``result``. Every status carries ``ruleset_version`` / ``ruleset_hash`` (the
 marina-rules version, i.e. the dataset version, and the dataset digest) and a ``reason`` in plain words.
@@ -21,9 +21,12 @@ marina-rules version, i.e. the dataset version, and the dataset digest) and a ``
 Every decision also carries ``tracking`` = ``{tracked_through, beyond}`` (docs/SCHEMA.md "Tracking registry"):
 the last date up to which the official sources for the market were checked for rule changes, and whether
 ``trade_date`` lies after it (both null when the market is untracked), and ``warnings``, a list of codes. A DETERMINED
-answer from an open-ended record (``effective_to`` null) on a date after ``tracked_through`` carries
-``CARRY_FORWARD_BEYOND_TRACKED``; on an untracked market ``CARRY_FORWARD_UNTRACKED``. The value is then the last
-checked rule carried forward, not a finding. ``require_tracked=True`` turns both into status BEYOND_TRACKING.
+answer for a date after ``tracked_through`` carries ``CARRY_FORWARD_BEYOND_TRACKED`` - from an open-ended record
+(``effective_to`` null) and, since marina-rules-core 1.1.0, from a record with an end date too: an end announced for a
+date nobody has checked yet is an announcement, not a finding (a closed record answering a date on or before
+``tracked_through`` is never flagged). On an untracked market an answer from an open-ended record carries
+``CARRY_FORWARD_UNTRACKED``. The value is then the last checked rule carried forward, not a finding.
+``require_tracked=True`` turns both into status BEYOND_TRACKING.
 
 The Python exceptions (KeyError, RuleConflict, ValueError) remain for the in-process API; this module is the boundary
 other languages, agents and logs should see.
@@ -53,7 +56,8 @@ VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an impor
 CONTRACT_VERSION = "1"
 STATUSES = ["DETERMINED", "MISSING_CONTEXT", "OUT_OF_COVERAGE", "CONFLICT", "UNVERIFIED", "NOT_YET_PUBLISHED",
             "UNKNOWN_PUBLICATION", "BEYOND_TRACKING"]
-# Warning codes in ``warnings`` (additive; a DETERMINED answer that is a carry-forward of an open-ended record).
+# Warning codes in ``warnings`` (additive; a DETERMINED answer that is a carry-forward: a date after tracked_through,
+# or an open-ended record of an untracked market).
 WARNING_BEYOND = "CARRY_FORWARD_BEYOND_TRACKED"
 WARNING_UNTRACKED = "CARRY_FORWARD_UNTRACKED"
 WARNINGS = [WARNING_BEYOND, WARNING_UNTRACKED]
@@ -183,16 +187,23 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: str | None
     rec = _by_id().get(out["record_id"]) if out["record_id"] else None
     trk = tracking_state(market or (rec.market if rec is not None else None), scope, out["trade_date"])
     out["tracking"] = trk
-    if out["status"] == "DETERMINED" and rec is not None and rec.effective_to is None and trk["beyond"] is not False:
+    # a carry-forward: any record answering a date after tracked_through (an end date announced for later is still an
+    # announcement nobody has checked since), and an open-ended record on an untracked market
+    if out["status"] == "DETERMINED" and rec is not None and (
+            trk["beyond"] is True or (trk["beyond"] is None and rec.effective_to is None)):
         untracked = trk["tracked_through"] is None
         out["warnings"] = [WARNING_UNTRACKED if untracked else WARNING_BEYOND]
         if require_tracked:
             out["status"] = "BEYOND_TRACKING"; out["result"] = None
-            out["reason"] = (f"{rec.id} is open-ended and {out['trade_date']} is beyond what was checked: "
+            out["reason"] = (f"{rec.id} {_end_words(rec)} and {out['trade_date']} is beyond what was checked: "
                              + (f"market {market or rec.market} is not tracked" if untracked else
                                 f"the sources were checked only through {trk['tracked_through']}")
                              + "; the value would be a carry-forward, not a finding (require_tracked)")
     return out
+
+
+def _end_words(rec) -> str:
+    return "is open-ended" if rec.effective_to is None else f"ends on {rec.effective_to}, a date not yet checked,"
 
 
 def _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of) -> dict:
@@ -343,7 +354,7 @@ def contract_schema() -> dict:
                          "properties": {"tracked_through": {"type": ["string", "null"], "pattern": r"^\d{4}-\d{2}-\d{2}$"},
                                         "beyond": {"type": ["boolean", "null"]}}},
             "warnings": {"type": "array", "items": {"enum": list(WARNINGS)},
-                         "description": "carry-forward warnings on a DETERMINED answer from an open-ended record"},
+                         "description": "carry-forward warnings on a DETERMINED answer for a date after tracked_through, or from an open-ended record of an untracked market"},
             "alternatives": {"type": "object", "additionalProperties": False,
                              "description": "what can be asked instead, on OUT_OF_COVERAGE only (empty otherwise): the "
                                             "rule names the scope has, names close to the one asked, the intervals the "
@@ -415,8 +426,8 @@ def capabilities(market_prefix: str = "cn") -> dict:
                      "rules with published_at <= as_of; published later → NOT_YET_PUBLISHED, published_at null → "
                      "UNKNOWN_PUBLICATION; never falls back to an older record",
             "decision_schema": "python -m marina_rules.contract --schema",
-            "tracking": "every decision carries tracking {tracked_through, beyond}; a DETERMINED answer from an open-ended "
-                        "record after tracked_through warns CARRY_FORWARD_BEYOND_TRACKED (untracked market: "
+            "tracking": "every decision carries tracking {tracked_through, beyond}; a DETERMINED answer for a date "
+                        "after tracked_through warns CARRY_FORWARD_BEYOND_TRACKED (open-ended record of an untracked market: "
                         "CARRY_FORWARD_UNTRACKED) — a carry-forward, not a finding; require_tracked=True refuses it as "
                         "BEYOND_TRACKING (record_at / rule_at raise BeyondTracking)",
         },

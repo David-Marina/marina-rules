@@ -134,15 +134,18 @@
     "tracked_through": "2026-11-25",
     "beyond": true
    },
-   "warnings": []
+   "warnings": [
+    "CARRY_FORWARD_BEYOND_TRACKED"
+   ]
   },
-  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-11-25 (SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-01 is after it. || The FINRA TAF fee holiday record is closed: [2026-10-01, 2027-01-01) (SR-FINRA-2026-021: transactions from 2026-10-01 through 2026-12-31). A closed record's end is a sourced fact: no warning, whether or not the day is beyond tracking.",
+  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-11-25 (SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-01 is after it. || The FINRA TAF fee holiday record is closed: [2026-10-01, 2027-01-01) (SR-FINRA-2026-021: transactions from 2026-10-01 through 2026-12-31). Its end lies after tracked_through: for a day after tracked_through the end is an announcement nobody has checked since, so the answer is a carry-forward and carries the warning (marina-rules-core 1.1.0; 1.0.0 gave no warning for a record with an end date).",
   "tags": [
    "tracking",
    "beyond",
    "closed-record"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
  },
  {
   "id": "TRK-0007",
@@ -154,17 +157,20 @@
    "require_tracked": true
   },
   "expect": {
-   "status": "DETERMINED",
-   "warnings": []
+   "status": "BEYOND_TRACKING",
+   "warnings": [
+    "CARRY_FORWARD_BEYOND_TRACKED"
+   ]
   },
-  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-11-25 (SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-01 is after it. || Same as TRK-0006 with require_tracked=True: only open-ended records are refused; the closed fee-holiday record still answers.",
+  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-11-25 (SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-01 is after it. || Same as TRK-0006 with require_tracked=True: after tracked_through a record with an end date is refused like an open-ended one (marina-rules-core 1.1.0; 1.0.0 answered).",
   "tags": [
    "tracking",
    "beyond",
    "closed-record",
    "opt-in"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
  },
  {
   "id": "TRK-0008",
@@ -341,5 +347,55 @@
    "no-market"
   ],
   "ruleset_version_min": "2026.11.16"
+ },
+ {
+  "id": "TRK-0015",
+  "query": {
+   "rule": "finra_taf_sell",
+   "trade_date": "2026-10-15",
+   "scope": "us_stock",
+   "market": "XNYS+XNAS"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": {
+    "per_share": 0.0,
+    "max_per_trade": 0.0
+   },
+   "warnings": []
+  },
+  "oracle": "data/us/equity.yaml us.finra_taf_sell.us_stock.2026-10-01: closed, [2026-10-01, 2027-01-01). 2026-10-15 is on or before the tracked-through date of XNYS+XNAS in every release from 2026.11.05 on. A record answering a checked day is a finding: no warning.",
+  "tags": [
+   "tracking",
+   "beyond",
+   "closed-record"
+  ],
+  "ruleset_version_min": "2026.11.05"
+ },
+ {
+  "id": "TRK-0016",
+  "query": {
+   "rule": "finra_taf_sell",
+   "trade_date": "2026-10-15",
+   "scope": "us_stock",
+   "market": "XNYS+XNAS",
+   "require_tracked": true
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": {
+    "per_share": 0.0,
+    "max_per_trade": 0.0
+   },
+   "warnings": []
+  },
+  "oracle": "data/us/equity.yaml us.finra_taf_sell.us_stock.2026-10-01: closed, [2026-10-01, 2027-01-01). 2026-10-15 is on or before the tracked-through date of XNYS+XNAS in every release from 2026.11.05 on. Same as TRK-0015 with require_tracked=True: a checked day is never refused, whatever the record's end.",
+  "tags": [
+   "tracking",
+   "beyond",
+   "closed-record",
+   "opt-in"
+  ],
+  "ruleset_version_min": "2026.11.05"
  }
 ]

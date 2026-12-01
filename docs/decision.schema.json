@@ -124,7 +124,7 @@
      "CARRY_FORWARD_UNTRACKED"
     ]
    },
-   "description": "carry-forward warnings on a DETERMINED answer from an open-ended record"
+   "description": "carry-forward warnings on a DETERMINED answer for a date after tracked_through, or from an open-ended record of an untracked market"
   },
   "alternatives": {
    "type": "object",

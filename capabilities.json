@@ -28,7 +28,7 @@
   ],
   "as_of": "optional ISO date on record_at/rule_at/coverage/resolve/limit_price/tick_size: answer only from rules with published_at <= as_of; published later → NOT_YET_PUBLISHED, published_at null → UNKNOWN_PUBLICATION; never falls back to an older record",
   "decision_schema": "python -m marina_rules.contract --schema",
-  "tracking": "every decision carries tracking {tracked_through, beyond}; a DETERMINED answer from an open-ended record after tracked_through warns CARRY_FORWARD_BEYOND_TRACKED (untracked market: CARRY_FORWARD_UNTRACKED) — a carry-forward, not a finding; require_tracked=True refuses it as BEYOND_TRACKING (record_at / rule_at raise BeyondTracking)"
+  "tracking": "every decision carries tracking {tracked_through, beyond}; a DETERMINED answer for a date after tracked_through warns CARRY_FORWARD_BEYOND_TRACKED (open-ended record of an untracked market: CARRY_FORWARD_UNTRACKED) — a carry-forward, not a finding; require_tracked=True refuses it as BEYOND_TRACKING (record_at / rule_at raise BeyondTracking)"
  },
  "preflight": [
   "pass dates as ISO 'YYYY-MM-DD' strings or date / datetime objects; any other spelling (20200102, 2020/1/2, an int) raises ValueError — it is refused, never guessed",
