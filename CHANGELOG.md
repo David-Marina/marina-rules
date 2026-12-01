@@ -110,7 +110,9 @@ Dataset: `sha256:2bcf3b7a0a3344ce` · 2894 records (1423 `verified`, 1470 `singl
 - GFEX: 2026-11-18 → 2026-11-27 (daily settlement parameters and the notice list; apart from the new listing, the
   only change is a hedging margin, which Marina does not record).
 - BSE (BJSE), stock-trading scopes: 2026-11-18 → 2026-11-27. One document was added to the trading-management column,
-  the margin-financing ratio notice of 2026-11-22 (in force 2026-11-30); it is not a rule Marina records.
+  the margin-financing ratio notice of 2026-11-22 (in force 2026-11-30); it is not a rule Marina records. The weekly
+  source watch now follows this column document by document (its listing page carries no links) and reports every
+  new document, with or without a rule keyword; until now it was read by hand.
 - US (XNYS, XNAS): 2026-11-17 → 2026-11-25. NYSE trader updates and FINRA regulatory notices, not read before, were
   screened for trading hours, price bands, circuit breakers and fees. Not read: the full list of SEC documents in the
   Federal Register after 2026-11-19 (it was searched by subject).
