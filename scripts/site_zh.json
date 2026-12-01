@@ -131,7 +131,10 @@
   "star_growth_new": "科创成长层股票（新注册）",
   "stock": "A 股股票",
   "us_etf": "美股 ETF",
-  "us_stock": "美股股票"
+  "us_stock": "美股股票",
+  "resumed_listing_day1_main": "主板恢复上市首日",
+  "relisted_day1_main": "主板重新上市首日",
+  "s_unreformed_main": "主板未完成股改 S 股"
  },
  "rule": {
   "afrc_levy_each_side": "会财局交易征费（买卖双方）",

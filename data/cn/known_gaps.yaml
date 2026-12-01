@@ -10767,3 +10767,118 @@ gaps:
   evidence:
   - http://www.gfex.com.cn/gfex/tzts/202611/95c7d06853534fb1b136fc1111621d1d.shtml
   status: open
+- gap_id: G-0518
+  market: XSHG
+  scope: resumed_listing_day1_main
+  rule: price_limit_pct
+  interval:
+    from: '2023-04-10'
+    to: null
+  severity: medium
+  reason: The 2023 revision no longer lists resumed listing. Application of 本所认定的其他情形 to an individual first day
+    is case by case and is not recorded.
+  evidence:
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/trade/universal/c/10816492/files/58bd5ce4dfc94b57a5391f60eb2719ab.docx
+  status: open
+- gap_id: G-0519
+  market: XSHE
+  scope: resumed_listing_day1_main
+  rule: price_limit_pct
+  interval:
+    from: '2023-04-10'
+    to: null
+  severity: medium
+  reason: The 2023 revision (深证上〔2023〕98号) was not obtained. The 2026 revision no longer lists resumed listing;
+    no finding is made about when the case was removed.
+  evidence:
+  - https://www.szse.cn/lawrules/rule/allrules/bussiness/t20260424_620190.html
+  - https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020260424690713155663.pdf
+  - https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020210331716400647184.pdf
+  status: open
+- gap_id: G-0520
+  market: XSHG
+  scope: relisted_day1_main
+  rule: price_limit_pct
+  interval:
+    from: '2006-07-01'
+    to: '2013-01-01'
+  severity: medium
+  reason: Not in the obtained list before the 2012 amendment, effective 2013-01-01. The 2007 amendment text was
+    not obtained; no ordinary band is substituted.
+  evidence:
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120917_10785168.shtml
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml
+  status: open
+- gap_id: G-0521
+  market: XSHE
+  scope: relisted_day1_main
+  rule: price_limit_pct
+  interval:
+    from: '2006-07-01'
+    to: '2026-07-06'
+  severity: medium
+  reason: No Trading Rules text read lists relisting before 2026. The exchange 2021 spokesperson statement relies
+    on 退市公司重新上市实施办法, which was not retrieved. The 2023 revision was not obtained.
+  evidence:
+  - https://www.szse.cn/disclosure/notice/general/t20060515_499577.html
+  - https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020210331716400647184.pdf
+  - https://www.szse.cn/aboutus/trends/news/t20210820_587874.html
+  - https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020260424690713155663.pdf
+  status: open
+- gap_id: G-0522
+  market: XSHG
+  scope: s_unreformed_main
+  rule: price_limit_pct
+  interval:
+    from: '2007-01-08'
+    to: null
+  severity: medium
+  reason: Only a press report of the SSE measure was found (secondary evidence, not a rule source). No SSE rule
+    text, document number or repeal was found; the SZSE repeal date is not transferred to SSE.
+  evidence:
+  - https://www.szse.cn/aboutus/trends/news/t20070104_517568.html
+  status: open
+- gap_id: G-0523
+  market: XSHE
+  scope: s_unreformed_main
+  rule: price_limit_pct
+  interval:
+    from: '2006-07-01'
+    to: '2007-01-08'
+  severity: medium
+  reason: No provision specific to unreformed S shares was found before 2007-01-08. Absence of a located provision
+    does not establish the ordinary band.
+  evidence:
+  - https://www.szse.cn/disclosure/notice/general/t20060515_499577.html
+  - https://www.szse.cn/aboutus/trends/news/t20070104_517568.html
+  status: open
+- gap_id: G-0524
+  market: XSHG
+  scope: s_unreformed_main
+  rule: price_limit_pct
+  interval:
+    from: '2006-07-01'
+    to: '2007-01-08'
+  severity: medium
+  reason: No provision specific to unreformed S shares was found before 2007-01-08. Absence of a located provision
+    does not establish the ordinary band.
+  evidence:
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120917_10785168.shtml
+  - https://www.szse.cn/aboutus/trends/news/t20070104_517568.html
+  status: open
+- gap_id: G-0525
+  market: XSHE
+  scope: s_unreformed_main
+  rule: price_limit_pct
+  interval:
+    from: '2022-03-25'
+    to: null
+  severity: medium
+  reason: The thirteenth repeal catalogue states 相关工作已完成，本通知不再适用. Its publication is the latest date by which the
+    2007 notice no longer applied; no successor S-share rule is recorded. Explicit gap retains a complete audit
+    trail after the closed record rather than silently extending 5% or substituting the ordinary band.
+  evidence:
+  - https://www.szse.cn/lawrules/rule/repeal/announcement/t20220325_592055.html
+  - https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf
+  status: open

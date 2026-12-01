@@ -65,7 +65,59 @@ New rules are added by PR with a one-line definition appended to this table.
 
 ## Scope vocabulary · China A-share
 
-See `data/cn/scopes.yaml` — the registry is authoritative and declares, per scope, what context the caller must supply (`requires`) and which scopes are mutually exclusive (`excludes`). Current (A-share): `stock` `bse_stock` `main_board` `chinext` `star` `bse` `st_main` `st_chinext` `st_star` `ipo_day1_main` `ipo_day1_bse` `ipo_first5_main` `ipo_first5_chinext` `ipo_first5_star` `b_share` `st_b_share` `etf` `etf_20pct` `convertible` `convertible_day1` `delisting` `delisting_day1` `delisting_chinext` `delisting_chinext_pre0824` `delisting_chinext_post0824` `delisting_star` `delisting_day1_star` `reits` `reits_day1` `st_bse` `delisting_bse` `delisting_day1_bse` `etf_bond` `etf_money` `etf_gold` `etf_commodity` `etf_crossborder` `star_growth_new` `star_growth_legacy`. CFFEX index futures: `cffex_if` `cffex_ih` `cffex_ic` `cffex_im` `cffex_index_futures`. CFFEX treasury bond futures: `cffex_tf` `cffex_t` `cffex_ts` `cffex_tl`. SHFE futures: `shfe_cu` `shfe_al` `shfe_zn` `shfe_pb` `shfe_ni` `shfe_sn` `shfe_ao` `shfe_au` `shfe_ag` `shfe_rb` `shfe_wr` `shfe_hc` `shfe_ss` `shfe_fu` `shfe_bu` `shfe_ru` `shfe_sp` `shfe_br` `shfe_ad` `shfe_op`. INE futures: `ine_sc` `ine_lu` `ine_nr` `ine_bc` `ine_ec`. CZCE futures: `czce_ap` `czce_cf` `czce_cj` `czce_cy` `czce_pk` `czce_sr` `czce_oi` `czce_rm` `czce_ta` `czce_ma` `czce_sa` `czce_fg` `czce_ur` `czce_pf` `czce_px` `czce_sh` `czce_sf` `czce_sm` `czce_pr` `czce_pl` `czce_so` `czce_wh` `czce_rs` `czce_pm` `czce_ri` `czce_jr` `czce_lr` `czce_zc`. GFEX futures: `gfex_si` `gfex_lc` `gfex_ps` `gfex_pt` `gfex_pd`. Hong Kong (separate registry `data/hk/scopes.yaml`, market XHKG): `hk_stock` `hk_etf`. US equities (separate registry `data/us/scopes.yaml`, markets XNYS, XNAS): `us_stock` `us_etf`.
+See `data/cn/scopes.yaml` — the registry is authoritative and declares, per scope, what context the caller must supply (`requires`) and which scopes are mutually exclusive (`excludes`). Current (A-share): `stock` `bse_stock` `main_board` `chinext` `star` `bse` `st_main` `st_chinext` `st_star` `ipo_day1_main` `ipo_day1_bse` `ipo_first5_main` `ipo_first5_chinext` `ipo_first5_star` `b_share` `st_b_share` `etf` `etf_20pct` `convertible` `convertible_day1` `delisting` `delisting_day1` `delisting_chinext` `delisting_chinext_pre0824` `delisting_chinext_post0824` `delisting_star` `delisting_day1_star` `reits` `reits_day1` `st_bse` `delisting_bse` `delisting_day1_bse` `etf_bond` `etf_money` `etf_gold` `etf_commodity` `etf_crossborder` `star_growth_new` `star_growth_legacy` `resumed_listing_day1_main` `relisted_day1_main` `s_unreformed_main`. CFFEX index futures: `cffex_if` `cffex_ih` `cffex_ic` `cffex_im` `cffex_index_futures`. CFFEX treasury bond futures: `cffex_tf` `cffex_t` `cffex_ts` `cffex_tl`. SHFE futures: `shfe_cu` `shfe_al` `shfe_zn` `shfe_pb` `shfe_ni` `shfe_sn` `shfe_ao` `shfe_au` `shfe_ag` `shfe_rb` `shfe_wr` `shfe_hc` `shfe_ss` `shfe_fu` `shfe_bu` `shfe_ru` `shfe_sp` `shfe_br` `shfe_ad` `shfe_op`. INE futures: `ine_sc` `ine_lu` `ine_nr` `ine_bc` `ine_ec`. CZCE futures: `czce_ap` `czce_cf` `czce_cj` `czce_cy` `czce_pk` `czce_sr` `czce_oi` `czce_rm` `czce_ta` `czce_ma` `czce_sa` `czce_fg` `czce_ur` `czce_pf` `czce_px` `czce_sh` `czce_sf` `czce_sm` `czce_pr` `czce_pl` `czce_so` `czce_wh` `czce_rs` `czce_pm` `czce_ri` `czce_jr` `czce_lr` `czce_zc`. GFEX futures: `gfex_si` `gfex_lc` `gfex_ps` `gfex_pt` `gfex_pd`. Hong Kong (separate registry `data/hk/scopes.yaml`, market XHKG): `hk_stock` `hk_etf`. US equities (separate registry `data/us/scopes.yaml`, markets XNYS, XNAS): `us_stock` `us_etf`.
+
+## Main-board listing events and unreformed S shares
+
+| Context key | Type / vocabulary | Meaning |
+|---|---|---|
+| `listing_event` | `resumed_listing` \| `relisting` | A decision to resume listing after suspension of listing (暂停上市后恢复上市), or a relisting after delisting (退市后重新上市). Ordinary 复牌 after a trading halt is neither event. |
+| `event_day_index` | integer ≥ 1 | Trading-day index since **that event**; 1 is the event day itself. Independent of `listing_day_index` since the original listing. |
+| `share_reform_completed` | boolean | Whether share-structure reform has been completed. `false` identifies an unreformed S share; ST status is a separate fact. |
+
+`resumed_listing_day1_main` and `relisted_day1_main` require `board: main_board`, the corresponding
+`listing_event`, and `event_day_index: 1`. `s_unreformed_main` requires `board: main_board` and
+`share_reform_completed: false`, for ordinary trading days. The three scopes exclude each other, ordinary/ST/IPO
+main-board scopes and delisting-arrangement scopes. ChiNext, STAR, ordinary trading resumptions, share-reform
+resumption days and share-exchange mergers are outside these records. A security's name or code is not evidence
+of which event happened on a date.
+
+The event bands are `unlimited`: resumed listing on both exchanges in `[2006-07-01, 2023-04-10)`, SSE relisting
+from 2013-01-01, and SZSE relisting from 2026-07-06. The last is the first **obtained Trading Rules text** listing
+relisting, not the start of the institution. Intermediate versions not read are named in record notes. SSE's 2023
+list omits resumed listing; its catch-all case is not a blanket exemption. SZSE's 2023 text was not obtained:
+2023-04-10 ends the last text read's applicability, and does not establish that the 2023 text deleted the case.
+G-0518..G-0521 declare the intervals no text supports. The lists do not single out stocks under
+risk warning (ST, *ST), and no text read says which prevails on such a day: the records are the lists as written, not
+a finding about ST stocks. Whether a resumption of listing could still occur in the last years of the interval (the
+suspension of listing was being abolished from 2020) is not recorded.
+
+**Listed by the exchanges, not recorded and not declared as gaps** (there is no scope for them, so a `main_board` row
+on such a day is checked against the ordinary band and a real fill can be flagged): the first day of shares from a
+follow-on offering (增发上市: in the SSE list 2006-07-01 to 2023-04-10, in the SZSE list 2006-07-01 to 2011-02-28), and
+days admitted under the lists' catch-all. Also outside: the resumption day after a share reform, and share-exchange
+mergers.
+
+SZSE's S-share band is 5% in `[2007-01-08, 2022-03-25)`, from 深证会〔2007〕1号. The end is the thirteenth repeal
+catalogue's publication, the latest date by which the notice no longer applied, not a proven first date of loss of
+applicability. G-0525 explicitly covers later queries; the ordinary band is not substituted. SSE has only a press
+report and no retrieved rule text (G-0522); pre-2007-01-08 S-share rules are missing on both exchanges (G-0523,
+G-0524). All five records are conservatively `single-source`; later versions/repeal notices from the same exchange
+are not independent corroboration, and missing texts or the applicability boundary remain qualified.
+
+`resolve()` checks required context and contradictions as usual (`MISSING_CONTEXT` with `context_conflicts` on
+contradiction), and for price-limit rules it also refuses a scope that does not assert an event or reform fact the
+context itself states (event day 1, or `share_reform_completed: false`), a value of the wrong type (`"false"`, `"1"`:
+on the API a value is typed; numpy scalars are accepted) and one of `listing_event` / `event_day_index` without the
+other. Fees, ticks and sessions do not depend on these facts and are answered as before. `rule_at()` and `limit_price()` retain their caller-selected-scope API. The checker and adapter read
+the three new context columns. A named scope without its cells is checked **as declared**; agreeing cells are
+`supplied` facts. If a row's own cells say event day 1 or `share_reform_completed: false`, a named scope that does
+not assert that fact is `SCOPE_CONTEXT_CONFLICT` (this includes `st_main` with `share_reform_completed: false`: an
+unreformed share under ST is refused, not guessed); an empty scope is `SCOPE_UNDETERMINED` with the supported scope
+name to use; one of `listing_event` / `event_day_index` without the other is `ROW_INVALID`. Rows without those cells retain ordinary derivation. Marina cannot tell from a code that a stock is
+an S share or that a day is a relisting day: a `main_board` row is checked against the ordinary band, and nothing
+flags the special status unless the row carries the cell. Neither kind of stamp independently verifies a security
+history.
 
 ## Id convention
 

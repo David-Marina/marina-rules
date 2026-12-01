@@ -44,6 +44,7 @@ force differ by contract (a ``contracts`` selector, docs/SCHEMA.md); there, leav
 from __future__ import annotations
 
 import json
+import numbers
 from functools import lru_cache
 from typing import Any
 
@@ -129,6 +130,56 @@ def _describe(entry: dict) -> str:
     return " ".join(bits)
 
 
+EVENT_CONTEXT_KEYS = ("listing_event", "event_day_index", "share_reform_completed")
+_EVENT_SCOPES = {"resumed_listing": "resumed_listing_day1_main", "relisting": "relisted_day1_main"}
+_EVENT_TYPED = {"listing_event": lambda v: isinstance(v, str) and v in _EVENT_SCOPES,
+                "event_day_index": lambda v: type(v) is int and v >= 1,
+                "share_reform_completed": lambda v: type(v) is bool}
+_EVENT_WANTED = {"listing_event": "resumed_listing or relisting", "event_day_index": "an integer >= 1",
+                 "share_reform_completed": "true or false"}
+
+
+def plain_event_context(ctx: dict) -> dict:
+    """``ctx`` with the three event / reform values as plain Python values: a numpy integer or boolean (a DataFrame
+    cell) is the int or bool it stands for. Strings are left alone: on the API path a value is typed, and ``"false"``
+    or ``"1"`` is reported, not guessed. Other keys are untouched."""
+    if not any(k in ctx for k in EVENT_CONTEXT_KEYS):
+        return ctx
+    out = dict(ctx)
+    for k in EVENT_CONTEXT_KEYS:
+        v = out.get(k)
+        if isinstance(v, bool) or type(v).__name__ == "bool_":
+            out[k] = bool(v)
+        elif isinstance(v, numbers.Integral):
+            out[k] = int(v)
+    return out
+
+
+def event_context_problems(ctx: dict) -> dict:
+    """{key: what is wrong} for event / reform context that cannot be used as given: a value of the wrong type, or
+    one of ``listing_event`` / ``event_day_index`` without the other (an event without its day, or a day of no
+    event, says nothing a scope could be chosen by)."""
+    bad = {k: f"must be {_EVENT_WANTED[k]}" for k in EVENT_CONTEXT_KEYS
+           if ctx.get(k) is not None and not _EVENT_TYPED[k](ctx[k])}
+    has_event, has_day = ctx.get("listing_event") is not None, ctx.get("event_day_index") is not None
+    if has_event != has_day:
+        have, lack = ("listing_event", "event_day_index") if has_event else ("event_day_index", "listing_event")
+        bad.setdefault(have, f"given without {lack}: give both or neither")
+    return bad
+
+
+def special_scope_facts(ctx: dict) -> dict:
+    """{context key: the scope to use} for explicit facts that only a scope asserting that key may answer for: day 1
+    of a resumed listing or a relisting, and a stock that has not completed the share reform. An absent cell never
+    implies a fact; day 2 and later of an event are ordinary days."""
+    facts = {}
+    if ctx.get("event_day_index") == 1 and type(ctx.get("event_day_index")) is int and ctx.get("listing_event") in _EVENT_SCOPES:
+        facts["listing_event"] = _EVENT_SCOPES[ctx["listing_event"]]
+    if ctx.get("share_reform_completed") is False:
+        facts["share_reform_completed"] = "s_unreformed_main"
+    return facts
+
+
 def check_context(asserts: dict, ctx: dict, date: str) -> tuple[list, list]:
     """Evaluate a declarative constraint map (data/<market>/scopes.yaml ``asserts``) against supplied context.
 
@@ -137,6 +188,7 @@ def check_context(asserts: dict, ctx: dict, date: str) -> tuple[list, list]:
     otherwise an absent (or null) key is not checked here — the scope's ``requires`` list decides what is missing.
     """
     missing, conflicts = [], []
+    ctx = plain_event_context(ctx)
     for k, spec in asserts.items():
         entries = spec if isinstance(spec, list) else [spec if isinstance(spec, dict) else {"eq": spec}]
         for e in entries:
@@ -146,9 +198,23 @@ def check_context(asserts: dict, ctx: dict, date: str) -> tuple[list, list]:
                 if e.get("required") and k not in missing:
                     missing.append(k)
                 continue
+            if k in EVENT_CONTEXT_KEYS and not _EVENT_TYPED[k](ctx[k]):
+                continue    # reported once below, whether or not the scope asserts the key
             if not _holds(e, ctx[k]):
                 conflicts.append({"key": k, "supplied": ctx[k], "scope_asserts": _describe(e) if isinstance(spec, (dict, list)) else spec})
     return missing, conflicts
+
+
+def event_conflicts(scope_asserts: dict, ctx: dict) -> list:
+    """Conflicts between the event / reform facts the caller states and the scope asked about (``scope_asserts``: the
+    scope's own ``asserts`` map). These facts bind every scope, not only the ones that assert them: an ordinary scope
+    must not answer for a day the context itself calls a relisting day, or for a stock it calls unreformed. Also the
+    values that cannot be used as given (``event_context_problems``)."""
+    ctx = plain_event_context(ctx)
+    out = [{"key": k, "supplied": ctx[k], "scope_asserts": why} for k, why in event_context_problems(ctx).items()]
+    out += [{"key": k, "supplied": ctx[k], "scope_asserts": f"not asserted by this scope: use {needed}"}
+            for k, needed in special_scope_facts(ctx).items() if k not in scope_asserts and k not in {c["key"] for c in out}]
+    return out
 
 
 def _base(rule, date, scope, market) -> dict:
@@ -243,6 +309,8 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
     d = out["trade_date"]
     missing = [k for k in required if not _supplied(ctx, k)]
     m1, conflicts = check_context(reg.get("asserts") or {}, ctx, d)
+    if rule.startswith("price_limit"):   # a fee, a tick or a session does not depend on these facts
+        conflicts = conflicts + event_conflicts(reg.get("asserts") or {}, ctx)
     m2, c2 = check_context(rule_spec.get("asserts") or {}, ctx, d)
     conflicts += c2
     missing += [k for k in m1 + m2 if k not in missing]

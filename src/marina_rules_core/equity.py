@@ -22,7 +22,7 @@ import re
 from functools import lru_cache
 
 from . import _check_date, records, scopes as _scopes, tick_family
-from .contract import check_context
+from .contract import check_context, event_conflicts, special_scope_facts  # noqa: F401  (special_scope_facts re-exported)
 
 _TRUE = frozenset({"true", "t", "yes", "y", "1"})
 _FALSE = frozenset({"false", "f", "no", "n", "0"})
@@ -116,9 +116,14 @@ def parse_context_value(key: str, text):
         raise ValueError(f"{key}={t!r} is not true/false")
     if kind == "int":
         try:
-            return int(t)
+            value = int(t)
         except ValueError:
             raise ValueError(f"{key}={t!r} is not an integer") from None
+        if key == "event_day_index" and value < 1:
+            raise ValueError(f"{key}={t!r} must be >= 1")
+        return value
+    if key == "listing_event" and t not in ("resumed_listing", "relisting"):
+        raise ValueError(f"{key}={t!r} is not resumed_listing/relisting")
     return t
 
 
@@ -153,6 +158,7 @@ def pick_scope(trade_date: str, board: str | None = None, st_status: bool | None
     for s in equity_scopes():
         spec = reg[s]
         missing, conflicts = check_context(spec.get("asserts") or {}, ctx, date)
+        conflicts = conflicts + event_conflicts(spec.get("asserts") or {}, ctx)
         if conflicts:
             continue
         missing = list(dict.fromkeys([k for k in spec["requires"] if k not in ctx] + missing))

@@ -57,7 +57,7 @@ mr.citation()   # 'rules: marina-rules@<数据版本> sha256:<16 位摘要> code
 
 - **日期写成 `YYYY-MM-DD`**，或者传 `date` / `datetime` 对象。`20230828`、`2023/8/28`、整数都会报 `ValueError` 并提示正确写法——规则区间按 ISO 文本比较，别的写法会选错时期，所以拒绝而不是猜。数据商常见的 `YYYYMMDD` 请先转换：`f"{s[:4]}-{s[4:6]}-{s[6:]}"`。
 - **市场用 ISO 10383 代码**：上交所 `XSHG`、深交所 `XSHE`、北交所 `BJSE`、港交所 `XHKG`、纽交所 `XNYS`、纳斯达克 `XNAS`、中金所 `CCFX`、上期所 `XSGE`、上期能源 `XINE`、郑商所 `XZCE`、广期所 `GFEX`。写 `SZSE`、`SSE` 会被拒绝，报错里会列出正确的代码。
-- **一只股票属于哪个范围（scope）由你提供**。主板、创业板、科创板、北交所、ST、新股上市前五日、退市整理期各是不同的 scope。Marina 只存规则，不存某只股票哪天是 ST、哪天上市；它不会替你推断。
+- **一只股票属于哪个范围（scope）由你提供**。主板、创业板、科创板、北交所、ST、新股上市前五日、退市整理期、主板恢复上市首日（`resumed_listing_day1_main`）、重新上市首日（`relisted_day1_main`）及未完成股改 S 股普通交易日（`s_unreformed_main`）各是不同的 scope。Marina 只存规则，不存某只股票哪天是 ST、哪天上市；它不会替你推断。新 scope 的 `listing_event`、`event_day_index`、`share_reform_completed` 必须由调用者提供；事件日序号从该事件起算。代码不能判断 S 股或重新上市日；只写 `main_board` 会按普通涨跌幅检查，除非行内带有上述事实字段，否则不会提示特殊身份。
 
 ## 先问有什么，再问值是多少
 

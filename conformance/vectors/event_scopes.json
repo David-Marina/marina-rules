@@ -1,0 +1,281 @@
+[
+ {
+  "id": "EVT-0001",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2006-07-01",
+   "scope": "resumed_listing_day1_main",
+   "market": "XSHG",
+   "context": {
+    "board": "main_board",
+    "listing_event": "resumed_listing",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": "unlimited"
+  },
+  "oracle": "关于发布《上海证券交易所交易规则》的通知：属于下列情形之一的，首个交易日无价格涨跌幅限制：\n（一）首次公开发行上市的股票和封闭式基金；\n（二）增发上市的股票；\n（三）暂停上市后恢复上市的股票；\n（四）本所认定的其他情形。 https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120917_10785168.shtml",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0002",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2023-04-10",
+   "scope": "resumed_listing_day1_main",
+   "market": "XSHG",
+   "context": {
+    "board": "main_board",
+    "listing_event": "resumed_listing",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0518"
+   ]
+  },
+  "oracle": "Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌) after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual security or the application of other special rules is made. Intermediate consolidated texts not read: SSE-2007, SSE-2015-01, SSE-2017 and SSE-2020-01 (the latter three amendment orders were read; adjacent obtained versions list the case). A decision to resume listing after suspension of listing (暂停上市后恢复上市), event day 1. The 2023 list omits this case; its commencement condition is the same as cn.limit.ipo_first5.main.2023-04-10. D1 dates the first registration-regime main-board listings to 2023-04-10. Later case-by-case recognition under 本所认定的其他情形 is not recorded. Single-source: exchange texts establish the endpoints; missing intermediate consolidated versions prevent full-chain verification. https://www.szse.cn/aboutus/trends/news/t20230411_599874.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0003",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2006-07-01",
+   "scope": "resumed_listing_day1_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "listing_event": "resumed_listing",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": "unlimited"
+  },
+  "oracle": "关于发布《深圳证券交易所交易规则》的通知：属于下列情形之一的，股票上市首日不实行价格涨跌幅限制：\n（一）首次公开发行股票上市的；\n（二）增发股票上市的；\n（三）暂停上市后恢复上市的；\n（四）本所或证监会认定的其他情形。 https://www.szse.cn/disclosure/notice/general/t20060515_499577.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0004",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2023-04-10",
+   "scope": "resumed_listing_day1_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "listing_event": "resumed_listing",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0519"
+   ]
+  },
+  "oracle": "Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌) after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual security or the application of other special rules is made. Intermediate consolidated texts not read: SZSE-2015-01, SZSE-2015-12, SZSE-2016-04, SZSE-2019, SZSE-2020-03 and SZSE-2020-12; adjacent obtained versions list the case. The 2015-01 and 2019 amendment orders were read. A decision to resume listing after suspension of listing (暂停上市后恢复上市), event day 1. Last obtained text is the March 2021 revision (深证上〔2021〕337号, effective 2021-04-06). The 2023 revision (深证上〔2023〕98号) itself was not obtained. Its identity is confirmed by the 2026 repeal notice; the FAQ and first-listing report fix replacement on 2023-04-10. This end is the end of the last text read, not a finding that the 2023 text dropped the case. Single-source with an explicitly unverified replacement text. https://www.szse.cn/aboutus/trends/news/t20230411_599874.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0005",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2013-01-01",
+   "scope": "relisted_day1_main",
+   "market": "XSHG",
+   "context": {
+    "board": "main_board",
+    "listing_event": "relisting",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": "unlimited"
+  },
+  "oracle": "关于修订《上海证券交易所交易规则》若干条款的通知：属于下列情形之一的，首个交易日无价格涨跌幅限制：\n（一）首次公开发行上市的股票和封闭式基金；\n（二）增发上市的股票；\n（三）暂停上市后恢复上市的股票；\n（四）退市后重新上市的股票；\n（五）本所认定的其他情形。 https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0006",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2026-07-06",
+   "scope": "relisted_day1_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "listing_event": "relisting",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": "unlimited"
+  },
+  "oracle": "深圳证券交易所交易规则（2026年修订）：属于下列情形之一的，股票不实行价格涨跌幅\n限制：\n（一）首次公开发行上市后的前五个交易日；\n（二）重新上市首日；\n（三）进入退市整理期的首日；\n（四）本所认定的其他情形。 https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020260424690713155663.pdf",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0007",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2007-01-08",
+   "scope": "s_unreformed_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "share_reform_completed": false
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.05
+  },
+  "oracle": "关于调整未完成股权分置改革上市公司股票涨跌幅比例的通知：根据《深圳证券交易所交易规则》第3.3.14条，经中国证监会批准，本所决定将未完成股权分置改革上市公司股票（其简称前冠以“S”标记的股票）的涨跌幅比例统一调整为5％，并比照ST、*ST股票实行相同的交易信息披露制度，自2007年1月8日起正式实施。 https://www.szse.cn/disclosure/notice/general/t20070104_499742.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0008",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2022-03-25",
+   "scope": "s_unreformed_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "share_reform_completed": false
+   }
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0525"
+   ]
+  },
+  "oracle": "Ordinary trading day of a main-board A share that has not completed share-structure reform (简称前冠 S); 5% under 深证会〔2007〕1号. ST status is a different fact; the notice refers to ST/*ST for disclosure, not to define S shares. Does not cover event first days, ordinary trading resumption exceptions, share-reform resumption days, share-exchange mergers, ChiNext or STAR. The end is the repeal catalogue publication date, the latest date by which this notice no longer applied, not a finding of the first date it lost all applicable securities. No intervening amendment was found. Single-source: notice and repeal catalogue are one exchange; the press report is not an independent rule text. https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0009",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2006-07-01",
+   "scope": "relisted_day1_main",
+   "market": "XSHE",
+   "context": {
+    "board": "main_board",
+    "listing_event": "relisting",
+    "event_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0521"
+   ]
+  },
+  "oracle": "No Trading Rules text read lists relisting before 2026. The exchange 2021 spokesperson statement relies on 退市公司重新上市实施办法, which was not retrieved. The 2023 revision was not obtained. https://www.szse.cn/disclosure/notice/general/t20060515_499577.html, https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020210331716400647184.pdf, https://www.szse.cn/aboutus/trends/news/t20210820_587874.html, https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020260424690713155663.pdf",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0010",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2007-01-08",
+   "scope": "s_unreformed_main",
+   "market": "XSHG",
+   "context": {
+    "board": "main_board",
+    "share_reform_completed": false
+   }
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0522"
+   ]
+  },
+  "oracle": "Only a press report of the SSE measure was found (secondary evidence, not a rule source). No SSE rule text, document number or repeal was found; the SZSE repeal date is not transferred to SSE. https://www.szse.cn/aboutus/trends/news/t20070104_517568.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0011",
+  "query": {
+   "rule": "price_limit_pct",
+   "trade_date": "2024-06-03",
+   "scope": "relisted_day1_main",
+   "market": "XSHG",
+   "context": {
+    "board": "main_board"
+   }
+  },
+  "expect": {
+   "status": "MISSING_CONTEXT",
+   "missing_context": [
+    "listing_event",
+    "event_day_index"
+   ]
+  },
+  "oracle": "SSE Trading Rules 2023 art. 3.3.13: 退市后重新上市的股票首个交易日; the event and its day cannot be inferred from board. https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "EVT-0012",
+  "query": {
+   "prev_close": 4.1,
+   "trade_date": "2010-06-03",
+   "scope": "s_unreformed_main",
+   "market": "XSHE"
+  },
+  "expect": {
+   "limit_up": 4.31,
+   "limit_down": 3.9
+  },
+  "oracle": "深证会〔2007〕1号: 5%; SZSE 2006 Trading Rules art. 3.3.14: 四舍五入原则取至价格最小变动单位. 4.10×1.05=4.305 → 4.31; 4.10×0.95=3.895 → 3.90. https://www.szse.cn/disclosure/notice/general/t20070104_499742.html",
+  "tags": [
+   "event-scopes"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ }
+]

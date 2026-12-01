@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.30",
- "ruleset_hash": "2bcf3b7a0a3344ce1330550003ca833d8962c86f64acb47b8f4f018300816cdb",
+ "ruleset_hash": "0dac91e19afa9a58db12cd613f7ad9e8775073fe3364aa60bad259b2d632b14b",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -467,6 +467,9 @@
     "main_board",
     "reits",
     "reits_day1",
+    "relisted_day1_main",
+    "resumed_listing_day1_main",
+    "s_unreformed_main",
     "st_b_share",
     "st_bse",
     "st_chinext",
@@ -483,7 +486,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 46,
-    "single-source": 3
+    "single-source": 8
    }
   },
   "price_limit_pct_of_issue_price": {
@@ -1236,7 +1239,10 @@
    "excludes": [
     "main_board",
     "st_main",
-    "delisting_day1"
+    "delisting_day1",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": "main_board",
@@ -1341,7 +1347,10 @@
     "delisting",
     "delisting_chinext",
     "delisting_chinext_pre0824",
-    "delisting_chinext_post0824"
+    "delisting_chinext_post0824",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": [
@@ -1676,7 +1685,10 @@
    "excludes": [
     "main_board",
     "chinext",
-    "ipo_first5_main"
+    "ipo_first5_main",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": [
@@ -1726,7 +1738,10 @@
    ],
    "excludes": [
     "main_board",
-    "ipo_day1_main"
+    "ipo_day1_main",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": "main_board",
@@ -1766,7 +1781,10 @@
    "excludes": [
     "st_main",
     "ipo_day1_main",
-    "ipo_first5_main"
+    "ipo_first5_main",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": "main_board",
@@ -1811,6 +1829,76 @@
    ],
    "asserts": {
     "listing_day_index": 1
+   },
+   "rule_asserts": {}
+  },
+  "relisted_day1_main": {
+   "description": "The first trading day of a stock relisted after delisting (退市后重新上市; event_day_index 1). Main-board A shares only; ChiNext and STAR unsupported. The rule text does not single out stocks under risk warning (ST); nothing here establishes how an ST stock is treated on such a day.",
+   "requires": [
+    "board",
+    "listing_event",
+    "event_day_index"
+   ],
+   "excludes": [
+    "main_board",
+    "st_main",
+    "ipo_day1_main",
+    "ipo_first5_main",
+    "delisting",
+    "delisting_day1",
+    "resumed_listing_day1_main",
+    "s_unreformed_main"
+   ],
+   "asserts": {
+    "board": "main_board",
+    "listing_event": "relisting",
+    "event_day_index": 1
+   },
+   "rule_asserts": {}
+  },
+  "resumed_listing_day1_main": {
+   "description": "The trading day on which a stock resumes listing after a suspension of listing (暂停上市后恢复上市; event_day_index 1), not ordinary 复牌. Main-board A shares only; ChiNext and STAR unsupported. The rule text does not single out stocks under risk warning (ST); nothing here establishes how an ST stock is treated on such a day.",
+   "requires": [
+    "board",
+    "listing_event",
+    "event_day_index"
+   ],
+   "excludes": [
+    "main_board",
+    "st_main",
+    "ipo_day1_main",
+    "ipo_first5_main",
+    "delisting",
+    "delisting_day1",
+    "relisted_day1_main",
+    "s_unreformed_main"
+   ],
+   "asserts": {
+    "board": "main_board",
+    "listing_event": "resumed_listing",
+    "event_day_index": 1
+   },
+   "rule_asserts": {}
+  },
+  "s_unreformed_main": {
+   "description": "Ordinary trading day of a main-board A share that has not completed share-structure reform (name prefixed S). ST status is a separate fact (a row under st_main that carries share_reform_completed false is refused, not guessed); event days, ChiNext and STAR unsupported.",
+   "requires": [
+    "board",
+    "share_reform_completed"
+   ],
+   "excludes": [
+    "main_board",
+    "st_main",
+    "ipo_day1_main",
+    "ipo_first5_main",
+    "delisting",
+    "delisting_day1",
+    "resumed_listing_day1_main",
+    "relisted_day1_main"
+   ],
+   "asserts": {
+    "board": "main_board",
+    "share_reform_completed": false
    },
    "rule_asserts": {}
   },
@@ -2013,7 +2101,10 @@
     "st_status"
    ],
    "excludes": [
-    "main_board"
+    "main_board",
+    "resumed_listing_day1_main",
+    "relisted_day1_main",
+    "s_unreformed_main"
    ],
    "asserts": {
     "board": "main_board",
@@ -2133,10 +2224,13 @@
   "contract",
   "delisting_day_index",
   "delisting_entry_before_2020_08_24",
+  "event_day_index",
   "fund_constituents",
   "fund_type",
   "issue_regime",
   "listing_day_index",
+  "listing_event",
+  "share_reform_completed",
   "st_status",
   "star_growth_tier",
   "underlying_t0"
@@ -9797,6 +9891,102 @@
    "rule": "session_schedule",
    "interval": {
     "from": "2026-11-26",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0518",
+   "market": "XSHG",
+   "scope": "resumed_listing_day1_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2023-04-10",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0519",
+   "market": "XSHE",
+   "scope": "resumed_listing_day1_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2023-04-10",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0520",
+   "market": "XSHG",
+   "scope": "relisted_day1_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2006-07-01",
+    "to": "2013-01-01"
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0521",
+   "market": "XSHE",
+   "scope": "relisted_day1_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2006-07-01",
+    "to": "2026-07-06"
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0522",
+   "market": "XSHG",
+   "scope": "s_unreformed_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2007-01-08",
+    "to": null
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0523",
+   "market": "XSHE",
+   "scope": "s_unreformed_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2006-07-01",
+    "to": "2007-01-08"
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0524",
+   "market": "XSHG",
+   "scope": "s_unreformed_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2006-07-01",
+    "to": "2007-01-08"
+   },
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "gap_id": "G-0525",
+   "market": "XSHE",
+   "scope": "s_unreformed_main",
+   "rule": "price_limit_pct",
+   "interval": {
+    "from": "2022-03-25",
     "to": null
    },
    "severity": "medium",

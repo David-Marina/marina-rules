@@ -5601,3 +5601,278 @@ records:
   notes: 'First delisting day on the SZSE MAIN board between the ChiNext reform and the December-2020 reform: trading rules 4.5.2
     10%, no first-day exception (as cn.limit.delisting_day1.szse.2012-12-17). In this window scope delisting_day1 asserts board
     = main_board: a ChiNext first day belongs to delisting_chinext_post0824 (20%). Replaces former gap G-0017.'
+- id: cn.limit.resumed_listing_day1_main.sse.2006-07-01
+  market: XSHG
+  scope: resumed_listing_day1_main
+  rule: price_limit_pct
+  value: unlimited
+  effective_from: '2006-07-01'
+  effective_to: '2023-04-10'
+  published_at: '2006-05-15'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120917_10785168.shtml
+    publisher: 上海证券交易所
+    title: 关于发布《上海证券交易所交易规则》的通知
+    date: '2006-05-15'
+    kind: official
+    quote: 属于下列情形之一的，首个交易日无价格涨跌幅限制： （一）首次公开发行上市的股票和封闭式基金； （二）增发上市的股票； （三）暂停上市后恢复上市的股票； （四）本所认定的其他情形。
+    content_sha256: 080c8763131cf636529ec8b69815ef1de2e841220136905a67f84539cfec7331
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10785127/files/b39b8db2daa74eac916d8b3d6907af51.docx
+    publisher: 上海证券交易所
+    title: 上海证券交易所交易规则（2020年第二次修订）
+    date: '2020-03-13'
+    kind: official
+    quote: 属于下列情形之一的，首个交易日无价格涨跌幅限制： （一）首次公开发行上市的股票和封闭式基金； （二）增发上市的股票； （三）暂停上市后恢复上市的股票； （四）退市后重新上市的股票； （五）本所认定的其他情形。
+    content_sha256: bc0abb073a0463e3b9e0a3d8d0fa190ffee44286fdae8bf431f1f64fb8eccb2f
+    hash_kind: bytes
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx
+    publisher: 上海证券交易所
+    title: 上海证券交易所交易规则（2023年修订）
+    date: '2023-02-17'
+    kind: official
+    quote: 属于下列情形之一的股票，不实行价格涨跌幅限制： （一）首次公开发行上市的股票上市后的前5个交易日； （二）进入退市整理期交易的退市整理股票首个交易日； （三）退市后重新上市的股票首个交易日； （四）本所认定的其他情形。
+    content_sha256: 7aa2319f6dcf597be1e86b3b69d7c2ad0e6acb2a5d0cc6be48a01af602fded40
+    hash_kind: bytes
+  - url: http://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20250612_10824490.shtml
+    publisher: 上海证券交易所
+    title: 关于发布《上海证券交易所交易规则（2023年修订）》的通知
+    date: '2023-02-17'
+    kind: official
+    quote: 一、《交易规则》（详见附件1）自按照《首次公开发行股票注册管理办法》发行的首只主板股票上市首日起施行
+    content_sha256: 26d73928e49d9739b106fa7dd28602ba31f0b2ed7c9d90b80c6765ddcd02829a
+    hash_kind: text
+  - url: https://www.szse.cn/aboutus/trends/news/t20230411_599874.html
+    publisher: 深交所官网转载证监会官网
+    title: 沪深交易所主板注册制首批企业上市仪式举行
+    date: '2023-04-10'
+    kind: official
+    quote: 2023年4月10日，沪深交易所主板注册制首批企业上市仪式在北京、上海、深圳三地连线举行。中国证监会党委书记、主席，上海市委副书记、市长龚正，广东省委副书记、深圳市委书记孟凡利，上海证券交易所理事长邱勇、深圳证券交易所理事长陈华平出席上市仪式并致辞。
+    content_sha256: 32c020d6d297bbc36fae32753af258d5f0f649e22ff6690b9ee5edc16096a80a
+    hash_kind: text
+  notes: 'Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌)
+    after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual
+    security is made. The lists read do not exclude stocks under risk warning (ST, *ST), and no text read says which prevails when a
+    stock under risk warning has such a first day: this record is the list as written, not a finding about ST stocks
+    (the risk-warning rules of the exchanges were not read in full). Intermediate consolidated texts not read: SSE-2007,
+    SSE-2015-01, SSE-2017 and SSE-2020-01 (the latter three amendment orders were read; adjacent obtained versions
+    list the case). A decision to resume listing after suspension of listing (暂停上市后恢复上市), event day 1. The 2023
+    list omits this case; its commencement condition is the same as cn.limit.ipo_first5.main.2023-04-10. D1 dates
+    the first registration-regime main-board listings to 2023-04-10. Later case-by-case recognition under 本所认定的其他情形
+    is not recorded. Whether a resumption of listing could still occur in the last years of the interval (the suspension
+    of listing was being abolished from 2020) is not recorded either: the value says what the rule text allowed on
+    such a day, not that such days existed. Single-source: exchange texts establish the endpoints; missing intermediate consolidated versions
+    prevent full-chain verification.'
+- id: cn.limit.resumed_listing_day1_main.szse.2006-07-01
+  market: XSHE
+  scope: resumed_listing_day1_main
+  rule: price_limit_pct
+  value: unlimited
+  effective_from: '2006-07-01'
+  effective_to: '2023-04-10'
+  published_at: '2006-05-15'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.szse.cn/disclosure/notice/general/t20060515_499577.html
+    publisher: 深圳证券交易所
+    title: 关于发布《深圳证券交易所交易规则》的通知
+    date: '2006-05-15'
+    kind: official
+    quote: 属于下列情形之一的，股票上市首日不实行价格涨跌幅限制： （一）首次公开发行股票上市的； （二）增发股票上市的； （三）暂停上市后恢复上市的； （四）本所或证监会认定的其他情形。
+    content_sha256: a399b3257a2cc9e07d741d3665b4ff4faff9a38d7504fa2a911bd94f1f224e2f
+    hash_kind: text
+  - url: https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020210331716400647184.pdf
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所交易规则（2021年3月修订）
+    date: '2021-03-31'
+    kind: official
+    quote: 属于下列情形之一的，股票上市首日不实行价 格涨跌幅限制： （一）首次公开发行股票上市的； （二）暂停上市后恢复上市的； （三）证监会或本所认定的其他情形。
+    content_sha256: 2540ea6c44b6c624089bbac4ea08d161e88dde929858db68caf7282733521632
+    hash_kind: bytes
+  - url: https://www.szse.cn/lawrules/rule/allrules/bussiness/t20260424_620190.html
+    publisher: 深圳证券交易所
+    title: 关于发布《深圳证券交易所交易规则（2026年修订）》的通知
+    date: '2026-04-24'
+    kind: official
+    quote: 本规则自2026年7月6日起施行。本所于2023年2月17日发布的《深圳证券交易所交易规则（2023年修订）》（深证上〔2023〕98号）同时废止。
+    content_sha256: 20cac3846a4cdc96639cc8f0c1fb8ea0b6857b2055368a62253248bee2a40c07
+    hash_kind: text
+  - url: https://investor.szse.cn/column/qa/t20230306_599093.html
+    publisher: 深圳证券交易所
+    title: 投资者服务热线问答（2023年第2期）关于主板股票交易（上）
+    date: '2023-03-06'
+    kind: official
+    quote: 答：《深圳证券交易所交易规则（2023年修订）》自按照《首次公开发行股票注册管理办法》发行的首只主板股票上市首日起施行。
+    content_sha256: 7e5e802ea9ad7871b262b49364b6b144f9552b383803af80860aa8d4548921f2
+    hash_kind: text
+  - url: https://www.szse.cn/aboutus/trends/news/t20230411_599874.html
+    publisher: 深交所官网转载证监会官网
+    title: 沪深交易所主板注册制首批企业上市仪式举行
+    date: '2023-04-10'
+    kind: official
+    quote: 2023年4月10日，沪深交易所主板注册制首批企业上市仪式在北京、上海、深圳三地连线举行。中国证监会党委书记、主席，上海市委副书记、市长龚正，广东省委副书记、深圳市委书记孟凡利，上海证券交易所理事长邱勇、深圳证券交易所理事长陈华平出席上市仪式并致辞。
+    content_sha256: 32c020d6d297bbc36fae32753af258d5f0f649e22ff6690b9ee5edc16096a80a
+    hash_kind: text
+  notes: 'Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌)
+    after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual
+    security is made. The lists read do not exclude stocks under risk warning (ST, *ST), and no text read says which prevails when a
+    stock under risk warning has such a first day: this record is the list as written, not a finding about ST stocks
+    (the risk-warning rules of the exchanges were not read in full). Intermediate consolidated texts not read: SZSE-2015-01,
+    SZSE-2015-12, SZSE-2016-04, SZSE-2019, SZSE-2020-03 and SZSE-2020-12; adjacent obtained versions list the case.
+    The 2015-01 and 2019 amendment orders were read. A decision to resume listing after suspension of listing (暂停上市后恢复上市),
+    event day 1. Last obtained text is the March 2021 revision (深证上〔2021〕337号, effective 2021-04-06). The 2023 revision
+    (深证上〔2023〕98号) itself was not obtained. Its identity is confirmed by the 2026 repeal notice; the FAQ and first-listing
+    report fix replacement on 2023-04-10; the revision history printed in the 2026 rules names no revision between
+    March 2021 and February 2023. Whether a resumption of listing could still occur in the last years of the interval
+    is not recorded. This end is the end of the last text read, not a finding that the 2023
+    text dropped the case. Single-source with an explicitly unverified replacement text.'
+- id: cn.limit.relisted_day1_main.sse.2013-01-01
+  market: XSHG
+  scope: relisted_day1_main
+  rule: price_limit_pct
+  value: unlimited
+  effective_from: '2013-01-01'
+  effective_to: null
+  published_at: '2012-12-14'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml
+    publisher: 上海证券交易所
+    title: 关于修订《上海证券交易所交易规则》若干条款的通知
+    date: '2012-12-14'
+    kind: official
+    quote: 属于下列情形之一的，首个交易日无价格涨跌幅限制： （一）首次公开发行上市的股票和封闭式基金； （二）增发上市的股票； （三）暂停上市后恢复上市的股票； （四）退市后重新上市的股票； （五）本所认定的其他情形。
+    content_sha256: 29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml
+    publisher: 上海证券交易所
+    title: 关于修订《上海证券交易所交易规则》若干条款的通知
+    date: '2012-12-14'
+    kind: official
+    quote: 上述修订自2013年1月1日起生效，修订后的《上海证券交易所交易规则》详见本所网站（www.sse.com.cn）。
+    content_sha256: 29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx
+    publisher: 上海证券交易所
+    title: 上海证券交易所交易规则（2023年修订）
+    date: '2023-02-17'
+    kind: official
+    quote: 属于下列情形之一的股票，不实行价格涨跌幅限制： （一）首次公开发行上市的股票上市后的前5个交易日； （二）进入退市整理期交易的退市整理股票首个交易日； （三）退市后重新上市的股票首个交易日； （四）本所认定的其他情形。
+    content_sha256: 7aa2319f6dcf597be1e86b3b69d7c2ad0e6acb2a5d0cc6be48a01af602fded40
+    hash_kind: bytes
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/trade/universal/c/10816492/files/58bd5ce4dfc94b57a5391f60eb2719ab.docx
+    publisher: 上海证券交易所
+    title: 上海证券交易所交易规则（2026年修订）
+    date: '2026-04-24'
+    kind: official
+    quote: 属于下列情形之一的股票，不实行价格涨跌幅限制： （一）首次公开发行上市的股票上市后的前5个交易日； （二）进入退市整理期交易的退市整理股票首个交易日； （三）退市后重新上市的股票首个交易日； （四）本所认定的其他情形。
+    content_sha256: fc922c433438b2636cb631eab25cca405209712acbb6aaded768c45456ff8888
+    hash_kind: bytes
+  notes: 'Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌)
+    after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual
+    security is made. The lists read do not exclude stocks under risk warning (ST, *ST), and no text read says which prevails when a
+    stock under risk warning has such a first day: this record is the list as written, not a finding about ST stocks
+    (the risk-warning rules of the exchanges were not read in full). First trading day after delisting and relisting
+    (退市后重新上市); added by 上证交字〔2012〕202号. Intermediate consolidated texts not read: SSE-2015-01, SSE-2017 and SSE-2020-01;
+    amendment orders read, adjacent obtained versions list the case. The 2007 amendment was not obtained for the
+    earlier gap. Still listed in 2023 and 2026. Single-source: successive versions of one exchange rulebook, with
+    intermediate texts unverified.'
+- id: cn.limit.relisted_day1_main.szse.2026-07-06
+  market: XSHE
+  scope: relisted_day1_main
+  rule: price_limit_pct
+  value: unlimited
+  effective_from: '2026-07-06'
+  effective_to: null
+  published_at: '2026-04-24'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://docs.static.szse.cn/www/lawrules/rule/allrules/bussiness/W020260424690713155663.pdf
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所交易规则（2026年修订）
+    date: '2026-04-24'
+    kind: official
+    quote: 属于下列情形之一的，股票不实行价格涨跌幅 限制： （一）首次公开发行上市后的前五个交易日； （二）重新上市首日； （三）进入退市整理期的首日； （四）本所认定的其他情形。
+    content_sha256: 9b66f8b0db70f84a25ef1ccb4ee2351001724e408117552d75f6d8993483c586
+    hash_kind: bytes
+  - url: https://www.szse.cn/lawrules/rule/allrules/bussiness/t20260424_620190.html
+    publisher: 深圳证券交易所
+    title: 关于发布《深圳证券交易所交易规则（2026年修订）》的通知
+    date: '2026-04-24'
+    kind: official
+    quote: 本规则自2026年7月6日起施行。本所于2023年2月17日发布的《深圳证券交易所交易规则（2023年修订）》（深证上〔2023〕98号）同时废止。
+    content_sha256: 20cac3846a4cdc96639cc8f0c1fb8ea0b6857b2055368a62253248bee2a40c07
+    hash_kind: text
+  notes: 'Main-board A shares only; ChiNext and STAR are unsupported. This is not ordinary trading resumption (复牌)
+    after a trading halt, a share-reform resumption day, or a share-exchange merger. No inference about an individual
+    security is made. The lists read do not exclude stocks under risk warning (ST, *ST), and no text read says which prevails when a
+    stock under risk warning has such a first day: this record is the list as written, not a finding about ST stocks
+    (the risk-warning rules of the exchanges were not read in full). First trading day after delisting and relisting
+    (重新上市首日), under 深证上〔2026〕551号. This is the first obtained Trading Rules text listing the case, not a claim that
+    the regime began in 2026. The 2023 text was not obtained; the 2021 spokesperson statement relies on another
+    rulebook not retrieved (see gap). Single-source: the rule and its commencement notice are from the same exchange.'
+- id: cn.limit.s_unreformed_main.szse.2007-01-08
+  market: XSHE
+  scope: s_unreformed_main
+  rule: price_limit_pct
+  value: 0.05
+  effective_from: '2007-01-08'
+  effective_to: '2022-03-25'
+  published_at: '2007-01-04'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.szse.cn/disclosure/notice/general/t20070104_499742.html
+    publisher: 深圳证券交易所
+    title: 关于调整未完成股权分置改革上市公司股票涨跌幅比例的通知
+    date: '2007-01-04'
+    kind: official
+    quote: 根据《深圳证券交易所交易规则》第3.3.14条，经中国证监会批准，本所决定将未完成股权分置改革上市公司股票（其简称前冠以“S”标记的股票）的涨跌幅比例统一调整为5％，并比照ST、*ST股票实行相同的交易信息披露制度，自2007年1月8日起正式实施。
+    content_sha256: 704263e7eb3508e84dc6d183524b73b7853c1e45042a965fe728d4da204d1b9c
+    hash_kind: text
+  - url: https://www.szse.cn/lawrules/rule/repeal/announcement/t20220325_592055.html
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所关于废止部分业务规则的公告（第十三批）
+    date: '2022-03-25'
+    kind: official
+    quote: 为构建透明高效、简明易行的规则体系，在2003年以来先后十二次集中废止部分业务规则的基础上，本所对截至2022年1月31日发布的业务规则进行了清理。本次清理共废止因被新规替代或因业务发展不再适用的业务规则80件，现将废止业务规则目录予以公布。
+    content_sha256: dd401b6f7c7978c411ae6f6bda76ad8bf1ed8cd02063f04ac2ecb48ce4521fd4
+    hash_kind: text
+  - url: https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所废止业务规则目录（第十三批）
+    date: '2022-03-25'
+    kind: official
+    quote: 79 深证会〔2007〕 1号 80 深证会〔2007〕 16号 发文时间
+    content_sha256: 77291540c747d3f13f7d54e6c6bea1ced1ead282e6ff0e1afcc5dd964c925b2e
+    hash_kind: bytes
+  - url: https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所废止业务规则目录（第十三批）
+    date: '2022-03-25'
+    kind: official
+    quote: 关于调整未完成股权分置改 革上市公司股票涨跌幅比例 的通知
+    content_sha256: 77291540c747d3f13f7d54e6c6bea1ced1ead282e6ff0e1afcc5dd964c925b2e
+    hash_kind: bytes
+  - url: https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf
+    publisher: 深圳证券交易所
+    title: 深圳证券交易所废止业务规则目录（第十三批）
+    date: '2022-03-25'
+    kind: official
+    quote: 相关工作已完成，本通知不再适用。
+    content_sha256: 77291540c747d3f13f7d54e6c6bea1ced1ead282e6ff0e1afcc5dd964c925b2e
+    hash_kind: bytes
+  notes: 'Ordinary trading day of a main-board A share that has not completed share-structure reform (简称前冠 S); 5%
+    under 深证会〔2007〕1号. ST status is a different fact; the notice refers to ST/*ST for disclosure, not to define
+    S shares. Does not cover event first days, ordinary trading resumption exceptions, share-reform resumption days,
+    share-exchange mergers, ChiNext or STAR. The catalogue is a table whose columns the text extraction separates: item 79 is 深证会〔2007〕1号 of
+    2007-01-04, this notice, and the reason printed for it is that the work is complete (three quotations
+    of one document; the row was read against the page image). The end is the repeal catalogue publication date, the latest date by
+    which this notice no longer applied, not a finding of the first date it lost all applicable securities. No intervening
+    amendment was found. Single-source: notice and repeal catalogue are one exchange; the press report is not an
+    independent rule text.'

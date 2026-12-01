@@ -26,13 +26,42 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001: halved to 0.00
 
 Use it to check that a backtest applied the rules in force on each day — China A-share daily price limits (limit-up / limit-down), stamp duty and transfer fees, tick sizes and sessions; futures margins, limits and fees; Hong Kong and US equity rules — and to validate a fill log against them (`marina-check`). It holds rules only: no prices, index constituents, ST or suspension lists, adjustment factors or trading calendars.
 
+Three main-board scopes for days the ordinary band does not describe: `resumed_listing_day1_main` (暂停上市后恢复上市首日),
+`relisted_day1_main` (退市后重新上市首日) and `s_unreformed_main` (ordinary trading days of an unreformed "S" share).
+Supply `listing_event` (`resumed_listing` / `relisting`) with `event_day_index: 1` (1 = the trading day of the
+resumption or relisting itself, not a count since the original listing; give both keys or neither), or
+`share_reform_completed: false`.
+
+- **What is recorded** (everything else is `OUT_OF_COVERAGE`, mostly as declared gaps): resumed listing `unlimited` on
+  both exchanges 2006-07-01 to 2023-04-10; relisting `unlimited` on SSE from 2013-01-01 and on SZSE from 2026-07-06;
+  S shares 5% on SZSE 2007-01-08 to 2022-03-25. SSE S shares and SZSE relisting before 2026 are gaps, not the ordinary
+  band. `unlimited` is what the rule text says for such a day; it is never inferred from a price.
+- **What Marina cannot see.** No code says that a stock is an S share or that a day is a relisting day: a row named
+  `main_board` is checked against the ordinary band, and nothing flags it unless the row carries the cell. When the
+  row's own cells state event day 1 or `share_reform_completed: false`, a scope that does not assert that fact is
+  refused (`SCOPE_CONTEXT_CONFLICT` in the checker, a `context_conflicts` entry from `resolve` for price limits); with
+  no scope, nothing is derived. An unreformed share that is also ST: `st_main` with the cell is refused, not guessed —
+  name `s_unreformed_main` where it has a record, or leave the cell out to have the ST band checked.
+- **Not covered at all, and the ordinary band will flag real fills on such days:** the first day after a follow-on
+  offering (增发上市, in the exchanges' lists until 2023 on SSE and 2011 on SZSE), the resumption day after a share
+  reform, share-exchange mergers, ordinary 复牌, ChiNext and STAR. There is no scope for them: treat a finding on such
+  a day as unexplained, not as a breach.
+- **ST on an event day:** the lists do not single out stocks under risk warning, and no text read says which
+  prevails. Say so when the stock was ST.
+- **`list_date`:** vendors often reset it to the relisting date. Under `relisted_day1_main` that is harmless; under
+  an IPO scope it would make a relisting look like a new listing.
+- A named scope without these cells is checked as declared; agreeing cells are supplied facts — stated by the log, not
+  confirmed by Marina.
+
+See [scope intervals and gaps](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#main-board-listing-events-and-unreformed-s-shares).
+
 ```
-rules: marina-rules@2026.11.30 sha256:2bcf3b7a0a3344ce code: marina-rules-core@1.1.0
+rules: marina-rules@2026.11.30 sha256:0dac91e19afa9a58 code: marina-rules-core@1.1.0
 ```
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
 
-> **Status: 2026.11.30.** 2894 records — 1423 `verified`, 1470 `single-source`, 1 `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (20 products, incl. night sessions), INE (5 products), CZCE (28 products, mostly `single-source`) and GFEX (6 products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
+> **Status: 2026.11.30.** 2899 records — 1423 `verified`, 1475 `single-source`, 1 `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (20 products, incl. night sessions), INE (5 products), CZCE (28 products, mostly `single-source`) and GFEX (6 products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
 
 What changed in each release, and which backtests a release asks you to re-run: [CHANGELOG.md](https://github.com/David-Marina/marina-rules/blob/main/CHANGELOG.md).
 
@@ -188,7 +217,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish. A result without it cannot be reproduced; a result with it can be re-run by anyone against the same bytes. For a reference list, [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project; the version and digest still come from `mr.citation()`.
 
 ```
-rules: marina-rules@2026.11.30 sha256:2bcf3b7a0a3344ce code: marina-rules-core@1.1.0
+rules: marina-rules@2026.11.30 sha256:0dac91e19afa9a58 code: marina-rules-core@1.1.0
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`, the version of the `marina-rules` package) and `sha256:…` the
@@ -294,7 +323,7 @@ A price-limit rule is falsifiable: after it takes effect, no close may move beyo
 
 | Market | Records (`verified` / `single-source` / `unverified`) | Price limits | Fees | Sessions / auctions | Tick & lot | Settlement | Margin |
 |---|---|---|---|---|---|---|---|
-| China A-share (XSHG, XSHE, BJSE) | 147 (116 / 30 / 1) | ✅ incl. B-share, ETF, convertible, delisting, REIT; one-tick floor per exchange (explicit `false` where none) | ✅ 31 records (stamp duty both sides from 2005-01-24, transfer fee incl. SSE par-value basis before 2015-08-01, commission cap/minimum for stocks, funds, REITs, SSE convertibles 2006-07-01..2021-12-31 and SZSE convertible cap 2006-12-30..2014-08-25; BJSE and later convertible commission unresolved) | ✅ `session_schedule` per exchange since 2006 (stocks, funds, convertibles, REITs, BJSE) | ✅ tick (stocks, B shares, funds, convertibles, BJSE) | ✅ `min_holding_days` (stocks, B shares, BJSE, convertibles, REITs, fund types) | n/a |
+| China A-share (XSHG, XSHE, BJSE) | 152 (116 / 35 / 1) | ✅ incl. B-share, ETF, convertible, delisting, REIT; one-tick floor per exchange (explicit `false` where none) | ✅ 31 records (stamp duty both sides from 2005-01-24, transfer fee incl. SSE par-value basis before 2015-08-01, commission cap/minimum for stocks, funds, REITs, SSE convertibles 2006-07-01..2021-12-31 and SZSE convertible cap 2006-12-30..2014-08-25; BJSE and later convertible commission unresolved) | ✅ `session_schedule` per exchange since 2006 (stocks, funds, convertibles, REITs, BJSE) | ✅ tick (stocks, B shares, funds, convertibles, BJSE) | ✅ `min_holding_days` (stocks, B shares, BJSE, convertibles, REITs, fund types) | n/a |
 | CFFEX stock-index futures (CCFX: IF, IH, IC, IM) | 67 (62 / 5 / 0) | ✅ `price_limit_pct_of_prev_settlement` from each listing day (IF 2010-04-16), incl. the ±7% week of 2016-01 | ✅ `trans_fee_rate`, `close_today_fee_rate`, `delivery_fee_rate` (from 2015) | ✅ from listing | — | ✅ same-day round trip (`min_holding_days` 0) | ✅ non-hedge `margin_ratio` from 2015-09-07 |
 | CFFEX treasury bond futures (CCFX: TF, T, TS, TL) | 61 (53 / 8 / 0) | ✅ from each listing day (TF 2013-09-06) | ✅ `trans_fee_per_lot`, `delivery_fee_per_lot` | ✅ from listing | — | ✅ same-day round trip | ✅ non-hedge (TF 2015-03-16 → 2015-09-12 a known gap) |
 | SHFE (XSGE: CU, AL, ZN, PB, NI, SN, AO, AD, AU, AG, RB, WR, HC, SS, FU, BU, RU, SP, BR, OP, CM) | 1051 (846 / 205 / 0) | ✅ from 2024-01-01 (AD, OP from listing; CM from its announced listing, 2026-12-18) | ✅ trading and close-today fees (rate or per lot; where contracts are priced apart, by `contract`, some intervals known gaps) | ✅ incl. night session (`night`, `day_call`) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |

@@ -7,6 +7,9 @@
 #   board              the security's listing board (main_board | chinext | star | bse) — derivable from code
 #   st_status          whether the security was under Special Treatment ON THAT DATE (point-in-time list)
 #   listing_day_index  1-based trading-day index since listing (1 = listing day)
+#   listing_event      resumed_listing | relisting (listing decisions, not ordinary trading resumption)
+#   event_day_index    integer >= 1; 1 = the trading day of the resumption / relisting itself; independent of listing_day_index
+#   share_reform_completed boolean, whether share-structure reform is complete
 #   issue_regime       approval | registration (which IPO regime the security listed under)
 #   fund_constituents  all_20pct_band | mixed — whether every index constituent of a fund is a 20%-band stock
 #   delisting_day_index 1-based trading-day index within the delisting arrangement period (1 = first day)
@@ -50,7 +53,7 @@ scopes:
   main_board:
     description: SSE/SZSE main board (incl. former SME board), not ST, not in listing window.
     requires: [board, st_status, listing_day_index]
-    excludes: [st_main, ipo_day1_main, ipo_first5_main]
+    excludes: [st_main, ipo_day1_main, ipo_first5_main, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts:
       board: main_board
       st_status: false
@@ -84,7 +87,7 @@ scopes:
   st_main:
     description: Main-board security under ST/*ST on that date.
     requires: [board, st_status]
-    excludes: [main_board]
+    excludes: [main_board, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts: {board: main_board, st_status: true}
   st_chinext:
     description: ChiNext security under ST/*ST on that date.
@@ -94,7 +97,7 @@ scopes:
   ipo_day1_main:
     description: Listing day (listing_day_index == 1) of a main-board-family security (main board; ChiNext before 2020-08-24).
     requires: [board, listing_day_index, issue_regime]
-    excludes: [main_board, chinext, ipo_first5_main]
+    excludes: [main_board, chinext, ipo_first5_main, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts:
       board: [{in: [main_board, chinext], to: '2020-08-24'}, {eq: main_board, from: '2020-08-24'}]
       listing_day_index: 1
@@ -107,7 +110,7 @@ scopes:
   ipo_first5_main:
     description: First five trading days of a registration-regime main-board IPO (from 2023-04-10).
     requires: [board, listing_day_index, issue_regime]
-    excludes: [main_board, ipo_day1_main]
+    excludes: [main_board, ipo_day1_main, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts: {board: main_board, listing_day_index: {min: 1, max: 5}, issue_regime: registration}
   ipo_first5_chinext:
     description: First five trading days of a registration-regime ChiNext IPO (from 2020-08-24).
@@ -165,12 +168,12 @@ scopes:
   delisting:
     description: Main-board (SSE/SZSE) stock in the delisting arrangement period (退市整理期), from its second trading day.
     requires: [board, delisting_day_index]
-    excludes: [main_board, st_main, delisting_day1]
+    excludes: [main_board, st_main, delisting_day1, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts: {board: main_board, delisting_day_index: {min: 2}}
   delisting_day1:
     description: First trading day of the delisting arrangement period, main board (SSE/SZSE) and ChiNext. On 2020-08-24..2020-12-31 main board only — a ChiNext first day then belongs to delisting_chinext_post0824 (20%, 深证上〔2020〕620号).
     requires: [board, delisting_day_index]
-    excludes: [delisting, delisting_chinext, delisting_chinext_pre0824, delisting_chinext_post0824]
+    excludes: [delisting, delisting_chinext, delisting_chinext_pre0824, delisting_chinext_post0824, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
     asserts:
       board: [{in: [main_board, chinext]}, {eq: main_board, from: '2020-08-24', to: '2020-12-31'}]
       delisting_day_index: 1
@@ -489,3 +492,64 @@ scopes:
   gfex_li:
     description: GFEX lithium hydroxide futures (LI, listed 2026-11-26), all contract months; Marina coverage from 2026-11-26. margin_ratio = speculative (non-hedge) position margin.
     requires: []
+  resumed_listing_day1_main:
+    description: The trading day on which a stock resumes listing after a suspension of listing (暂停上市后恢复上市; event_day_index
+      1), not ordinary 复牌. Main-board A shares only; ChiNext and STAR unsupported. The rule text does not single out
+      stocks under risk warning (ST); nothing here establishes how an ST stock is treated on such a day.
+    requires:
+    - board
+    - listing_event
+    - event_day_index
+    excludes:
+    - main_board
+    - st_main
+    - ipo_day1_main
+    - ipo_first5_main
+    - delisting
+    - delisting_day1
+    - relisted_day1_main
+    - s_unreformed_main
+    asserts:
+      board: main_board
+      listing_event: resumed_listing
+      event_day_index: 1
+  relisted_day1_main:
+    description: The first trading day of a stock relisted after delisting (退市后重新上市; event_day_index 1). Main-board A
+      shares only; ChiNext and STAR unsupported. The rule text does not single out stocks under risk warning (ST);
+      nothing here establishes how an ST stock is treated on such a day.
+    requires:
+    - board
+    - listing_event
+    - event_day_index
+    excludes:
+    - main_board
+    - st_main
+    - ipo_day1_main
+    - ipo_first5_main
+    - delisting
+    - delisting_day1
+    - resumed_listing_day1_main
+    - s_unreformed_main
+    asserts:
+      board: main_board
+      listing_event: relisting
+      event_day_index: 1
+  s_unreformed_main:
+    description: Ordinary trading day of a main-board A share that has not completed share-structure reform (name
+      prefixed S). ST status is a separate fact (a row under st_main that carries share_reform_completed false is
+      refused, not guessed); event days, ChiNext and STAR unsupported.
+    requires:
+    - board
+    - share_reform_completed
+    excludes:
+    - main_board
+    - st_main
+    - ipo_day1_main
+    - ipo_first5_main
+    - delisting
+    - delisting_day1
+    - resumed_listing_day1_main
+    - relisted_day1_main
+    asserts:
+      board: main_board
+      share_reform_completed: false

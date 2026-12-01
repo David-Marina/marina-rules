@@ -25,7 +25,7 @@ How to read an entry:
 
 ## [2026.11.30] - 2026-12-01
 
-**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; fifteen records were added - GFEX lithium
+**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; twenty records were added - five main-board listing-event / S-share records, GFEX lithium
 hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
 overnight session announced for 2026-12-06 (Nasdaq's night session, the overnight Limit Up-Limit Down bands as a new
 rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
@@ -33,12 +33,26 @@ night session conditional on the consolidated feeds being ready and on a confirm
 that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:2bcf3b7a0a3344ce` · 2894 records (1423 `verified`, 1470 `single-source`, 1 `unverified`).
+Dataset: `sha256:0dac91e19afa9a58` · 2899 records (1423 `verified`, 1475 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
 
 ### Added
+- **Main-board resumed-listing and relisting first days** (`resumed_listing_day1_main`, `relisted_day1_main`;
+  four `single-source` records). SSE/SZSE 2006 Trading Rules through SSE 2020 / SZSE March 2021 support resumed
+  listing until 2023-04-10; SSE's 2023 list omits it, while SZSE's 2023 text was not obtained. SSE's 2012 amendment
+  (effective 2013-01-01) and 2026 rules, and SZSE's 2026 rules (effective 2026-07-06), support relisting. G-0518..G-0521
+  declare the intervals no text supports; notes identify unread intermediate texts. The lists do not single out
+  stocks under risk warning, and no text read says which prevails for an ST stock on such a day. Still without a
+  scope, so that the ordinary band can flag a real fill: the first day after a follow-on offering (增发上市, in the SSE
+  list until 2023-04-10 and the SZSE list until 2011-02-28), share-reform resumption days, share-exchange mergers,
+  ordinary 复牌; ChiNext and STAR are not covered by these scopes.
+- **Unreformed main-board S shares** (`s_unreformed_main`; one `single-source` record). SZSE 深证会〔2007〕1号
+  sets 5% from 2007-01-08; the thirteenth repeal announcement/catalogue ends the record on 2022-03-25, the latest
+  date by which it no longer applied. ST is a separate fact. G-0522..G-0525 cover SSE (press report only), both
+  exchanges before 2007-01-08 and SZSE after repeal; no ordinary band is inferred.
+
 - **Nasdaq night session from 2026-12-06** (`us.extended_hours.us_stock.xnas.2026-12-06`, and the same for `us_etf`;
   `single-source`). The value of `extended_hours` gains two optional keys: `overnight: ["21:00", "03:55"]`, Eastern time,
   starting on the calendar day before its trade date, and `overnight_start_weekdays` (Sunday to Thursday: no session
@@ -162,6 +176,19 @@ canonical fill logs and stamp hashes are unchanged.
   and d calendar days later at most d + 1; before, an impossible cell was taken as given.
 
 ### Added
+
+- Checker/adapter context columns `listing_event`, `event_day_index` and `share_reform_completed` support the three
+  new main-board scopes of dataset 2026.11.30. A row whose own cells state event day 1 or an unreformed share under
+  a scope that does not assert that fact is `SCOPE_CONTEXT_CONFLICT` (also `st_main` with
+  `share_reform_completed: false`); with an empty scope nothing is derived; one of `listing_event` /
+  `event_day_index` without the other is `ROW_INVALID`. `resolve` applies the same to price-limit rules (a
+  `context_conflicts` entry; values are typed, numpy scalars accepted) and leaves fees, ticks and sessions alone.
+  Missing cells remain declared facts, agreeing cells supplied facts. Rows that carry none of the three columns are
+  classified as before; a log that already had a column of one of these names with other values (`ipo`, `none`) is
+  now `ROW_INVALID`. The `requires` and `asserts` of existing scopes and the stamp formula are unchanged (the
+  `excludes` of the main-board scopes gained the three names). **This protection needs 1.1.0:** core 1.0.0 reads the
+  new records but knows nothing of the conflict rule.
+
 
 - `declared_facts`: row counts, counts by fact and scope, the first 20 row indexes, and an explanation, always
   present in `check_rows` output. `stamp_kind`: `verified`, `as_declared`, or null.

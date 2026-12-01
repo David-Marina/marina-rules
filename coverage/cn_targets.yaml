@@ -566,14 +566,14 @@ targets:
   rule: tick_size
   start: '2006-07-01'
   existence: a_share_floor
-  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
 - id: XSHE:stock:tick_size
   market: XSHE
   scope: stock
   rule: tick_size
   start: '2006-07-01'
   existence: a_share_floor
-  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse, resumed_listing_day1_main, relisted_day1_main, s_unreformed_main]
 - id: BJSE:bse_stock:tick_size
   market: BJSE
   scope: bse_stock

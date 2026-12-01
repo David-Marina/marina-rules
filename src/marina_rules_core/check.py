@@ -33,6 +33,15 @@ Input: CSV with columns  date, code, side, price, prev_close, scope  [, market, 
                 ``contract.resolve`` refuses such context. An asserted fact absent from both context and code is marked
                 ``declared``: the fill is checked against the named scope, without verifying that fact.
                 See ``scope_conflict`` and ``row_problems``.
+  * listing_event / event_day_index / share_reform_completed are context cells. listing_event is
+                resumed_listing or relisting; event_day_index is an integer >= 1 counting trading days since
+                that event, independently of the original listing; share_reform_completed is true/false.
+                Use resumed_listing_day1_main, relisted_day1_main, or s_unreformed_main (main board only).
+                Marina cannot tell from a code that a stock is an S share or that a day is a relisting day.
+                A row named main_board is checked against the ordinary band; nothing flags the special status
+                unless the row carries the cell. Event day 1 / unreformed cells under a scope that does not
+                assert that fact are SCOPE_CONTEXT_CONFLICT; an empty scope is SCOPE_UNDETERMINED with a hint.
+                Named scopes without these cells are checked as declared; agreeing cells are supplied facts.
   * column names are read in any case and without surrounding white space (``Fee``, ``"fee "``); two columns that
                 are the same name by that rule and hold different values are ROW_INVALID.
   * row_error   written by the adapter (``marina_rules.adapt``, ``--format``) when the input did not make one
@@ -219,7 +228,7 @@ from . import (RuleConflict, citation, dataset_digest, limit_price, market_prefi
 from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, _iso, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
                      listing_index_from_list_date, not_a_stock_code, parse_context_value, pick_scope,
-                     seasoned_listing_day_index)
+                     seasoned_listing_day_index, special_scope_facts)
 
 CANON_VERSION = 2
 CANON_FIELDS = ("date", "code", "side", "price", "prev_close", "scope", "market", "decimals", "fee", "turnover")
@@ -353,6 +362,7 @@ def row_problems(r: dict, c: dict) -> list:
     * ``row_error`` is not empty: the adapter (``marina_rules.adapt``) found two columns, or the fills and a joined
       table, giving different values, or could not read a quantity it needed;
     * two columns give the same context key different values (``st`` and ``st_status``);
+    * one of ``listing_event`` / ``event_day_index`` is given without the other;
     * ``list_date`` is not a date, or the trade is dated before it;
     * the code is a recognised A-share stock code (``board_for_code``) and the ``market`` cell names another
       exchange, or the ``board`` cell names another board."""
@@ -378,6 +388,11 @@ def row_problems(r: dict, c: dict) -> list:
             bad.append(f"columns {seen[name][0]!r} and {col!r} give {name} two values "
                        f"({seen[name][1]!r}, {_s(v)!r})")
         seen.setdefault(name, (col, _s(v)))
+    ev, ev_day = seen.get("listing_event"), seen.get("event_day_index")
+    if (ev is None) != (ev_day is None):
+        have, lack = ("listing_event", "event_day_index") if ev is not None else ("event_day_index", "listing_event")
+        bad.append(f"{have} is given without {lack}: an event without its day, or a day of no event, decides "
+                   "nothing (give both or neither)")
     ld = seen.get("list_date")
     if ld is not None:
         iso = _iso(ld[1])
@@ -434,6 +449,13 @@ def derive_scope(r: dict, date: str, assume_seasoned: bool = False) -> tuple:
             ctx[k] = parse_context_value(k, v)
     except ValueError as e:
         return None, str(e), False
+    special = special_scope_facts(ctx)
+    if len(special) > 1:
+        return None, ("the row states both an event first day and an unreformed share: no scope covers the two "
+                      "together, and none is derived"), False
+    if special:
+        return None, ("explicit event/reform context requires a named scope: use " +
+                      ", ".join(special.values()) + " (main board only)"), False
     if "board" not in ctx:
         bm = board_for_code(_s(r.get("code")))
         if bm is None:
@@ -588,6 +610,11 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
     except ValueError as e:
         return "ROW_INVALID", f"context cell cannot be read: {e}"
     asserts = reg.get("asserts") or {}
+    for key, needed in special_scope_facts(ctx).items():
+        if key not in asserts:
+            return "SCOPE_CONTEXT_CONFLICT", (
+                f"scope {scope!r} does not assert {key}, but the row's own context does; "
+                f"use {needed} for the supported main-board case")
     if "listing_day_index" not in ctx and list_date is not None:
         idx, _why = listing_index_from_list_date(date, list_date)
         if idx is not None:

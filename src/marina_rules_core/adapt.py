@@ -14,7 +14,9 @@ previous close. This module rewrites it, and joins what the engine did not expor
 
 Output columns: date, code, side, price, prev_close, market, board, st, list_date, fee, turnover, day_high, day_low,
 row_error (the checker's own; ``scope`` is left to the checker, which chooses it from board, st and the listing
-date, unless the table has a ``scope`` column, which is kept).
+date, unless the table has a ``scope`` column, which is kept). The optional ``listing_event``,
+``event_day_index`` and ``share_reform_completed`` columns pass through every format and CSV output as context.
+Their presence is also reported by ``--list-formats``; ``--map`` can name each explicitly.
 
 Nothing is guessed:
   * A format is a declared reading of named columns. Each one states what it rests on (package version and source
@@ -68,7 +70,9 @@ import json
 import re
 import sys
 
-from .equity import board_for_code
+from .equity import board_for_code, parse_context_value
+
+EVENT_CONTEXT_FIELDS = ("listing_event", "event_day_index", "share_reform_completed")
 
 OUT_FIELDS = ("date", "code", "side", "price", "prev_close", "market", "board", "st", "list_date", "fee", "turnover",
               "day_high", "day_low", "row_error")
@@ -184,7 +188,8 @@ FILL_FORMATS = {
                     "day_high": ("day_high",), "day_low": ("day_low",),
                     "st": ("st", "st_status", "is_st", "isst"),
                     "list_date": ("list_date", "listed_date", "ipo_date", "ipodate", "上市日期"),
-                    "scope": ("scope",), "board": ("board",)},
+                    "scope": ("scope",), "board": ("board",),
+                    **{k: (k,) for k in EVENT_CONTEXT_FIELDS}},
         "side_values": {"buy": _BUY, "sell": _SELL},
         "basis": "column-name conventions only; say --map / --side-values when a table differs",
         "notes": ("a fee is taken from one total-fee column, or from commission + tax (+ transfer fee) when both a "
@@ -409,6 +414,8 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     spec = FILL_FORMATS[fmt]
     fills = list(fills)
     header = _header(fills)
+    # Preserve explicit event/reform facts in every engine format, including CSV output.
+    spec = dict(spec, columns={**spec["columns"], **{k: (k,) for k in EVENT_CONTEXT_FIELDS}})
     cols = _resolve_columns(header, spec["columns"], mapping, "fills")
     _need(cols, ("date", "code", "price"), "fills", header, fmt)
     sign_col = None
@@ -435,6 +442,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         ``market`` column holding 主板 is not an exchange, a ``symbol`` holding a name is not a code)."""
         if field in NUMERIC:
             return _num(cell)
+        if field in EVENT_CONTEXT_FIELDS:
+            try:
+                return parse_context_value(field, cell)
+            except ValueError:
+                return None
         if field == "st":
             return _bool(cell) or None
         if field == "date":
@@ -543,7 +555,8 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             row["list_date"] = to_iso(r.get(cols["list_date"])) or _cell(r.get(cols["list_date"]))
             if row["list_date"] and to_iso(row["list_date"]) is None:
                 _bump(problems, "list_date_not_read", i)
-        for k in ("scope", "board"):       # a table that already names a scope or a board keeps it
+        # Keep explicit scope/board and event/reform facts; the checker validates their values.
+        for k in ("scope", "board") + EVENT_CONTEXT_FIELDS:
             if k in cols and _cell(r.get(cols[k])):
                 row[k] = _cell(r.get(cols[k]))
         if day and sc:
@@ -861,7 +874,8 @@ def main(argv: list | None = None) -> int:
         print(f"marina-rules adapt: {e}\n{USAGE}", file=sys.stderr)
         return 2
     buf = io.StringIO(newline="")
-    w = csv.DictWriter(buf, fieldnames=list(OUT_FIELDS) + (["scope"] if any(r.get("scope") for r in rows) else []),
+    w = csv.DictWriter(buf, fieldnames=list(OUT_FIELDS) + (["scope"] if any(r.get("scope") for r in rows) else []) +
+                       [k for k in EVENT_CONTEXT_FIELDS if any(r.get(k) for r in rows)],
                        extrasaction="ignore", lineterminator="\n")
     w.writeheader()
     w.writerows(rows)

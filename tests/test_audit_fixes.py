@@ -59,7 +59,8 @@ def _full_context(scope, rec):
         ctx.setdefault(k, {"board": "main_board", "st_status": False, "listing_day_index": 1000, "fund_type": "other",
                            "issue_regime": "approval", "fund_constituents": "mixed", "delisting_day_index": 5,
                            "underlying_t0": False, "delisting_entry_before_2020_08_24": False,
-                           "star_growth_tier": "new"}[k])
+                           "star_growth_tier": "new", "listing_event": "resumed_listing",
+                           "event_day_index": 1, "share_reform_completed": False}[k])
     if scope in ("etf", "etf_20pct"):
         ctx.setdefault("fund_type", "other")
     return ctx

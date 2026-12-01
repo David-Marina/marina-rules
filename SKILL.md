@@ -45,6 +45,35 @@ stocks and funds carry `price_limit_pct` (fraction of the previous close), futur
 ask again under the listed name if — and only if — it is the quantity you need; "not covered" is the right answer
 only after that check. The same listing from a shell: `marina-rules rules <scope> [market]`, `marina-rules scopes`.
 
+Three main-board scopes for days the ordinary band does not describe: `resumed_listing_day1_main` (暂停上市后恢复上市首日),
+`relisted_day1_main` (退市后重新上市首日) and `s_unreformed_main` (ordinary trading days of an unreformed "S" share).
+Supply `listing_event` (`resumed_listing` / `relisting`) with `event_day_index: 1` (1 = the trading day of the
+resumption or relisting itself, not a count since the original listing; give both keys or neither), or
+`share_reform_completed: false`.
+
+- **What is recorded** (everything else is `OUT_OF_COVERAGE`, mostly as declared gaps): resumed listing `unlimited` on
+  both exchanges 2006-07-01 to 2023-04-10; relisting `unlimited` on SSE from 2013-01-01 and on SZSE from 2026-07-06;
+  S shares 5% on SZSE 2007-01-08 to 2022-03-25. SSE S shares and SZSE relisting before 2026 are gaps, not the ordinary
+  band. `unlimited` is what the rule text says for such a day; it is never inferred from a price.
+- **What Marina cannot see.** No code says that a stock is an S share or that a day is a relisting day: a row named
+  `main_board` is checked against the ordinary band, and nothing flags it unless the row carries the cell. When the
+  row's own cells state event day 1 or `share_reform_completed: false`, a scope that does not assert that fact is
+  refused (`SCOPE_CONTEXT_CONFLICT` in the checker, a `context_conflicts` entry from `resolve` for price limits); with
+  no scope, nothing is derived. An unreformed share that is also ST: `st_main` with the cell is refused, not guessed —
+  name `s_unreformed_main` where it has a record, or leave the cell out to have the ST band checked.
+- **Not covered at all, and the ordinary band will flag real fills on such days:** the first day after a follow-on
+  offering (增发上市, in the exchanges' lists until 2023 on SSE and 2011 on SZSE), the resumption day after a share
+  reform, share-exchange mergers, ordinary 复牌, ChiNext and STAR. There is no scope for them: treat a finding on such
+  a day as unexplained, not as a breach.
+- **ST on an event day:** the lists do not single out stocks under risk warning, and no text read says which
+  prevails. Say so when the stock was ST.
+- **`list_date`:** vendors often reset it to the relisting date. Under `relisted_day1_main` that is harmless; under
+  an IPO scope it would make a relisting look like a new listing.
+- A named scope without these cells is checked as declared; agreeing cells are supplied facts — stated by the log, not
+  confirmed by Marina.
+
+See [scope intervals and gaps](docs/SCHEMA.md#main-board-listing-events-and-unreformed-s-shares).
+
 A-share board scopes (`main_board`, `chinext`, `star`, `st_main`, the listing-window and delisting scopes …) carry
 the price limit only. Stamp duty, transfer fee, commission cap, sessions and holding period of an A-share stock are
 recorded under scope `stock`; ask for them there (`mr.rules_for("stock")`, `marina-rules fees …`).
