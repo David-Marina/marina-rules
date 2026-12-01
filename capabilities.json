@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.30",
- "ruleset_hash": "3b3b5d2f03e791eefe8d3203d8bc661e3f1a6e87da8487f559ecbbffdecbee1c",
+ "ruleset_hash": "2bcf3b7a0a3344ce1330550003ca833d8962c86f64acb47b8f4f018300816cdb",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -118,6 +118,7 @@
     "shfe_ao",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_fu",
     "shfe_hc",
     "shfe_op",
@@ -135,7 +136,7 @@
    "earliest_effective_from": "2015-08-26",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 177,
+    "single-source": 178,
     "verified": 7
    },
    "contract_keyed_scopes": [
@@ -312,6 +313,7 @@
     "shfe_au",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_cu",
     "shfe_fu",
     "shfe_hc",
@@ -337,7 +339,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 650,
-    "single-source": 308
+    "single-source": 309
    }
   },
   "min_holding_days": {
@@ -407,6 +409,7 @@
     "shfe_au",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_cu",
     "shfe_fu",
     "shfe_hc",
@@ -435,7 +438,7 @@
    "earliest_effective_from": "1995-01-01",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 74,
+    "single-source": 75,
     "verified": 18
    }
   },
@@ -549,6 +552,7 @@
     "shfe_au",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_cu",
     "shfe_fu",
     "shfe_hc",
@@ -574,7 +578,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 548,
-    "single-source": 394
+    "single-source": 395
    }
   },
   "retail_risk_disclosure_required": {
@@ -619,6 +623,7 @@
     "shfe_au",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_cu",
     "shfe_fu",
     "shfe_hc",
@@ -647,7 +652,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 23,
-    "single-source": 32
+    "single-source": 33
    }
   },
   "stamp_duty_buy": {
@@ -788,6 +793,7 @@
     "shfe_ao",
     "shfe_br",
     "shfe_bu",
+    "shfe_cm",
     "shfe_cu",
     "shfe_fu",
     "shfe_hc",
@@ -807,7 +813,7 @@
    "earliest_effective_from": "2015-08-03",
    "has_open_interval": true,
    "records_by_verification": {
-    "single-source": 121,
+    "single-source": 122,
     "verified": 31
    },
    "contract_keyed_scopes": [
@@ -1852,6 +1858,13 @@
   },
   "shfe_bu": {
    "description": "SHFE bitumen futures (BU), all contract months; Marina coverage from 2024-01-01. margin_ratio = speculative (non-hedge) position margin.",
+   "requires": [],
+   "excludes": [],
+   "asserts": {},
+   "rule_asserts": {}
+  },
+  "shfe_cm": {
+   "description": "SHFE corrugated base paper futures (CM, listing announced for 2026-12-18), all contract months; Marina coverage from 2026-12-18. margin_ratio = speculative (non-hedge) position margin.",
    "requires": [],
    "excludes": [],
    "asserts": {},
@@ -9817,7 +9830,7 @@
     "market": "XSGE",
     "scopes": null,
     "tracked_through": "2026-11-27",
-    "basis": "SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are announced for 2026-12-18 and not yet recorded.",
+    "basis": "SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.",
     "updated": "2026-11-28"
    },
    {

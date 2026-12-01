@@ -25,15 +25,15 @@ How to read an entry:
 
 ## [2026.11.30] - 2026-12-01
 
-**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; nine records were added - GFEX lithium
-hydroxide futures (listed 2026-11-26) and the US overnight session announced for 2026-12-06 (Nasdaq's night session, the
-overnight Limit Up-Limit Down bands as a new rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt
-lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
+**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; fifteen records were added - GFEX lithium
+hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
+overnight session announced for 2026-12-06 (Nasdaq's night session, the overnight Limit Up-Limit Down bands as a new
+rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
 night session conditional on the consolidated feeds being ready and on a confirming Nasdaq filing, and no document showing
 that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:3b3b5d2f03e791ee` · 2888 records (1423 `verified`, 1464 `single-source`, 1 `unverified`).
+Dataset: `sha256:2bcf3b7a0a3344ce` · 2894 records (1423 `verified`, 1470 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
@@ -79,10 +79,21 @@ Dataset: `sha256:3b3b5d2f03e791ee` · 2888 records (1423 `verified`, 1464 `singl
   (G-0517, like the other GFEX products). The notice was read on the exchange's own site, which refuses scripted
   requests; no archive copy existed on 2026-11-28, so the hash recorded is that of the page text as read that day.
 
+- **SHFE corrugated base paper futures, announced for 2026-12-18** (scope `shfe_cm`; 6 records, all `single-source`,
+  notes beginning "ANNOUNCED, NOT OBSERVED"). From the listing notice 上期发〔2026〕414号 of 2026-11-27: margin 8%,
+  ordinary daily band 6%, trading fee 0.005% of turnover, no close-today fee, day sessions and a night session
+  21:00-23:00, same-day closing (read from the fee waiver and the risk-control rules). As for the other SHFE products
+  the band record is the ordinary band: on the listing day, and for a contract that has not yet traded, the band in
+  force is twice that (12%) and is not encoded. The hedging fee discount to 2026-12-31 is not recorded. No daily file
+  with a CM contract exists before the listing, so nothing here has been compared with the exchange's parameters; an
+  answer for 2026-12-18 or later carries `CARRY_FORWARD_BEYOND_TRACKED`.
+
+### Corrected (documentation)
+- README's coverage table gave 146 records (114 / 31 / 1) for China A-shares and 1044 (846 / 198 / 0) for SHFE in
+  2026.11.23; the dataset had 147 (116 / 30 / 1) and 1045 (846 / 199 / 0). The totals in the status line were right.
+  A test now adds the table up against the dataset.
+
 ### Announced, not yet in the data
-- **SHFE corrugated base paper futures, 2026-12-18.** Listing notice of 2026-11-27 (上期发〔2026〕414号): margin 8%, band
-  6% (twice that on the first day), trading fee 0.005% of turnover, no close-today fee, night session 21:00-23:00. No
-  scope exists for it yet; a query is `unsupported`, not answered.
 - **CAT fee, January 2027.** Still as in 2026.11.23: CAT Fee Alert 2026-3 announces USD 0.000008 per executed
   equivalent share from January 2027, subject to fee filings that had not been published on 2026-11-28. Separately,
   the SEC proposed on 2026-11-24 to take over the CAT and change how it is funded (Federal Register 2026-23951,

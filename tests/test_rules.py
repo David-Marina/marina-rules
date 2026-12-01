@@ -593,6 +593,19 @@ def test_shfe_energy_chem_futures_rules():
     with pytest.raises(KeyError):
         mr.rule_at("margin_ratio", "2025-09-09", "shfe_op", "XSGE")
     assert resolve("margin_ratio", "2025-09-09", "shfe_op", "XSGE")["status"] == "OUT_OF_COVERAGE"
+    # corrugated base paper, announced for 2026-12-18 and recorded from the listing notice before the listing
+    assert mr.rule_at("margin_ratio", "2026-12-18", "shfe_cm", "XSGE") == 0.08
+    assert mr.rule_at(band, "2026-12-21", "shfe_cm", "XSGE") == 0.06
+    assert mr.rule_at("trans_fee_rate", "2026-12-18", "shfe_cm", "XSGE") == 0.00005
+    assert mr.rule_at("close_today_fee_rate", "2026-12-18", "shfe_cm", "XSGE") == 0.0
+    assert mr.rule_at("min_holding_days", "2026-12-18", "shfe_cm", "XSGE") == 0
+    assert mr.rule_at("session_schedule", "2026-12-18", "shfe_cm", "XSGE")["night"] == ["21:00", "23:00"]
+    assert resolve("margin_ratio", "2026-12-17", "shfe_cm", "XSGE")["status"] == "OUT_OF_COVERAGE"
+    cm = [r for r in mr.records() if r.scope == "shfe_cm"]
+    assert len(cm) == 6 and all(r.verification == "single-source" and r.notes.startswith("ANNOUNCED, NOT OBSERVED.")
+                                and r.effective_from == "2026-12-18" and r.effective_to is None for r in cm)
+    d = resolve("margin_ratio", "2026-12-18", "shfe_cm", "XSGE")   # beyond what the sources were checked through
+    assert d["status"] == "DETERMINED" and d["tracking"]["beyond"] is True
     # 2026-10-12 named BU contracts raised on their own: general months carry two values, declared gap, no guess
     with pytest.raises(KeyError):
         mr.rule_at("margin_ratio", "2026-10-20", "shfe_bu", "XSGE")
@@ -633,12 +646,13 @@ SHFE_FEE_KEYS = {
     ("shfe_sp", "trans_fee_rate"): "2024-01-01", ("shfe_sp", "close_today_fee_rate"): "2024-01-01",
     ("shfe_br", "trans_fee_rate"): "2024-01-01", ("shfe_br", "close_today_fee_rate"): "2024-01-01",
     ("shfe_op", "trans_fee_rate"): "2025-09-10", ("shfe_op", "close_today_fee_rate"): "2025-09-10",
+    ("shfe_cm", "trans_fee_rate"): "2026-12-18", ("shfe_cm", "close_today_fee_rate"): "2026-12-18",
 }
 _SHFE_FEE_RULES = {"trans_fee_rate", "trans_fee_per_lot", "close_today_fee_rate", "close_today_fee_per_lot"}
 
 
 def test_shfe_fee_keys_covered_by_records_or_gaps():
-    _fee_keys_covered("XSGE", SHFE_FEE_KEYS, (177, 65, 130, 39))
+    _fee_keys_covered("XSGE", SHFE_FEE_KEYS, (179, 65, 130, 39))
 
 
 INE_FEE_KEYS = {
@@ -2356,3 +2370,15 @@ def test_limit_price_rounding_is_a_record_per_exchange():
     assert mr.record_at("limit_price_rounding", "2024-06-14", "stock", "XSHG").value == "half_up_2dp"
     with pytest.raises(KeyError, match="limit_price_rounding"):
         mr._rounding_mode("bse", "2021-11-12", "BJSE", False, None)                     # before the BSE opened
+
+
+def test_readme_coverage_table_adds_up_to_the_dataset():
+    """The per-market record counts in README's coverage table are written by hand: their sums must be the dataset's."""
+    import collections, os
+    text = open(os.path.join(os.path.dirname(__file__), "..", "README.md"), encoding="utf-8").read()
+    rows = re.findall(r"(?m)^\| [^|]+ \| (\d+) \((\d+) / (\d+) / (\d+)\) \|", text)
+    assert len(rows) == 9
+    levels = collections.Counter(r.verification for r in mr.records())
+    assert [sum(int(r[i]) for r in rows) for i in range(4)] == [
+        len(mr.records()), levels["verified"], levels["single-source"], levels["unverified"]]
+    assert all(int(r[0]) == int(r[1]) + int(r[2]) + int(r[3]) for r in rows)

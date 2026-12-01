@@ -15,7 +15,7 @@
    },
    "warnings": []
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are announced for 2026-12-18 and not yet recorded.) 2026-11-27 is on or before it. || The last checked day is within tracking: the open-ended session record answers with no warning.",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-11-27 is on or before it. || The last checked day is within tracking: the open-ended session record answers with no warning.",
   "tags": [
    "tracking",
    "within",
@@ -41,7 +41,7 @@
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are announced for 2026-12-18 and not yet recorded.) 2026-12-04 is after it. || An open-ended record answering for a day after the tracked-through date is a carry-forward: DETERMINED with CARRY_FORWARD_BEYOND_TRACKED.",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-04 is after it. || An open-ended record answering for a day after the tracked-through date is a carry-forward: DETERMINED with CARRY_FORWARD_BEYOND_TRACKED.",
   "tags": [
    "tracking",
    "beyond",
@@ -61,7 +61,7 @@
   "expect": {
    "status": "BEYOND_TRACKING"
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are announced for 2026-12-18 and not yet recorded.) 2026-12-04 is after it. || Same query as TRK-0002 with require_tracked=True: the carry-forward is refused (BEYOND_TRACKING).",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-11-27 (SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-04 is after it. || Same query as TRK-0002 with require_tracked=True: the carry-forward is refused (BEYOND_TRACKING).",
   "tags": [
    "tracking",
    "beyond",

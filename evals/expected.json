@@ -1,8 +1,8 @@
 {
   "dataset": {
-    "citation": "rules: marina-rules@2026.11.30 sha256:3b3b5d2f03e791eefe8d3203d8bc661e3f1a6e87da8487f559ecbbffdecbee1c code: marina-rules-core@1.1.0",
+    "citation": "rules: marina-rules@2026.11.30 sha256:2bcf3b7a0a3344ce1330550003ca833d8962c86f64acb47b8f4f018300816cdb code: marina-rules-core@1.1.0",
     "code_version": "1.1.0",
-    "digest": "3b3b5d2f03e791eefe8d3203d8bc661e3f1a6e87da8487f559ecbbffdecbee1c",
+    "digest": "2bcf3b7a0a3344ce1330550003ca833d8962c86f64acb47b8f4f018300816cdb",
     "version": "2026.11.30"
   },
   "eval_version": 1,

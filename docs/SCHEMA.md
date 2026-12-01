@@ -345,17 +345,19 @@ omissions, and queries within the interval raise `KeyError` (`OUT_OF_COVERAGE` i
 ## Rule names · SHFE commodity futures (2026.11.02)
 
 Data file: `data/cn/shfe_futures.yaml`. Market `XSGE` (ISO 10383 MIC of the Shanghai Futures Exchange), asset class
-`commodity_futures`; one scope per product (20), read from the contract code. Non-ferrous metals: `shfe_cu` (copper),
+`commodity_futures`; one scope per product (21), read from the contract code. Non-ferrous metals: `shfe_cu` (copper),
 `shfe_al` (aluminium), `shfe_zn` (zinc), `shfe_pb` (lead), `shfe_ni` (nickel), `shfe_sn` (tin), `shfe_ao` (alumina),
 `shfe_ad` (cast aluminium alloy). Precious metals: `shfe_au` (gold), `shfe_ag` (silver). Ferrous metals: `shfe_rb` (rebar),
 `shfe_wr` (wire rod), `shfe_hc` (hot-rolled coil), `shfe_ss` (stainless steel). Energy and chemicals: `shfe_fu` (fuel oil),
 `shfe_bu` (bitumen), `shfe_ru` (natural rubber), `shfe_sp` (pulp), `shfe_br` (butadiene rubber), `shfe_op` (offset printing
-paper). **Coverage starts 2024-01-01**: earlier queries find no record (`KeyError`, `OUT_OF_COVERAGE`). Products listed
-later are covered from their listing day — cast aluminium alloy **2025-06-10**, offset printing paper **2025-09-10** — and
+paper), `shfe_cm` (corrugated base paper). **Coverage starts 2024-01-01**: earlier queries find no record (`KeyError`, `OUT_OF_COVERAGE`). Products listed
+later are covered from their listing day — cast aluminium alloy **2025-06-10**, offset printing paper **2025-09-10**, corrugated base paper **2026-12-18**
+(six records written on 2026-12-01 from the listing notice alone, before the listing: `single-source`, notes beginning
+"ANNOUNCED, NOT OBSERVED") — and
 queries before it also find no record. The margin and band records in force on 2024-01-01 start at the real change dates
 (margin 2023-10-09 / band 2023-10-10, also natural rubber and pulp; alumina, fuel oil, bitumen and butadiene rubber
 2023-12-28 / 2023-12-29; wire rod 2023-07-19 / 2023-07-20), not at the floor. `session_schedule` and `min_holding_days`
-records start at the floor itself (2024-01-01; AD and OP at the listing day), not at the date the value took effect.
+records start at the floor itself (2024-01-01; AD, OP and CM at the listing day), not at the date the value took effect.
 
 Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持仓 position margin), `price_limit_pct_of_prev_settlement`,
 `session_schedule` (with the optional `night` and `day_call` keys above) and `min_holding_days`.

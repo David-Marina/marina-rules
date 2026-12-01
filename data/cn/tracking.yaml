@@ -33,8 +33,8 @@ tracking:
 - market: XSGE
   tracked_through: '2026-11-27'
   basis: SHFE notices (list pages to 2026-11-27) and daily settlement-parameter files, every trading day from
-    2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are announced
-    for 2026-12-18 and not yet recorded.
+    2024-01-02 to 2026-11-27 (trade-argument files to 2026-11-30). Corrugated base paper futures (CM) are recorded
+    from their announced listing day, 2026-12-18, on the listing notice alone.
   updated: '2026-11-28'
 - market: XINE
   tracked_through: '2026-11-27'

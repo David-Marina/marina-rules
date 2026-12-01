@@ -356,6 +356,9 @@ scopes:
   shfe_op:
     description: SHFE offset printing paper futures (OP, listed 2025-09-10), all contract months; Marina coverage from 2025-09-10. margin_ratio = speculative (non-hedge) position margin.
     requires: []
+  shfe_cm:
+    description: SHFE corrugated base paper futures (CM, listing announced for 2026-12-18), all contract months; Marina coverage from 2026-12-18. margin_ratio = speculative (non-hedge) position margin.
+    requires: []
   # --- Shanghai International Energy Exchange (INE, MIC XINE) energy, rubber, copper and freight futures (ine_futures.yaml) ---
   # Product is read from the contract code (sc2409 → SC). Marina coverage starts 2024-01-01 (no record before;
   # EC sessions and same-day round trips from its listing day 2023-08-18);

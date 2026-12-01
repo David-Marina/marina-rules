@@ -36811,3 +36811,222 @@ records:
     worded rule permitting same-day opening and closing was found in the examined 交易规则, 交易管理办法 (2024-10-23 and 2026-09-14
     versions), 连续交易细则 (2023-05-26) and 风险控制管理办法. Coverage begins on the product listing date. This does not imply zero fees
     or unlimited opening: the exchange may set intraday opening limits (交易限额).'
+- id: cn.futures.trans_fee_rate.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: trans_fee_rate
+  value: 5.0e-05
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: '2026-11-27'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 瓦楞原纸期货自2026年12月18日（周五）起上市交易，当日08:55-09:00集合竞价，09:00开盘。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 成交金额的万分之零点五，免收日内平今仓交易手续费。自上市之日起至2026年12月31日止，套期保值交易手续费实施减半优惠，交易所认定的高频交易者除外。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. Exchange speculative/general-position fee only; excludes hedge-position fees (halved from
+    listing to 2026-12-31 by the same notice, high-frequency traders excepted), declaration fees and broker commissions. The
+    two quotations are passages of one notice, not independent sources. A null end means no later change is established, not
+    a forecast.'
+- id: cn.futures.close_today_fee_rate.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: close_today_fee_rate
+  value: 0.0
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: '2026-11-27'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 成交金额的万分之零点五，免收日内平今仓交易手续费。自上市之日起至2026年12月31日止，套期保值交易手续费实施减半优惠，交易所认定的高频交易者除外。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. The listing notice waives the fee for closing a position opened the same day. Daily settlement
+    files have no close-today field, so this value will rest on the notice after listing as well.'
+- id: cn.futures.margin_ratio.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: margin_ratio
+  value: 0.08
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: '2026-11-27'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 瓦楞原纸期货自2026年12月18日（周五）起上市交易，当日08:55-09:00集合竞价，09:00开盘。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 交易保证金为合约价值的8%（套保交易保证金为合约价值的7%）；涨跌停板幅度为±6%，首日涨跌停板幅度为其2倍。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. Exchange speculative (一般持仓 / 投机) trading margin as a fraction of contract value for general
+    contract months; the hedging margin of 7% in the same sentence is not recorded. Brokers add their own markup. Contract-level
+    increases near delivery follow the product rules and are not encoded (the first listed contract is CM2705); nor are one-sided-market
+    increases under the risk-control rules. The two quotations are passages of one notice, not independent sources.'
+- id: cn.futures.price_limit_pct_of_prev_settlement.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: price_limit_pct_of_prev_settlement
+  value: 0.06
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: '2026-11-27'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 瓦楞原纸期货自2026年12月18日（周五）起上市交易，当日08:55-09:00集合竞价，09:00开盘。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 交易保证金为合约价值的8%（套保交易保证金为合约价值的7%）；涨跌停板幅度为±6%，首日涨跌停板幅度为其2倍。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/regulation/exchangerules/historicalversion/202409/t20240903_802235.html
+    publisher: 上海期货交易所
+    title: 上海期货交易所交易管理办法
+    date: '2024-09-03'
+    kind: official
+    quote: 第三十七条新上市合约挂盘当日涨跌停板为正常涨跌停板的二倍（交易保证金维持合约规定比例） … 如当日无成交，下一交易日继续执行前一交易日涨跌停板和保证金
+    content_sha256: 755b6ab01ffbc18ad084a436f378995aed6a981050407960b4f4317095761cd9
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. Ordinary-day symmetric band against the previous trading day''s settlement price. As for
+    the other SHFE products, the listing-day band (twice the ordinary band, against the listing benchmark price, and continued
+    while a new contract has not traded: 交易管理办法 art. 37) and one-sided-market expansions are larger and are not encoded: on
+    2026-12-18 itself, and for a contract that has not yet traded, the band in force is 12%, not this value. Which contracts
+    trade on the listing day cannot be known before it.'
+- id: cn.futures.session_schedule.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: session_schedule
+  value:
+    open_call:
+    - '20:55'
+    - '21:00'
+    night:
+    - '21:00'
+    - '23:00'
+    day_call:
+    - 08:55
+    - 09:00
+    continuous:
+    - - 09:00
+      - '10:15'
+    - - '10:30'
+      - '11:30'
+    - - '13:30'
+      - '15:00'
+    close_call: null
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: '2026-11-27'
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 瓦楞原纸期货自2026年12月18日（周五）起上市交易，当日08:55-09:00集合竞价，09:00开盘。 二、交易时间 每周一至周五，09:00-10:15、10:30-11:30和13:30-15:00。连续交易时间，每周一至周五21:00-23:00。法定节假日（不包含周六和周日）前第一个工作日的连续交易时间段不进行交易。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/regulation/exchangerules/historicalversion/202409/t20240903_802235.html
+    publisher: 上海期货交易所
+    title: 上海期货交易所交易管理办法
+    date: '2024-09-03'
+    kind: official
+    quote: 第三十三条 开设连续交易的品种，其开盘集合竞价在连续交易时段开市前 5 分钟内进行，其日盘交易时段集合竞价在日盘开始前 5 分钟内进行。开设连续交易的品种在无连续交易阶段的交易日，开盘集合竞价在日盘开市前 5 分钟内进行。
+      … 集合竞价前 4 分钟为合约买、卖指令申报时间，后 1 分钟为集合竞价撮合时间。 … 第五十条 交易日的第一节是指从前一个工作日的连续交易开始至当天日盘 10:15 结束。
+    content_sha256: 755b6ab01ffbc18ad084a436f378995aed6a981050407960b4f4317095761cd9
+    hash_kind: text
+  - url: https://www.shfe.com.cn/regulation/exchangerules/historicalversion/202305/P020240320711209109889.docx
+    publisher: 上海期货交易所
+    title: 上海期货交易所连续交易细则（2023年5月26日起实施）
+    date: '2023-05-26'
+    kind: official
+    quote: 第四条 “连续交易”是指除上午9：00-11：30和下午1：30-3：00之外由交易所规定交易时间的交易 … 第八条 交易日的第一节是指从前一个工作日的连续交易开始至当天日盘10:15结束。 开设连续交易的品种，其开盘集合竞价在连续交易时段开市前5分钟内进行，其日盘交易时段集合竞价在日盘开始前5分钟内进行。
+      … 第十七条 本细则自2023年5月26日起实施。
+    content_sha256: a8b8de9978ce5d720cd288a287c925970aa1745c5971856829566dbc0e980464
+    hash_kind: bytes
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. Day sessions and the night session (21:00-23:00) are as the listing notice states; the
+    call-auction windows follow 交易管理办法 art. 33 and the continuous-trading rules, as for the other SHFE night-session products.
+    On the listing day there is no preceding night session: the call auction is 08:55-09:00 and trading opens at 09:00. No
+    night session on the last working day before a public holiday. The exchange''s trading-hours page did not yet list the
+    product when this record was written.'
+- id: cn.futures.min_holding_days.shfe_cm.2026-12-18
+  scope: shfe_cm
+  rule: min_holding_days
+  value: 0
+  effective_from: '2026-12-18'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: https://www.shfe.com.cn/publicnotice/notice/202611/t20261127_834270.html
+    publisher: 上海期货交易所
+    title: 关于瓦楞原纸期货上市交易有关事项的通知（上期发〔2026〕414号）
+    date: '2026-11-27'
+    kind: official
+    quote: 成交金额的万分之零点五，免收日内平今仓交易手续费。自上市之日起至2026年12月31日止，套期保值交易手续费实施减半优惠，交易所认定的高频交易者除外。
+    content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
+    hash_kind: text
+  - url: https://www.shfe.com.cn/regulation/exchangerules/historicalversion/202409/t20240903_802249.html
+    publisher: 上海期货交易所
+    title: 上海期货交易所风险控制管理办法
+    date: '2024-09-03'
+    kind: official
+    quote: 当某期货合约以涨跌停板价格成交时，成交撮合实行平仓优先和时间优先的原则，但平当日新开仓位不适用平仓优先的原则
+    content_sha256: ecd05b7dace91ba4bf844105f04e491e4ad2862d0bf57a8b56bfe25d0d844bc6
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
+    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
+    exists yet to compare it with. Inferred from the listing notice''s waiver of the close-today fee (免收日内平今仓交易手续费), which
+    presupposes closing a position opened on the same trading day. The risk-control rules also recognize closing same-day
+    new positions in their matching-priority exception; this is corroboration, not an explicit minimum-holding-period rule.
+    This does not imply unlimited opening: the exchange may set intraday opening limits (交易限额).'
