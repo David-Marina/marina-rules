@@ -317,8 +317,8 @@ Blank cells are blank on purpose. A missing rule raises `KeyError`; it does not 
   futures coverage starts 2024-01-01.
 - **DCE is not covered**: no Dalian Commodity Exchange product has a record or a coverage target.
 
-**Coverage statement (2026.11.23).** China A-shares from 2006-07-01: **137 targets, 97.25% of target-days**
-(688,714 / 708,198 target-days to 2026-11-23; 130 targets complete; `python scripts/coverage_report.py`). Every gap that
+**Coverage statement (2026.11.30).** China A-shares from 2006-07-01: **137 targets, 97.25% of target-days**
+(689,714 / 709,246 target-days to 2026-12-01; 130 targets complete; `python scripts/coverage_report.py`). Every gap that
 remains is listed as `unresolved` in [`coverage/cn_targets.yaml`](https://github.com/David-Marina/marina-rules/blob/main/coverage/cn_targets.yaml) and counts as **not covered**:
 convertible-bond commission cap — SZSE 2006-07-01 → 2006-12-30 and 2014-08-25 → open, SSE 2021-12-31 → open — and minimum —
 SZSE 2006-07-01 → open, SSE 2021-12-31 → open (no official text states a level, or says there is none, for those periods); BJSE
@@ -332,7 +332,7 @@ each market's `known_gaps.yaml` are the statement.
 
 | Market group | `tracked_through` | Checked against |
 |---|---|---|
-| China A-share (XSHG, XSHE) | 2026-11-20 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
+| China A-share (XSHG, XSHE) | 2026-11-27 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
 | SHFE (XSGE) | 2026-11-27 | notices and daily settlement parameters, every trading day from 2024-01-02 |
 | INE (XINE) | 2026-11-27 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
 | CZCE (XZCE), GFEX | 2026-11-27 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of two CZCE rule amendments not read) |

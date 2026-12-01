@@ -23,7 +23,7 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
-## [2026.11.30] - 2026-11-30
+## [2026.11.30] - 2026-12-01
 
 **In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; nine records were added - GFEX lithium
 hydroxide futures (listed 2026-11-26) and the US overnight session announced for 2026-12-06 (Nasdaq's night session, the
@@ -106,9 +106,10 @@ Dataset: `sha256:3b3b5d2f03e791ee` · 2888 records (1423 `verified`, 1464 `singl
 - Hong Kong (XHKG): 2026-11-18 → 2026-11-27. No amendment to the Rules of the Exchange after the one in force on
   2026-11-16; fees, spreads and trading hours on HKEX's pages equal the records. Not read: HKEX circulars of
   2026-11-19 to 2026-11-26 and the SFC's own news list.
-- China A-shares (XSHG, XSHE): 2026-11-20, unchanged so far; the weekly listing check runs on the release day.
+- China A-shares (XSHG, XSHE): 2026-11-20 → 2026-11-27. The weekly listing check of 2026-11-30 found no new title
+  matching rule keywords on the six listing pages.
 
-## [marina-rules-core 1.1.0] - 2026-11-30
+## [marina-rules-core 1.1.0] - 2026-12-01
 
 **In three lines.** *Code:* the fill checker distinguishes facts derived from the code, supplied by the log,
 and merely declared by naming a scope. *Behaviour:* a clean log that rests on declared facts gets a different
