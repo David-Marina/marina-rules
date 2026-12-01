@@ -95,9 +95,12 @@ Dataset: `sha256:2bcf3b7a0a3344ce` · 2894 records (1423 `verified`, 1470 `singl
 
 ### Announced, not yet in the data
 - **CAT fee, January 2027.** Still as in 2026.11.23: CAT Fee Alert 2026-3 announces USD 0.000008 per executed
-  equivalent share from January 2027, subject to fee filings that had not been published on 2026-11-28. Separately,
-  the SEC proposed on 2026-11-24 to take over the CAT and change how it is funded (Federal Register 2026-23951,
-  comments until 2027-01-25); a proposal changes no fee.
+  equivalent share from January 2027, subject to fee filings; no such filing was in the Federal Register on 2026-12-01
+  (searched by subject). Separately, the SEC proposed on 2026-11-24 to take over the CAT and change how it is funded
+  (Federal Register 2026-23951, comments until 2027-01-25); a proposal changes no fee. And an SEC order of 2026-11-20
+  (Federal Register 2026-23950) lets the plan participants recover part of the costs of the plan's fourth
+  implementation period from industry members; CAT LLC estimates about USD 0.000022 per executed equivalent share over
+  one year. That too needs its own fee filing before anything is charged: no rate, and no date, is recorded.
 - **Hong Kong settlement on half-day trading days, 2027-01-29.** HKEX announced on 2026-11-27 that regular settlement
   services will run on half-day trading days from 2027-01-29. `settlement_cycle_days` stays T+2; which days count is
   a matter for a trading calendar, which Marina does not hold. The circulars have not been read yet.
