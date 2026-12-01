@@ -101,11 +101,17 @@ def test_no_gap_outside_unresolved():
 def test_not_applicable_needs_hashed_sources_and_is_reported_separately(tmp_path):
     doc = _doc()
     na = [t for t in doc["targets"] if t.get("not_applicable")]
-    assert na, "step 2 marks fund / REIT / convertible stamp duty and transfer fee not applicable"
+    assert not na, "fund / REIT / convertible non-levies now have explicit zero records"
     rep = cr.run(UNTIL)
     assert {x["id"] for x in rep["not_applicable"]} == {t["id"] for t in na}
-    for t in na:
-        assert all(len(s["content_sha256"]) == 64 for s in t["not_applicable"]["sources"])
+    # Keep exercising the supported not_applicable format with a local fixture.
+    target = next(t for t in doc["targets"] if t["scope"] == "etf" and t["rule"] == "stamp_duty_sell")
+    rec = mr.record_at(target["rule"], target["start"], target["scope"], target["market"])
+    target["not_applicable"] = {"reason": rec.notes, "sources": list(rec.sources)}
+    p = tmp_path / "t.yaml"
+    p.write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
+    fixture = cr.run(UNTIL, path=str(p))
+    assert {x["id"] for x in fixture["not_applicable"]} == {target["id"]}
     bad = dict(doc)
     bad["targets"] = [dict(t) for t in doc["targets"]]
     t0 = next(t for t in bad["targets"] if t.get("not_applicable"))

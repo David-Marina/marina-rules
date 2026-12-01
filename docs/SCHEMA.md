@@ -1463,7 +1463,7 @@ collected by CSDC out of the SZSE handling fee — not a separate investor line 
 `transfer_fee_par_value`. Exactly one of the two answers each (market, day); `coverage/cn_targets.yaml` documents the
 mapping.
 
-Fee records are under scope `stock` (A and B shares; the official texts name A股、B股 together) and carry an explicit
+Stock fee records are under scope `stock` (A and B shares; the official texts name A股、B股 together) and carry an explicit
 market where the exchanges differ. BJSE (from 2021-11-15) shares the XSHG+XSHE records wherever one official text
 covers all three (records with `market: XSHG+XSHE+BJSE`); where its rate differed it has its own record under the
 family scope `bse_stock` (Beijing Stock Exchange shares, no context required — like `stock`):
@@ -1480,8 +1480,39 @@ Rule: with market BJSE look under `bse_stock` first, then `stock` (records such 
 stamp duty legitimately cover XSHG+XSHE+BJSE under `stock`). A `stock` lookup without a market therefore never meets
 a BSE-only record; `stock` + `BJSE` for these rules is `KeyError`.
 
-Funds, REITs and convertible bonds: stamp duty and the trading transfer fee do not apply (coverage targets carry
-`not_applicable` with hashed sources). Commission cap / minimum apply to funds and REITs (证券投资基金, 证监发〔2002〕21号
+Funds, REITs and convertible bonds have nine explicit `0.0` records for `stamp_duty_sell`, `stamp_duty_buy`
+and `transfer_fee_each_side`, on XSHG+XSHE: `convertible` and `etf` from 2006-07-01, `reits` from 2021-01-29.
+Zero means **not levied / not charged on this instrument**, not missing data and not zero total trading cost:
+brokers' commissions are another rule (recorded only where an official text states a cap), and the exchanges'
+handling fee (经手费) and the securities regulatory fee (证管费) are charged on these instruments and are **not
+recorded in this dataset for any China instrument** — Marina alone does not give the statutory cost of such a trade.
+The three scopes have these zeros under `transfer_fee_each_side` for the whole interval; nothing is recorded for
+them under `transfer_fee_par_value` (a rule of SSE A shares before 2015-08-01), so that name answers
+`OUT_OF_COVERAGE`. For funds the zero is the fee on a secondary-market trade of units: the transfer of basket
+securities on ETF creation / redemption is charged by CSDC and is not this rule. These records replace the 18 `not_applicable`
+coverage declarations without changing the coverage denominator or covered days. All nine remain `single-source`
+over their whole intervals: the CSDC tables of 2026 and the Stamp Duty Law (effective 2022-07-01) do not
+establish the exclusion at its start. Transfer-fee history is explicitly an inference: no
+official text found that ever introduced a trading transfer fee for this product. `published_at` is null (no document that announced the exclusion for the whole interval was located), so a
+query with `as_of` answers `UNKNOWN_PUBLICATION` for these nine records, and `min_verification="verified"` answers
+`UNVERIFIED`: a caller guarding against look-ahead gets no value from them.
+The CSDC tables of December 2025 first read are no longer retrievable; the tables cited are their replacements,
+dated 2026-12-01, in which the rows relied on read as they did when the earlier tables were read.
+Their PDF text extraction separates columns, so source quotations preserve intervening text and notes identify
+the applicable row. Exchangeable-bond conversion into shares is a share transfer, distinct from trading bonds.
+
+For China (`cn`) only, `resolve` does not require a scope's status context for `commission_cap`,
+`commission_min_per_order_cny`, `stamp_duty_sell`, `stamp_duty_buy`, `transfer_fee_each_side` or
+`transfer_fee_par_value`. Supplied context still must agree with the **asked scope's** `asserts`.
+The shared `lookup_scope` routes these fees from `convertible_day1` to `convertible`, `reits_day1` to `reits`,
+and `etf_20pct`, `etf_bond`, `etf_money`, `etf_gold`, `etf_commodity`, `etf_crossborder` to `etf`.
+`session_schedule` follows those same mappings; `min_holding_days` maps only the two day-one scopes, preserving
+fund-type holding rules. This matches `coverage/cn_targets.yaml`'s `applies_to` declarations.
+`resolve`, `rule_at`, `rules_for` and `coverage` share this lookup; `record_at` remains an exact-scope API.
+Decisions identify the actual family record. Board scopes such as `main_board` and `chinext` do not map to
+`stock` for fees; ask stock fees under `stock`. Price-limit context and Hong Kong / US behaviour are unchanged.
+
+Commission cap / minimum apply to funds and REITs (证券投资基金, 证监发〔2002〕21号
 art. 1; scopes `etf`, `reits`); for convertibles the notice delegates to the exchanges (art. 2). The exchange-set convertible commission is recorded where an
 official exchange text states it (SSE fee tables and notices 2006-07-01..2021-12-31; SZSE fee table 2006-12-30..2014-08-25 — the
 older pages are cited as web.archive.org captures of sse.com.cn / szse.cn, hashed on the archived copy); the remaining periods and

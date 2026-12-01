@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.30",
- "ruleset_hash": "0dac91e19afa9a58db12cd613f7ad9e8775073fe3364aa60bad259b2d632b14b",
+ "ruleset_hash": "282b91e095ea267be3db89756bcd8c8700ed3ed56121cfa679051ec6974efdb0",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -660,6 +660,9 @@
   },
   "stamp_duty_buy": {
    "scopes": [
+    "convertible",
+    "etf",
+    "reits",
     "stock"
    ],
    "markets": [
@@ -670,11 +673,15 @@
    "earliest_effective_from": "2005-01-24",
    "has_open_interval": true,
    "records_by_verification": {
-    "verified": 5
+    "verified": 5,
+    "single-source": 3
    }
   },
   "stamp_duty_sell": {
    "scopes": [
+    "convertible",
+    "etf",
+    "reits",
     "stock"
    ],
    "markets": [
@@ -685,7 +692,8 @@
    "earliest_effective_from": "2005-01-24",
    "has_open_interval": true,
    "records_by_verification": {
-    "verified": 6
+    "verified": 6,
+    "single-source": 3
    }
   },
   "tick_size": {
@@ -839,6 +847,9 @@
   "transfer_fee_each_side": {
    "scopes": [
     "bse_stock",
+    "convertible",
+    "etf",
+    "reits",
     "stock"
    ],
    "markets": [
@@ -850,7 +861,7 @@
    "has_open_interval": true,
    "records_by_verification": {
     "verified": 2,
-    "single-source": 2
+    "single-source": 5
    }
   },
   "transfer_fee_par_value": {

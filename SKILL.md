@@ -30,6 +30,15 @@ The path and the stopping rules here apply unchanged.
 6. On KeyError / RuleConflict / partial: STOP   report what is missing; do not substitute
 ```
 
+For a convertible bond, listed fund or REIT, stamp duty and the trading transfer fee are recorded as `0` = not levied
+on that instrument. That is not the cost of the trade: the exchanges' handling fee (经手费) and the regulatory fee
+(证管费) are charged and are **not in this dataset**, and commission caps exist only where an official text states
+them (convertibles: SSE through 2021-12-30, i.e. `effective_to` 2021-12-31; SZSE cap through 2014-08-24); other
+dates are `OUT_OF_COVERAGE`, which does not mean "no commission". Never present a total cost for such a trade from
+Marina alone. Fee rules under China scopes need no listing-day or fund-type context, and can be asked under
+`convertible_day1`, `reits_day1` and the `etf_*` scopes; a stock's fees are asked under scope `stock`, not under a
+board scope.
+
 ## 0. Names first: ask for what exists
 
 ```python

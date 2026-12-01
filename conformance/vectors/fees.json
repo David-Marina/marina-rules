@@ -508,15 +508,16 @@
    }
   },
   "expect": {
-   "status": "OUT_OF_COVERAGE"
+   "status": "DETERMINED",
+   "value": 0.0
   },
-  "oracle": "基金不征证券交易印花税（not_applicable，见 coverage/cn_targets.yaml）；Marina 不为不适用的规则造值",
+  "oracle": "基金份额不属于证券交易印花税的应税股票或存托凭证；cn.fee.stamp_duty_sell.etf.2006-07-01 明确记录 0 = 不征收（single-source）。",
   "tags": [
    "fees",
    "fund",
-   "not-applicable"
+   "non-levy"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.30"
  },
  {
   "id": "FEE-0034",
@@ -1138,5 +1139,250 @@
    "before-floor"
   ],
   "ruleset_version_min": "2026.11.13"
+ },
+ {
+  "id": "FEE-CB-ZERO-SELL",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2006-07-01",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "MOF taxable share-transfer definition; CSDC table excludes bond trades; historical inference, single-source.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-FUND-ZERO-BUY",
+  "query": {
+   "rule": "stamp_duty_buy",
+   "trade_date": "2010-06-01",
+   "scope": "etf",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "Fund units are not taxable shares; 财税[2004]173号 also exempts closed-end funds.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-REIT-ZERO-TRANSFER",
+  "query": {
+   "rule": "transfer_fee_each_side",
+   "trade_date": "2021-01-29",
+   "scope": "reits",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "CSDC trading transfer fee lists A shares; REIT units excluded, historical inference.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-CB-DAY1-ZERO",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2026-11-27",
+   "scope": "convertible_day1",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "First-day bond fee uses convertible record without listing-day context.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-REIT-DAY1-ZERO",
+  "query": {
+   "rule": "stamp_duty_buy",
+   "trade_date": "2026-11-27",
+   "scope": "reits_day1",
+   "market": "XSHG",
+   "context": {
+    "listing_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "First-day REIT fee uses reits record and checks the asked scope context.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-BOND-FUND-ZERO",
+  "query": {
+   "rule": "transfer_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "etf_bond",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0
+  },
+  "oracle": "Bond ETF trading fee uses listed-fund zero record.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-CB-COMMISSION-NO-CONTEXT",
+  "query": {
+   "rule": "commission_cap",
+   "trade_date": "2020-06-01",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0002
+  },
+  "oracle": "SSE convertible commission table: 0.02%, independent of listing day.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-CB-DAY1-COMMISSION",
+  "query": {
+   "rule": "commission_cap",
+   "trade_date": "2020-06-01",
+   "scope": "convertible_day1",
+   "market": "XSHG",
+   "context": {
+    "listing_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0002
+  },
+  "oracle": "SSE convertible commission also applies on day one.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-CB-COMMISSION-CONFLICT",
+  "query": {
+   "rule": "commission_cap",
+   "trade_date": "2020-06-01",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {
+    "listing_day_index": 1
+   }
+  },
+  "expect": {
+   "status": "MISSING_CONTEXT"
+  },
+  "oracle": "Fee context is optional, but convertible asserts listing_day_index >= 2; supplied day one contradicts it.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-CB-COMMISSION-GAP",
+  "query": {
+   "rule": "commission_cap",
+   "trade_date": "2026-11-27",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE"
+  },
+  "oracle": "SSE official commission texts end at exclusive 2021-12-31; no assumption of zero commission.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-REIT-BEFORE-START",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2021-01-28",
+   "scope": "reits",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE"
+  },
+  "oracle": "Before the target start 2021-01-29: no REIT non-levy record.",
+  "tags": [
+   "fees",
+   "non-levy",
+   "context"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
  }
 ]

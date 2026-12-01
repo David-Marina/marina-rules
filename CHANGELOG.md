@@ -25,7 +25,7 @@ How to read an entry:
 
 ## [2026.11.30] - 2026-12-01
 
-**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; twenty records were added - five main-board listing-event / S-share records, GFEX lithium
+**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; twenty-nine records were added - nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
 hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
 overnight session announced for 2026-12-06 (Nasdaq's night session, the overnight Limit Up-Limit Down bands as a new
 rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
@@ -33,12 +33,21 @@ night session conditional on the consolidated feeds being ready and on a confirm
 that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:0dac91e19afa9a58` · 2899 records (1423 `verified`, 1475 `single-source`, 1 `unverified`).
+Dataset: `sha256:282b91e095ea267b` · 2908 records (1423 `verified`, 1484 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
 
 ### Added
+- **Convertible bonds, listed funds and REITs: no stamp duty or trading transfer fee.** Nine `0.0`
+  records on XSHG+XSHE, from 2006-07-01 for convertibles/funds and 2021-01-29 for REITs, replace
+  18 coverage-only declarations; all are `single-source` for the whole historical interval and have no
+  `published_at` (a query with `as_of` answers `UNKNOWN_PUBLICATION`). Zero means not levied on that instrument,
+  not a costless trade: the exchanges' handling fee and the regulatory fee are charged and are still not recorded
+  for any China instrument, and convertible commission caps remain `OUT_OF_COVERAGE` where no official text states
+  one (SSE from 2021-12-31, SZSE from 2014-08-25). CSDC republished its fee tables on 2026-12-01; the tables of
+  December 2025 read earlier are no longer retrievable. In the new tables the rows Marina relies on read as before:
+  A-share transfer fee 0.01‰ each side; stamp duty 1‰ on the seller, halved.
 - **Main-board resumed-listing and relisting first days** (`resumed_listing_day1_main`, `relisted_day1_main`;
   four `single-source` records). SSE/SZSE 2006 Trading Rules through SSE 2020 / SZSE March 2021 support resumed
   listing until 2023-04-10; SSE's 2023 list omits it, while SZSE's 2023 text was not obtained. SSE's 2012 amendment
@@ -148,6 +157,13 @@ stamp. *Compatibility:* reads marina-rules 2026.11.23 or later (data schemas 1, 
 canonical fill logs and stamp hashes are unchanged.
 
 ### Changed (behaviour)
+- **Fee questions under China scopes no longer require the scope's status context, and are answered under member
+  scopes.** The six fee rules (commission cap and minimum, stamp duty on each side, the two transfer-fee rules) no
+  longer ask for `listing_day_index`, `fund_constituents` and the like; a supplied value that contradicts the asked
+  scope is still a conflict. Asked under `convertible_day1`, `reits_day1` or an `etf_*` scope they are answered from
+  the `convertible`, `reits` and `etf` records; `session_schedule` likewise, and `min_holding_days` for the two
+  day-one scopes. A query that answered `MISSING_CONTEXT` before may now answer the value or `OUT_OF_COVERAGE`.
+  Board scopes are not mapped: a stock's fees are asked under scope `stock`. Hong Kong and US are unchanged.
 
 - **A log whose rows rest on declared scope facts no longer gets `rules-verified@…`.** It gets
   `rules-checked-as-declared@…`, with the same hash and `rules_verified: false`: the fill respected the named

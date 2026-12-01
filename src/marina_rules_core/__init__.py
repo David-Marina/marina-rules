@@ -1394,7 +1394,7 @@ def coverage(market: str, scope: str, rules: Iterable[str], start: str, end: str
     need_contract: list = []
     keyed_used = False
     for rule in rules:
-        lscope = lookup_scope(rule, scope, market)   # tick_size: instrument family, same as tick_size() / resolve()
+        lscope = lookup_scope(rule, scope, market)   # shared family lookup, same as rule_at() / resolve()
         if contract is not None:
             parse_contract(contract, s0.isoformat(), lscope)
         cands = [r for r in records() if r.rule == rule and r.scope == lscope and _market_matches(r.market, market)
@@ -1471,8 +1471,8 @@ def coverage(market: str, scope: str, rules: Iterable[str], start: str, end: str
 def rule_at(rule: str, date: str, scope: str = "stock", market: str | None = None, strict: bool = False,
             *, as_of: str | None = None, contract: str | None = None, require_tracked: bool = False):
     """Value of ``rule`` in force on ``date``. See ``record_at`` (including ``as_of``, ``contract`` and
-    ``require_tracked``). A rule recorded per instrument family (``tick_size``) is looked up under the family of
-    ``scope``, as ``tick_size()``, ``resolve()`` and ``rules_for()`` do; ``record_at`` itself reads exactly the scope
+    ``require_tracked``). A rule recorded per instrument family (ticks, China member fees/holding/sessions)
+    is looked up under the family of ``scope``, as ``tick_size()``, ``resolve()`` and ``rules_for()`` do; ``record_at`` itself reads exactly the scope
     it is given."""
     if rule in _FAMILY_RULES:
         scope = lookup_scope(rule, scope, market)
@@ -1494,8 +1494,8 @@ def rules_for(scope: str = "stock", market: str | None = None) -> dict:
     """Rule names the dataset holds for ``scope`` → their intervals ``[[effective_from, effective_to], …]``
     (``effective_to`` None = open-ended), both sorted.
 
-    ``market`` filters as in ``record_at`` (None = any market). Rules recorded per instrument family (``tick_size``)
-    are listed from the family of ``scope``, as ``tick_size()`` and ``resolve()`` look them up. An empty dict means
+    ``market`` filters as in ``record_at`` (None = any market). Rules recorded per instrument family
+    (ticks, China member fees/holding/sessions) are listed from the family of ``scope``, as ``tick_size()`` and ``resolve()`` look them up. An empty dict means
     the dataset holds nothing for that scope / market — not that the instrument has no rules.
 
     Ask for a rule by the exact name listed here: a name that is absent cannot be answered, and a similar-looking
@@ -1567,7 +1567,10 @@ def _miss_hint(rule: str, scope: str, market: str | None, date: str) -> str:
                                         f"MICs: {', '.join(_market_codes())})"))
         return f"; the dataset holds no rule at all for {where}"
     close = similar_names(rule, have)
-    others = _scopes_recording(rule)
+    # the scopes of the asked market's own family first, and `stock` before the rest: a fee asked under a board scope
+    # (main_board) must be told to ask under `stock`, however many other scopes record the rule
+    own = scopes(market_prefix_for(market))
+    others = sorted(_scopes_recording(rule), key=lambda x: (x not in own, x != "stock"))
     return (f"; {where} has no rule named {rule!r}" + (f" — closest name(s): {', '.join(close)}" if close else "")
             + f"; rules recorded for it: {', '.join(have)}"
             + (f"; {rule} is recorded under scope(s): {', '.join(others[:5])}"
@@ -1663,8 +1666,13 @@ _TICK_SCOPE = {"etf": "etf", "etf_20pct": "etf", "etf_bond": "etf", "etf_money":
                "convertible": "convertible", "convertible_day1": "convertible",
                "bse": "bse_stock", "st_bse": "bse_stock", "ipo_day1_bse": "bse_stock", "delisting_bse": "bse_stock",
                "delisting_day1_bse": "bse_stock", "bse_stock": "bse_stock"}
-# Rules recorded per instrument family rather than per scope. A scope not in _TICK_SCOPE belongs to family "stock".
-_FAMILY_RULES = frozenset({"tick_size"})
+# China fees do not depend on listing/status context. Board scopes deliberately have no fee family.
+_CN_FEE_RULES = frozenset({"commission_cap", "commission_min_per_order_cny", "stamp_duty_sell",
+                           "stamp_duty_buy", "transfer_fee_each_side", "transfer_fee_par_value"})
+_CN_MEMBER_SCOPE = {"convertible_day1": "convertible", "reits_day1": "reits",
+                    "etf_20pct": "etf", "etf_bond": "etf", "etf_money": "etf", "etf_gold": "etf",
+                    "etf_commodity": "etf", "etf_crossborder": "etf"}
+_FAMILY_RULES = _CN_FEE_RULES | {"tick_size", "min_holding_days", "session_schedule"}
 
 
 def _is_bjse(market: str | None) -> bool:
@@ -1697,8 +1705,16 @@ def _securities_scope(scope: str) -> bool:
 
 def lookup_scope(rule: str, scope: str, market: str | None = None) -> str:
     """The scope under which records of ``rule`` for ``scope`` are stored. The single mapping shared by
-    tick_size(), contract.resolve() and coverage(): tick_size → instrument family, everything else → itself."""
-    return tick_family(scope, market) if rule in _FAMILY_RULES else scope
+    rule_at(), rules_for(), contract.resolve() and coverage(). China member scopes inherit fees and
+    the holding/session rules declared by coverage targets; board scopes do not inherit stock fees."""
+    if rule == "tick_size":
+        return tick_family(scope, market)
+    if scope in _CN_MEMBER_SCOPE and market_prefix_for(market) == "cn":
+        if rule in _CN_FEE_RULES or rule == "session_schedule":
+            return _CN_MEMBER_SCOPE[scope]
+        if rule == "min_holding_days" and scope in {"convertible_day1", "reits_day1"}:
+            return _CN_MEMBER_SCOPE[scope]
+    return scope
 
 
 def tick_size(scope: str, date: str, market: str | None = None, strict: bool = False,

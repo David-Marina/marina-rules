@@ -641,31 +641,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Listed funds (etf/lof, closed-end funds) are neither, on either side of the trade. Closed-end funds are explicitly exempt (财税〔2004〕173号). The CSDC SSE/SZSE fee tables (2026-01-01)
-      list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
-    - url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
-      content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
-      hash_kind: text
-      quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
 - id: XSHE:etf:stamp_duty_sell
   market: XSHE
   scope: etf
@@ -673,31 +648,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Listed funds (etf/lof, closed-end funds) are neither, on either side of the trade. Closed-end funds are explicitly exempt (财税〔2004〕173号). The CSDC SSE/SZSE fee tables (2026-01-01)
-      list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
-    - url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
-      content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
-      hash_kind: text
-      quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
 - id: XSHG:etf:stamp_duty_buy
   market: XSHG
   scope: etf
@@ -705,31 +655,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Listed funds (etf/lof, closed-end funds) are neither, on either side of the trade. Closed-end funds are explicitly exempt (财税〔2004〕173号). The CSDC SSE/SZSE fee tables (2026-01-01)
-      list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
-    - url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
-      content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
-      hash_kind: text
-      quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
 - id: XSHE:etf:stamp_duty_buy
   market: XSHE
   scope: etf
@@ -737,31 +662,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Listed funds (etf/lof, closed-end funds) are neither, on either side of the trade. Closed-end funds are explicitly exempt (财税〔2004〕173号). The CSDC SSE/SZSE fee tables (2026-01-01)
-      list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
-    - url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
-      content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
-      hash_kind: text
-      quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
 - id: XSHG:etf:transfer_fee_each_side
   market: XSHG
   scope: etf
@@ -769,31 +669,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on listed funds (ETF/LOF, closed-end funds): the CSDC SSE/SZSE fee
-      tables (2026-01-01) list 交易过户费 only for those items. Historical: the SSE 2008 fee table lists 过户费 only for A shares (funds: commission only); PBC Wuhan 2013: 基金交易目前不收过户费. Inference across dates: no
-      official text found that ever introduced a trading transfer fee for this product; the snapshots cited are consistent with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
-    - url: http://www.sse.com.cn/aboutus/publication/factbook/documents/c/10170574/files/977f9c4f930746c18732b7d063f5676a.pdf
-      content_sha256: 7c36fd9910f202c7b39fa8a4c31d39d17d533c0903042c527c0945941c5b32f6
-      hash_kind: bytes
-      quote: 证券投资基金（封闭式基 金、ETF ） 佣金 不超过成交金额的 0.3% ，起点 5 元 投资者交证券公司
-    - url: https://wuhan.pbc.gov.cn/wuhan/2929354/123527/2764733/index.html
-      content_sha256: ee09e103b9fa0025d3bb834e1d859d0b92309a9cdd02102d3ed9eb8c8c7d56fc
-      hash_kind: text
-      quote: 基金交易目前不收过户费。
 - id: XSHE:etf:transfer_fee_each_side
   market: XSHE
   scope: etf
@@ -801,31 +676,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on listed funds (ETF/LOF, closed-end funds): the CSDC SSE/SZSE fee
-      tables (2026-01-01) list 交易过户费 only for those items. Historical: the SSE 2008 fee table lists 过户费 only for A shares (funds: commission only); PBC Wuhan 2013: 基金交易目前不收过户费. Inference across dates: no
-      official text found that ever introduced a trading transfer fee for this product; the snapshots cited are consistent with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
-    - url: http://www.sse.com.cn/aboutus/publication/factbook/documents/c/10170574/files/977f9c4f930746c18732b7d063f5676a.pdf
-      content_sha256: 7c36fd9910f202c7b39fa8a4c31d39d17d533c0903042c527c0945941c5b32f6
-      hash_kind: bytes
-      quote: 证券投资基金（封闭式基 金、ETF ） 佣金 不超过成交金额的 0.3% ，起点 5 元 投资者交证券公司
-    - url: https://wuhan.pbc.gov.cn/wuhan/2929354/123527/2764733/index.html
-      content_sha256: ee09e103b9fa0025d3bb834e1d859d0b92309a9cdd02102d3ed9eb8c8c7d56fc
-      hash_kind: text
-      quote: 基金交易目前不收过户费。
 - id: XSHG:etf:commission_cap
   market: XSHG
   scope: etf
@@ -975,27 +825,6 @@ targets:
   start: '2021-01-29'
   existence: reits_sse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Public infrastructure reits (公开募集基础设施证券投资基金) are neither, on either side of the trade. REITs are 证券投资基金, not shares. The CSDC SSE/SZSE fee tables (2026-01-01) list stamp duty only
-      for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHE:reits:stamp_duty_sell
   market: XSHE
   scope: reits
@@ -1003,27 +832,6 @@ targets:
   start: '2021-01-29'
   existence: reits_szse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Public infrastructure reits (公开募集基础设施证券投资基金) are neither, on either side of the trade. REITs are 证券投资基金, not shares. The CSDC SSE/SZSE fee tables (2026-01-01) list stamp duty only
-      for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHG:reits:stamp_duty_buy
   market: XSHG
   scope: reits
@@ -1031,27 +839,6 @@ targets:
   start: '2021-01-29'
   existence: reits_sse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Public infrastructure reits (公开募集基础设施证券投资基金) are neither, on either side of the trade. REITs are 证券投资基金, not shares. The CSDC SSE/SZSE fee tables (2026-01-01) list stamp duty only
-      for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHE:reits:stamp_duty_buy
   market: XSHE
   scope: reits
@@ -1059,27 +846,6 @@ targets:
   start: '2021-01-29'
   existence: reits_szse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Public infrastructure reits (公开募集基础设施证券投资基金) are neither, on either side of the trade. REITs are 证券投资基金, not shares. The CSDC SSE/SZSE fee tables (2026-01-01) list stamp duty only
-      for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHG:reits:transfer_fee_each_side
   market: XSHG
   scope: reits
@@ -1087,23 +853,6 @@ targets:
   start: '2021-01-29'
   existence: reits_sse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on public infrastructure REITs (公开募集基础设施证券投资基金): the CSDC SSE/SZSE
-      fee tables (2026-01-01) list 交易过户费 only for those items. Inference across dates: no official text found that ever introduced a trading transfer fee for this product; the snapshots cited are consistent
-      with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
 - id: XSHE:reits:transfer_fee_each_side
   market: XSHE
   scope: reits
@@ -1111,23 +860,6 @@ targets:
   start: '2021-01-29'
   existence: reits_szse
   applies_to: [reits_day1]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on public infrastructure REITs (公开募集基础设施证券投资基金): the CSDC SSE/SZSE
-      fee tables (2026-01-01) list 交易过户费 only for those items. Inference across dates: no official text found that ever introduced a trading transfer fee for this product; the snapshots cited are consistent
-      with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
 - id: XSHG:reits:commission_cap
   market: XSHG
   scope: reits
@@ -1191,27 +923,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Convertible bonds are neither, on either side of the trade. Only the conversion of exchangeable bonds into shares (可交换公司债换股) is taxed, as a share transfer. The CSDC SSE/SZSE fee tables
-      (2026-01-01) list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHE:convertible:stamp_duty_sell
   market: XSHE
   scope: convertible
@@ -1219,27 +930,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Convertible bonds are neither, on either side of the trade. Only the conversion of exchangeable bonds into shares (可交换公司债换股) is taxed, as a share transfer. The CSDC SSE/SZSE fee tables
-      (2026-01-01) list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHG:convertible:stamp_duty_buy
   market: XSHG
   scope: convertible
@@ -1247,27 +937,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Convertible bonds are neither, on either side of the trade. Only the conversion of exchangeable bonds into shares (可交换公司债换股) is taxed, as a share transfer. The CSDC SSE/SZSE fee tables
-      (2026-01-01) list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHE:convertible:stamp_duty_buy
   market: XSHE
   scope: convertible
@@ -1275,27 +944,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'Securities-transaction stamp duty is levied only on transfers of shares: the MOF notices 2005–2008 name A股、B股股权转让书据 as the taxable object; from 2022-07-01 the Stamp Duty Law art.3 limits 证券交易
-      to 股票和以股票为基础的存托凭证. Convertible bonds are neither, on either side of the trade. Only the conversion of exchangeable bonds into shares (可交换公司债换股) is taxed, as a share transfer. The CSDC SSE/SZSE fee tables
-      (2026-01-01) list stamp duty only for A/B shares, preferred shares, exchangeable-bond conversion and depositary receipts. Applies to stamp_duty_sell and stamp_duty_buy alike.'
-    sources:
-    - url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
-      content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
-      hash_kind: text
-      quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
-    - url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
-      content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
-      hash_kind: text
-      quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 证券交易印花税 A 股、B股、优先股、可 交换公司债换股、科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 证券交易印花税 A股、B 股、优先股、 存托凭证、可交换公司 债换股 按成交金额的 1‰向出让方收取，减半征收。
 - id: XSHG:convertible:transfer_fee_each_side
   market: XSHG
   scope: convertible
@@ -1303,23 +951,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on convertible bonds: the CSDC SSE/SZSE fee tables (2026-01-01) list
-      交易过户费 only for those items. The CSDC 2015-07-09 notice concerns A-share transfer fees only. Inference across dates: no official text found that ever introduced a trading transfer fee for this product;
-      the snapshots cited are consistent with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
 - id: XSHE:convertible:transfer_fee_each_side
   market: XSHE
   scope: convertible
@@ -1327,23 +958,6 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
-  not_applicable:
-    reason: 'The trading transfer fee (交易过户费) is charged by CSDC on A shares (and exchangeable-bond conversion, depositary receipts), not on convertible bonds: the CSDC SSE/SZSE fee tables (2026-01-01) list
-      交易过户费 only for those items. The CSDC 2015-07-09 notice concerns A-share transfer fees only. Inference across dates: no official text found that ever introduced a trading transfer fee for this product;
-      the snapshots cited are consistent with none.'
-    sources:
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/922adc26c2ff4865930c7fb77688bb8a/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: 84a99e563cb8e84e264c88e3bea2df5f4ac50b1e95330417ec30e2b2566d862f
-      hash_kind: bytes
-      quote: 交易过户费 A股 按照成交金额的 0.01‰向买卖双方收取。 投资者 可交换公司债换股 按照成交金额的 0.01‰向买卖双方收取。
-    - url: http://www.chinaclear.cn/zdjs/fbzyls/202512/a59388fbfa714c5fa546784891a42e30/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
-      content_sha256: dff4a06ce20e180f4a85ddae138211dcf7dd3246fb84775453cfd21cbaec6573
-      hash_kind: bytes
-      quote: 交易过户费 A股 1、按照成交金额的 0.01‰向买卖双方收取。
-    - url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
-      content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
-      hash_kind: text
-      quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
 - id: XSHG:convertible:commission_cap
   market: XSHG
   scope: convertible

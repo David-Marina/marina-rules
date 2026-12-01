@@ -50,7 +50,7 @@ from typing import Any
 
 from . import (DATA_VERSION, rules_for, similar_names, markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
                dataset_digest, gaps_for, lookup_scope, market_prefix_for, record_at, records, scopes, tracked_through,
-               tracking_registry, tracking_state)
+               tracking_registry, tracking_state, _CN_FEE_RULES)
 
 VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an import) up to 2026.11.16
 
@@ -296,10 +296,12 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         return out
 
     # 1) context: required keys present (non-null), and not contradicting the scope's declared constraints.
-    #    A rule that depends only on the instrument family (tick size) does not need the scope's
-    #    status context: asking for st_status to answer "what is the tick" would be a false demand.
+    #    Instrument-family rules and China fees do not need the scope's status context: asking
+    #    for listing_day_index to answer a fee would be a false demand.
     #    Supplied keys are always checked against the scope's ``asserts`` — a contradiction is never ignored.
-    if rule in _RULE_CONTEXT:
+    if market_prefix == "cn" and rule in _CN_FEE_RULES:
+        required = []
+    elif rule in _RULE_CONTEXT:
         required = [k for k in reg["requires"] if k in _RULE_CONTEXT[rule]]
     else:
         required = list(reg["requires"])
@@ -326,9 +328,8 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         out["reason"] = ". ".join(bits)
         return out
 
-    # 2) lookup. tick_size is recorded per instrument family (stock / bse_stock / etf / b_share): look it up under
-    #    the family of the requested scope (BSE boards, or family stock with market BJSE → bse_stock), the same
-    #    mapping tick_size() and limit_price() use.
+    # 2) lookup. Use the shared family mapping for ticks and China member fees/holding/sessions.
+    #    Context above is always checked against the asked scope, not the family record's scope.
     lscope = lookup_scope(rule, scope, market)
     contract = ctx.get("contract")
     try:

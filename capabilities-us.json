@@ -1,7 +1,7 @@
 {
  "capabilities_version": "1",
  "ruleset_version": "2026.11.30",
- "ruleset_hash": "0dac91e19afa9a58db12cd613f7ad9e8775073fe3364aa60bad259b2d632b14b",
+ "ruleset_hash": "282b91e095ea267be3db89756bcd8c8700ed3ed56121cfa679051ec6974efdb0",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",

@@ -1046,3 +1046,597 @@ records:
     to the exchanges. Repealed on 2021-12-31 by 上证发〔2021〕95号 (list item 4); the replacing fee guide states no commission level,
     so no record after 2021-12-31 (unresolved). The same 0.2‰ / 1 元 applied from 2007-10-12 (cn.fee.*.convertible.sse.2007-10-12). 起点 1 元 = minimum
     CNY 1 per order.
+- id: cn.fee.stamp_duty_sell.etf.2006-07-01
+  market: XSHG+XSHE
+  scope: etf
+  rule: stamp_duty_sell
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.mof.gov.cn/gkml/caizhengwengao/caizhengbuwengao2005/caizhengbuwengao20053/200805/t20080525_42735.htm
+    publisher: 财政部 国家税务总局
+    title: 财政部国家税务总局关于调整证券(股票)交易印花税税率的通知（财税[2005]11号）
+    date: '2005-01-24'
+    kind: official
+    quote: 经国务院批准，决定从2005年1月24日起，调整证券(股票)交易印花税税率。对买卖、继承、赠与所书立的A股、B股股权转让书据，由立据双方当事人分别按1‰的税率缴纳证券(股票)交易印花税。
+    content_sha256: 74e817eb4625cdef2721b86aa6463e180b2dd0b8ea5a841e9f567d1c396498ec
+    hash_kind: text
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  - publisher: 财政部 国家税务总局
+    title: 财政部 国家税务总局关于对买卖封闭式证券投资基金继续予以免征印花税的通知
+    date: '2004-11-05'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
+    content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
+    hash_kind: text
+    quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
+  notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
+    an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
+    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
+    in this dataset: 0 here is not the statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval,
+    when both sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents;
+    from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This
+    instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty exemption for closed-end funds; that narrower
+    exemption alone does not establish every listed fund subtype. The CSDC tables list A/B shares, preferred shares, exchangeable-bond
+    conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts; the seller rate is 1‰,
+    halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish the exclusion at its
+    start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including intervening
+    rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry the 2026-12-01
+    update date. The start is the coverage target start, not a newly announced exemption; published_at is null because no
+    contemporaneous notice establishing this whole interval was located.'
+- id: cn.fee.stamp_duty_buy.etf.2006-07-01
+  market: XSHG+XSHE
+  scope: etf
+  rule: stamp_duty_buy
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.mof.gov.cn/gkml/caizhengwengao/caizhengbuwengao2005/caizhengbuwengao20053/200805/t20080525_42735.htm
+    publisher: 财政部 国家税务总局
+    title: 财政部国家税务总局关于调整证券(股票)交易印花税税率的通知（财税[2005]11号）
+    date: '2005-01-24'
+    kind: official
+    quote: 经国务院批准，决定从2005年1月24日起，调整证券(股票)交易印花税税率。对买卖、继承、赠与所书立的A股、B股股权转让书据，由立据双方当事人分别按1‰的税率缴纳证券(股票)交易印花税。
+    content_sha256: 74e817eb4625cdef2721b86aa6463e180b2dd0b8ea5a841e9f567d1c396498ec
+    hash_kind: text
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  - publisher: 财政部 国家税务总局
+    title: 财政部 国家税务总局关于对买卖封闭式证券投资基金继续予以免征印花税的通知
+    date: '2004-11-05'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/2004zcfb/200805/t20080524_34539.htm
+    content_sha256: 2523e7be83c6c834fc062fc4f9d7fe9b5fd233e99dd61be29691a0775310ea5f
+    hash_kind: text
+    quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
+  notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
+    an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
+    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
+    in this dataset: 0 here is not the statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval,
+    when both sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents;
+    from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This
+    instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty exemption for closed-end funds; that narrower
+    exemption alone does not establish every listed fund subtype. The CSDC tables list A/B shares, preferred shares, exchangeable-bond
+    conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts; the seller rate is 1‰,
+    halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish the exclusion at its
+    start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including intervening
+    rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry the 2026-12-01
+    update date. The start is the coverage target start, not a newly announced exemption; published_at is null because no
+    contemporaneous notice establishing this whole interval was located.'
+- id: cn.fee.transfer_fee_each_side.etf.2006-07-01
+  market: XSHG+XSHE
+  scope: etf
+  rule: transfer_fee_each_side
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券品种 A 股 可交换公司债换股 ETF 申购/赎回组合证 券过户
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 按照成交金额的 0.01‰向买卖双方收取。 按照成交金额的 0.01‰向买卖双方收取。 组合证券中股票按过户面值的 0.5‰收取，存托凭证按过户份额的 0.5‰收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 续费 存托凭证 按代收存托服务费金额的 2%收取。 投资者业务收费 收费项目 证券品种 收费标准 A 股 交易过户费 1、按照成交金额的 0.01‰向买卖双方收取。 2、综合协议交易平台的 A 股交易过户费按照 A 股交易过户费收费标准下浮
+      30%收取，即按 0.007‰向买卖双 方收取。 可交换债券换股 按股票过户面值0.5‰向投资者单向收取。
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  - publisher: 中国结算
+    title: 关于调整A股交易过户费收费标准有关事项的通知
+    date: '2015-07-09'
+    kind: official
+    url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
+    content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
+    hash_kind: text
+    quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
+  - publisher: 上海证券交易所
+    title: 上海证券交易所 2008 市场资料（沪市证券交易及相关业务费用表 表一）
+    date: '2008-01-01'
+    kind: official
+    url: http://www.sse.com.cn/aboutus/publication/factbook/documents/c/10170574/files/977f9c4f930746c18732b7d063f5676a.pdf
+    content_sha256: 7c36fd9910f202c7b39fa8a4c31d39d17d533c0903042c527c0945941c5b32f6
+    hash_kind: bytes
+    quote: 证券投资基金（封闭式基 金、ETF ） 佣金 不超过成交金额的 0.3% ，起点 5 元 投资者交证券公司
+  - publisher: 中国人民银行武汉分行（湖北省分行）
+    title: 证券交易知识：交易费用
+    date: '2013-12-25'
+    kind: official
+    url: https://wuhan.pbc.gov.cn/wuhan/2929354/123527/2764733/index.html
+    content_sha256: ee09e103b9fa0025d3bb834e1d859d0b92309a9cdd02102d3ed9eb8c8c7d56fc
+    hash_kind: text
+    quote: 基金交易目前不收过户费。
+  notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
+    an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
+    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
+    in this dataset: 0 here is not the statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees
+    only. No trading transfer fee is listed for this instrument. Inference across dates: no official text found that ever
+    introduced a trading transfer fee for this product. The later snapshots are consistent with none, not proof of the historical
+    start; single-source for the whole interval. The CSDC table columns are separated by text extraction; the quotations preserve
+    contiguous text, including intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side
+    (SZSE negotiated-platform discount separately stated); SSE also lists exchangeable-company-bond conversion into shares
+    at 0.01‰ on each side, while SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These
+    share-conversion charges do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户
+    - (page 3, read against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run
+    into the heading). The two SSE quotations are passages of one document. This is the fee on a secondary-market trade of
+    fund units: the transfer of the basket securities when ETF units are created or redeemed is charged by CSDC and is not
+    this rule.'
+- id: cn.fee.stamp_duty_sell.reits.2021-01-29
+  market: XSHG+XSHE
+  scope: reits
+  rule: stamp_duty_sell
+  value: 0.0
+  effective_from: '2021-01-29'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
+    commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
+    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
+    is not the statutory cost of a trade. The MOF notices define the taxable object as A/B share transfer documents; from
+    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
+    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
+    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
+    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
+    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located.'
+- id: cn.fee.stamp_duty_buy.reits.2021-01-29
+  market: XSHG+XSHE
+  scope: reits
+  rule: stamp_duty_buy
+  value: 0.0
+  effective_from: '2021-01-29'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
+    commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
+    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
+    is not the statutory cost of a trade. The MOF notices define the taxable object as A/B share transfer documents; from
+    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
+    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
+    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
+    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
+    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located.'
+- id: cn.fee.transfer_fee_each_side.reits.2021-01-29
+  market: XSHG+XSHE
+  scope: reits
+  rule: transfer_fee_each_side
+  value: 0.0
+  effective_from: '2021-01-29'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券品种 A 股 可交换公司债换股 ETF 申购/赎回组合证 券过户
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 按照成交金额的 0.01‰向买卖双方收取。 按照成交金额的 0.01‰向买卖双方收取。 组合证券中股票按过户面值的 0.5‰收取，存托凭证按过户份额的 0.5‰收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 续费 存托凭证 按代收存托服务费金额的 2%收取。 投资者业务收费 收费项目 证券品种 收费标准 A 股 交易过户费 1、按照成交金额的 0.01‰向买卖双方收取。 2、综合协议交易平台的 A 股交易过户费按照 A 股交易过户费收费标准下浮
+      30%收取，即按 0.007‰向买卖双 方收取。 可交换债券换股 按股票过户面值0.5‰向投资者单向收取。
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  - publisher: 中国结算
+    title: 关于调整A股交易过户费收费标准有关事项的通知
+    date: '2015-07-09'
+    kind: official
+    url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
+    content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
+    hash_kind: text
+    quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
+  notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
+    commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
+    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
+    is not the statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees only. No trading transfer
+    fee is listed for this instrument. Inference across dates: no official text found that ever introduced a trading transfer
+    fee for this product. The later snapshots are consistent with none, not proof of the historical start; single-source for
+    the whole interval. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text,
+    including intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side (SZSE negotiated-platform
+    discount separately stated); SSE also lists exchangeable-company-bond conversion into shares at 0.01‰ on each side, while
+    SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These share-conversion charges
+    do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables first read are no longer
+    retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a
+    newly announced exemption; published_at is null because no contemporaneous notice establishing this whole interval was
+    located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户 - (page 3, read
+    against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run into the heading).
+    The two SSE quotations are passages of one document.'
+- id: cn.fee.stamp_duty_sell.convertible.2006-07-01
+  market: XSHG+XSHE
+  scope: convertible
+  rule: stamp_duty_sell
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.mof.gov.cn/gkml/caizhengwengao/caizhengbuwengao2005/caizhengbuwengao20053/200805/t20080525_42735.htm
+    publisher: 财政部 国家税务总局
+    title: 财政部国家税务总局关于调整证券(股票)交易印花税税率的通知（财税[2005]11号）
+    date: '2005-01-24'
+    kind: official
+    quote: 经国务院批准，决定从2005年1月24日起，调整证券(股票)交易印花税税率。对买卖、继承、赠与所书立的A股、B股股权转让书据，由立据双方当事人分别按1‰的税率缴纳证券(股票)交易印花税。
+    content_sha256: 74e817eb4625cdef2721b86aa6463e180b2dd0b8ea5a841e9f567d1c396498ec
+    hash_kind: text
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
+    are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
+    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
+    statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer
+    were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law
+    art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument is neither. The
+    CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not
+    a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of
+    2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text
+    extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read
+    are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target
+    start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this whole
+    interval was located.'
+- id: cn.fee.stamp_duty_buy.convertible.2006-07-01
+  market: XSHG+XSHE
+  scope: convertible
+  rule: stamp_duty_buy
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.mof.gov.cn/gkml/caizhengwengao/caizhengbuwengao2005/caizhengbuwengao20053/200805/t20080525_42735.htm
+    publisher: 财政部 国家税务总局
+    title: 财政部国家税务总局关于调整证券(股票)交易印花税税率的通知（财税[2005]11号）
+    date: '2005-01-24'
+    kind: official
+    quote: 经国务院批准，决定从2005年1月24日起，调整证券(股票)交易印花税税率。对买卖、继承、赠与所书立的A股、B股股权转让书据，由立据双方当事人分别按1‰的税率缴纳证券(股票)交易印花税。
+    content_sha256: 74e817eb4625cdef2721b86aa6463e180b2dd0b8ea5a841e9f567d1c396498ec
+    hash_kind: text
+  - publisher: 财政部
+    title: 9月19日起证券交易印花税改为单边征收
+    date: '2008-09-19'
+    kind: official
+    url: https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/200809/t20080919_76432.htm
+    content_sha256: 531c64dde8a5d3f931159b4587eb3ab411b0e69ae9b35c94a4482e70388e2e87
+    hash_kind: text
+    quote: 调整为单边征税，即对买卖、继承、赠与所书立的Ａ股、Ｂ股股权转让书据的出让方按千分之一的税率征收证券（股票）交易印花税，对受让方不再征税。
+  - publisher: 国家税务总局政策法规库（全国人大常委会通过）
+    title: 中华人民共和国印花税法
+    date: '2021-06-10'
+    kind: official
+    url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193058/content.html
+    content_sha256: 66fe946219e679d25ecd14c5396ba0604bac4d51b30861f0231055a03a8140f1
+    hash_kind: text
+    quote: 本法所称证券交易，是指转让在依法设立的证券交易所、国务院批准的其他全国性证券交易场所交易的股票和以股票为基础的存托凭证。
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券交易印花税 A 股、B 股、优先股、可 交换公司债换股、 科创板 存托凭证 按成交金额的 1‰向出让方收取，减半征收。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 深圳证券交易所 收费项目 证券业务监管费 证券交易印花税 非交易转让印花税 证券交易经手费 证券品种 A 股、B 股、优先股 A 股、B 股、优先股、 存托凭证、 可交换公司 债换股 A 股、B 股、优先股、 存托凭证 A
+      股、B 股、存托凭证 优先股 基金 国债现货/地方债 企业债/公司债现货 资产支持证券 政策性金融债/铁道债 可转换公司债、 可交换公司债 权证 债券质押式回购 股票质押式回购 股票期权 收费标准 按成交金额的 0.02‰双向收取。
+      按成交金额的 1‰向出让方收取，减半征收。 按成交金额的 1‰向出让方收取，减半征收。 无转让价格的，按照办理过户登记手续时该证券前一交易日收盘价×过户登记证券数量×1‰
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
+    are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
+    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
+    statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer
+    were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law
+    art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument is neither. The
+    CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not
+    a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of
+    2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text
+    extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read
+    are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target
+    start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this whole
+    interval was located.'
+- id: cn.fee.transfer_fee_each_side.convertible.2006-07-01
+  market: XSHG+XSHE
+  scope: convertible
+  rule: transfer_fee_each_side
+  value: 0.0
+  effective_from: '2006-07-01'
+  effective_to: null
+  published_at: null
+  recorded_at: '2026-12-01'
+  verification: single-source
+  sources:
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 证券品种 A 股 可交换公司债换股 ETF 申购/赎回组合证 券过户
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 按照成交金额的 0.01‰向买卖双方收取。 按照成交金额的 0.01‰向买卖双方收取。 组合证券中股票按过户面值的 0.5‰收取，存托凭证按过户份额的 0.5‰收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/4e0a5452b1c64221b72de727bcb5a6d8/files/%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 深圳市场证券登记结算业务收费及代收税费一览表
+    date: '2026-12-01'
+    kind: official
+    quote: 续费 存托凭证 按代收存托服务费金额的 2%收取。 投资者业务收费 收费项目 证券品种 收费标准 A 股 交易过户费 1、按照成交金额的 0.01‰向买卖双方收取。 2、综合协议交易平台的 A 股交易过户费按照 A 股交易过户费收费标准下浮
+      30%收取，即按 0.007‰向买卖双 方收取。 可交换债券换股 按股票过户面值0.5‰向投资者单向收取。
+    content_sha256: 4f93d710ea73d774f1ce08525b2d954ce7c191a974df549d1831aa9392363be6
+    hash_kind: bytes
+  - publisher: 中国结算
+    title: 关于调整A股交易过户费收费标准有关事项的通知
+    date: '2015-07-09'
+    kind: official
+    url: https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml
+    content_sha256: 957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee
+    hash_kind: text
+    quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
+  notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
+    are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
+    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
+    statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees only. No trading transfer fee is
+    listed for this instrument. Inference across dates: no official text found that ever introduced a trading transfer fee
+    for this product. The later snapshots are consistent with none, not proof of the historical start; single-source for the
+    whole interval. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including
+    intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side (SZSE negotiated-platform
+    discount separately stated); SSE also lists exchangeable-company-bond conversion into shares at 0.01‰ on each side, while
+    SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These share-conversion charges
+    do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables first read are no longer
+    retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a
+    newly announced exemption; published_at is null because no contemporaneous notice establishing this whole interval was
+    located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户 - (page 3, read
+    against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run into the heading).
+    The two SSE quotations are passages of one document.'
