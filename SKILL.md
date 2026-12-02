@@ -30,14 +30,42 @@ The path and the stopping rules here apply unchanged.
 6. On KeyError / RuleConflict / partial: STOP   report what is missing; do not substitute
 ```
 
-For a convertible bond, listed fund or REIT, stamp duty and the trading transfer fee are recorded as `0` = not levied
-on that instrument. That is not the cost of the trade: the exchanges' handling fee (经手费) and the regulatory fee
-(证管费) are charged and are **not in this dataset**, and commission caps exist only where an official text states
-them (convertibles: SSE through 2021-12-30, i.e. `effective_to` 2021-12-31; SZSE cap through 2014-08-24); other
-dates are `OUT_OF_COVERAGE`, which does not mean "no commission". Never present a total cost for such a trade from
-Marina alone. Fee rules under China scopes need no listing-day or fund-type context, and can be asked under
-`convertible_day1`, `reits_day1` and the `etf_*` scopes; a stock's fees are asked under scope `stock`, not under a
-board scope.
+Cost an A-share trade as stamp duty + transfer fee (statutory, on the investor) + commission (the brokerage
+contract; use the cap where recorded). `statutory_fee_floor` supplies only the turnover-based stamp duty and
+transfer fee. `handling_fee_each_side` (经手费) and `regulatory_fee_each_side` (证管费) are available as separate
+rules, normally inside the commission: add them separately **only when the caller's commission is quoted net
+of them (规费另收)**. The 2002 commission cap includes these fees and makes them its floor (A shares; convertible
+commission caps are separate records). Never add them to an all-in commission.
+
+These two rules record auction trades in A shares and convertible bonds on SSE / SZSE only, every record
+`single-source`. BSE (stocks and convertibles), funds / ETFs, REITs, B shares, block trades and
+fixed-income-platform terms are not recorded or targeted. A missing record is not a free trade.
+
+SZSE A shares until 2015-08-01: the handling record is the **exchange's portion** (0.122‰ before 2012-06-01, then
+0.087‰ and 0.0696‰) and the 0.0255‰ transfer-fee record runs beside it (0.122‰ + 0.0255‰ is the 0.1475‰ the old
+fee table printed). That transfer fee was CSDC's share, collected from the member with the handling fee: with an
+all-in commission it is already inside the commission — do not add it on top, although `statutory_fee_floor`
+counts it.
+
+The regulatory fee changed retroactively: 0.02‰ for stocks and exempt for bonds from 2012-01-01, published
+2012-07-13. A lookup without `as_of` returns the legal rate; an `as_of` before 2012-07-13 returns
+`NOT_YET_PUBLISHED`. For the cash cleared on a trade from 2012-01-01 to 2012-08-31 use the predecessor rate (stock
+0.04‰, convertible 0.01‰; stated for the SSE, inferred for the SZSE) and say that a refund was announced.
+
+SSE convertibles: the handling rate was 0.001‰ from 2010-12-01 through 2022-07-31 and is 0.04‰ from 2022-08-01,
+**40 times the earlier rate**. A backtest using one constant across that boundary is wrong on one side. The
+value does not carry the CNY 100 per-trade cap of 2018-08-01..2022-08-01; apply it when costing a single trade
+above CNY 100 million. The waiver for every participant (recorded as 0) ends at 2009-12-01 and is followed by the
+gap G-0526 to 2010-12-01. SZSE convertibles: 0.04‰ from 2006-12-30 (G-0527 before it), read from sampled fee
+tables, which show the standard rate only — a temporary waiver by notice is not excluded.
+
+For convertible bonds, listed funds and REITs, stamp duty and the trading transfer fee are recorded as `0` = not
+levied on that instrument. Commission caps exist only where an official text states them (convertibles: SSE
+through 2021-12-30, i.e. `effective_to` 2021-12-31; SZSE cap through 2014-08-24); other dates are
+`OUT_OF_COVERAGE`, which does not mean "no commission". Never present a total cost from Marina alone.
+China fee lookups need no listing-day or fund-type context. `convertible_day1` maps to `convertible`, and fund /
+REIT member scopes map to their families, but the handling and regulatory fees still return `OUT_OF_COVERAGE` for those absent
+fund / REIT records. Supplied context must agree with the asked scope. Ask stock fees under `stock`, not a board scope.
 
 ## 0. Names first: ask for what exists
 

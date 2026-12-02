@@ -1042,12 +1042,75 @@ targets:
   rule: retail_risk_disclosure_required
   start: '2025-07-13'
   existence: star_growth_tier
+
+# Handling fee and regulatory fee (handling_fee_each_side, regulatory_fee_each_side): targeted for A shares and convertible
+# bonds on SSE / SZSE only. Not yet targeted, and not recorded: BSE, funds / ETFs, REITs, B shares (their handling fee
+# differed from the A-share rate until 2015-08-01, so applies_to below leaves the B-share scopes out), block trades and
+# the fixed-income platform. No statement is made here about what those are charged.
+- id: XSHG:stock:handling_fee_each_side
+  market: XSHG
+  scope: stock
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+- id: XSHE:stock:handling_fee_each_side
+  market: XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+- id: XSHG:convertible:handling_fee_each_side
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [convertible_day1]
+- id: XSHE:convertible:handling_fee_each_side
+  market: XSHE
+  scope: convertible
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [convertible_day1]
+- id: XSHG:stock:regulatory_fee_each_side
+  market: XSHG
+  scope: stock
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+- id: XSHE:stock:regulatory_fee_each_side
+  market: XSHE
+  scope: stock
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [main_board, st_main, chinext, st_chinext, star, st_star, ipo_day1_main, ipo_first5_main, ipo_first5_chinext, ipo_first5_star, delisting, delisting_day1, delisting_chinext, delisting_star, delisting_day1_star, bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+- id: XSHG:convertible:regulatory_fee_each_side
+  market: XSHG
+  scope: convertible
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [convertible_day1]
+- id: XSHE:convertible:regulatory_fee_each_side
+  market: XSHE
+  scope: convertible
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [convertible_day1]
+
 # Gaps accepted as unresolvable from official sources. Format (one entry per interval):
 #   - target: XSHG:stock:stamp_duty_sell   # a target id above
 #     from: 'YYYY-MM-DD'                   # inclusive
 #     to: 'YYYY-MM-DD'                     # exclusive; null = open-ended
 #     reason: "what was searched, why no official source exists"
 # Listed gaps still count as NOT covered in the percentage; they only stop the checker from failing.
+
 unresolved:
 - target: XSHG:convertible:commission_cap
   from: '2021-12-31'
@@ -1081,3 +1144,12 @@ unresolved:
   from: '2020-08-24'
   to: '2020-12-31'
   reason: 'Answered by the split scopes delisting_chinext_pre0824 (10%) / delisting_chinext_post0824 (20%), selected by context key delisting_entry_before_2020_08_24 (深证上〔2020〕620号; both targets complete). The context-free scope delisting_chinext cannot answer this window because the band depended on the entry date (G-0016). Kept as a target and counted as not covered by maintainer decision 2026-10-26.'
+
+- target: XSHG:convertible:handling_fee_each_side
+  from: '2009-12-01'
+  to: '2010-12-01'
+  reason: 'G-0526: the SSE bond handling-fee waiver for every participant ended on 2009-11-30; from 2009-12-01 it depended on the participant, and the 2009 notice named by the 2010 notice (上证财字[2009]2号) was not read.'
+- target: XSHE:convertible:handling_fee_each_side
+  from: '2006-07-01'
+  to: '2006-12-30'
+  reason: 'G-0527: the earliest SZSE fee table read is dated 2006-12-30; no earlier table or notice was retrieved, and the rate is not back-dated to the coverage floor.'

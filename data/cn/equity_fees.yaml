@@ -1109,18 +1109,18 @@ records:
     quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
   notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
     an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
-    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
-    in this dataset: 0 here is not the statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval,
-    when both sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents;
-    from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This
-    instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty exemption for closed-end funds; that narrower
-    exemption alone does not establish every listed fund subtype. The CSDC tables list A/B shares, preferred shares, exchangeable-bond
-    conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts; the seller rate is 1‰,
-    halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish the exclusion at its
-    start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including intervening
-    rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry the 2026-12-01
-    update date. The start is the coverage target start, not a newly announced exemption; published_at is null because no
-    contemporaneous notice establishing this whole interval was located.'
+    handling fee (经手费) and the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for
+    this instrument (whether, and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The
+    MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer were taxed; 2008-09-19 since)
+    define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions
+    as shares and share-based depositary receipts. This instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty
+    exemption for closed-end funds; that narrower exemption alone does not establish every listed fund subtype. The CSDC tables
+    list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not a bond trade),
+    and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of 2022 and the tables
+    of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text extraction; the quotations
+    preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read are no longer retrievable
+    (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a newly announced
+    exemption; published_at is null because no contemporaneous notice establishing this whole interval was located.'
 - id: cn.fee.stamp_duty_buy.etf.2006-07-01
   market: XSHG+XSHE
   scope: etf
@@ -1184,18 +1184,18 @@ records:
     quote: 继续对投资者(包括个人和机构)买卖封闭式证券投资基金免征印花税
   notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
     an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
-    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
-    in this dataset: 0 here is not the statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval,
-    when both sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents;
-    from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This
-    instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty exemption for closed-end funds; that narrower
-    exemption alone does not establish every listed fund subtype. The CSDC tables list A/B shares, preferred shares, exchangeable-bond
-    conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts; the seller rate is 1‰,
-    halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish the exclusion at its
-    start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including intervening
-    rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry the 2026-12-01
-    update date. The start is the coverage target start, not a newly announced exemption; published_at is null because no
-    contemporaneous notice establishing this whole interval was located.'
+    handling fee (经手费) and the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for
+    this instrument (whether, and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The
+    MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer were taxed; 2008-09-19 since)
+    define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions
+    as shares and share-based depositary receipts. This instrument is neither. 财税[2004]173号 explicitly continues the stamp-duty
+    exemption for closed-end funds; that narrower exemption alone does not establish every listed fund subtype. The CSDC tables
+    list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not a bond trade),
+    and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of 2022 and the tables
+    of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text extraction; the quotations
+    preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read are no longer retrievable
+    (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a newly announced
+    exemption; published_at is null because no contemporaneous notice establishing this whole interval was located.'
 - id: cn.fee.transfer_fee_each_side.etf.2006-07-01
   market: XSHG+XSHE
   scope: etf
@@ -1258,22 +1258,22 @@ records:
     quote: 基金交易目前不收过户费。
   notes: 'Listed fund unit trades (ETFs/LOFs and closed-end funds): 0 means not levied / not charged on this instrument, not
     an unknown rate. Brokers'' commissions are another rule (commission_cap, where an official text states one). The exchanges''
-    handling fee (经手费) and the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded
-    in this dataset: 0 here is not the statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees
-    only. No trading transfer fee is listed for this instrument. Inference across dates: no official text found that ever
-    introduced a trading transfer fee for this product. The later snapshots are consistent with none, not proof of the historical
-    start; single-source for the whole interval. The CSDC table columns are separated by text extraction; the quotations preserve
-    contiguous text, including intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side
-    (SZSE negotiated-platform discount separately stated); SSE also lists exchangeable-company-bond conversion into shares
-    at 0.01‰ on each side, while SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These
-    share-conversion charges do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables
-    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
-    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
-    whole interval was located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户
-    - (page 3, read against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run
-    into the heading). The two SSE quotations are passages of one document. This is the fee on a secondary-market trade of
-    fund units: the transfer of the basket securities when ETF units are created or redeemed is charged by CSDC and is not
-    this rule.'
+    handling fee (经手费) and the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for
+    this instrument (whether, and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The
+    CSDC 2015 notice changes A-share trading transfer fees only. No trading transfer fee is listed for this instrument. Inference
+    across dates: no official text found that ever introduced a trading transfer fee for this product. The later snapshots
+    are consistent with none, not proof of the historical start; single-source for the whole interval. The CSDC table columns
+    are separated by text extraction; the quotations preserve contiguous text, including intervening rows. The trading transfer-fee
+    row charges A shares 0.01‰ of turnover on each side (SZSE negotiated-platform discount separately stated); SSE also lists
+    exchangeable-company-bond conversion into shares at 0.01‰ on each side, while SZSE lists exchangeable-bond conversion
+    separately at 0.5‰ of stock par value, one way. These share-conversion charges do not tax a convertible-bond trade or
+    a fund/REIT unit trade. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry
+    the 2026-12-01 update date. The start is the coverage target start, not a newly announced exemption; published_at is null
+    because no contemporaneous notice establishing this whole interval was located. In the SSE table the row 交易过户费 has exactly
+    three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户 - (page 3, read against the page image: in the extracted text the instrument
+    lists of the issuer-fee rows above it run into the heading). The two SSE quotations are passages of one document. This
+    is the fee on a secondary-market trade of fund units: the transfer of the basket securities when ETF units are created
+    or redeemed is charged by CSDC and is not this rule.'
 - id: cn.fee.stamp_duty_sell.reits.2021-01-29
   market: XSHG+XSHE
   scope: reits
@@ -1321,16 +1321,16 @@ records:
     hash_kind: bytes
   notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
     commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
-    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
-    is not the statutory cost of a trade. The MOF notices define the taxable object as A/B share transfer documents; from
-    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
-    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
-    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
-    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
-    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
-    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
-    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
-    whole interval was located.'
+    the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for this instrument (whether,
+    and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The MOF notices define the
+    taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions
+    as shares and share-based depositary receipts. This instrument is neither. The CSDC tables list A/B shares, preferred
+    shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts;
+    the seller rate is 1‰, halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish
+    the exclusion at its start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous
+    text, including intervening rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements
+    carry the 2026-12-01 update date. The start is the coverage target start, not a newly announced exemption; published_at
+    is null because no contemporaneous notice establishing this whole interval was located.'
 - id: cn.fee.stamp_duty_buy.reits.2021-01-29
   market: XSHG+XSHE
   scope: reits
@@ -1378,16 +1378,16 @@ records:
     hash_kind: bytes
   notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
     commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
-    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
-    is not the statutory cost of a trade. The MOF notices define the taxable object as A/B share transfer documents; from
-    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
-    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
-    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
-    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
-    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
-    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
-    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
-    whole interval was located.'
+    the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for this instrument (whether,
+    and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The MOF notices define the
+    taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law art. 3 defines securities transactions
+    as shares and share-based depositary receipts. This instrument is neither. The CSDC tables list A/B shares, preferred
+    shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not a bond trade), and depositary receipts;
+    the seller rate is 1‰, halved. Kept as one single-source interval: the law of 2022 and the tables of 2026 do not establish
+    the exclusion at its start. The CSDC table columns are separated by text extraction; the quotations preserve contiguous
+    text, including intervening rows. The December 2025 CSDC tables first read are no longer retrievable (404); cited replacements
+    carry the 2026-12-01 update date. The start is the coverage target start, not a newly announced exemption; published_at
+    is null because no contemporaneous notice establishing this whole interval was located.'
 - id: cn.fee.transfer_fee_each_side.reits.2021-01-29
   market: XSHG+XSHE
   scope: reits
@@ -1434,20 +1434,20 @@ records:
     quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
   notes: 'Listed public REIT fund unit trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers''
     commissions are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and
-    the securities regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here
-    is not the statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees only. No trading transfer
-    fee is listed for this instrument. Inference across dates: no official text found that ever introduced a trading transfer
-    fee for this product. The later snapshots are consistent with none, not proof of the historical start; single-source for
-    the whole interval. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text,
-    including intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side (SZSE negotiated-platform
-    discount separately stated); SSE also lists exchangeable-company-bond conversion into shares at 0.01‰ on each side, while
-    SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These share-conversion charges
-    do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables first read are no longer
-    retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a
-    newly announced exemption; published_at is null because no contemporaneous notice establishing this whole interval was
-    located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户 - (page 3, read
-    against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run into the heading).
-    The two SSE quotations are passages of one document.'
+    the securities regulatory fee (证管费) are other charges and are NOT recorded in this dataset for this instrument (whether,
+    and at what rate, they apply to it is not stated here): 0 here is not the cost of a trade. The CSDC 2015 notice changes
+    A-share trading transfer fees only. No trading transfer fee is listed for this instrument. Inference across dates: no
+    official text found that ever introduced a trading transfer fee for this product. The later snapshots are consistent with
+    none, not proof of the historical start; single-source for the whole interval. The CSDC table columns are separated by
+    text extraction; the quotations preserve contiguous text, including intervening rows. The trading transfer-fee row charges
+    A shares 0.01‰ of turnover on each side (SZSE negotiated-platform discount separately stated); SSE also lists exchangeable-company-bond
+    conversion into shares at 0.01‰ on each side, while SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock
+    par value, one way. These share-conversion charges do not tax a convertible-bond trade or a fund/REIT unit trade. The
+    December 2025 CSDC tables first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date.
+    The start is the coverage target start, not a newly announced exemption; published_at is null because no contemporaneous
+    notice establishing this whole interval was located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股
+    and ETF 申购/赎回组合证券过户 - (page 3, read against the page image: in the extracted text the instrument lists of the issuer-fee
+    rows above it run into the heading). The two SSE quotations are passages of one document.'
 - id: cn.fee.stamp_duty_sell.convertible.2006-07-01
   market: XSHG+XSHE
   scope: convertible
@@ -1503,17 +1503,17 @@ records:
     hash_kind: bytes
   notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
     are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
-    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
-    statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer
-    were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law
-    art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument is neither. The
-    CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not
-    a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of
-    2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text
-    extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read
-    are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target
-    start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this whole
-    interval was located.'
+    regulatory fee (证管费) are separate rules (handling_fee_each_side, regulatory_fee_each_side, recorded for convertible bonds
+    on SSE and SZSE): 0 here is not the cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both
+    sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from
+    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
+    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
+    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
+    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
+    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located.'
 - id: cn.fee.stamp_duty_buy.convertible.2006-07-01
   market: XSHG+XSHE
   scope: convertible
@@ -1569,17 +1569,17 @@ records:
     hash_kind: bytes
   notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
     are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
-    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
-    statutory cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both sides of a share transfer
-    were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from 2022-07-01 Stamp Duty Law
-    art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument is neither. The
-    CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share transfer, not
-    a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval: the law of
-    2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated by text
-    extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables first read
-    are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target
-    start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this whole
-    interval was located.'
+    regulatory fee (证管费) are separate rules (handling_fee_each_side, regulatory_fee_each_side, recorded for convertible bonds
+    on SSE and SZSE): 0 here is not the cost of a trade. The MOF notices (2005-01-24 for the start of the interval, when both
+    sides of a share transfer were taxed; 2008-09-19 since) define the taxable object as A/B share transfer documents; from
+    2022-07-01 Stamp Duty Law art. 3 defines securities transactions as shares and share-based depositary receipts. This instrument
+    is neither. The CSDC tables list A/B shares, preferred shares, exchangeable-bond conversion into shares (可交换公司债换股, a share
+    transfer, not a bond trade), and depositary receipts; the seller rate is 1‰, halved. Kept as one single-source interval:
+    the law of 2022 and the tables of 2026 do not establish the exclusion at its start. The CSDC table columns are separated
+    by text extraction; the quotations preserve contiguous text, including intervening rows. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located.'
 - id: cn.fee.transfer_fee_each_side.convertible.2006-07-01
   market: XSHG+XSHE
   scope: convertible
@@ -1626,17 +1626,1145 @@ records:
     quote: A 股交易过户费由沪市按照成交面值 0.3 ‰、深市按照成交金额 0.0255 ‰向买卖双方投资者分别收取，统一调整为按照成交金额 0.02 ‰向买卖双方投资者分别收取。
   notes: 'Convertible-bond trades: 0 means not levied / not charged on this instrument, not an unknown rate. Brokers'' commissions
     are another rule (commission_cap, where an official text states one). The exchanges'' handling fee (经手费) and the securities
-    regulatory fee (证管费) are charged on trades of this instrument and are NOT recorded in this dataset: 0 here is not the
-    statutory cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees only. No trading transfer fee is
-    listed for this instrument. Inference across dates: no official text found that ever introduced a trading transfer fee
-    for this product. The later snapshots are consistent with none, not proof of the historical start; single-source for the
-    whole interval. The CSDC table columns are separated by text extraction; the quotations preserve contiguous text, including
-    intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side (SZSE negotiated-platform
-    discount separately stated); SSE also lists exchangeable-company-bond conversion into shares at 0.01‰ on each side, while
-    SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These share-conversion charges
-    do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables first read are no longer
-    retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage target start, not a
-    newly announced exemption; published_at is null because no contemporaneous notice establishing this whole interval was
-    located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户 - (page 3, read
-    against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run into the heading).
-    The two SSE quotations are passages of one document.'
+    regulatory fee (证管费) are separate rules (handling_fee_each_side, regulatory_fee_each_side, recorded for convertible bonds
+    on SSE and SZSE): 0 here is not the cost of a trade. The CSDC 2015 notice changes A-share trading transfer fees only.
+    No trading transfer fee is listed for this instrument. Inference across dates: no official text found that ever introduced
+    a trading transfer fee for this product. The later snapshots are consistent with none, not proof of the historical start;
+    single-source for the whole interval. The CSDC table columns are separated by text extraction; the quotations preserve
+    contiguous text, including intervening rows. The trading transfer-fee row charges A shares 0.01‰ of turnover on each side
+    (SZSE negotiated-platform discount separately stated); SSE also lists exchangeable-company-bond conversion into shares
+    at 0.01‰ on each side, while SZSE lists exchangeable-bond conversion separately at 0.5‰ of stock par value, one way. These
+    share-conversion charges do not tax a convertible-bond trade or a fund/REIT unit trade. The December 2025 CSDC tables
+    first read are no longer retrievable (404); cited replacements carry the 2026-12-01 update date. The start is the coverage
+    target start, not a newly announced exemption; published_at is null because no contemporaneous notice establishing this
+    whole interval was located. In the SSE table the row 交易过户费 has exactly three entries - A 股, 可交换公司债换股 and ETF 申购/赎回组合证券过户
+    - (page 3, read against the page image: in the extracted text the instrument lists of the issuer-fee rows above it run
+    into the heading). The two SSE quotations are passages of one document.'
+- id: cn.fee.regulatory_fee_each_side.2006-07-01
+  market: XSHG+XSHE
+  scope: stock
+  rule: regulatory_fee_each_side
+  value: 4.0e-05
+  effective_from: '2006-07-01'
+  effective_to: '2012-01-01'
+  published_at: null
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/200611/t20061114_965328.html
+    publisher: 国家发展改革委、财政部
+    title: 关于证券、期货市场监管费收费标准有关问题的通知（发改价格[2006]2437号）
+    date: '2006-11-08'
+    kind: official
+    quote: 一、你会向上海、深圳证券交易所收取的证券交易监管费收费标准，对股票、证券投资基金仍按年交易额的0.04‰收取；对债券（不包括国债回购交易）仍按年交易额的0.01‰收取。
+    content_sha256: 3cd7d4115069c496208f4bf5b19deb83f2518a498351833172e435196f5afa5d
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/200611/t20061114_965328.html
+    publisher: 国家发展改革委、财政部
+    title: 关于证券、期货市场监管费收费标准有关问题的通知（发改价格[2006]2437号）
+    date: '2006-11-08'
+    kind: official
+    quote: 五、上述规定自2006年1月1日起执行。有效期3年。
+    content_sha256: 3cd7d4115069c496208f4bf5b19deb83f2518a498351833172e435196f5afa5d
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201005/t20100527_964643.html
+    publisher: 国家发展改革委、财政部
+    title: 关于重新发布中央管理的证券监管部门行政事业性收费标准的通知（发改价格[2010]996号）
+    date: '2010-05-14'
+    kind: official
+    quote: 对股票、证券投资基金按年交易额的0.04‰收取；对债券（不包括国债回购交易）按年交易额的0.01‰收取。
+    content_sha256: bd7fa1ef6d9a449b5a87f3946f21f1177ef56e4d79a0f9f6b5b934f43ba742ed
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201005/t20100527_964643.html
+    publisher: 国家发展改革委、财政部
+    title: 关于重新发布中央管理的证券监管部门行政事业性收费标准的通知（发改价格[2010]996号）
+    date: '2010-05-14'
+    kind: official
+    quote: 六、证券市场监管费和期货市场监管费收费标准自2009年1月1日起执行，有效期3年。
+    content_sha256: bd7fa1ef6d9a449b5a87f3946f21f1177ef56e4d79a0f9f6b5b934f43ba742ed
+    hash_kind: text
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 交易 A股 经手费 成交金额的 0.011%（双向） 会员等交上证所 证管费 成交金额的 0.004%（双向） 会员等交中国证监会（上证所代收）
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20070207131450id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（存档 2007-02-07）
+    date: null
+    kind: official
+    quote: 证券交易 监管费 A 股 按成交额双边收取 0.04 ‰ 1. 代中国证监会收取 2. 此项费用包含在佣金之中。
+    content_sha256: 18e42de4e178400af1558ed01e6a907120cd79b36b87fca26b3f8f9b6b1eb787
+    hash_kind: text
+  notes: 'Securities trading regulatory fee (证券交易监管费 / 证券业务监管费, 证管费), collected by the exchange for the CSRC: a fraction of
+    turnover on each side. Charged to the member through the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor
+    meets it through the broker, inside the commission or as a separate line as the brokerage contract provides. It is NOT
+    added to the statutory fee floor (stamp duty + transfer fee) this library computes. A shares on SSE and SZSE: 0.04‰ each
+    side. The two NDRC / MOF notices set the standard the CSRC collects from the exchanges (0.04‰ of stock trading value;
+    2006-01-01 and again 2009-01-01, three years each; both say 仍按 / 按, an unchanged rate); the each-side collection is read
+    from the exchanges own fee tables (archived copies, hence single-source). effective_from is the coverage floor 2006-07-01,
+    not the date the rate was introduced; published_at is null because no text establishing the start was located. Closed
+    2012-01-01 by 发改价格[2012]2119号, which was issued on 2012-07-12 with retroactive effect: trades from 2012-01-01 to 2012-08-31
+    were cleared at 0.04‰ and the excess was to be refunded (see cn.fee.regulatory_fee_each_side.2012-01-01).'
+- id: cn.fee.regulatory_fee_each_side.2012-01-01
+  market: XSHG+XSHE
+  scope: stock
+  rule: regulatory_fee_each_side
+  value: 2.0e-05
+  effective_from: '2012-01-01'
+  published_at: '2012-07-13'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201207/t20120713_964462.html
+    publisher: 国家发展改革委、财政部
+    title: 关于降低证券、期货市场监管费收费标准等问题的通知（发改价格[2012]2119号）
+    date: '2012-07-12'
+    kind: official
+    quote: 一、你会向上海、深圳证券交易所收取的证券交易监管费收费标准，对股票由按年交易额的0.04‰调整为按年交易额的0.02‰收取；对证券投资基金和债券免收证券交易监管费。
+    content_sha256: 4b31317608fb52551d2806fec75fefb1cea9c1265ca2947f33bea67df89a7858
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201207/t20120713_964462.html
+    publisher: 国家发展改革委、财政部
+    title: 关于降低证券、期货市场监管费收费标准等问题的通知（发改价格[2012]2119号）
+    date: '2012-07-12'
+    kind: official
+    quote: 五、上述规定自2012年1月1日起执行。有效期3年。
+    content_sha256: 4b31317608fb52551d2806fec75fefb1cea9c1265ca2947f33bea67df89a7858
+    hash_kind: text
+  - url: https://web.archive.org/web/20121015070835id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2012-9-1；存档 2012-10-15）
+    date: '2012-09-01'
+    kind: official
+    quote: 证券交易 监管费 A 股 按成交额双边收取 0.02 ‰
+    content_sha256: 89544b871eed1b17af4572526613e130fce8c2fde04dc5bbe470ffe596f8ddb8
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/guide2025/other/c/c_20121010_10798234.shtml
+    publisher: 上交所、中国结算上海分公司
+    title: 关于调整上海证券市场证券交易监管费收费标准的通知（上证交字〔2012〕144号）
+    date: '2012-08-30'
+    kind: official
+    quote: 自2012年1月1日起，上海证券市场A、B股证券交易监管费由按交易额的0.04‰收取调整为按交易额的0.02‰收取，免收基金、债券证券交易监管费，权证参照基金执行。 上海证券市场交易清算相关费率参数自2012年9月1日起按上述标准调整。2012年1月1日至2012年8月31日按原标准多收的证券交易监管费清退事宜将另行通知。
+    content_sha256: e619cb334c6f86b6fd363ecbf9aa748654c0e798556caccc712e2f0b9d3aff7a
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201605/W020190905516955103155.pdf
+    publisher: 国家发展改革委、财政部
+    title: 关于重新核发银监会证监会保监会监管费等收费标准的通知（发改价格〔2016〕14号）附件2：证券期货业监管费收费标准
+    date: '2016-01-04'
+    kind: official
+    quote: 对上海、 深圳证券交易所收取证券业务监管费， 按股票年交 易额的 0.02‰收取。
+    content_sha256: 1d99fcae40d3255d6970471a67db9fb24f610404c819f68ad512638950a8bfea
+    hash_kind: bytes
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201605/W020190905516955103155.pdf
+    publisher: 国家发展改革委、财政部
+    title: 关于重新核发银监会证监会保监会监管费等收费标准的通知（发改价格〔2016〕14号）附件2：证券期货业监管费收费标准
+    date: '2016-01-04'
+    kind: official
+    quote: 上述规定自 2015 年 1 月 1 日起执行。
+    content_sha256: 1d99fcae40d3255d6970471a67db9fb24f610404c819f68ad512638950a8bfea
+    hash_kind: bytes
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/201806/t20180627_960950.html
+    publisher: 国家发展改革委、财政部
+    title: 关于证券期货业监管费标准等有关问题的通知（发改价格规〔2018〕917号）
+    date: '2018-06-22'
+    kind: official
+    quote: （一）业务监管费标准。对上海、深圳证券交易所收取证券业务监管费，按股票交易额的0.02‰收取。
+    content_sha256: 17a19b2376be688334fd16323e0ccabdb455942c2ae39db532cf33f3c6b19cc4
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/201806/t20180627_960950.html
+    publisher: 国家发展改革委、财政部
+    title: 关于证券期货业监管费标准等有关问题的通知（发改价格规〔2018〕917号）
+    date: '2018-06-22'
+    kind: official
+    quote: 四、证券期货业业务监管费标准自2018年1月1日起执行
+    content_sha256: 17a19b2376be688334fd16323e0ccabdb455942c2ae39db532cf33f3c6b19cc4
+    hash_kind: text
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表（2026 年 12 月 1 日更新）
+    date: '2026-12-01'
+    kind: official
+    quote: 证券业务监管费 A 股、B 股、优先股、可 交换公司债换股 按成交金额的 0.02‰双向收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 注：本所代中国证监会按股票成交额 0.02‰双边收取证券交易监管费。
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  notes: 'Securities trading regulatory fee (证券交易监管费 / 证券业务监管费, 证管费), collected by the exchange for the CSRC: a fraction of
+    turnover on each side. Charged to the member through the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor
+    meets it through the broker, inside the commission or as a separate line as the brokerage contract provides. It is NOT
+    added to the statutory fee floor (stamp duty + transfer fee) this library computes. A shares on SSE and SZSE: 0.02‰ each
+    side. RETROACTIVE: 发改价格[2012]2119号 is dated 2012-07-12 (published 2012-07-13) and takes effect from 2012-01-01; the SSE
+    / CSDC notice of 2012-08-30 changed the clearing parameter on 2012-09-01 and announced a refund of the excess collected
+    at 0.04‰ on trades from 2012-01-01 to 2012-08-31 (the refund notice itself was not read). So on the SSE a trade in that
+    window was cleared at 0.04‰ on the day; the SZSE clearing change was not read (its fee table shows 0.04‰ in the version
+    updated 2012-06-01 and 0.02‰ in the version updated 2012-09-01). For the cash cleared on a trade in that window use the
+    predecessor rate; effective_from is the legal date, published_at the publication date, and a query with as_of before 2012-07-13
+    does not see this record. Continued without change by 发改价格〔2016〕14号 (from 2015-01-01) and 发改价格规〔2018〕917号 (from 2018-01-01,
+    no expiry). The each-side collection on both exchanges is read from CSDC and SZSE (current tables). Single-source: NDRC
+    / MOF state the rate and the date for both exchanges; the SSE restates both for the Shanghai market only, relaying the
+    same notice; no dated SZSE text was read. BSE is not part of this record.'
+- id: cn.fee.regulatory_fee_each_side.convertible.2006-07-01
+  market: XSHG+XSHE
+  scope: convertible
+  rule: regulatory_fee_each_side
+  value: 1.0e-05
+  effective_from: '2006-07-01'
+  effective_to: '2012-01-01'
+  published_at: null
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/200611/t20061114_965328.html
+    publisher: 国家发展改革委、财政部
+    title: 关于证券、期货市场监管费收费标准有关问题的通知（发改价格[2006]2437号）
+    date: '2006-11-08'
+    kind: official
+    quote: 一、你会向上海、深圳证券交易所收取的证券交易监管费收费标准，对股票、证券投资基金仍按年交易额的0.04‰收取；对债券（不包括国债回购交易）仍按年交易额的0.01‰收取。
+    content_sha256: 3cd7d4115069c496208f4bf5b19deb83f2518a498351833172e435196f5afa5d
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201005/t20100527_964643.html
+    publisher: 国家发展改革委、财政部
+    title: 关于重新发布中央管理的证券监管部门行政事业性收费标准的通知（发改价格[2010]996号）
+    date: '2010-05-14'
+    kind: official
+    quote: 对股票、证券投资基金按年交易额的0.04‰收取；对债券（不包括国债回购交易）按年交易额的0.01‰收取。
+    content_sha256: bd7fa1ef6d9a449b5a87f3946f21f1177ef56e4d79a0f9f6b5b934f43ba742ed
+    hash_kind: text
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 债券（国债、企业债券和可转换公司债券） 经手费 成交金额的 0.004%（双向） 会员等交上证所 证管费 成交金额的 0.001%（双向） 会员等交中国证监会（上证所代收）
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20080115190959id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 10 月 12 日；存档 2008-01-15）
+    date: '2007-10-12'
+    kind: official
+    quote: 国债、企业债、可转换公司债券、分离交易的可转换债券等 经手费 成交金额的 0.001% （双向） 会员等交上证所 证管费 成交金额的 0.001% （双向） 会员等交中国证监会（上证所代收）
+    content_sha256: 551bdfba517a4103cc8839f29fa8a15e86816213964ac09f47c2ac498e91220c
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120918_10784960.shtml
+    publisher: 上交所
+    title: 关于调整固定收益类产品收费标准的通知（上证财字[2010]6号）
+    date: '2010-11-30'
+    kind: official
+    quote: （三）交易监管费：按成交金额的十万分之一向买卖双方收取。
+    content_sha256: 4a3458a76a5c6054c97b8aee8d1c9abfac700a0ff3730f1738500062dfdaaebb
+    hash_kind: text
+  - url: https://web.archive.org/web/20070207131450id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（存档 2007-02-07）
+    date: null
+    kind: official
+    quote: 企业债现货 按成交额双边收取 0.01 ‰ 可转债
+    content_sha256: 18e42de4e178400af1558ed01e6a907120cd79b36b87fca26b3f8f9b6b1eb787
+    hash_kind: text
+  - url: https://web.archive.org/web/20120504074419id_/http://www.szse.cn/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2008-9-19；存档 2012-05-04）
+    date: '2008-09-19'
+    kind: official
+    quote: 按成交额双边收取 0.01 ‰ 可转债
+    content_sha256: 7168be5fa50d0792c01cd8b63bcdb8ff0faf931578535f36c2c69983d3149026
+    hash_kind: text
+  notes: 'Securities trading regulatory fee (证券交易监管费 / 证券业务监管费, 证管费), collected by the exchange for the CSRC: a fraction of
+    turnover on each side. Charged to the member through the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor
+    meets it through the broker, inside the commission or as a separate line as the brokerage contract provides. It is NOT
+    added to the statutory fee floor (stamp duty + transfer fee) this library computes. Convertible bonds on SSE and SZSE:
+    0.01‰ each side, the bond rate of the NDRC / MOF standard (对债券 ... 0.01‰). That a convertible bond is charged as a bond
+    is read from the exchanges own tables: the SSE tables list 可转换公司债券 in the bond row with 证管费 0.001% （双向） (2005, 2007 and
+    2010 versions) and the SSE notice of 2010-11-30 repeats 十万分之一 for bonds including convertibles; the SZSE table, in the
+    nine copies read (captured 2007-02-07 to 2012-08-15), carries a row 监管费 / 可转债 / 按成交额双边收取0.01‰: in the page table one 0.01‰
+    cell spans the rows 企业债现货 and 可转债, which the extracted text shows as the rate followed by the instrument name. effective_from
+    is the coverage floor; published_at is null. Closed 2012-01-01 by 发改价格[2012]2119号 (issued 2012-07-12, retroactive; see
+    the next record).'
+- id: cn.fee.regulatory_fee_each_side.convertible.2012-01-01
+  market: XSHG+XSHE
+  scope: convertible
+  rule: regulatory_fee_each_side
+  value: 0
+  effective_from: '2012-01-01'
+  published_at: '2012-07-13'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201207/t20120713_964462.html
+    publisher: 国家发展改革委、财政部
+    title: 关于降低证券、期货市场监管费收费标准等问题的通知（发改价格[2012]2119号）
+    date: '2012-07-12'
+    kind: official
+    quote: 一、你会向上海、深圳证券交易所收取的证券交易监管费收费标准，对股票由按年交易额的0.04‰调整为按年交易额的0.02‰收取；对证券投资基金和债券免收证券交易监管费。
+    content_sha256: 4b31317608fb52551d2806fec75fefb1cea9c1265ca2947f33bea67df89a7858
+    hash_kind: text
+  - url: https://www.ndrc.gov.cn/xxgk/zcfb/tz/201207/t20120713_964462.html
+    publisher: 国家发展改革委、财政部
+    title: 关于降低证券、期货市场监管费收费标准等问题的通知（发改价格[2012]2119号）
+    date: '2012-07-12'
+    kind: official
+    quote: 五、上述规定自2012年1月1日起执行。有效期3年。
+    content_sha256: 4b31317608fb52551d2806fec75fefb1cea9c1265ca2947f33bea67df89a7858
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/guide2025/other/c/c_20121010_10798234.shtml
+    publisher: 上交所、中国结算上海分公司
+    title: 关于调整上海证券市场证券交易监管费收费标准的通知（上证交字〔2012〕144号）
+    date: '2012-08-30'
+    kind: official
+    quote: 自2012年1月1日起，上海证券市场A、B股证券交易监管费由按交易额的0.04‰收取调整为按交易额的0.02‰收取，免收基金、债券证券交易监管费，权证参照基金执行。 上海证券市场交易清算相关费率参数自2012年9月1日起按上述标准调整。2012年1月1日至2012年8月31日按原标准多收的证券交易监管费清退事宜将另行通知。
+    content_sha256: e619cb334c6f86b6fd363ecbf9aa748654c0e798556caccc712e2f0b9d3aff7a
+    hash_kind: text
+  - url: http://szs.mof.gov.cn/zhengcefabu/201502/t20150209_1190239.htm
+    publisher: 财政部、国家发展改革委
+    title: 关于重新发布中国证券监督管理委员会行政事业性收费项目的通知（财税[2015]20号）
+    date: '2015-01-27'
+    kind: official
+    quote: （一）证监会对上海、深圳证券交易所按股票年交易额的一定比例收取证券业务监管费。对证券投资基金和债券免收证券业务监管费。
+    content_sha256: 43185fda0738b0a1de1b7efb720c1497bd7f1dd11dad5b8d1659658e20b66afc
+    hash_kind: text
+  - url: https://web.archive.org/web/20121015070835id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2012-9-1；存档 2012-10-15）
+    date: '2012-09-01'
+    kind: official
+    quote: 现货 免收 可转债
+    content_sha256: 89544b871eed1b17af4572526613e130fce8c2fde04dc5bbe470ffe596f8ddb8
+    hash_kind: text
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表（2026 年 12 月 1 日更新）
+    date: '2026-12-01'
+    kind: official
+    quote: 证券业务监管费 A 股、B 股、优先股、可 交换公司债换股 按成交金额的 0.02‰双向收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 注：本所代中国证监会按股票成交额 0.02‰双边收取证券交易监管费。
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  notes: 'Securities trading regulatory fee (证券交易监管费 / 证券业务监管费, 证管费), collected by the exchange for the CSRC: a fraction of
+    turnover on each side. Charged to the member through the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor
+    meets it through the broker, inside the commission or as a separate line as the brokerage contract provides. It is NOT
+    added to the statutory fee floor (stamp duty + transfer fee) this library computes. Convertible bonds on SSE and SZSE:
+    0 - bonds are exempt (免收), not an unknown rate. RETROACTIVE in the same way as the stock rate: 发改价格[2012]2119号 (dated
+    2012-07-12, published 2012-07-13) exempts bonds from 2012-01-01; on the SSE the clearing parameter changed on 2012-09-01
+    and the 0.01‰ collected on trades from 2012-01-01 to 2012-08-31 was to be refunded. The exemption is restated by 财税[2015]20号
+    and the later standards name stocks only; the current CSDC and SZSE tables list the regulatory fee for shares only. That
+    the bond exemption covers convertible bonds is read from the exchanges tables (SSE lists convertibles as bonds; the SZSE
+    table archived 2012-10-15 has a row 监管费 / 可转债 / 免收: one 免收 cell spans the bond rows, shown in the extracted text as 免收
+    followed by the instrument name), hence single-source. Zero here is not the cost of a trade: the handling fee (handling_fee_each_side)
+    and the commission still apply.'
+- id: cn.fee.handling_fee_each_side.sse.2006-07-01
+  market: XSHG
+  scope: stock
+  rule: handling_fee_each_side
+  value: 0.00011
+  effective_from: '2006-07-01'
+  effective_to: '2012-06-01'
+  published_at: null
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 时间： 2005 年 8 月
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 交易 A股 经手费 成交金额的 0.011%（双向） 会员等交上证所
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20070707013508id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 5 月 30 日；存档 2007-07-07）
+    date: '2007-05-30'
+    kind: official
+    quote: 交易 A 股 经手费 成交金额的 0.011% （双向） 会员等交上证所
+    content_sha256: 22915fbfe6758fe1ab650c2c1ef26351aa312d34ce0b71fed545fb66a5e9714b
+    hash_kind: text
+  - url: https://web.archive.org/web/20120428201106id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2010 年 12 月 31 日；存档 2012-04-28）
+    date: '2010-12-31'
+    kind: official
+    quote: 交易 A 股 经手费 成交金额的 0.011% （双向） 会员等交上证所
+    content_sha256: 0c412322f1ac78415f5e94438ffaedae7156032678158a601606235602155aea
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988543.shtml
+    publisher: 上交所
+    title: 上海证券交易所调整部分收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 一、 A 股证券交易经手费收费标准由原按交易额 0.11‰ 收取降为按 0.087‰ 收取。
+    content_sha256: e504ea8156ca92a403c4014986013ee6ce6123a4a396daa2e87627c31e4298fd
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. SSE A shares: 0.11‰ each side. Read from the SSE fee table as archived: versions dated 2005-08,
+    2006-12, 2007-05-30, 2007-10-12, 2008-10-07, 2010-11-30 and 2010-12-31, twelve captures from 2006-01-14 to 2012-04-28,
+    all 0.011% （双向）; the SSE notice of 2012-04-30 names 0.11‰ as the rate it replaces. No notice introducing the rate was
+    located: effective_from is the coverage floor, published_at is null (the 2005 table gives a month, not a day), and the
+    record is single-source (archived copies).'
+- id: cn.fee.handling_fee_each_side.szse.2006-07-01
+  market: XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  value: 0.000122
+  effective_from: '2006-07-01'
+  effective_to: '2012-06-01'
+  published_at: null
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.szse.cn/disclosure/notice/general/t20120429_500932.html
+    publisher: 深交所
+    title: 深圳证券交易所关于调整部分收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 一、深圳市场 A 股证券交易经手费现行收费标准为按交易额的 0.1475‰ 收取（其中本所收取 0.122‰ ，中登公司收取 0.0255‰ ）。现由按交易额的 0.122‰ 收取降为按 0.087‰ 收取。
+    content_sha256: 6d640262b9eaedd92b03c32c371fd45d8be01dd31888e1b76932bee9d8a5961f
+    hash_kind: text
+  - url: https://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+    publisher: 深交所（szse.cn 页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（2006-12-30；存档 2007-04-07）
+    date: '2006-12-30'
+    kind: official
+    quote: 深圳证券交易所收费（及代收税费）明细表 2006-12-30
+    content_sha256: 3b50985004deb0c5054749f1bceb6e217c60a2e916de7fb4ce45c3f505257cfc
+    hash_kind: text
+  - url: https://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+    publisher: 深交所（szse.cn 页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（2006-12-30；存档 2007-04-07）
+    date: '2006-12-30'
+    kind: official
+    quote: 证券交易 经手费 A 股 按成交额双边收取 0.1475 ‰
+    content_sha256: 3b50985004deb0c5054749f1bceb6e217c60a2e916de7fb4ce45c3f505257cfc
+    hash_kind: text
+  - url: https://web.archive.org/web/20120504074419id_/http://www.szse.cn/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2008-9-19；存档 2012-05-04）
+    date: '2008-09-19'
+    kind: official
+    quote: 证券交易 经手费 A 股 按成交额双边收取 0.1475 ‰
+    content_sha256: 7168be5fa50d0792c01cd8b63bcdb8ff0faf931578535f36c2c69983d3149026
+    hash_kind: text
+  - url: http://www.chinaclear.cn/old_files/1335773025208.pdf
+    publisher: 中国结算
+    title: 关于调整A股交易过户费收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 二、深圳市场 A股交易过户费（从深圳市场 A股交易经 手费中分成）的现行收费标准为按交易额的 0.0255‰收取， 维持不变。
+    content_sha256: c569a05620befe5bd008d3bb9aed07c883d2e30b82fbb6b88ba46e626e4aab60
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. SZSE A shares: 0.122‰ each side, THE EXCHANGE PORTION ONLY. The SZSE fee table of the period prints
+    0.1475‰ (table dated 2006-12-30 and captures from 2007-02-07 to 2012-05-04); the SZSE notice of 2012-04-30 states that
+    this figure is 0.122‰ for the exchange plus 0.0255‰ for CSDC. The CSDC 0.0255‰ is the transfer fee and is its own record
+    (cn.fee.transfer_fee_each_side.szse.2006-07-01), so the two records add up to the printed 0.1475‰ and must not be added
+    to it again. On the SZSE until 2015-08-01 the 0.0255‰ transfer fee is CSDC share collected from the member together with
+    the handling fee: with an all-in commission it is already inside the commission and must not be added on top, although
+    statutory_fee_floor counts it. The split is stated in 2012 as the standing arrangement (现行); no text dates its introduction,
+    and the earliest table read is dated 2006-12-30: 2006-07-01..2006-12-30 is extrapolated. effective_from is the coverage
+    floor, published_at is null, single-source.'
+- id: cn.fee.handling_fee_each_side.2012-06-01
+  market: XSHG+XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  value: 8.7e-05
+  effective_from: '2012-06-01'
+  effective_to: '2012-09-01'
+  published_at: '2012-04-30'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988543.shtml
+    publisher: 上交所
+    title: 上海证券交易所调整部分收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 经中国证券监督管理委员会批准，从 2012 年 6 月 1 日起 本所对部分收费标准作如下调整： 一、 A 股证券交易经手费收费标准由原按交易额 0.11‰ 收取降为按 0.087‰ 收取。
+    content_sha256: e504ea8156ca92a403c4014986013ee6ce6123a4a396daa2e87627c31e4298fd
+    hash_kind: text
+  - url: https://www.szse.cn/disclosure/notice/general/t20120429_500932.html
+    publisher: 深交所
+    title: 深圳证券交易所关于调整部分收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 经中国证券监督管理委员会批准，从 2012 年 6 月 1 日起 ，本所对部分收费标准作如下调整： 一、深圳市场 A 股证券交易经手费现行收费标准为按交易额的 0.1475‰ 收取（其中本所收取 0.122‰ ，中登公司收取
+      0.0255‰ ）。现由按交易额的 0.122‰ 收取降为按 0.087‰ 收取。
+    content_sha256: 6d640262b9eaedd92b03c32c371fd45d8be01dd31888e1b76932bee9d8a5961f
+    hash_kind: text
+  - url: http://www.chinaclear.cn/old_files/1335773025208.pdf
+    publisher: 中国结算
+    title: 关于调整A股交易过户费收费标准的通知
+    date: '2012-04-30'
+    kind: official
+    quote: 二、深圳市场 A股交易过户费（从深圳市场 A股交易经 手费中分成）的现行收费标准为按交易额的 0.0255‰收取， 维持不变。
+    content_sha256: c569a05620befe5bd008d3bb9aed07c883d2e30b82fbb6b88ba46e626e4aab60
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. A shares on SSE and SZSE: 0.087‰ each side from 2012-06-01, each exchange by its own notice of 2012-04-30
+    (single-source: each notice supports its own market). On the SZSE this is the exchange portion: the transfer fee of 0.0255‰
+    stays a separate record (cn.fee.transfer_fee_each_side.szse.2006-07-01) and is charged in addition; the CSDC notice of
+    the same day still describes it as a share of the handling fee, a wording the SZSE notice resolves by giving the two portions
+    separately. On the SZSE until 2015-08-01 the 0.0255‰ transfer fee is CSDC share collected from the member together with
+    the handling fee: with an all-in commission it is already inside the commission and must not be added on top, although
+    statutory_fee_floor counts it. On the SSE the transfer fee of the period is charged on par value (transfer_fee_par_value).'
+- id: cn.fee.handling_fee_each_side.2012-09-01
+  market: XSHG+XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  value: 6.96e-05
+  effective_from: '2012-09-01'
+  effective_to: '2015-08-01'
+  published_at: '2012-08-02'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988591.shtml
+    publisher: 上交所
+    title: 关于上海证券交易所继续降低A股证券交易经手费标准的通知
+    date: '2012-08-02'
+    kind: official
+    quote: 上海证券交易所将从 2012 年 9 月 1 日起 再次降低 A 股证券交易经手费收费标准，由目前按成交金额 0.087‰ 双向收取 下调至按成交 金额 0.0696‰ 双向收取。
+    content_sha256: 85f8bad95a50aef615b0ff6416055768cee1ffb67dba755ab53291c48aafa564
+    hash_kind: text
+  - url: https://www.szse.cn/disclosure/notice/general/t20120802_500994.html
+    publisher: 深交所
+    title: 关于调整深圳市场A股交易经手费收费标准的通知
+    date: '2012-08-02'
+    kind: official
+    quote: 自 2012 年 9 月 1 日起 ，深圳市场 A 股交易经手费收费标准由现行的按交易额 0.087 ‰收取下调为按交易额 0.0696 ‰收取。
+    content_sha256: 08134dd6c95aa91a3022a065619f99faefb9a219d584dee18f21221dfbeeee9b
+    hash_kind: text
+  - url: https://web.archive.org/web/20121015070835id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2012-9-1；存档 2012-10-15）
+    date: '2012-09-01'
+    kind: official
+    quote: 证券交易 经手费 A 股 按成交额双边收取 0.0696 ‰
+    content_sha256: 89544b871eed1b17af4572526613e130fce8c2fde04dc5bbe470ffe596f8ddb8
+    hash_kind: text
+  - url: http://www.chinaclear.cn/old_files/1343899420865.pdf
+    publisher: 中国结算
+    title: 关于进一步调整A股交易过户费收费标准有关事项的通知
+    date: '2012-08-02'
+    kind: official
+    quote: 二、深圳市场A股交易过户费的现行收费标准为按交易 额的0.0255‰收取，维持不变。
+    content_sha256: 755ec86ff5974f62c9b001f5a5a7f4fa46e91ff8b2181ebadbfe8abb45657e6e
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. A shares on SSE and SZSE: 0.0696‰ each side from 2012-09-01, each exchange by its own notice of
+    2012-08-02 (single-source). On the SZSE this is again the exchange portion (the notice lowers the 0.087‰ of June); the
+    CSDC notice of the same day keeps the 0.0255‰ transfer fee, a separate record, beside it. On the SZSE until 2015-08-01
+    the 0.0255‰ transfer fee is CSDC share collected from the member together with the handling fee: with an all-in commission
+    it is already inside the commission and must not be added on top, although statutory_fee_floor counts it.'
+- id: cn.fee.handling_fee_each_side.2015-08-01
+  market: XSHG+XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  value: 4.87e-05
+  effective_from: '2015-08-01'
+  effective_to: '2023-08-28'
+  published_at: '2015-07-01'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20150803_10784953.shtml
+    publisher: 上交所
+    title: 关于上海证券交易所收费标准调整有关事项的通知（上证发〔2015〕67号）
+    date: '2015-07-31'
+    kind: official
+    quote: 从2015年8月1日起，调整下列收费项目收费标准： 一、A股证券交易经手费标准由原按成交金额的0.00696%向买卖双方收取，下调至按成交金额的0.00487%向买卖双方收取
+    content_sha256: d4ba0a025a34e4a58c29b2008862483d96ee6e03165995cc86bbd3fae1bdd68b
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20150803_10784953.shtml
+    publisher: 上交所
+    title: 关于上海证券交易所收费标准调整有关事项的通知（上证发〔2015〕67号）
+    date: '2015-07-31'
+    kind: official
+    quote: 二、B股证券交易经手费标准由原按成交金额的0.026%向买卖双方收取，下调至按成交金额的0.00487%向买卖双方收取
+    content_sha256: d4ba0a025a34e4a58c29b2008862483d96ee6e03165995cc86bbd3fae1bdd68b
+    hash_kind: text
+  - url: https://www.szse.cn/disclosure/notice/general/t20150730_501531.html
+    publisher: 深交所
+    title: 关于调整部分证券品种收费标准的通知
+    date: '2015-07-30'
+    kind: official
+    quote: 一、自 2015 年 8 月 1 日起，本所收取的 A 股交易经手费由按成交金额 0.0696‰ 双边收取调整为按成交金额 0.0487‰ 双边收取；本所收取的 B 股交易经手费由按成交金额 0.301‰ 双边收取调整为按成交金额
+      0.0487‰ 双边收取
+    content_sha256: 6e9d3b1a6c361c31e50916a0f520641454398eaf7d21af48bcb7bdbe6cd65d87
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988866.shtml
+    publisher: 上交所（沪、深交易所与中国结算联合答记者问）
+    title: 沪、深证券交易所和中国证券登记结算公司负责人就降低A股交易结算收费标准答记者问
+    date: '2015-07-01'
+    kind: official
+    quote: 沪、深证券交易所收取的A股交易经手费由按成交金额0.0696‰双边收取调整为按成交金额0.0487‰双边收取，降幅为30%。在0.0487‰中，0.00974‰转交投资者保护基金,0.03896‰为交易所收费。
+    content_sha256: 3124619abc92cec760b5859f9119d463be7b431ad6f3b37d399d7137ebe867cc
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. A shares on SSE and SZSE: 0.0487‰ each side from 2015-08-01 (SSE 上证发〔2015〕67号 of 2015-07-31; SZSE
+    notice of 2015-07-30, cited by the current SZSE fee page as 深证会〔2015〕233号). published_at is 2015-07-01, the day the two
+    exchanges and CSDC announced the rates and the date together. Of the 0.0487‰, 0.00974‰ is passed on to the investor protection
+    fund; this record is the whole fee charged. From the same day the transfer fee is 0.02‰ of turnover on both exchanges,
+    its own record. Single-source: each exchange supports its own market; the joint statement is published by the same parties.'
+- id: cn.fee.handling_fee_each_side.2023-08-28
+  market: XSHG+XSHE
+  scope: stock
+  rule: handling_fee_each_side
+  value: 3.41e-05
+  effective_from: '2023-08-28'
+  published_at: '2023-08-18'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20230818_10785262.shtml
+    publisher: 上交所
+    title: 关于调整股票交易经手费收费标准的通知（上证发〔2023〕136号）
+    date: '2023-08-18'
+    kind: official
+    quote: 自2023年8月28日起，调整下列品种和业务的交易经手费收费标准： 一、将A股交易、B股交易经手费标准由原按成交金额的0.00487%双向收取，下调至按成交金额的0.00341%双向收取
+    content_sha256: 1a1fdea60ef30d61acb39815932ca0f630f6b6c99b7979ecb84ebbe09d3ea08c
+    hash_kind: text
+  - url: https://www.szse.cn/aboutus/trends/news/t20230818_602806.html
+    publisher: 深交所
+    title: 深交所下调股票交易经手费30%
+    date: '2023-08-18'
+    kind: official
+    quote: 自2023年8月28日起，深交所A、B股交易经手费由按成交金额 的 0.0487‰双边收取下调至按成交金额的0.0341‰双边收取，下调幅度约为30%。
+    content_sha256: 525d923a8e07a27129d598de26435944bf6b856a254b075d3d9460c41db8a98b
+    hash_kind: text
+  - url: https://www.sse.com.cn/home/component/news/c/c_20230818_5725376.shtml
+    publisher: 上交所（转载中国证监会消息）
+    title: 沪深北交易所进一步降低证券交易经手费
+    date: '2023-08-18'
+    kind: official
+    quote: 沪深交易所此次将A股、B股证券交易经手费从按成交金额的0.00487%双向收取下调为按成交金额的0.00341%双向收取，降幅达30%
+    content_sha256: 38009e1499202ef4af0184b32b3e6c9e30e338d1352e9f48e41a1f6d01defc0d
+    hash_kind: text
+  - url: https://web.archive.org/web/20240721102817id_/http://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深交所收费（市场服务 / 交易服务；存档 2024-07-21）
+    date: null
+    kind: official
+    quote: 自2023年8月28日起，本所A股、B股交易经手费收费标准由按成交金额的0.0487‰双边收取下调至按成交金额的0.0341‰双边收取。
+    content_sha256: a0d922b3b7ee3b966c7d6607c614bf39476b7516b276742ed943b96eda127d48
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/charge/c/10839274/files/c30bf3aa825644b18b53091c234154fd.docx
+    publisher: 上交所
+    title: 上海证券交易所收费管理规则适用指引第1号——收费项目及标准（2026年修订）（上证发〔2026〕112号）
+    date: '2026-11-27'
+    kind: official
+    quote: 3.1.1下列品种和业务的交易经手费，按成交金额的0.00341%双向收取： （一）人民币普通股票（A股）竞价交易；
+    content_sha256: f26c73f8c3035d2e95e13c95ddc9c44c7f925191faec9d220571368ccd3b695f
+    hash_kind: bytes
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 股票（ A股、B股）交易经手费 提供证券集中交易的场所、设施和服务 按成交金额 0.0341‰双边收取。
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表（2026 年 12 月 1 日更新）
+    date: '2026-12-01'
+    kind: official
+    quote: 按成交额 0.0341‰双向收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade discounts are not recorded. A shares only: B shares had their own handling fee
+    until 2015-08-01 (SSE 0.026%, SZSE 0.301‰: the rates the 2015 notices replace, quoted under cn.fee.handling_fee_each_side.2015-08-01)
+    and are not recorded. A shares on SSE and SZSE: 0.0341‰ each side from 2023-08-28. SSE: 上证发〔2023〕136号 of 2023-08-18. SZSE:
+    the exchange news item of 2023-08-18 reports its notice of that day (关于下调股票交易经手费收费标准的通知; the notice text itself was not
+    retrieved); the SZSE fee page as archived on 2024-07-21 states the rate and the date, and the current page and the CSDC
+    tables carry the rate. Single-source: each exchange supports its own market. The BSE cut of the same day is not part of
+    this record.'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2006-07-01
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 4.0e-05
+  effective_from: '2006-07-01'
+  effective_to: '2007-10-12'
+  published_at: null
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 时间： 2005 年 8 月
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20060114003108id_/http://www.sse.com.cn:80/sseportal/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2005 年 8 月；存档 2006-01-14）
+    date: '2005-08-31'
+    kind: official
+    quote: 债券（国债、企业债券和可转换公司债券） 经手费 成交金额的 0.004%（双向） 会员等交上证所
+    content_sha256: 52fe61decc470d437507ae0fb05932538fb57bd97524bcd5af23c8f9d2e5d7d5
+    hash_kind: text
+  - url: https://web.archive.org/web/20070707013508id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 5 月 30 日；存档 2007-07-07）
+    date: '2007-05-30'
+    kind: official
+    quote: 时间： 2007 年 5 月 30 日
+    content_sha256: 22915fbfe6758fe1ab650c2c1ef26351aa312d34ce0b71fed545fb66a5e9714b
+    hash_kind: text
+  - url: https://web.archive.org/web/20070707013508id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 5 月 30 日；存档 2007-07-07）
+    date: '2007-05-30'
+    kind: official
+    quote: 债券（国债、企业债券和可转换公司债券） 经手费 成交金额的 0.004% （双向） 会员等交上证所
+    content_sha256: 22915fbfe6758fe1ab650c2c1ef26351aa312d34ce0b71fed545fb66a5e9714b
+    hash_kind: text
+  - url: https://web.archive.org/web/20080115190959id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 10 月 12 日；存档 2008-01-15）
+    date: '2007-10-12'
+    kind: official
+    quote: 时间： 2007 年 10月 12 日
+    content_sha256: 551bdfba517a4103cc8839f29fa8a15e86816213964ac09f47c2ac498e91220c
+    hash_kind: text
+  - url: http://paper.cnstock.com/html/2007-10/12/content_59318173.htm
+    publisher: 上海证券报（转载上交所通知）
+    title: 关于调整固定收益类产品收费标准的通知（上海证券交易所，二○○七年十月十一日）
+    date: '2007-10-11'
+    kind: secondary
+    quote: 上述标准自2007年10月12日起执行
+    content_sha256: 851402596503d2f160708362e27e74e7d1a0f9ee38e4927aa4f34119af14a4b7
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0.04‰
+    each side, the bond row of the SSE fee table (versions dated 2005-08, 2006-12 and 2007-05-30, as archived). Ends 2007-10-12:
+    the next version of the table is dated 2007-10-12 and prints 0.001%, and the SSE notice of 2007-10-11 on fixed-income
+    fees (read only as reprinted by 上海证券报, a secondary source) takes effect on that day. The reprint could not be reached
+    on 2026-12-02 (connection timed out, no archived copy): it is cited as this dataset recorded it on 2026-10-29, for the
+    date sentence only; the rates are read from the tables. Single-source; effective_from is the coverage floor, published_at
+    is null (the 2005 table gives a month, not a day).'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2007-10-12
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 1.0e-05
+  effective_from: '2007-10-12'
+  effective_to: '2008-10-06'
+  published_at: '2007-10-11'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://web.archive.org/web/20080115190959id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 10 月 12 日；存档 2008-01-15）
+    date: '2007-10-12'
+    kind: official
+    quote: 时间： 2007 年 10月 12 日
+    content_sha256: 551bdfba517a4103cc8839f29fa8a15e86816213964ac09f47c2ac498e91220c
+    hash_kind: text
+  - url: https://web.archive.org/web/20080115190959id_/http://www.sse.com.cn:80/ps/zhs/sczn/jyfy2.shtml
+    publisher: 上交所（收费页面，web.archive.org 存档）
+    title: 上海证券交易所收费及代收税费一览表（时间：2007 年 10 月 12 日；存档 2008-01-15）
+    date: '2007-10-12'
+    kind: official
+    quote: 国债、企业债、可转换公司债券、分离交易的可转换债券等 经手费 成交金额的 0.001% （双向） 会员等交上证所
+    content_sha256: 551bdfba517a4103cc8839f29fa8a15e86816213964ac09f47c2ac498e91220c
+    hash_kind: text
+  - url: http://paper.cnstock.com/html/2007-10/12/content_59318173.htm
+    publisher: 上海证券报（转载上交所通知）
+    title: 关于调整固定收益类产品收费标准的通知（上海证券交易所，二○○七年十月十一日）
+    date: '2007-10-11'
+    kind: secondary
+    quote: 上述标准自2007年10月12日起执行
+    content_sha256: 851402596503d2f160708362e27e74e7d1a0f9ee38e4927aa4f34119af14a4b7
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+    publisher: 上交所
+    title: 关于免收债券现券及回购交易相关费用的通知
+    date: '2008-10-07'
+    kind: official
+    quote: 三、各交易参与人于 2008 年 10 月 6 日至 2009 年 11 月 30 日，参与本所债券现券及回购交易发生的上述交易费用，本所予以免收。
+    content_sha256: f6387d178a62279faad5a515c5a943b9174399a00e680e76220a9f4c11292d43
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0.01‰
+    each side from 2007-10-12 (SSE fee table dated 2007-10-12, as archived; the SSE notice of 2007-10-11 was read only as
+    reprinted by 上海证券报, which could not be reached again on 2026-12-02 and is cited as recorded on 2026-10-29, for the date
+    sentence only). Ends 2008-10-06, when the waiver of the next record begins. Single-source.'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2008-10-06
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 0
+  effective_from: '2008-10-06'
+  effective_to: '2009-12-01'
+  published_at: '2008-10-08'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+    publisher: 上交所
+    title: 关于免收债券现券及回购交易相关费用的通知
+    date: '2008-10-07'
+    kind: official
+    quote: 一、 本所对在竞价交易系统、大宗交易系统和 固定收益平台挂牌交易的国债、企业债和公司债券（含可转换公司债券）的现券及回购交易，按照本通知的规定，免收相关交易费用。
+    content_sha256: f6387d178a62279faad5a515c5a943b9174399a00e680e76220a9f4c11292d43
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+    publisher: 上交所
+    title: 关于免收债券现券及回购交易相关费用的通知
+    date: '2008-10-07'
+    kind: official
+    quote: 二、此次免收的收费项目，为各交易参与人参与上述品种交易时应当向本所支付的交易经手费
+    content_sha256: f6387d178a62279faad5a515c5a943b9174399a00e680e76220a9f4c11292d43
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+    publisher: 上交所
+    title: 关于免收债券现券及回购交易相关费用的通知
+    date: '2008-10-07'
+    kind: official
+    quote: 三、各交易参与人于 2008 年 10 月 6 日至 2009 年 11 月 30 日，参与本所债券现券及回购交易发生的上述交易费用，本所予以免收。
+    content_sha256: f6387d178a62279faad5a515c5a943b9174399a00e680e76220a9f4c11292d43
+    hash_kind: text
+  - url: https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+    publisher: 上交所
+    title: 关于免收债券现券及回购交易相关费用的通知
+    date: '2008-10-07'
+    kind: official
+    quote: 四、自 2009 年 12 月 1 日起，本所对在上年 11 月 1 日至当年 10 月 31 日债券现券交易或回购交易中，交易金额排名前 50 名的交易参与人，免收当年 12 月 1 日至次年 11 月 30 日的上述交易费用。
+    content_sha256: f6387d178a62279faad5a515c5a943b9174399a00e680e76220a9f4c11292d43
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0 - WAIVED
+    for every trading participant from 2008-10-06 to 2009-11-30 (SSE notice dated 2008-10-07; the SSE page carries the date
+    2008-10-08, used as published_at; in force for trades from 2008-10-06, so published after its first day). The standard
+    rate stayed 0.01‰ in the fee table. Zero is a waiver of this fee, not a costless trade (the regulatory fee of 0.01‰ and
+    the commission applied). From 2009-12-01, under paragraph 四, the waiver depends on the participant (the fifty most active
+    of the preceding year), which a single rate cannot carry; and 上证财字[2009]2号, a notice the 2010 notice names by a title
+    that speaks of extending the waiver, was not read: its terms are unknown. So 2009-12-01..2010-12-01 is a known gap (G-0526),
+    not a continuation of this record.'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2010-12-01
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 1.0e-06
+  effective_from: '2010-12-01'
+  effective_to: '2018-08-01'
+  published_at: '2010-11-30'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120918_10784960.shtml
+    publisher: 上交所
+    title: 关于调整固定收益类产品收费标准的通知（上证财字[2010]6号）
+    date: '2010-11-30'
+    kind: official
+    quote: 债券（含国债、企业债、公司债、可转换公司债券、分离交易的可转换公司债券等，下同）
+    content_sha256: 4a3458a76a5c6054c97b8aee8d1c9abfac700a0ff3730f1738500062dfdaaebb
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120918_10784960.shtml
+    publisher: 上交所
+    title: 关于调整固定收益类产品收费标准的通知（上证财字[2010]6号）
+    date: '2010-11-30'
+    kind: official
+    quote: 1. 通过竞价交易系统交易的现券经手费，按成交金额的百万分之一向买卖双方收取。
+    content_sha256: 4a3458a76a5c6054c97b8aee8d1c9abfac700a0ff3730f1738500062dfdaaebb
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120918_10784960.shtml
+    publisher: 上交所
+    title: 关于调整固定收益类产品收费标准的通知（上证财字[2010]6号）
+    date: '2010-11-30'
+    kind: official
+    quote: 上述标准自 2010 年 12 月 1 日起开始执行
+    content_sha256: 4a3458a76a5c6054c97b8aee8d1c9abfac700a0ff3730f1738500062dfdaaebb
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10784953/files/57ef67c3971343fdbb84f0fdfee8751d.doc
+    publisher: 上交所
+    title: 关于上海证券交易所收费标准调整有关事项的通知（上证发〔2015〕67号）附件：上海证券交易所收费一览表
+    date: '2015-07-31'
+    kind: official
+    quote: 债券现券（含资产支持证券）* 经手费 成交金额的0.0001%（双向）（固定收益平台现券交易，最高不超过100元/笔） 会员等交上交所
+    content_sha256: 661f335c120423fa90642dcd6e2ed1fbe7a2f8d7e71e7b9c598267bfb5ba146b
+    hash_kind: bytes
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10784953/files/57ef67c3971343fdbb84f0fdfee8751d.doc
+    publisher: 上交所
+    title: 关于上海证券交易所收费标准调整有关事项的通知（上证发〔2015〕67号）附件：上海证券交易所收费一览表
+    date: '2015-07-31'
+    kind: official
+    quote: '*1.债券现券包括国债、地方政府债、政策性金融债、公司债、企业债、可转债、可分离交易可转债、可交换债及其他债券。'
+    content_sha256: 661f335c120423fa90642dcd6e2ed1fbe7a2f8d7e71e7b9c598267bfb5ba146b
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0.001‰
+    (one millionth) each side from 2010-12-01, 上证财字[2010]6号; no cap per trade in the auction system (the CNY 100 cap of the
+    period applies to the block-trade system and the fixed-income platform only). Restated unchanged in the fee table attached
+    to 上证发〔2015〕67号. Ends 2018-08-01, when the same rate receives a per-trade cap (next record). Single-source.'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2018-08-01
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 1.0e-06
+  effective_from: '2018-08-01'
+  effective_to: '2022-08-01'
+  published_at: '2018-07-31'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20180731_10784949.shtml
+    publisher: 上交所
+    title: 关于上海证券交易所减免部分收费项目的通知（上证发〔2018〕56号）
+    date: '2018-07-31'
+    kind: official
+    quote: 二、债券现券交易收费标准统一为成交金额的0.0001%（双向），最高不超过100元/笔。 本通知自2018年8月1日起实施。
+    content_sha256: c181cc1fa776c8f52e28870ef91c3f3dcd85264b412e17a3acd1d97bcfa3af94
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules/repeal/rules/c/10118697/files/9fa18852c62349878e89528600b2d525.doc
+    publisher: 上交所
+    title: 上海证券交易所收费管理规则适用指引第1号——收费项目及标准（上证发〔2021〕95号）
+    date: '2021-12-31'
+    kind: official
+    quote: 3.2.1 下列品种和业务的交易经手费按成交金额的0.0001%双向收取，单笔最高不超过100元： （一）公司债券（含可转换公司债券、可交换公司债券）的现券交易（转让）；
+    content_sha256: 138195c99a5698f8cdf79c950d3385b2c63ea1973e9034e8544f13185c79ed06
+    hash_kind: bytes
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20220729_10785220.shtml
+    publisher: 上交所
+    title: 关于调整可转换公司债券交易经手费收费标准的通知（上证发〔2022〕118号）
+    date: '2022-07-29'
+    kind: official
+    quote: 一、自2022年8月1日起，将上市公司可转换公司债券现券交易（转让）及其约定购回式债券交易经手费由按成交金额的0.0001%双向收取、单笔最高不超过100元，调整为按成交金额的0.004%双向收取。
+    content_sha256: e0b0e6a8bba2cfc3c6e81333328140960f2b654ac8ab315d5b04e5ca49803455
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0.001‰
+    each side, CAPPED AT CNY 100 PER TRADE from 2018-08-01 (上证发〔2018〕56号: one standard for all bond spot trades). The value
+    is the rate alone: for a single trade above CNY 100 million of turnover the fee is CNY 100, not rate x turnover. Restated
+    by the fee guideline of 2021-12-31 (上证发〔2021〕95号), which names convertible bonds. Ends 2022-08-01. Single-source.'
+- id: cn.fee.handling_fee_each_side.convertible.sse.2022-08-01
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 4.0e-05
+  effective_from: '2022-08-01'
+  published_at: '2022-07-29'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20220729_10785220.shtml
+    publisher: 上交所
+    title: 关于调整可转换公司债券交易经手费收费标准的通知（上证发〔2022〕118号）
+    date: '2022-07-29'
+    kind: official
+    quote: 一、自2022年8月1日起，将上市公司可转换公司债券现券交易（转让）及其约定购回式债券交易经手费由按成交金额的0.0001%双向收取、单笔最高不超过100元，调整为按成交金额的0.004%双向收取。
+    content_sha256: e0b0e6a8bba2cfc3c6e81333328140960f2b654ac8ab315d5b04e5ca49803455
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20220729_10785220.shtml
+    publisher: 上交所
+    title: 关于调整可转换公司债券交易经手费收费标准的通知（上证发〔2022〕118号）
+    date: '2022-07-29'
+    kind: official
+    quote: 二、上市公司可转换公司债券回售交易的交易经手费仍按照《关于暂免收取部分债券交易经手费的通知》（上证发〔2022〕101号）的规定，自2022年7月1日至2025年6月30日暂免收取。
+    content_sha256: e0b0e6a8bba2cfc3c6e81333328140960f2b654ac8ab315d5b04e5ca49803455
+    hash_kind: text
+  - url: https://www.sse.com.cn/lawandrules/sselawsrules2025/charge/c/10839274/files/c30bf3aa825644b18b53091c234154fd.docx
+    publisher: 上交所
+    title: 上海证券交易所收费管理规则适用指引第1号——收费项目及标准（2026年修订）（上证发〔2026〕112号）
+    date: '2026-11-27'
+    kind: official
+    quote: 3.2.2 上市公司可转换公司债券交易（转让）经手费按成交金额的0.004%双向收取。
+    content_sha256: f26c73f8c3035d2e95e13c95ddc9c44c7f925191faec9d220571368ccd3b695f
+    hash_kind: bytes
+  - url: http://www.chinaclear.cn/zdjs/fbzyls/202611/c060a1fbd0034fdc97d7564379aae8c1/files/%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf
+    publisher: 中国结算
+    title: 上海市场证券登记结算业务收费及代收税费一览表（2026 年 12 月 1 日更新）
+    date: '2026-12-01'
+    kind: official
+    quote: 上市公司可转换公司债 券 按成交金额的 0.04‰双向收取。
+    content_sha256: 0904c2bad3821c6dc5dc56889136aa672bb7c0d57af1da6c323aff8d1e742678
+    hash_kind: bytes
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SSE convertible bonds: 0.04‰
+    each side from 2022-08-01, no cap (上证发〔2022〕118号 of 2022-07-29); the same in the fee guideline of 2026-11-27 and in the
+    CSDC table of 2026-12-01. The same notice keeps only the put-back (回售) of convertible bonds under the bond handling-fee
+    waiver of 上证发〔2022〕101号 and sets this rate for their spot trading, so this rate is charged. Single-source: SSE texts;
+    CSDC restates the rate, not the date.'
+- id: cn.fee.handling_fee_each_side.convertible.szse.2006-12-30
+  market: XSHE
+  scope: convertible
+  rule: handling_fee_each_side
+  value: 4.0e-05
+  effective_from: '2006-12-30'
+  published_at: '2006-12-30'
+  recorded_at: '2026-12-02'
+  verification: single-source
+  sources:
+  - url: https://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+    publisher: 深交所（szse.cn 页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（2006-12-30；存档 2007-04-07）
+    date: '2006-12-30'
+    kind: official
+    quote: 深圳证券交易所收费（及代收税费）明细表 2006-12-30
+    content_sha256: 3b50985004deb0c5054749f1bceb6e217c60a2e916de7fb4ce45c3f505257cfc
+    hash_kind: text
+  - url: https://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+    publisher: 深交所（szse.cn 页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（2006-12-30；存档 2007-04-07）
+    date: '2006-12-30'
+    kind: official
+    quote: 可转债 按成交金额双边收取 0.04 ‰
+    content_sha256: 3b50985004deb0c5054749f1bceb6e217c60a2e916de7fb4ce45c3f505257cfc
+    hash_kind: text
+  - url: https://web.archive.org/web/20120504074419id_/http://www.szse.cn/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2008-9-19；存档 2012-05-04）
+    date: '2008-09-19'
+    kind: official
+    quote: 可转债 按成交金额双边收取 0.04 ‰
+    content_sha256: 7168be5fa50d0792c01cd8b63bcdb8ff0faf931578535f36c2c69983d3149026
+    hash_kind: text
+  - url: https://web.archive.org/web/20150118015431id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2014-08-25；存档 2015-01-18）
+    date: '2014-08-25'
+    kind: official
+    quote: 可转债 按成交金额双边收取 0.04 ‰
+    content_sha256: a00d5e6a37671eb7c59d9cb0737b1e431fd11876d222986a99697ea7a83bacff
+    hash_kind: text
+  - url: https://web.archive.org/web/20170121201643id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深圳证券交易所收费（及代收税费）明细表（更新日期：2015-08-01；存档 2017-01-21）
+    date: '2015-08-01'
+    kind: official
+    quote: 可转债 按成交金额双边收取 0.04 ‰
+    content_sha256: 31b22a6c97b0c55b83d35597ab961b4a89d6d6ef55de445f7fd0982a8f406888
+    hash_kind: text
+  - url: https://web.archive.org/web/20180926061914id_/http://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深交所收费（市场服务 / 交易服务；存档 2018-09-26）
+    date: null
+    kind: official
+    quote: 可转债 按成交金额双边收取0.04‰
+    content_sha256: 1b5f1c226aa3adbabe33531a263f3e27fe89dbca0a1359c30cd8e8e66e4b27e7
+    hash_kind: text
+  - url: https://web.archive.org/web/20211127060702id_/http://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深交所收费（市场服务 / 交易服务；存档 2021-11-27）
+    date: null
+    kind: official
+    quote: 可转换公司债 / 可交换公司债 按成交金额双边收取 0.04 ‰
+    content_sha256: 4e1e1e60a8e64702e3d47057c8bef47f17656626540b9c0fab0d771486b12688
+    hash_kind: text
+  - url: https://web.archive.org/web/20221128122348id_/http://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深交所收费（市场服务 / 交易服务；存档 2022-11-28）
+    date: null
+    kind: official
+    quote: 可转换公司债 / 可交换公司债 按成交金额双边收取 0.04 ‰
+    content_sha256: 43a55d1d4c2ebd07a1e0588ac1579630b2883cda36e2383a4c0077f5203b49fb
+    hash_kind: text
+  - url: https://web.archive.org/web/20240721102817id_/http://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所（收费页面，web.archive.org 存档）
+    title: 深交所收费（市场服务 / 交易服务；存档 2024-07-21）
+    date: null
+    kind: official
+    quote: 可转换公司债 /可交换公司债 按成交金额双边收取 0.04‰
+    content_sha256: a0d922b3b7ee3b966c7d6607c614bf39476b7516b276742ed943b96eda127d48
+    hash_kind: text
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 可转换公司债 /可交换公司债交易经手费 按成交金额 0.04‰双边收取。
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 自 2022年7月1日起至202 8 年底免收债券（不含 可转换公司债 ）的交易经手费
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  - url: https://www.szse.cn/marketServices/deal/payFees/index.html
+    publisher: 深交所
+    title: 深交所收费（市场服务 / 交易服务；现行页，2026-12-02 取回）
+    date: null
+    kind: official
+    quote: 《关于可转换公司债券收费标准的通知》（深证上〔 2022〕720号）
+    content_sha256: 88ccf4ca160093487fe82a71f771ed4921a8ea589ea06dd5bf96d0142cb33f36
+    hash_kind: text
+  notes: 'Exchange handling fee (交易经手费): a fraction of turnover on each side of an auction trade. Charged to the member through
+    the clearing system (SSE tables: 会员等交; CSDC: 通过结算参与人收取); the investor meets it through the broker, inside the commission
+    or as a separate line as the brokerage contract provides. It is NOT added to the statutory fee floor (stamp duty + transfer
+    fee) this library computes. Block-trade and fixed-income-platform terms are not recorded. SZSE convertible bonds: 0.04‰
+    each side. SAMPLED TABLES, NOT A NOTICE CHAIN: the SZSE fee table reads 0.04‰ in every copy read - the table dated 2006-12-30,
+    fifteen archived captures of the old fee page from 2007-02-07 to 2017-01-21 (table versions updated 2007-11-12, 2008-09-19,
+    2012-06-01, 2012-09-01, 2013-11-14, 2014-08-25 and 2015-08-01), five captures of the present fee page (2018-09-26, 2020-04-03,
+    2021-11-27, 2022-11-28, 2024-07-21) and the page as served on 2026-12-02 - and the CSDC table of 2026-12-01 agrees. The
+    two notices the current page names as the basis (深证会〔2007〕108号 and 深证上〔2022〕720号) were not retrieved. A table shows the
+    standard rate only: a temporary waiver or reduction by notice (as on the SSE in 2008-2009, which the SSE table did not
+    show) is not excluded for any date, nor is a different rate between two captures. The current page states that the waiver
+    of bond handling fees from 2022-07-01 to the end of 2028 does not include convertible bonds. effective_from and published_at
+    are the date of the earliest table read; 2006-07-01..2006-12-30 is a known gap (G-0527). Single-source.'

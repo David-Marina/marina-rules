@@ -25,7 +25,7 @@ How to read an entry:
 
 ## [2026.11.30] - 2026-12-01
 
-**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; twenty-nine records were added - nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
+**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; forty-six records were added - seventeen handling / regulatory fee records, nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
 hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
 overnight session announced for 2026-12-06 (Nasdaq's night session, the overnight Limit Up-Limit Down bands as a new
 rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
@@ -33,18 +33,33 @@ night session conditional on the consolidated feeds being ready and on a confirm
 that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:282b91e095ea267b` · 2908 records (1423 `verified`, 1484 `single-source`, 1 `unverified`).
+Dataset: `sha256:cdf18c9d01a717ca` · 2925 records (1423 `verified`, 1501 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
 
 ### Added
+- **China exchange handling fee and securities regulatory fee** (`handling_fee_each_side`, `regulatory_fee_each_side`):
+  17 records, all `single-source`, and two known gaps (G-0526, G-0527). Fractions of turnover on each side of an
+  auction trade, for A shares and convertible bonds on SSE / SZSE only; BSE, funds / ETFs, REITs, B shares, block
+  trades and fixed-income-platform terms are not recorded or targeted. Stock handling fee: SSE 0.11‰ and SZSE 0.122‰
+  from the coverage floor, then 0.087‰ (2012-06-01), 0.0696‰ (2012-09-01), 0.0487‰ (2015-08-01), 0.0341‰
+  (2023-08-28). The SZSE figures until 2015-08-01 are the exchange's portion: the separate 0.0255‰ transfer-fee record
+  runs beside them (0.122‰ + 0.0255‰ is the 0.1475‰ the old table printed). Regulatory fee: stocks 0.04‰, then
+  0.02‰; convertible bonds 0.01‰, then exempt — a retroactive change, effective 2012-01-01, published 2012-07-13,
+  cleared at the old rate on the SSE until 2012-08-31. SSE convertible handling fee: 0.04‰, 0.01‰ (2007-10-12),
+  waived for every participant (2008-10-06 to 2009-11-30), unknown for a year (G-0526), 0.001‰ (2010-12-01; with a
+  CNY 100 per-trade cap from 2018-08-01 that the value does not carry), 0.04‰ (2022-08-01). SZSE convertible
+  handling fee: 0.04‰ from 2006-12-30, read from sampled fee tables, not from a notice chain (G-0527 before the
+  earliest table). These fees are normally inside the contractual commission and do not enter the statutory floor.
+  Coverage measured to 2026-12-02: 145 targets, 97.39% of target-days (748,972 / 769,057; 136 targets complete).
 - **Convertible bonds, listed funds and REITs: no stamp duty or trading transfer fee.** Nine `0.0`
   records on XSHG+XSHE, from 2006-07-01 for convertibles/funds and 2021-01-29 for REITs, replace
   18 coverage-only declarations; all are `single-source` for the whole historical interval and have no
   `published_at` (a query with `as_of` answers `UNKNOWN_PUBLICATION`). Zero means not levied on that instrument,
-  not a costless trade: the exchanges' handling fee and the regulatory fee are charged and are still not recorded
-  for any China instrument, and convertible commission caps remain `OUT_OF_COVERAGE` where no official text states
+  not a costless trade: handling and regulatory fees are now recorded for SSE / SZSE stocks and convertibles,
+  still not for funds / REITs, BSE, B shares, block trades or fixed-income-platform terms (no targets for those);
+  convertible commission caps remain `OUT_OF_COVERAGE` where no official text states
   one (SSE from 2021-12-31, SZSE from 2014-08-25). CSDC republished its fee tables on 2026-12-01; the tables of
   December 2025 read earlier are no longer retrievable. In the new tables the rows Marina relies on read as before:
   A-share transfer fee 0.01‰ each side; stamp duty 1‰ on the seller, halved. The weekly source watch now reads
@@ -193,6 +208,10 @@ canonical fill logs and stamp hashes are unchanged.
   and d calendar days later at most d + 1; before, an impossible cell was taken as given.
 
 ### Added
+
+- `handling_fee_each_side` and `regulatory_fee_each_side` are China fee rules like the others: no status context is
+  required, and `convertible_day1` is answered from `convertible`. The loaders are unchanged (same precompiled
+  revision); the records' range is a test of the dataset, not a load-time check.
 
 - Checker/adapter context columns `listing_event`, `event_day_index` and `share_reform_completed` support the three
   new main-board scopes of dataset 2026.11.30. A row whose own cells state event day 1 or an unreformed share under

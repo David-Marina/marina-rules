@@ -1613,6 +1613,9 @@ def statutory_fee_components(turnover: float, side: str, date: str, market: str 
     answers for a fill whose exchange is unknown). For market BJSE the transfer fee is looked up under the BSE
     family scope ``bse_stock`` first (BSE-only rate, 2021-11-15..2022-04-29), then under ``stock``.
 
+    Handling and regulatory fees are recorded as rules but are not part of the floor, because the commission
+    that carries them is contractual.
+
     Not included: broker commission and anything else that is contractual rather than statutory.
     Raises KeyError when a turnover-based rule is missing and no par-value rule explains the gap."""
     mkt = market or "XSHG+XSHE"
@@ -1634,6 +1637,9 @@ def statutory_fee_components(turnover: float, side: str, date: str, market: str 
 def statutory_fee_floor(turnover: float, side: str, date: str, market: str | None = None, strict: bool = False) -> float:
     """Lower bound on the statutory fees of one fill, in CNY: stamp duty of the fill's side + transfer fee on turnover
     — the sum of the turnover-based amounts of ``statutory_fee_components()`` (same arguments, same errors).
+
+    Handling and regulatory fees are recorded as rules but are not part of the floor, because the commission
+    that carries them is contractual.
 
     A fee below this is impossible; a fee above it is normal (commission is not included). On days when the transfer
     fee was a fraction of traded par value the transfer component is omitted, so the result stays a valid lower bound."""
@@ -1668,7 +1674,8 @@ _TICK_SCOPE = {"etf": "etf", "etf_20pct": "etf", "etf_bond": "etf", "etf_money":
                "delisting_day1_bse": "bse_stock", "bse_stock": "bse_stock"}
 # China fees do not depend on listing/status context. Board scopes deliberately have no fee family.
 _CN_FEE_RULES = frozenset({"commission_cap", "commission_min_per_order_cny", "stamp_duty_sell",
-                           "stamp_duty_buy", "transfer_fee_each_side", "transfer_fee_par_value"})
+                           "stamp_duty_buy", "transfer_fee_each_side", "transfer_fee_par_value",
+                           "handling_fee_each_side", "regulatory_fee_each_side"})
 _CN_MEMBER_SCOPE = {"convertible_day1": "convertible", "reits_day1": "reits",
                     "etf_20pct": "etf", "etf_bond": "etf", "etf_money": "etf", "etf_gold": "etf",
                     "etf_commodity": "etf", "etf_crossborder": "etf"}

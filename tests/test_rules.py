@@ -185,11 +185,19 @@ def test_no_overlapping_records_in_dataset():
         _reject_overlaps([mk("a", "2020-01-01", None), mk("b", "2021-01-01", None)])
 
 
-def test_published_at_never_after_effective_from():
+def test_publication_dates_and_sourced_retroactive_exceptions():
+    # The regulatory notice was retroactive; the general bond waiver was published after its first trade day.
+    retroactive = {
+        "cn.fee.regulatory_fee_each_side.2012-01-01": ("2012-01-01", "2012-07-13"),
+        "cn.fee.regulatory_fee_each_side.convertible.2012-01-01": ("2012-01-01", "2012-07-13"),
+        "cn.fee.handling_fee_each_side.convertible.sse.2008-10-06": ("2008-10-06", "2008-10-08"),
+    }
+    seen = {}
     for r in mr.records():
-        if r.published_at:
-            assert r.published_at <= r.effective_from, f"{r.id}: published_at {r.published_at} after effect {r.effective_from}"
+        if r.published_at and r.published_at > r.effective_from:
+            seen[r.id] = (r.effective_from, r.published_at)
         assert r.recorded_at, f"{r.id}: recorded_at missing"
+    assert seen == retroactive
 
 
 def test_star_has_risk_warnings_and_same_band():

@@ -472,5 +472,43 @@
         "market": "CCFX"
       }
     ]
+  },
+  {
+    "slug": "handling-fee",
+    "zh": "沪深股票交易经手费的历史费率是多少？",
+    "en": "What is the SSE / SZSE stock handling fee history?",
+    "targets": [
+      {
+        "prefix": "cn",
+        "scope": "stock",
+        "rule": "handling_fee_each_side",
+        "market": "XSHG"
+      },
+      {
+        "prefix": "cn",
+        "scope": "stock",
+        "rule": "handling_fee_each_side",
+        "market": "XSHE"
+      }
+    ]
+  },
+  {
+    "slug": "regulatory-fee",
+    "zh": "沪深股票证管费如何追溯调整？",
+    "en": "How did the stock regulatory fee change apply retroactively on SSE / SZSE?",
+    "targets": [
+      {
+        "prefix": "cn",
+        "scope": "stock",
+        "rule": "regulatory_fee_each_side",
+        "market": "XSHG"
+      },
+      {
+        "prefix": "cn",
+        "scope": "stock",
+        "rule": "regulatory_fee_each_side",
+        "market": "XSHE"
+      }
+    ]
   }
 ]

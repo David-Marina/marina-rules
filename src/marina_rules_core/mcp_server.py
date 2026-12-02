@@ -41,14 +41,18 @@ MARKET_PREFIXES = ("cn", "hk", "us")
 Scalar = Union[str, int, float, bool, None]
 
 SERVER_DESCRIPTION = (
-    "Point-in-time exchange trading rules with official citations: China A-share price limits (涨跌停), stamp duty "
-    "(印花税), transfer fees, tick size, trading sessions; China futures margin and limits; Hong Kong and US equities.")
+    "Point-in-time rules with official citations: China equity/futures, HK, US. Handling/regulatory fees: "
+    "SSE/SZSE stocks and convertibles only; not recorded/targeted for BSE, funds/ETFs, REITs, B shares, "
+    "block trades or fixed-income platforms.")
 
 INSTRUCTIONS = """\
 Marina rules answers which exchange trading rule was in force on a given day, with the official source behind it:
-China A-share price limits (涨跌停 / 涨跌幅限制, limit-up / limit-down), stamp duty (印花税), transfer fees, tick size,
+China A-share price limits (涨跌停 / 涨跌幅限制, limit-up / limit-down), stamp duty (印花税), transfer fees, handling_fee_each_side (交易经手费) and regulatory_fee_each_side (证管费), tick size,
 trading sessions and T+N; CFFEX / SHFE / INE / CZCE / GFEX futures margin, price limits and fees; Hong Kong and US
-equity rules. Use it for backtest validation and point-in-time questions ("what was the ChiNext limit on 2020-08-21?").
+equity rules. Handling and regulatory fees cover SSE / SZSE stocks and convertibles only; BSE stocks/convertibles,
+funds / ETFs, REITs, B shares, block trades and fixed-income-platform terms are not recorded or targeted. They are
+normally inside commission; add them separately only for a commission quoted net of them (规费另收).
+Use it for backtest validation and point-in-time questions ("what was the ChiNext limit on 2020-08-21?").
 
 It holds rules only: no prices, no ST or suspension lists, no index constituents, no trading calendar. Facts about a
 security (board, ST status, listing day) come from the caller and are never guessed.
@@ -266,9 +270,12 @@ TOOLS: Dict[str, Callable[..., dict]] = {
 DESCRIPTIONS = {
     "resolve": (
         "Which trading rule was in force on one trading day for one scope (point-in-time), as one decision with its "
-        "official source: China A-share price limit 涨跌停 (price_limit_pct), stamp duty 印花税, transfer fee, tick "
+        "official source: China A-share price limit 涨跌停 (price_limit_pct), stamp duty 印花税, transfer fee, "
+        "handling_fee_each_side 交易经手费, regulatory_fee_each_side 证管费, tick "
         "size, trading sessions, T+N; futures margin and limits; Hong Kong and US rules. Only status DETERMINED carries "
-        "a value (result). Any other status — MISSING_CONTEXT (supply the keys in missing_context via context), "
+        "a value (result). Handling/regulatory records cover SSE / SZSE stocks and convertibles only; BSE stocks/convertibles, "
+        "funds / ETFs, REITs, B shares, block trades and fixed-income-platform terms are not recorded or targeted. "
+        "Any other status — MISSING_CONTEXT (supply the keys in missing_context via context), "
         "OUT_OF_COVERAGE, CONFLICT, UNVERIFIED, NOT_YET_PUBLISHED, UNKNOWN_PUBLICATION, BEYOND_TRACKING — means stop "
         "and report it: do not fill in a value yourself. alternatives lists rule or scope names that do exist. "
         "trade_date must be YYYY-MM-DD; market is an ISO 10383 code (XSHG, XSHE, BJSE, XHKG, XNYS, XNAS, CCFX, XSGE, "
@@ -284,7 +291,10 @@ DESCRIPTIONS = {
         "security's membership on that date. Use resolve to check supplied context for agreement."),
     "statutory_fees": (
         "Statutory fees of one China A-share stock fill (成交): stamp duty 印花税 of the side and transfer fee 过户费, "
-        "per component with rate, record id and amount, and their sum (statutory_fee_floor). Broker commission is not "
+        "per component with rate, record id and amount, and their sum (statutory_fee_floor). Handling and regulatory fees "
+        "are recorded for SSE / SZSE stocks and convertibles only; BSE stocks/convertibles, funds / ETFs, REITs, B shares, "
+        "block trades and fixed-income-platform terms are not recorded or targeted. They are normally inside the "
+        "contractual commission and are not part of this floor. Broker commission is not "
         "included, so a real fee is at least this. turnover is the fill's value in CNY; side is buy or sell; date "
         "YYYY-MM-DD; market XSHG / XSHE / BJSE (omit only when the rate is the same on both exchanges). A day with no "
         "rule in force is an error, never a guessed rate."),

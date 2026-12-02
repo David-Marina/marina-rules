@@ -10882,3 +10882,35 @@ gaps:
   - https://www.szse.cn/lawrules/rule/repeal/announcement/t20220325_592055.html
   - https://docs.static.szse.cn/www/lawrules/rule/repeal/announcement/W020220325636463977758.pdf
   status: open
+- gap_id: G-0526
+  market: XSHG
+  scope: convertible
+  rule: handling_fee_each_side
+  interval:
+    from: '2009-12-01'
+    to: '2010-12-01'
+  severity: medium
+  reason: The SSE waiver of bond handling fees for every participant ran from 2008-10-06 to 2009-11-30. From 2009-12-01 its
+    own paragraph 四 keeps it only for the fifty most active participants of the preceding year, so the fee depends on the
+    participant. The SSE notice of 2010-11-30 names a 2009 notice, 上证财字[2009]2号 (关于延长免收债券现券及回购交易相关费用的通知), and ends both on
+    2010-11-30; the 2009 text was not read and its terms are unknown. Whether every participant stayed exempt in this interval,
+    or the standard 0.01‰ applied to the others, is not established.
+  evidence:
+  - https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988247.shtml
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20120918_10784960.shtml
+  status: open
+- gap_id: G-0527
+  market: XSHE
+  scope: convertible
+  rule: handling_fee_each_side
+  interval:
+    from: '2006-07-01'
+    to: '2006-12-30'
+  severity: low
+  reason: The earliest SZSE fee table read is dated 2006-12-30 (0.04‰ for 可转债); web.archive.org has no capture of the SZSE
+    fee page before 2007-02 and no SZSE notice setting the convertible handling fee was retrieved (深证会〔2007〕108号 and 深证上〔2022〕720号,
+    named by the current fee page, were not read). The rate is not back-dated to the coverage floor.
+  evidence:
+  - http://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+  - https://www.szse.cn/marketServices/deal/payFees/index.html
+  status: open

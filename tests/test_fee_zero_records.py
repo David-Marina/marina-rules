@@ -143,14 +143,19 @@ def test_member_mapping_equals_coverage_targets():
     declared = {(t['market'], member, t['rule']): t['scope']
                 for t in targets if t['scope'] in STARTS and t['rule'] in rules
                 for member in t.get('applies_to', [])}
+    # Handling/regulatory target convertible only; other family fees may be targeted even across known gaps.
     # transfer_fee_par_value has no target for these products; its fee-family routing is still defined.
     target_rules = {t['rule'] for t in targets if t['scope'] in STARTS and t['rule'] in rules}
     actual = {(market, member, rule): mr.lookup_scope(rule, member, market)
               for market in ('XSHG', 'XSHE') for member in MEMBERS for rule in target_rules
-              if mr.lookup_scope(rule, member, market) != member}
+              if mr.lookup_scope(rule, member, market) != member
+              and (rule not in {"handling_fee_each_side", "regulatory_fee_each_side"}
+                   or MEMBERS[member] == "convertible")}
+    assert {"handling_fee_each_side", "regulatory_fee_each_side"} <= target_rules
     assert actual == declared
     for member, family in MEMBERS.items():
-        assert mr.lookup_scope('transfer_fee_par_value', member, 'XSHG') == family
+        for rule in ("transfer_fee_par_value", "handling_fee_each_side", "regulatory_fee_each_side"):
+            assert mr.lookup_scope(rule, member, "XSHG") == family
     for scope in mr.scopes('cn'):
         if scope not in MEMBERS:
             for rule in rules:
@@ -227,7 +232,11 @@ def test_the_zero_records_say_what_is_not_recorded():
            and r.scope in ("convertible", "etf", "reits")]
     assert len(new) == 9
     for r in new:
-        assert r.value == 0.0 and "经手费" in r.notes and "NOT recorded" in r.notes
+        assert r.value == 0.0 and "经手费" in r.notes
+        if r.scope == "convertible":
+            assert "handling_fee_each_side, regulatory_fee_each_side, recorded for convertible bonds" in r.notes
+        else:
+            assert "NOT recorded" in r.notes
         assert not any("/202512/" in s["url"] for s in r.sources)              # the tables that are gone are not cited
     early = [r for r in new if r.rule.startswith("stamp_duty") and r.effective_from == "2006-07-01"]
     assert len(early) == 4 and all(min(s["date"] for s in r.sources if s["date"]) <= "2005-01-24" for r in early)

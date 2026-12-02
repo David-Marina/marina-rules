@@ -1384,5 +1384,333 @@
   ],
   "ruleset_version_min": "2026.11.30",
   "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-SSE-FLOOR",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2006-07-01",
+   "scope": "stock",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.00011
+  },
+  "oracle": "SSE archived fee tables: stock handling 0.11‰ each side at the coverage floor.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-SZSE-PORTION",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2012-05-31",
+   "scope": "stock",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.000122
+  },
+  "oracle": "SZSE 2012-04-30 notice splits the standing 0.1475‰ into exchange 0.122‰ plus CSDC transfer 0.0255‰; record is exchange portion only.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-JOINT-2012",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2012-06-01",
+   "scope": "stock",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 8.7e-05
+  },
+  "oracle": "Both exchanges announced 0.087‰ each side from 2012-06-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-STOCK-CURRENT",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2023-08-28",
+   "scope": "stock",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 3.41e-05
+  },
+  "oracle": "SSE / SZSE stock handling rate 0.0341‰ from 2023-08-28; BSE is not included.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-CB-WAIVER",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2008-10-06",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "SSE notice dated 2008-10-07 waives bond handling fees for all participants from 2008-10-06 through 2009-11-30.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-CB-GAP",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2010-06-01",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "known_gap_ids": [
+    "G-0526"
+   ]
+  },
+  "oracle": "G-0526: the 2009 extension notice was not found; the general waiver is not continued by inference.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-CB-CAPPED-RATE",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2018-08-01",
+   "scope": "convertible",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 1e-06
+  },
+  "oracle": "SSE 0.001‰ rate from 2018-08-01 with CNY 100 per-trade cap; scalar records the rate, not the cap.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-CB-DAY1-2022",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2022-08-01",
+   "scope": "convertible_day1",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "SSE convertible handling rises to 0.04‰ from 2022-08-01; fee family applies on day one without status context.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-CB-SZSE",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2006-12-30",
+   "scope": "convertible",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "SZSE fee table dated 2006-12-30 and later sampled tables carry convertible handling 0.04‰; the record starts at the earliest table read (G-0527 before it) and is not a complete notice chain.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-REG-OLD",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2011-12-31",
+   "scope": "stock",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "Stock regulatory fee before 2012-01-01: 0.04‰ each side in exchange fee tables.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-REG-RETROACTIVE",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2012-01-01",
+   "scope": "stock",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 2e-05
+  },
+  "oracle": "Regulatory notice dated 2012-07-12, published 2012-07-13, legally reduces stock fee to 0.02‰ from 2012-01-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-REG-BEFORE-PUBLICATION",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2012-03-01",
+   "scope": "stock",
+   "market": "XSHG",
+   "context": {},
+   "as_of": "2012-07-12"
+  },
+  "expect": {
+   "status": "NOT_YET_PUBLISHED"
+  },
+  "oracle": "The effective record was published 2012-07-13; as_of does not substitute the closed predecessor.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-REG-PUBLICATION",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2012-03-01",
+   "scope": "stock",
+   "market": "XSHG",
+   "context": {},
+   "as_of": "2012-07-13"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 2e-05
+  },
+  "oracle": "On publication day the retroactive 0.02‰ stock regulatory record is knowable.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-REG-CB-EXEMPT",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2012-01-01",
+   "scope": "convertible_day1",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "The 2012 regulatory notice exempts bonds retroactively; convertible bonds use that family rule, also on day one.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-BJSE-ABSENT",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "stock",
+   "market": "BJSE",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE"
+  },
+  "oracle": "BSE handling fees have no record or target in this dataset; absence is not a waiver.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-FUND-ABSENT",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "etf_money",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE"
+  },
+  "oracle": "The member maps to etf but no fund regulatory-fee record exists; absence is not zero.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
  }
 ]

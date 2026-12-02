@@ -58,6 +58,8 @@ An official page that no longer exists on the live site may be cited through a *
 | `limit_price_rounding` | `half_up_2dp` \| `toward_prev_close` | how the band is put on the tick grid: half up (SSE, SZSE: their rules say so), or toward the previous close — limit-up rounded down, limit-down rounded up (BSE: its rules give the formula and make any order beyond the band invalid, and say nothing about rounding; `single-source`). `limit_price()` refuses a scope with no such record in force. |
 | `stamp_duty_sell` | fraction | tax on sell turnover |
 | `transfer_fee_each_side` | fraction | depository fee per side |
+| `handling_fee_each_side` | fraction | exchange handling fee per side of auction turnover; SSE / SZSE stocks and convertibles only; exclusions below |
+| `regulatory_fee_each_side` | fraction | securities trading regulatory fee collected for the CSRC per side of auction turnover; SSE / SZSE stocks and convertibles only; exclusions below |
 | `commission_cap` | fraction | statutory maximum brokerage rate |
 | `commission_min_per_order_cny` | number | statutory minimum per order |
 
@@ -1451,6 +1453,8 @@ decision 2026-10-25; CFFEX is not part of it). Not records — `records()` skips
 `python scripts/coverage_report.py [--markdown|--json] [--brute] [--until D]` evaluates every target for every day
 and exits 1 on any gap not listed in `unresolved`.
 
+Current coverage: 145 targets, 97.39% of target-days (748,972 / 769,057 target-days to 2026-12-02; 136 targets complete).
+
 ## Fee rules (coverage step 2, 2026.10.26.7)
 
 | rule | value | basis |
@@ -1463,8 +1467,9 @@ collected by CSDC out of the SZSE handling fee — not a separate investor line 
 `transfer_fee_par_value`. Exactly one of the two answers each (market, day); `coverage/cn_targets.yaml` documents the
 mapping.
 
-Stock fee records are under scope `stock` (A and B shares; the official texts name A股、B股 together) and carry an explicit
-market where the exchanges differ. BJSE (from 2021-11-15) shares the XSHG+XSHE records wherever one official text
+Stock fee records are under scope `stock` and carry an explicit market where the exchanges differ. The stamp-duty and
+commission texts name A股、B股 together; the handling-fee and regulatory-fee records are for A shares (B shares had
+their own handling fee until 2015-08-01 and are not recorded). BJSE (from 2021-11-15) shares the XSHG+XSHE records wherever one official text
 covers all three (records with `market: XSHG+XSHE+BJSE`); where its rate differed it has its own record under the
 family scope `bse_stock` (Beijing Stock Exchange shares, no context required — like `stock`):
 `cn.fee.transfer_fee_each_side.bjse.2021-11-15`, 0.025‰, 2021-11-15..2022-04-29. So on those dates a `stock` lookup
@@ -1484,8 +1489,10 @@ Funds, REITs and convertible bonds have nine explicit `0.0` records for `stamp_d
 and `transfer_fee_each_side`, on XSHG+XSHE: `convertible` and `etf` from 2006-07-01, `reits` from 2021-01-29.
 Zero means **not levied / not charged on this instrument**, not missing data and not zero total trading cost:
 brokers' commissions are another rule (recorded only where an official text states a cap), and the exchanges'
-handling fee (经手费) and the securities regulatory fee (证管费) are charged on these instruments and are **not
-recorded in this dataset for any China instrument** — Marina alone does not give the statutory cost of such a trade.
+handling fee (经手费) and the securities regulatory fee (证管费) are separate rules, now recorded for stocks and
+convertible bonds on SSE / SZSE, still not for funds or REITs. Their recorded waivers and exemptions do not make a
+trade costless. BSE (stocks and convertibles), B shares, block trades and fixed-income-platform terms are also not
+recorded or targeted for these two rules; Marina alone does not give the total cost of such a trade.
 The three scopes have these zeros under `transfer_fee_each_side` for the whole interval; nothing is recorded for
 them under `transfer_fee_par_value` (a rule of SSE A shares before 2015-08-01), so that name answers
 `OUT_OF_COVERAGE`. For funds the zero is the fee on a secondary-market trade of units: the transfer of basket
@@ -1502,12 +1509,14 @@ Their PDF text extraction separates columns, so source quotations preserve inter
 the applicable row. Exchangeable-bond conversion into shares is a share transfer, distinct from trading bonds.
 
 For China (`cn`) only, `resolve` does not require a scope's status context for `commission_cap`,
-`commission_min_per_order_cny`, `stamp_duty_sell`, `stamp_duty_buy`, `transfer_fee_each_side` or
-`transfer_fee_par_value`. Supplied context still must agree with the **asked scope's** `asserts`.
+`commission_min_per_order_cny`, `stamp_duty_sell`, `stamp_duty_buy`, `transfer_fee_each_side`,
+`transfer_fee_par_value`, `handling_fee_each_side` or `regulatory_fee_each_side`. Supplied context still must agree with the **asked scope's** `asserts`.
 The shared `lookup_scope` routes these fees from `convertible_day1` to `convertible`, `reits_day1` to `reits`,
 and `etf_20pct`, `etf_bond`, `etf_money`, `etf_gold`, `etf_commodity`, `etf_crossborder` to `etf`.
 `session_schedule` follows those same mappings; `min_holding_days` maps only the two day-one scopes, preserving
-fund-type holding rules. This matches `coverage/cn_targets.yaml`'s `applies_to` declarations.
+fund-type holding rules. Where records are targeted, this matches `coverage/cn_targets.yaml`'s `applies_to`
+declarations. The handling and regulatory fees have no fund / REIT records or targets: family routing returns `OUT_OF_COVERAGE`,
+not zero, and the hint says the named rule is absent and points to `stock` and `convertible`.
 `resolve`, `rule_at`, `rules_for` and `coverage` share this lookup; `record_at` remains an exact-scope API.
 Decisions identify the actual family record. Board scopes such as `main_board` and `chinext` do not map to
 `stock` for fees; ask stock fees under `stock`. Price-limit context and Hong Kong / US behaviour are unchanged.
@@ -1518,6 +1527,61 @@ official exchange text states it (SSE fee tables and notices 2006-07-01..2021-12
 older pages are cited as web.archive.org captures of sse.com.cn / szse.cn, hashed on the archived copy); the remaining periods and
 the BJSE commission rule are unresolved. No official text found says either is uncapped, so `unlimited` is not used for
 `commission_cap` (it would need such a text, like `unlimited` price limits do).
+
+### Handling fee and regulatory fee
+
+`handling_fee_each_side` (交易经手费) is the exchange handling fee; `regulatory_fee_each_side` (证管费) is the
+securities trading regulatory fee collected for the CSRC. Both values are plain fractions of turnover, charged
+on each side of an auction trade. Zero is a sourced waiver or exemption. Every recorded value is below 0.015%
+(a test of the dataset; it catches a per-mille figure typed as a percentage only for rates of 0.015‰ and above).
+
+These fees are charged to the member through the clearing system. The investor meets them through the broker,
+inside the commission or as a separate line as the brokerage contract provides. The 2002 commission rule
+(`cn.fee.commission_cap.2002-05-01`) caps the A-share commission **including** these two fees and makes them its
+floor. Do not add them on top of an all-in commission. Neither enters `statutory_fee_components()` or
+`statutory_fee_floor()` / `marina-check`: the commission that carries them is contractual.
+
+Recorded and targeted: SSE (`XSHG`) and SZSE (`XSHE`) A shares (`stock`) and convertible bonds (`convertible`,
+also queried under `convertible_day1`). **Not recorded or targeted for these rules:** BSE stocks or convertibles,
+funds / ETFs, REITs, B shares, block-trade and fixed-income-platform terms. All seventeen records are
+`single-source` (one publisher per market, or archived copies) and answer `UNVERIFIED` when the caller requires
+`verified`. A record that starts on the coverage floor 2006-07-01 is not a claim about when the fee was introduced.
+Stock board scopes do not inherit fee lookups; ask under `stock`. A market-less stock handling-fee query refuses
+before 2012-06-01 because the exchanges differ; the joint series answers from that date. The stock regulatory-fee
+records cover both exchanges throughout.
+
+Stock handling fee. SSE: 0.11‰ from the floor. SZSE: **0.122‰, the exchange's portion only** — the SZSE table of
+the period prints 0.1475‰, which contains the 0.0255‰ CSDC transfer fee, already its own record
+(`cn.fee.transfer_fee_each_side.szse.2006-07-01`): 0.000122 + 0.0000255 = 0.0001475. Then one joint series: 0.087‰
+from 2012-06-01, 0.0696‰ from 2012-09-01, 0.0487‰ from 2015-08-01 and 0.0341‰ from 2023-08-28. On the SZSE the
+0.087‰ and 0.0696‰ are likewise the exchange's portion, and the 0.0255‰ transfer-fee record runs beside them until
+2015-08-01. That transfer fee was CSDC's share, collected from the member together with the handling fee: with an
+all-in commission it is already inside the commission and must not be added on top, although `statutory_fee_floor`
+counts it. For the SZSE the months 2006-07-01..2006-12-30 are extrapolated (the earliest table read is dated
+2006-12-30).
+
+The regulatory change of 2012 is retroactive: stocks go from 0.04‰ to 0.02‰ and bonds from 0.01‰ to exempt, with
+`effective_from: 2012-01-01` and `published_at: 2012-07-13` (the notice is dated 2012-07-12). The SSE / CSDC notice
+changed the clearing parameter on 2012-09-01 and announced a refund of the excess collected on trades through
+2012-08-31; the refund notice was not read, and for the SZSE only the fee-table versions were read. The two fields
+give the legal date and the publication date, not the cash charged on the day: for a stock trade on 2012-03-01,
+no `as_of` or `as_of=2012-07-13` returns 0.00002, and `as_of=2012-03-01` or `2012-07-12` returns `NOT_YET_PUBLISHED`
+— the predecessor is not substituted. A caller that needs the cash cleared on a trade from 2012-01-01 to 2012-08-31
+uses the predecessor rate (stock 0.04‰, convertible 0.01‰) and says that a refund was announced.
+
+SSE convertible handling fee: 0.04‰ from the floor, 0.01‰ from 2007-10-12, then a waiver for every participant
+(`0`) from 2008-10-06 through 2009-11-30. **G-0526** covers `[2009-12-01, 2010-12-01)`: from 2009-12-01 the waiver
+depends on the participant (the fifty most active of the preceding year), and a 2009 notice the 2010 notice names
+was not read, so `resolve` returns `OUT_OF_COVERAGE` and names the gap. From 2010-12-01 the rate is 0.001‰. For
+`[2018-08-01, 2022-08-01)` it also has a **CNY 100 per-trade cap**, which the value does not carry: above
+CNY 100 million of turnover in one trade the fee is CNY 100, not rate × turnover. From 2022-08-01 the rate is 0.04‰
+without a cap, forty times the earlier rate.
+
+SZSE convertible handling fee: 0.04‰ from 2006-12-30, open; **G-0527** covers `[2006-07-01, 2006-12-30)`. The
+record rests on **sampled fee tables, not a notice chain** (the table dated 2006-12-30, twenty archived captures to
+2024 and the current page). A table shows the standard rate only: a temporary waiver or reduction by notice — as on
+the SSE in 2008–2009, which the SSE table did not show — is not excluded for any date, nor is a different rate
+between two captures. Read the record notes when using these series.
 
 ## Coverage step 3 (2026.10.26.7)
 
