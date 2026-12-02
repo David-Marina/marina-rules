@@ -50,6 +50,8 @@ WATCH = {
     "SZSE business rules": "https://www.szse.cn/lawrules/rule/allrules/bussiness/index.html",
     "SZSE notices": "https://www.szse.cn/disclosure/notice/general/index.html",
     "CSDC notices": "https://www.chinaclear.cn/zdjs/gszb/index.shtml",
+    # The fee tables are replaced in place: a new table gets a new URL here and the old file stops being served.
+    "CSDC fee tables": "http://www.chinaclear.cn/zdjs/fbzyls/service_tlist/code_0.shtml",
     "MOF announcements": "https://www.mof.gov.cn/gkml/caizhengwengao/",
 }
 # Columns followed document by document (the listing page has no links in its HTML). ``start`` is the newest document

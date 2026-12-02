@@ -47,7 +47,8 @@ Dataset: `sha256:282b91e095ea267b` · 2908 records (1423 `verified`, 1484 `singl
   for any China instrument, and convertible commission caps remain `OUT_OF_COVERAGE` where no official text states
   one (SSE from 2021-12-31, SZSE from 2014-08-25). CSDC republished its fee tables on 2026-12-01; the tables of
   December 2025 read earlier are no longer retrievable. In the new tables the rows Marina relies on read as before:
-  A-share transfer fee 0.01‰ each side; stamp duty 1‰ on the seller, halved.
+  A-share transfer fee 0.01‰ each side; stamp duty 1‰ on the seller, halved. The weekly source watch now reads
+  CSDC's fee-table column as well as its notice list: the tables are replaced in place, with no notice.
 - **Main-board resumed-listing and relisting first days** (`resumed_listing_day1_main`, `relisted_day1_main`;
   four `single-source` records). SSE/SZSE 2006 Trading Rules through SSE 2020 / SZSE March 2021 support resumed
   listing until 2023-04-10; SSE's 2023 list omits it, while SZSE's 2023 text was not obtained. SSE's 2012 amendment
