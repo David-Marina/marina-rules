@@ -25,7 +25,7 @@ How to read an entry:
 
 ## [2026.11.30] - 2026-12-01
 
-**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; forty-six records were added - seventeen handling / regulatory fee records, nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
+**In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; sixty-eight records were added - thirty-nine handling / regulatory fee records, nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
 hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
 overnight session announced for 2026-12-06 (Nasdaq's night session, the overnight Limit Up-Limit Down bands as a new
 rule, `luld_band_overnight`, and how long a Level 3 circuit-breaker halt lasts). *Announced, not observed:* the US records carry the date in the exchanges' and FINRA's notices; the SEC made the
@@ -33,16 +33,17 @@ night session conditional on the consolidated feeds being ready and on a confirm
 that was found by 2026-11-28.
 *Code:* `marina-rules-core` 1.1.0 is released the same day (below); this dataset reads with 1.0.0 as well.
 
-Dataset: `sha256:cdf18c9d01a717ca` · 2925 records (1423 `verified`, 1501 `single-source`, 1 `unverified`).
+Dataset: `sha256:345148f8c2073c7a` · 2947 records (1423 `verified`, 1523 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
 - None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
 
 ### Added
 - **China exchange handling fee and securities regulatory fee** (`handling_fee_each_side`, `regulatory_fee_each_side`):
-  17 records, all `single-source`, and two known gaps (G-0526, G-0527). Fractions of turnover on each side of an
-  auction trade, for A shares and convertible bonds on SSE / SZSE only; BSE, funds / ETFs, REITs, B shares, block
-  trades and fixed-income-platform terms are not recorded or targeted. Stock handling fee: SSE 0.11‰ and SZSE 0.122‰
+  39 records, all `single-source`, and seven known gaps (G-0526 to G-0532). Fractions of turnover on each side of an
+  auction trade, for A shares, convertible bonds, listed funds, REITs and B shares on SSE / SZSE and for the handling
+  fee of BSE shares; the regulatory fee on BSE trades is a known gap (G-0532: no text says what investors are
+  charged), and BSE convertible bonds, block trades and fixed-income-platform terms are not recorded or targeted. Stock handling fee: SSE 0.11‰ and SZSE 0.122‰
   from the coverage floor, then 0.087‰ (2012-06-01), 0.0696‰ (2012-09-01), 0.0487‰ (2015-08-01), 0.0341‰
   (2023-08-28). The SZSE figures until 2015-08-01 are the exchange's portion: the separate 0.0255‰ transfer-fee record
   runs beside them (0.122‰ + 0.0255‰ is the 0.1475‰ the old table printed). Regulatory fee: stocks 0.04‰, then
@@ -52,7 +53,16 @@ Dataset: `sha256:cdf18c9d01a717ca` · 2925 records (1423 `verified`, 1501 `singl
   CNY 100 per-trade cap from 2018-08-01 that the value does not carry), 0.04‰ (2022-08-01). SZSE convertible
   handling fee: 0.04‰ from 2006-12-30, read from sampled fee tables, not from a notice chain (G-0527 before the
   earliest table). These fees are normally inside the contractual commission and do not enter the statutory floor.
-  Coverage measured to 2026-12-02: 145 targets, 97.39% of target-days (748,972 / 769,057; 136 targets complete).
+  Listed funds: regulatory fee 0.04‰, exempt from 2012-01-01 (the same retroactive notice); handling fee SSE 0.045‰,
+  SZSE 0.0975‰ (from 2006-12-30, G-0528 before it) then 0.0487‰ (2015-08-01), both 0.04‰ from 2021-07-19 — standard
+  rates: a return of part of the SSE ETF handling fee to agent brokers between about 2009 and 2015-08-01 is not
+  recorded (the notice was not retrieved). Bond ETFs and money-market ETFs are waived and recorded under `etf_bond`
+  / `etf_money` (bond: SSE 2013-02-08, SZSE 2013-08-01; money-market: both 2015-08-01, with G-0530 / G-0531 from the
+  first listings to that date); they never read the fund rate. REITs: regulatory fee `0`, handling fee waived (SZSE
+  2021-01-29, SSE 2021-02-05). B shares: regulatory fee as A shares; handling fee SSE 0.26‰, SZSE 0.301‰ (from
+  2006-12-30, G-0529 before it), the A-share rate from 2015-08-01. BSE shares: handling fee 0.5‰ (2021-11-15),
+  0.25‰ (2022-12-01), 0.125‰ (2023-08-28).
+  Coverage measured to 2026-12-03: 162 targets, 97.48% of target-days (836,964 / 858,619; 149 targets complete).
 - **Convertible bonds, listed funds and REITs: no stamp duty or trading transfer fee.** Nine `0.0`
   records on XSHG+XSHE, from 2006-07-01 for convertibles/funds and 2021-01-29 for REITs, replace
   18 coverage-only declarations; all are `single-source` for the whole historical interval and have no
@@ -210,7 +220,9 @@ canonical fill logs and stamp hashes are unchanged.
 ### Added
 
 - `handling_fee_each_side` and `regulatory_fee_each_side` are China fee rules like the others: no status context is
-  required, and `convertible_day1` is answered from `convertible`. The loaders are unchanged (same precompiled
+  required, and `convertible_day1` is answered from `convertible`. Three lookups are their own (`lookup_scope`):
+  `etf_bond` and `etf_money` keep their own handling-fee records instead of reading `etf`; `st_b_share` reads
+  `b_share` for both rules; `stock` asked with market `BJSE` alone reads `bse_stock`. The loaders are unchanged (same precompiled
   revision); the records' range is a test of the dataset, not a load-time check.
 
 - Checker/adapter context columns `listing_event`, `event_day_index` and `share_reform_completed` support the three

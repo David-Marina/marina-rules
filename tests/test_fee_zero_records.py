@@ -143,23 +143,31 @@ def test_member_mapping_equals_coverage_targets():
     declared = {(t['market'], member, t['rule']): t['scope']
                 for t in targets if t['scope'] in STARTS and t['rule'] in rules
                 for member in t.get('applies_to', [])}
-    # Handling/regulatory target convertible only; other family fees may be targeted even across known gaps.
     # transfer_fee_par_value has no target for these products; its fee-family routing is still defined.
+    # A family target may run across a known gap; the mapping does not depend on what is recorded.
     target_rules = {t['rule'] for t in targets if t['scope'] in STARTS and t['rule'] in rules}
     actual = {(market, member, rule): mr.lookup_scope(rule, member, market)
               for market in ('XSHG', 'XSHE') for member in MEMBERS for rule in target_rules
-              if mr.lookup_scope(rule, member, market) != member
-              and (rule not in {"handling_fee_each_side", "regulatory_fee_each_side"}
-                   or MEMBERS[member] == "convertible")}
+              if mr.lookup_scope(rule, member, market) != member}
     assert {"handling_fee_each_side", "regulatory_fee_each_side"} <= target_rules
     assert actual == declared
+    own = {"etf_bond", "etf_money"}                 # waived by provisions of their own: not read from `etf`
     for member, family in MEMBERS.items():
         for rule in ("transfer_fee_par_value", "handling_fee_each_side", "regulatory_fee_each_side"):
-            assert mr.lookup_scope(rule, member, "XSHG") == family
+            expected = member if rule == "handling_fee_each_side" and member in own else family
+            assert mr.lookup_scope(rule, member, "XSHG") == expected
     for scope in mr.scopes('cn'):
         if scope not in MEMBERS:
             for rule in rules:
-                assert mr.lookup_scope(rule, scope, 'XSHG') == scope
+                expected = "b_share" if scope == "st_b_share" and rule in (
+                    "handling_fee_each_side", "regulatory_fee_each_side") else scope
+                assert mr.lookup_scope(rule, scope, 'XSHG') == expected
+    assert mr.lookup_scope("handling_fee_each_side", "stock", "BJSE") == "bse_stock"
+    assert mr.lookup_scope("regulatory_fee_each_side", "stock", "BJSE") == "bse_stock"
+    assert mr.lookup_scope("stamp_duty_sell", "stock", "BJSE") == "stock"
+    assert mr.lookup_scope("handling_fee_each_side", "stock", "XSHG+XSHE+BJSE") == "stock"
+    assert mr.lookup_scope("handling_fee_each_side", "stock", "XSHG") == "stock"
+    assert mr.lookup_scope("handling_fee_each_side", "stock") == "stock"
     for market, prefix in [('XHKG', 'hk'), ('XNYS', 'us')]:
         for scope in mr.scopes(prefix):
             for rule in rules:
@@ -193,8 +201,12 @@ def test_no_record_is_hidden_behind_the_member_scope_lookup():
     fees = set(mr._CN_FEE_RULES) | {"session_schedule"}
     day_one = {"convertible_day1", "reits_day1"}
     hidden = sorted((r.id) for r in mr.records() if r.scope in mr._CN_MEMBER_SCOPE and
-                    (r.rule in fees or (r.rule == "min_holding_days" and r.scope in day_one)))
+                    (r.rule in fees or (r.rule == "min_holding_days" and r.scope in day_one))
+                    and mr.lookup_scope(r.rule, r.scope, r.market.split("+")[0]) != r.scope)
     assert hidden == []
+    # the handling fee of bond and money-market ETFs is the one fee stored under a member scope, and it is read there
+    own = {r.scope for r in mr.records() if r.scope in mr._CN_MEMBER_SCOPE and r.rule in fees}
+    assert own <= {"etf_bond", "etf_money"}
     assert all(mr.lookup_scope("min_holding_days", s, "XSHG") == s for s in mr._CN_MEMBER_SCOPE if s not in day_one)
 
 
@@ -226,7 +238,7 @@ def test_what_a_cautious_caller_gets_from_the_zero_records():
             assert resolve("transfer_fee_par_value", "2010-06-01", scope, "XSHG")["status"] == "OUT_OF_COVERAGE"
 
 
-def test_the_zero_records_say_what_is_not_recorded():
+def test_the_zero_records_point_to_the_other_fee_rules():
     import marina_rules as mr
     new = [r for r in mr.records() if r.rule in ("stamp_duty_sell", "stamp_duty_buy", "transfer_fee_each_side")
            and r.scope in ("convertible", "etf", "reits")]
@@ -236,7 +248,8 @@ def test_the_zero_records_say_what_is_not_recorded():
         if r.scope == "convertible":
             assert "handling_fee_each_side, regulatory_fee_each_side, recorded for convertible bonds" in r.notes
         else:
-            assert "NOT recorded" in r.notes
+            assert "are separate rules (handling_fee_each_side, regulatory_fee_each_side;" in r.notes
+            assert "NOT recorded" not in r.notes
         assert not any("/202512/" in s["url"] for s in r.sources)              # the tables that are gone are not cited
     early = [r for r in new if r.rule.startswith("stamp_duty") and r.effective_from == "2006-07-01"]
     assert len(early) == 4 and all(min(s["date"] for s in r.sources if s["date"]) <= "2005-01-24" for r in early)

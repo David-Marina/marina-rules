@@ -1680,6 +1680,10 @@ _CN_MEMBER_SCOPE = {"convertible_day1": "convertible", "reits_day1": "reits",
                     "etf_20pct": "etf", "etf_bond": "etf", "etf_money": "etf", "etf_gold": "etf",
                     "etf_commodity": "etf", "etf_crossborder": "etf"}
 _FAMILY_RULES = _CN_FEE_RULES | {"tick_size", "min_holding_days", "session_schedule"}
+# The exchange handling fee is waived for bond ETFs and money-market ETFs by provisions of their own, so these two
+# member scopes keep their own handling-fee records instead of inheriting the fund rate recorded under ``etf``.
+_CN_OWN_HANDLING_FEE = frozenset({"etf_bond", "etf_money"})
+_CN_TRADING_FEES = frozenset({"handling_fee_each_side", "regulatory_fee_each_side"})
 
 
 def _is_bjse(market: str | None) -> bool:
@@ -1713,9 +1717,21 @@ def _securities_scope(scope: str) -> bool:
 def lookup_scope(rule: str, scope: str, market: str | None = None) -> str:
     """The scope under which records of ``rule`` for ``scope`` are stored. The single mapping shared by
     rule_at(), rules_for(), contract.resolve() and coverage(). China member scopes inherit fees and
-    the holding/session rules declared by coverage targets; board scopes do not inherit stock fees."""
+    the holding/session rules declared by coverage targets; board scopes do not inherit stock fees.
+
+    Three exceptions for the handling and regulatory fees: ``etf_bond`` and ``etf_money`` keep their own
+    ``handling_fee_each_side`` records (waived separately from the fund rate); ``st_b_share`` reads the ``b_share``
+    records of both rules; ``stock`` asked about market BJSE alone reads ``bse_stock`` (the BSE handling fee; its regulatory fee is a known
+    gap)."""
     if rule == "tick_size":
         return tick_family(scope, market)
+    if rule in _CN_TRADING_FEES and market_prefix_for(market) == "cn":
+        if scope == "st_b_share":                       # B shares: one handling / regulatory fee whatever the status
+            return "b_share"
+        if scope == "stock" and _is_bjse(market):       # BSE shares: the BSE family, like the tick (market BJSE only)
+            return "bse_stock"
+        if rule == "handling_fee_each_side" and scope in _CN_OWN_HANDLING_FEE:
+            return scope
     if scope in _CN_MEMBER_SCOPE and market_prefix_for(market) == "cn":
         if rule in _CN_FEE_RULES or rule == "session_schedule":
             return _CN_MEMBER_SCOPE[scope]

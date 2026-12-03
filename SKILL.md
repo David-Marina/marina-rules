@@ -37,9 +37,14 @@ rules, normally inside the commission: add them separately **only when the calle
 of them (规费另收)**. The 2002 commission cap includes these fees and makes them its floor (A shares; convertible
 commission caps are separate records). Never add them to an all-in commission.
 
-These two rules record auction trades in A shares and convertible bonds on SSE / SZSE only, every record
-`single-source`. BSE (stocks and convertibles), funds / ETFs, REITs, B shares, block trades and
-fixed-income-platform terms are not recorded or targeted. A missing record is not a free trade.
+These two rules record auction trades on SSE / SZSE in A shares, convertible bonds, listed funds, REITs and
+B shares, and the handling fee of BSE shares (`bse_stock`, or `stock` with market `BJSE`); every record is
+`single-source`. Bond ETFs and money-market ETFs have handling-fee records of their own (waived, `0`): ask under
+`etf_bond` / `etf_money` with the fund type known — the `etf` rate is the fund rate and does not answer for them.
+`0` is a sourced waiver or exemption, never the cost of a trade. Not recorded: the regulatory fee on BSE trades
+(known gap G-0532 — do not substitute the SSE / SZSE 0.02‰), BSE convertible bonds, block trades and
+fixed-income-platform terms. A missing record or a known gap is not a free
+trade and not the fund rate.
 
 SZSE A shares until 2015-08-01: the handling record is the **exchange's portion** (0.122‰ before 2012-06-01, then
 0.087‰ and 0.0696‰) and the 0.0255‰ transfer-fee record runs beside it (0.122‰ + 0.0255‰ is the 0.1475‰ the old

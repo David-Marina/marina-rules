@@ -10914,3 +10914,82 @@ gaps:
   - http://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
   - https://www.szse.cn/marketServices/deal/payFees/index.html
   status: open
+- gap_id: G-0528
+  market: XSHE
+  scope: etf
+  rule: handling_fee_each_side
+  interval:
+    from: '2006-07-01'
+    to: '2006-12-30'
+  severity: low
+  reason: The earliest SZSE fee table read is dated 2006-12-30 (0.0975‰ for 基金); web.archive.org has no capture of the SZSE
+    fee page before 2007-02 and no SZSE notice setting the fund handling fee before 2015 was retrieved. The rate is not back-dated
+    to the coverage floor.
+  evidence:
+  - http://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+  status: open
+- gap_id: G-0529
+  market: XSHE
+  scope: b_share
+  rule: handling_fee_each_side
+  interval:
+    from: '2006-07-01'
+    to: '2006-12-30'
+  severity: low
+  reason: The earliest SZSE fee table read is dated 2006-12-30 (0.301‰ for B 股); web.archive.org has no capture of the SZSE
+    fee page before 2007-02 and no SZSE notice setting the B-share handling fee before 2015 was retrieved. The rate is not
+    back-dated to the coverage floor.
+  evidence:
+  - http://web.archive.org/web/20070407211726id_/http://www.szse.cn:80/main/aboutus/service/sjssf/200311063357.shtml
+  status: open
+- gap_id: G-0530
+  market: XSHG
+  scope: etf_money
+  rule: handling_fee_each_side
+  interval:
+    from: '2013-01-28'
+    to: '2015-08-01'
+  severity: medium
+  reason: 'The first SSE money-market ETF listed on 2013-01-28. The earliest text read that waives the handling fee for 货币ETF
+    is the SSE fee notice in force from 2015-08-01 (上证发〔2015〕67号, item 九). The SSE rule base was searched for money-market
+    fund titles of 2012-2015: the texts found deal with real-time subscription and redemption, not with the fee on a trade.
+    Whether trades in this interval were charged the fund rate (0.045‰) or already waived is not established; the fund rate
+    is not carried over.'
+  evidence:
+  - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20150803_10784953.shtml
+  status: open
+- gap_id: G-0531
+  market: XSHE
+  scope: etf_money
+  rule: handling_fee_each_side
+  interval:
+    from: '2014-10-20'
+    to: '2015-08-01'
+  severity: medium
+  reason: This dataset dates the first SZSE exchange-traded money-market funds to 2014-10-20 (SZSE announcement of 2014-10-21);
+    whether listed money-market funds of another design traded on the SZSE earlier is not established and such dates are outside
+    this interval and unrecorded. The SZSE fee table names 货币 ETF as waived from the version updated 2015-08-01 (capture of
+    2015-08-15); the version updated 2014-08-25 (capture of 2015-06-28) waives bond ETFs only and prints 0.0975‰ for 基金. The
+    SZSE fee notice of 2015-07-29 does not mention money-market ETFs, and no notice introducing the waiver was found. Whether
+    trades in this interval were charged the fund rate or waived is not established; the fund rate is not carried over.
+  evidence:
+  - https://web.archive.org/web/20150628095119id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+  - https://web.archive.org/web/20150815030026id_/http://www.szse.cn:80/main/aboutus/service/sjssf/
+  status: open
+- gap_id: G-0532
+  market: BJSE
+  scope: bse_stock
+  rule: regulatory_fee_each_side
+  interval:
+    from: '2021-11-15'
+    to: null
+  severity: medium
+  reason: '财税〔2021〕65号 and 发改价格〔2021〕1947号 have the CSRC collect the securities business regulatory fee from the Beijing Stock
+    Exchange from its opening, at the standard applied to the Shanghai and Shenzhen exchanges (0.02‰ of stock trading value).
+    No BSE, CSDC or CSRC text read says whether, or at what rate, the exchange collects it from investors on each side of
+    a trade: the CSDC Beijing fee tables have no such row, and bse.cn could not be read (it answers automated requests with
+    a challenge page). The SSE / SZSE each-side rate is not carried over, and the absence of a row is not recorded as an exemption.'
+  evidence:
+  - https://www.ndrc.gov.cn/xxgk/zcfb/tz/202201/t20220107_1311590.html
+  - http://szs.mof.gov.cn/zt/mlqd_8464/zcgd/202112/t20211214_3774393.htm
+  status: open

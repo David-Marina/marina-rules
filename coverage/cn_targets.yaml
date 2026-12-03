@@ -72,6 +72,12 @@ existence:
     date: '2021-01-29'
     source: "http://bond.sse.com.cn/lawrule/sserules/issue/c/5702612.shtml"
     note: "REITs measures effective 2021-01-29 (the rule predates any instrument; first REITs listed 2021-06-21). The earlier date is used so the denominator is not shrunk."
+# >>> handling / regulatory fee, batch 2 (existence)
+  reits_handling_fee_sse:
+    date: '2021-02-05'
+    source: "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20210205_10785040.shtml"
+    note: "SSE notice 上证发〔2021〕14号 (2021-02-05, in force on publication) is the first text on the handling fee of 公募 REITs; no REIT traded before 2021-06-21. The handling-fee target starts here, not on the 2021-01-29 start of the REITs regime."
+# <<< handling / regulatory fee, batch 2 (existence)
   sse_transfer_fee_turnover:
     date: '2015-08-01'
     source: "https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml"
@@ -1043,10 +1049,14 @@ targets:
   start: '2025-07-13'
   existence: star_growth_tier
 
-# Handling fee and regulatory fee (handling_fee_each_side, regulatory_fee_each_side): targeted for A shares and convertible
-# bonds on SSE / SZSE only. Not yet targeted, and not recorded: BSE, funds / ETFs, REITs, B shares (their handling fee
-# differed from the A-share rate until 2015-08-01, so applies_to below leaves the B-share scopes out), block trades and
-# the fixed-income platform. No statement is made here about what those are charged.
+# Handling fee and regulatory fee (handling_fee_each_side, regulatory_fee_each_side). Targeted on SSE / SZSE for A shares
+# (stock), convertible bonds, listed funds (etf), REITs and B shares, and on the BSE for the handling fee of shares
+# (bse_stock). The handling fee of bond ETFs and money-market ETFs is waived by provisions of their own and is targeted
+# under etf_bond / etf_money from the first listing on each exchange (the fund target does not answer for them); the
+# regulatory fee of every fund category is targeted under etf. B shares have targets of their own (their handling fee
+# differed from the A-share rate until 2015-08-01), so the stock targets leave the B-share scopes out of applies_to.
+# Not targeted, and not recorded: the regulatory fee on BSE trades (known gap G-0532: no text says what investors are charged), BSE
+# convertible bonds, block trades and the fixed-income platform. No statement is made here about what those are charged.
 - id: XSHG:stock:handling_fee_each_side
   market: XSHG
   scope: stock
@@ -1103,6 +1113,123 @@ targets:
   start: '2006-07-01'
   existence: a_share_floor
   applies_to: [convertible_day1]
+# >>> handling / regulatory fee, batch 2 (targets)
+- id: XSHG:etf:handling_fee_each_side
+  market: XSHG
+  scope: etf
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [etf_20pct, etf_gold, etf_commodity, etf_crossborder]
+- id: XSHE:etf:handling_fee_each_side
+  market: XSHE
+  scope: etf
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [etf_20pct, etf_gold, etf_commodity, etf_crossborder]
+- id: XSHG:etf_bond:handling_fee_each_side
+  market: XSHG
+  scope: etf_bond
+  rule: handling_fee_each_side
+  start: '2013-03-25'
+  existence: etf_bond_sse
+- id: XSHE:etf_bond:handling_fee_each_side
+  market: XSHE
+  scope: etf_bond
+  rule: handling_fee_each_side
+  start: '2013-08-05'
+  existence: etf_bond_szse
+- id: XSHG:etf_money:handling_fee_each_side
+  market: XSHG
+  scope: etf_money
+  rule: handling_fee_each_side
+  start: '2013-01-28'
+  existence: etf_money_sse
+- id: XSHE:etf_money:handling_fee_each_side
+  market: XSHE
+  scope: etf_money
+  rule: handling_fee_each_side
+  start: '2014-10-20'
+  existence: etf_money_szse
+- id: XSHG:etf:regulatory_fee_each_side
+  market: XSHG
+  scope: etf
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
+- id: XSHE:etf:regulatory_fee_each_side
+  market: XSHE
+  scope: etf
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [etf_20pct, etf_bond, etf_money, etf_gold, etf_commodity, etf_crossborder]
+- id: XSHG:reits:handling_fee_each_side
+  market: XSHG
+  scope: reits
+  rule: handling_fee_each_side
+  start: '2021-02-05'
+  existence: reits_handling_fee_sse
+  applies_to: [reits_day1]
+- id: XSHE:reits:handling_fee_each_side
+  market: XSHE
+  scope: reits
+  rule: handling_fee_each_side
+  start: '2021-01-29'
+  existence: reits_szse
+  applies_to: [reits_day1]
+- id: XSHG:reits:regulatory_fee_each_side
+  market: XSHG
+  scope: reits
+  rule: regulatory_fee_each_side
+  start: '2021-01-29'
+  existence: reits_sse
+  applies_to: [reits_day1]
+- id: XSHE:reits:regulatory_fee_each_side
+  market: XSHE
+  scope: reits
+  rule: regulatory_fee_each_side
+  start: '2021-01-29'
+  existence: reits_szse
+  applies_to: [reits_day1]
+- id: XSHG:b_share:handling_fee_each_side
+  market: XSHG
+  scope: b_share
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [st_b_share]
+- id: XSHE:b_share:handling_fee_each_side
+  market: XSHE
+  scope: b_share
+  rule: handling_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [st_b_share]
+- id: XSHG:b_share:regulatory_fee_each_side
+  market: XSHG
+  scope: b_share
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [st_b_share]
+- id: XSHE:b_share:regulatory_fee_each_side
+  market: XSHE
+  scope: b_share
+  rule: regulatory_fee_each_side
+  start: '2006-07-01'
+  existence: a_share_floor
+  applies_to: [st_b_share]
+- id: BJSE:bse_stock:handling_fee_each_side
+  market: BJSE
+  scope: bse_stock
+  rule: handling_fee_each_side
+  start: '2021-11-15'
+  existence: bse
+  applies_to: [bse, st_bse, ipo_day1_bse, delisting_bse, delisting_day1_bse]
+# <<< handling / regulatory fee, batch 2 (targets)
 
 # Gaps accepted as unresolvable from official sources. Format (one entry per interval):
 #   - target: XSHG:stock:stamp_duty_sell   # a target id above
@@ -1153,3 +1280,21 @@ unresolved:
   from: '2006-07-01'
   to: '2006-12-30'
   reason: 'G-0527: the earliest SZSE fee table read is dated 2006-12-30; no earlier table or notice was retrieved, and the rate is not back-dated to the coverage floor.'
+# >>> handling / regulatory fee, batch 2 (unresolved)
+- target: XSHE:etf:handling_fee_each_side
+  from: '2006-07-01'
+  to: '2006-12-30'
+  reason: 'G-0528: the earliest SZSE fee table read is dated 2006-12-30; no earlier table or notice was retrieved, and the fund rate is not back-dated to the coverage floor.'
+- target: XSHE:b_share:handling_fee_each_side
+  from: '2006-07-01'
+  to: '2006-12-30'
+  reason: 'G-0529: the earliest SZSE fee table read is dated 2006-12-30; no earlier table or notice was retrieved, and the B-share rate is not back-dated to the coverage floor.'
+- target: XSHG:etf_money:handling_fee_each_side
+  from: '2013-01-28'
+  to: '2015-08-01'
+  reason: 'G-0530: the earliest SSE text read that waives the handling fee for money-market ETFs is in force from 2015-08-01; whether the fund rate was charged or waived from the first listing is not established.'
+- target: XSHE:etf_money:handling_fee_each_side
+  from: '2014-10-20'
+  to: '2015-08-01'
+  reason: 'G-0531: the SZSE fee table names money-market ETFs as waived from the version updated 2015-08-01; the version before it waives bond ETFs only, and no notice introducing the waiver was found.'
+# <<< handling / regulatory fee, batch 2 (unresolved)

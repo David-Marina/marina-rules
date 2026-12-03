@@ -58,8 +58,8 @@ An official page that no longer exists on the live site may be cited through a *
 | `limit_price_rounding` | `half_up_2dp` \| `toward_prev_close` | how the band is put on the tick grid: half up (SSE, SZSE: their rules say so), or toward the previous close — limit-up rounded down, limit-down rounded up (BSE: its rules give the formula and make any order beyond the band invalid, and say nothing about rounding; `single-source`). `limit_price()` refuses a scope with no such record in force. |
 | `stamp_duty_sell` | fraction | tax on sell turnover |
 | `transfer_fee_each_side` | fraction | depository fee per side |
-| `handling_fee_each_side` | fraction | exchange handling fee per side of auction turnover; SSE / SZSE stocks and convertibles only; exclusions below |
-| `regulatory_fee_each_side` | fraction | securities trading regulatory fee collected for the CSRC per side of auction turnover; SSE / SZSE stocks and convertibles only; exclusions below |
+| `handling_fee_each_side` | fraction | exchange handling fee per side of auction turnover; SSE / SZSE stocks, convertibles, funds, REITs, B shares and BSE shares; `0` = waived; details and exclusions below |
+| `regulatory_fee_each_side` | fraction | securities trading regulatory fee collected for the CSRC per side of auction turnover; SSE / SZSE stocks, convertibles, funds, REITs and B shares; `0` = exempt; not recorded for the BSE; details below |
 | `commission_cap` | fraction | statutory maximum brokerage rate |
 | `commission_min_per_order_cny` | number | statutory minimum per order |
 
@@ -1532,23 +1532,39 @@ the BJSE commission rule are unresolved. No official text found says either is u
 
 `handling_fee_each_side` (交易经手费) is the exchange handling fee; `regulatory_fee_each_side` (证管费) is the
 securities trading regulatory fee collected for the CSRC. Both values are plain fractions of turnover, charged
-on each side of an auction trade. Zero is a sourced waiver or exemption. Every recorded value is below 0.015%
-(a test of the dataset; it catches a per-mille figure typed as a percentage only for rates of 0.015‰ and above).
+on each side of an auction trade. Zero is a sourced waiver or exemption. Every recorded value is below 0.015%,
+except the BSE and pre-2015 B-share handling fees, which stay below 0.051% (a test of the dataset; it catches a
+per-mille figure typed as a percentage only for rates of 0.015‰ and above).
 
-These fees are charged to the member through the clearing system. The investor meets them through the broker,
+These fees are charged to the member through the clearing system. The investor pays them through the broker,
 inside the commission or as a separate line as the brokerage contract provides. The 2002 commission rule
 (`cn.fee.commission_cap.2002-05-01`) caps the A-share commission **including** these two fees and makes them its
 floor. Do not add them on top of an all-in commission. Neither enters `statutory_fee_components()` or
 `statutory_fee_floor()` / `marina-check`: the commission that carries them is contractual.
 
-Recorded and targeted: SSE (`XSHG`) and SZSE (`XSHE`) A shares (`stock`) and convertible bonds (`convertible`,
-also queried under `convertible_day1`). **Not recorded or targeted for these rules:** BSE stocks or convertibles,
-funds / ETFs, REITs, B shares, block-trade and fixed-income-platform terms. All seventeen records are
-`single-source` (one publisher per market, or archived copies) and answer `UNVERIFIED` when the caller requires
-`verified`. A record that starts on the coverage floor 2006-07-01 is not a claim about when the fee was introduced.
-Stock board scopes do not inherit fee lookups; ask under `stock`. A market-less stock handling-fee query refuses
-before 2012-06-01 because the exchanges differ; the joint series answers from that date. The stock regulatory-fee
-records cover both exchanges throughout.
+Recorded and targeted on SSE (`XSHG`) and SZSE (`XSHE`): A shares (`stock`), convertible bonds (`convertible`,
+also queried under `convertible_day1`), listed funds (`etf` and its member scopes), REITs (`reits`, `reits_day1`)
+and B shares (`b_share`, also queried under `st_b_share`). On the BSE (`BJSE`): the handling fee of shares
+(`bse_stock`; `stock` asked with market `BJSE` reads the same records). **Not recorded:** the regulatory fee on BSE
+trades — known gap **G-0532**, open-ended: no text read says whether, or at what rate, it is collected from
+investors, and the SSE / SZSE rate is not carried over — and BSE convertible bonds, block-trade and
+fixed-income-platform terms (no records, no targets). All thirty-nine records are `single-source` (one publisher per
+market, or archived copies) and answer `UNVERIFIED` when the caller requires `verified`. A record that starts on the
+coverage floor 2006-07-01 is not a claim about when the fee was introduced. Stock board scopes do not inherit fee
+lookups; ask under `stock`. A market-less stock handling-fee query refuses before 2012-06-01 because the exchanges
+differ; the joint series answers from that date. The stock regulatory-fee records cover both exchanges throughout.
+
+Scope lookup for these two rules differs from the other fee rules in three places (`lookup_scope`):
+`etf_bond` and `etf_money` keep **their own** `handling_fee_each_side` records and never read the fund rate under
+`etf` (their fee is waived by separate provisions; where no waiver is sourced the answer is `OUT_OF_COVERAGE`, not
+the fund rate); `st_b_share` reads the `b_share` records; `stock` with market `BJSE` alone reads `bse_stock`. The
+regulatory fee of every fund category is read under `etf`. `etf_bond` and `etf_money` have one handling-fee record
+per exchange: ask with a market (a market-less question is refused as `CONFLICT`, although both say `0`).
+
+`published_at` in these series: the publication date of the notice where one was read; the table's own date where
+a record starts on the date of the earliest fee table read (SZSE 2006-12-30, or a table's 更新日期); `null` where a
+record starts on the coverage floor or on the BSE opening day and no text establishing that start was located — an
+`as_of` query on such a record answers `UNKNOWN_PUBLICATION`.
 
 Stock handling fee. SSE: 0.11‰ from the floor. SZSE: **0.122‰, the exchange's portion only** — the SZSE table of
 the period prints 0.1475‰, which contains the 0.0255‰ CSDC transfer fee, already its own record
@@ -1582,6 +1598,38 @@ record rests on **sampled fee tables, not a notice chain** (the table dated 2006
 2024 and the current page). A table shows the standard rate only: a temporary waiver or reduction by notice — as on
 the SSE in 2008–2009, which the SSE table did not show — is not excluded for any date, nor is a different rate
 between two captures. Read the record notes when using these series.
+
+Listed funds (`etf`: closed-end funds, ETFs, LOFs). Regulatory fee: 0.04‰ from the floor, **exempt (`0`) from
+2012-01-01** by the same retroactive notice as above (published 2012-07-13; cleared at 0.04‰ on the SSE through
+2012-08-31, refund announced). Handling fee, SSE: 0.045‰ from the floor, 0.04‰ from 2021-07-19. SZSE: 0.0975‰ from
+2006-12-30 (sampled tables; **G-0528** covers `[2006-07-01, 2006-12-30)`), 0.0487‰ from 2015-08-01, 0.04‰ from
+2021-07-19 (one joint record from that date). These are standard rates. On the SSE, from about 2009 until
+2015-08-01, part of the handling fee on ETF trades was returned to qualifying ETF agent brokers under a notice that
+was not retrieved (上证产字〔2009〕1号; the 2015 notice ends the return): the rate applied to a trade is not shown
+to have changed, and the return is not recorded. Whether the SZSE 0.0975‰ contained a CSDC share is not stated in
+any text read; no trading transfer fee is recorded for fund units, so nothing is double-counted.
+
+Bond ETFs (`etf_bond`) and money-market ETFs (`etf_money`): the handling fee is **waived (`0`)**, with no stated
+end. `etf_bond`: SSE from 2013-02-08 (the bond ETF guide; the first bond ETF listed 2013-03-25), SZSE from
+2013-08-01 (the fee table's own update date; first listing 2013-08-05). `etf_money`: both exchanges from
+2015-08-01 — SSE by its fee notice, SZSE by the fee table version of that date. Before that, from the first
+listings (SSE 2013-01-28, SZSE 2014-10-20), it is not established whether the fund rate was charged or waived:
+**G-0530** and **G-0531**; the fund rate is not carried over. The SZSE waiver records rest on sampled tables.
+
+REITs (`reits`): regulatory fee `0` from 2021-01-29 (read from the exemption of securities investment funds; no
+text names REITs). Handling fee **waived (`0`)**: SZSE from 2021-01-29 (深证上〔2021〕144号, no nominal rate
+stated), SSE from 2021-02-05 (上证发〔2021〕14号, nominal 0.045‰, waived for the initial period, resumption to be
+announced; current SSE texts still list it as waived). The first REITs listed on 2021-06-21.
+
+B shares (`b_share`): regulatory fee as A shares (0.04‰, then 0.02‰ from 2012-01-01, retroactive in the same
+way). Handling fee: SSE 0.26‰ from the floor, SZSE 0.301‰ from 2006-12-30 (**G-0529** before it), then the
+A-share rate on both exchanges — 0.0487‰ from 2015-08-01, 0.0341‰ from 2023-08-28. Fractions of turnover in the
+currency of the trade. The other fees of B shares are still asked under `stock`.
+
+BSE shares (`bse_stock`, market `BJSE`): handling fee 0.5‰ from the opening on 2021-11-15, 0.25‰ from
+2022-12-01, 0.125‰ from 2023-08-28. The first value is read from CSDC's Beijing fee tables (archived copies), the
+2022 date from an archived copy of the BSE announcement, the 2023 date from the CSRC statement; the BSE's own
+notices were not retrieved.
 
 ## Coverage step 3 (2026.10.26.7)
 

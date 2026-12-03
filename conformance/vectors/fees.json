@@ -1675,9 +1675,9 @@
   "code_version_min": "1.1.0"
  },
  {
-  "id": "FEE-HR-BJSE-ABSENT",
+  "id": "FEE-HR-BJSE-REG-ABSENT",
   "query": {
-   "rule": "handling_fee_each_side",
+   "rule": "regulatory_fee_each_side",
    "trade_date": "2026-11-27",
    "scope": "stock",
    "market": "BJSE",
@@ -1686,7 +1686,7 @@
   "expect": {
    "status": "OUT_OF_COVERAGE"
   },
-  "oracle": "BSE handling fees have no record or target in this dataset; absence is not a waiver.",
+  "oracle": "No text read says whether, or at what rate, the regulatory fee is collected from investors on BSE trades; absence is not an exemption.",
   "tags": [
    "fees",
    "handling-regulatory"
@@ -1694,7 +1694,7 @@
   "ruleset_version_min": "2026.11.30"
  },
  {
-  "id": "FEE-HR-FUND-ABSENT",
+  "id": "FEE-HR-FUND-REG-EXEMPT",
   "query": {
    "rule": "regulatory_fee_each_side",
    "trade_date": "2026-11-27",
@@ -1703,9 +1703,447 @@
    "context": {}
   },
   "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "发改价格[2012]2119号 exempts securities investment funds from 2012-01-01; every fund category reads the etf record.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-REG-OLD",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2011-12-30",
+   "scope": "etf",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "发改价格[2006]2437号 / [2010]996号: funds 0.04‰, as stocks, until the 2012 exemption.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-SSE-OLD",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2021-07-16",
+   "scope": "etf",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4.5e-05
+  },
+  "oracle": "SSE fund handling fee 0.0045% each side until 上证发〔2021〕49号 took effect on 2021-07-19.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-SZSE-OLD",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2015-07-31",
+   "scope": "etf",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 9.75e-05
+  },
+  "oracle": "SZSE fund handling fee 0.0975‰ in the sampled fee tables; the 2015-07-29 notice names it as the rate replaced on 2015-08-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-SZSE-2015",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2015-08-03",
+   "scope": "etf",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4.87e-05
+  },
+  "oracle": "SZSE notice of 2015-07-29: fund handling fee 0.0487‰ from 2015-08-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-CURRENT",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "etf",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "Both exchanges: fund handling fee 0.004% each side from 2021-07-19.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-MEMBER",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "etf_gold",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 4e-05
+  },
+  "oracle": "A gold ETF pays the fund rate: only bond and money-market ETFs are waived separately.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-FUND-SZSE-GAP",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2006-10-09",
+   "scope": "etf",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
    "status": "OUT_OF_COVERAGE"
   },
-  "oracle": "The member maps to etf but no fund regulatory-fee record exists; absence is not zero.",
+  "oracle": "G-0528: the earliest SZSE fee table read is dated 2006-12-30; the fund rate is not back-dated.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-BONDETF-WAIVED",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "etf_bond",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "SSE bond ETF guide (2013-02-08) and every later fee text: bond ETF handling fee waived. Not the fund rate.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-BONDETF-SZSE",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2013-08-05",
+   "scope": "etf_bond",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "SZSE fee table updated 2013-8-1: 债券 ETF 免收证券交易经手费; first SZSE bond ETF listed 2013-08-05.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-MONEYETF-GAP",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2014-06-03",
+   "scope": "etf_money",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE"
+  },
+  "oracle": "G-0530: the earliest SSE text waiving the money-market ETF handling fee is in force from 2015-08-01; the fund rate is not carried over.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-MONEYETF-WAIVED",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2015-08-03",
+   "scope": "etf_money",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "SZSE fee table version of 2015-08-01 names money-market ETFs as waived.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-REIT-WAIVED",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2021-06-21",
+   "scope": "reits",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "上证发〔2021〕14号: nominal 0.0045%, waived for the initial period; still listed as waived.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-REIT-DAY1",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2021-06-21",
+   "scope": "reits_day1",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "深证上〔2021〕144号 waives the REIT handling fee; the listing day reads the reits record.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-REIT-REG",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "reits",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0
+  },
+  "oracle": "REITs are securities investment funds, exempt from the regulatory fee.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-B-SSE-OLD",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2015-07-31",
+   "scope": "b_share",
+   "market": "XSHG",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.00026
+  },
+  "oracle": "SSE B-share handling fee 0.026% until the 2015-08-01 notice.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-B-ST",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2010-06-01",
+   "scope": "st_b_share",
+   "market": "XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.000301
+  },
+  "oracle": "SZSE B-share handling fee 0.301‰; an ST B share reads the b_share record.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-B-CURRENT",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "b_share",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 3.41e-05
+  },
+  "oracle": "A、B股 handling fee 0.00341% from 2023-08-28 on both exchanges.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-B-REG",
+  "query": {
+   "rule": "regulatory_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "b_share",
+   "market": "XSHG+XSHE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 2e-05
+  },
+  "oracle": "Regulatory fee on B shares as on A shares: 0.02‰ from 2012-01-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30",
+  "code_version_min": "1.1.0"
+ },
+ {
+  "id": "FEE-HR-BJSE-OPEN",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2021-11-15",
+   "scope": "bse_stock",
+   "market": "BJSE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.0005
+  },
+  "oracle": "CSDC Beijing fee table (updated 2021-11-02): 0.5‰ each side at the opening of the BSE.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-BJSE-2022",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2022-12-01",
+   "scope": "bse_stock",
+   "market": "BJSE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.00025
+  },
+  "oracle": "BSE announcement of 2022-11-18: 0.5‰ to 0.25‰ from 2022-12-01.",
+  "tags": [
+   "fees",
+   "handling-regulatory"
+  ],
+  "ruleset_version_min": "2026.11.30"
+ },
+ {
+  "id": "FEE-HR-BJSE-STOCK",
+  "query": {
+   "rule": "handling_fee_each_side",
+   "trade_date": "2026-11-27",
+   "scope": "stock",
+   "market": "BJSE",
+   "context": {}
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.000125
+  },
+  "oracle": "CSRC statement of 2023-08-18: 0.0125% from 2023-08-28; stock asked about BJSE reads the BSE family.",
   "tags": [
    "fees",
    "handling-regulatory"

@@ -30,6 +30,29 @@ HISTORY = [
     ('convertible.sse.2018-08-01', 'XSHG', 'convertible', HANDLING, '2018-08-01', '2022-08-01', .000001),
     ('convertible.sse.2022-08-01', 'XSHG', 'convertible', HANDLING, '2022-08-01', None, .00004),
     ('convertible.szse.2006-12-30', 'XSHE', 'convertible', HANDLING, '2006-12-30', None, .00004),
+    # batch 2: listed funds, REITs, B shares, BSE shares
+    ('etf.2006-07-01', 'XSHG+XSHE', 'etf', REGULATORY, '2006-07-01', '2012-01-01', .00004),
+    ('etf.2012-01-01', 'XSHG+XSHE', 'etf', REGULATORY, '2012-01-01', None, 0),
+    ('reits.2021-01-29', 'XSHG+XSHE', 'reits', REGULATORY, '2021-01-29', None, 0),
+    ('b_share.2006-07-01', 'XSHG+XSHE', 'b_share', REGULATORY, '2006-07-01', '2012-01-01', .00004),
+    ('b_share.2012-01-01', 'XSHG+XSHE', 'b_share', REGULATORY, '2012-01-01', None, .00002),
+    ('etf.sse.2006-07-01', 'XSHG', 'etf', HANDLING, '2006-07-01', '2021-07-19', .000045),
+    ('etf.szse.2006-12-30', 'XSHE', 'etf', HANDLING, '2006-12-30', '2015-08-01', .0000975),
+    ('etf.szse.2015-08-01', 'XSHE', 'etf', HANDLING, '2015-08-01', '2021-07-19', .0000487),
+    ('etf.2021-07-19', 'XSHG+XSHE', 'etf', HANDLING, '2021-07-19', None, .00004),
+    ('etf_bond.sse.2013-02-08', 'XSHG', 'etf_bond', HANDLING, '2013-02-08', None, 0),
+    ('b_share.sse.2006-07-01', 'XSHG', 'b_share', HANDLING, '2006-07-01', '2015-08-01', .00026),
+    ('b_share.szse.2006-12-30', 'XSHE', 'b_share', HANDLING, '2006-12-30', '2015-08-01', .000301),
+    ('b_share.2015-08-01', 'XSHG+XSHE', 'b_share', HANDLING, '2015-08-01', '2023-08-28', .0000487),
+    ('b_share.2023-08-28', 'XSHG+XSHE', 'b_share', HANDLING, '2023-08-28', None, .0000341),
+    ('reits.sse.2021-02-05', 'XSHG', 'reits', HANDLING, '2021-02-05', None, 0),
+    ('reits.szse.2021-01-29', 'XSHE', 'reits', HANDLING, '2021-01-29', None, 0),
+    ('etf_bond.szse.2013-08-01', 'XSHE', 'etf_bond', HANDLING, '2013-08-01', None, 0),
+    ('etf_money.sse.2015-08-01', 'XSHG', 'etf_money', HANDLING, '2015-08-01', None, 0),
+    ('etf_money.szse.2015-08-01', 'XSHE', 'etf_money', HANDLING, '2015-08-01', None, 0),
+    ('bjse.2021-11-15', 'BJSE', 'bse_stock', HANDLING, '2021-11-15', '2022-12-01', .0005),
+    ('bjse.2022-12-01', 'BJSE', 'bse_stock', HANDLING, '2022-12-01', '2023-08-28', .00025),
+    ('bjse.2023-08-28', 'BJSE', 'bse_stock', HANDLING, '2023-08-28', None, .000125),
 ]
 CASES = [(suffix, market, scope, rule, start, end, rate)
          for suffix, markets, scope, rule, start, end, rate in HISTORY for market in markets.split('+')]
@@ -39,7 +62,7 @@ def offset(day, n):
     return (dt.date.fromisoformat(day) + dt.timedelta(days=n)).isoformat()
 
 
-def test_history_covers_exactly_the_seventeen_new_records():
+def test_history_covers_exactly_the_recorded_series():
     assert {r.id for r in mr.records() if r.rule in RULES} == {
         f'cn.fee.{rule}.{suffix}' for suffix, _, _, rule, _, _, _ in HISTORY}
 
@@ -47,7 +70,7 @@ def test_history_covers_exactly_the_seventeen_new_records():
 @pytest.mark.parametrize('suffix,market,scope,rule,start,end,rate', CASES)
 def test_every_record_boundaries_and_verified_filter(suffix, market, scope, rule, start, end, rate):
     # An open record has no last day: check the current observation date and a distant carry-forward date.
-    for day in (start, offset(end, -1) if end else '2026-12-02', *([] if end else ['2030-01-01'])):
+    for day in (start, offset(end, -1) if end else '2026-12-03', *([] if end else ['2030-01-01'])):
         rec = mr.record_at(rule, day, scope, market)
         assert rec.id == f'cn.fee.{rule}.{suffix}'
         assert rec.value == rate
@@ -150,28 +173,154 @@ def test_statutory_floor_matches_pristine_base(day, market, buy, sell):
         assert not {c['rule'] for c in mr.statutory_fee_components(100000, side, day, market)} & set(RULES)
 
 
-@pytest.mark.parametrize('rule', RULES)
-@pytest.mark.parametrize('scope', ['stock', 'bse_stock', 'convertible', 'convertible_day1'])
-def test_bjse_is_not_recorded(rule, scope):
+@pytest.mark.parametrize('scope', ['stock', 'bse_stock'])
+@pytest.mark.parametrize('day,rate', [('2021-11-15', .0005), ('2022-11-30', .0005), ('2022-12-01', .00025),
+                                    ('2023-08-27', .00025), ('2023-08-28', .000125), ('2026-11-27', .000125)])
+def test_bse_share_handling_fee_under_stock_and_bse_stock(scope, day, rate):
+    # `stock` asked about BJSE reads the BSE family, as the tick does; the board scopes do not inherit fees
+    assert mr.rule_at(HANDLING, day, scope, 'BJSE') == rate
+    answer = resolve(HANDLING, day, scope, 'BJSE')
+    assert answer['status'] == 'DETERMINED' and answer['result']['value'] == rate
+    assert answer['record_id'].startswith('cn.fee.handling_fee_each_side.bjse.')
+    assert resolve(HANDLING, day, 'bse', 'BJSE')['status'] == 'OUT_OF_COVERAGE'
+
+
+@pytest.mark.parametrize('rule,scope', [(REGULATORY, 'stock'), (REGULATORY, 'bse_stock'),
+                                      (HANDLING, 'convertible'), (HANDLING, 'convertible_day1'),
+                                      (REGULATORY, 'convertible'), (HANDLING, 'etf'), (REGULATORY, 'etf')])
+def test_bjse_series_that_are_not_recorded(rule, scope):
     answer = resolve(rule, '2026-11-27', scope, 'BJSE')
     assert answer['status'] == 'OUT_OF_COVERAGE'
     assert answer['result'] is None
 
 
-@pytest.mark.parametrize('rule', RULES)
+def test_bse_handling_fee_starts_with_the_exchange():
+    assert resolve(HANDLING, '2021-11-14', 'bse_stock', 'BJSE')['status'] == 'OUT_OF_COVERAGE'
+    assert mr.rule_at(HANDLING, '2026-11-27', 'stock') == .0000341      # a market-less stock query never meets BJSE
+    # three exchanges in one question: no record covers them all, and the BSE rate is not substituted
+    answer = resolve(HANDLING, '2026-11-27', 'stock', 'XSHG+XSHE+BJSE')
+    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['result'] is None
+
+
+@pytest.mark.parametrize('scope', ['stock', 'bse_stock'])
+@pytest.mark.parametrize('day', ['2021-11-15', '2026-11-27'])
+def test_bse_regulatory_fee_is_a_named_gap_not_the_shanghai_rate(scope, day):
+    answer = resolve(REGULATORY, day, scope, 'BJSE')
+    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['result'] is None
+    assert answer['known_gap_ids'] == ['G-0532']
+    with pytest.raises(KeyError):
+        mr.rule_at(REGULATORY, day, scope, 'BJSE')
+    assert mr.rule_at(REGULATORY, day, 'stock', 'XSHG') == .00002
+
+
+@pytest.mark.parametrize('scope', ['etf_bond', 'etf_money'])
+def test_waived_etf_without_a_market(scope):
+    # one record per exchange (different texts and dates): without a market the question is refused, never answered
+    # with the fund rate; the regulatory fee and the fund handling fee have one record for both exchanges
+    answer = resolve(HANDLING, '2026-11-27', scope)
+    assert answer['status'] == 'CONFLICT' and answer['result'] is None
+    with pytest.raises(mr.RuleConflict):
+        mr.rule_at(HANDLING, '2026-11-27', scope)
+    assert mr.rule_at(REGULATORY, '2026-11-27', scope) == 0
+    assert mr.rule_at(HANDLING, '2026-11-27', 'etf') == .00004
+
+
+FUND_MEMBERS = ['etf_20pct', 'etf_gold', 'etf_commodity', 'etf_crossborder']
+
+
 @pytest.mark.parametrize('market', ['XSHG', 'XSHE'])
-@pytest.mark.parametrize('scope', ['etf', 'etf_20pct', 'etf_bond', 'etf_money', 'etf_gold', 'etf_commodity',
-                                   'etf_crossborder', 'reits', 'reits_day1'])
-def test_fund_and_reit_missing_records_never_mean_free(rule, market, scope):
-    answer = resolve(rule, '2026-11-27', scope, market)
-    family = 'reits' if scope.startswith('reits') else 'etf'
-    assert answer['status'] == 'OUT_OF_COVERAGE'
-    assert answer['result'] is None
-    assert answer['required_context'] == []
-    assert f"scope '{family}' on market {market} has no rule named '{rule}'" in answer['reason']
-    assert f'{rule} is recorded under scope(s): stock, convertible' in answer['reason']
-    assert answer['reason'].endswith('no known gap matches — a blind spot')
-    assert rule not in mr.rules_for(scope, market)
+@pytest.mark.parametrize('scope', ['etf'] + FUND_MEMBERS)
+def test_fund_handling_fee_and_members(market, scope):
+    for day, rate in [('2010-06-01', .000045 if market == 'XSHG' else .0000975),
+                      ('2015-08-01', .000045 if market == 'XSHG' else .0000487),
+                      ('2021-07-18', .000045 if market == 'XSHG' else .0000487),
+                      ('2021-07-19', .00004), ('2026-11-27', .00004)]:
+        answer = resolve(HANDLING, day, scope, market)
+        assert answer['status'] == 'DETERMINED' and answer['result']['value'] == rate
+        assert answer['required_context'] == []
+        assert answer['record_id'] == mr.record_at(HANDLING, day, 'etf', market).id
+
+
+@pytest.mark.parametrize('market', ['XSHG', 'XSHE'])
+@pytest.mark.parametrize('scope', ['etf', 'etf_bond', 'etf_money'] + FUND_MEMBERS)
+def test_fund_regulatory_fee_covers_every_fund_category(market, scope):
+    for day, rate in [('2006-07-01', .00004), ('2011-12-31', .00004), ('2012-01-01', 0), ('2026-11-27', 0)]:
+        answer = resolve(REGULATORY, day, scope, market)
+        assert answer['status'] == 'DETERMINED' and answer['result']['value'] == rate
+        assert answer['record_id'] == mr.record_at(REGULATORY, day, 'etf', market).id
+
+
+# scope, market, first listing (coverage start), first day waived, known gap before it
+WAIVED = [('etf_bond', 'XSHG', '2013-03-25', '2013-02-08', None),
+          ('etf_bond', 'XSHE', '2013-08-05', '2013-08-01', None),
+          ('etf_money', 'XSHG', '2013-01-28', '2015-08-01', 'G-0530'),
+          ('etf_money', 'XSHE', '2014-10-20', '2015-08-01', 'G-0531')]
+
+
+@pytest.mark.parametrize('scope,market,listed,waived,gap', WAIVED)
+def test_bond_and_money_etf_handling_fee_is_never_the_fund_rate(scope, market, listed, waived, gap):
+    assert mr.lookup_scope(HANDLING, scope, market) == scope
+    for day in (waived, '2021-07-19', '2026-11-27'):
+        answer = resolve(HANDLING, day, scope, market)
+        assert answer['status'] == 'DETERMINED' and answer['result']['value'] == 0
+        assert answer['record_id'].startswith(f'cn.fee.handling_fee_each_side.{scope}.')
+        assert mr.rule_at(HANDLING, day, 'etf', market) > 0            # the fund rate is another record
+    before = offset(waived, -1)
+    answer = resolve(HANDLING, before, scope, market)
+    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['result'] is None
+    with pytest.raises(KeyError):
+        mr.rule_at(HANDLING, before, scope, market)
+    if gap:
+        assert listed < waived
+        for day in (listed, before):
+            answer = resolve(HANDLING, day, scope, market)
+            assert answer['status'] == 'OUT_OF_COVERAGE' and answer['known_gap_ids'] == [gap]
+    else:
+        assert waived <= listed                                        # waived before the first fund listed
+
+
+@pytest.mark.parametrize('market,start', [('XSHG', '2021-02-05'), ('XSHE', '2021-01-29')])
+@pytest.mark.parametrize('scope', ['reits', 'reits_day1'])
+def test_reit_fees(market, start, scope):
+    for day in (start, '2021-06-21', '2026-11-27'):
+        for rule in RULES:
+            answer = resolve(rule, day, scope, market)
+            assert answer['status'] == 'DETERMINED' and answer['result']['value'] == 0
+            assert answer['required_context'] == []
+    assert resolve(HANDLING, offset(start, -1), scope, market)['status'] == 'OUT_OF_COVERAGE'
+    assert resolve(REGULATORY, '2021-01-28', scope, market)['status'] == 'OUT_OF_COVERAGE'
+
+
+@pytest.mark.parametrize('scope', ['b_share', 'st_b_share'])
+def test_b_share_fees(scope):
+    for market, day, rate in [('XSHG', '2006-07-01', .00026), ('XSHG', '2015-07-31', .00026),
+                              ('XSHE', '2006-12-30', .000301), ('XSHE', '2015-07-31', .000301),
+                              ('XSHG', '2015-08-01', .0000487), ('XSHE', '2023-08-27', .0000487),
+                              ('XSHG', '2023-08-28', .0000341), ('XSHE', '2026-11-27', .0000341)]:
+        assert mr.rule_at(HANDLING, day, scope, market) == rate
+        assert resolve(HANDLING, day, scope, market)['record_id'].startswith('cn.fee.handling_fee_each_side.b_share.')
+    for market in ('XSHG', 'XSHE'):
+        for day, rate in [('2006-07-01', .00004), ('2011-12-31', .00004), ('2012-01-01', .00002), ('2026-11-27', .00002)]:
+            assert mr.rule_at(REGULATORY, day, scope, market) == rate
+    answer = resolve(HANDLING, '2006-10-01', scope, 'XSHE')
+    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['known_gap_ids'] == ['G-0529']
+    # the A-share series never answers for B shares, and the other fees of B shares are still asked under `stock`
+    assert mr.rule_at(HANDLING, '2010-06-01', 'stock', 'XSHG') == .00011
+    assert mr.lookup_scope('stamp_duty_sell', scope, 'XSHG') == scope
+
+
+@pytest.mark.parametrize('scope,rule', [('etf', REGULATORY), ('b_share', REGULATORY), ('etf_money', REGULATORY)])
+def test_retroactive_exemption_and_cut_follow_publication(scope, rule):
+    new = 0 if scope.startswith('etf') else .00002
+    assert resolve(rule, '2012-03-01', scope, 'XSHG')['result']['value'] == new
+    assert resolve(rule, '2012-03-01', scope, 'XSHG', as_of='2012-07-12')['status'] == 'NOT_YET_PUBLISHED'
+    assert resolve(rule, '2012-03-01', scope, 'XSHG', as_of='2012-07-13')['result']['value'] == new
+
+
+def test_fund_gap_before_the_first_szse_table():
+    answer = resolve(HANDLING, '2006-10-01', 'etf', 'XSHE')
+    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['known_gap_ids'] == ['G-0528']
+    assert mr.rule_at(HANDLING, '2006-10-01', 'etf', 'XSHG') == .000045
 
 
 @pytest.mark.parametrize('rule', RULES)
@@ -182,18 +331,20 @@ def test_other_markets_remain_out_of_coverage(rule, market, scope):
     assert resolve(rule, '2026-11-27', scope, market)['status'] == 'OUT_OF_COVERAGE'
 
 
-def test_every_record_is_a_fraction_below_one_percent():
-    # catches a per-mille figure typed as a percentage for rates of 0.015‰ and above (not for the smallest bond
-    # rates); 0 is a sourced waiver
+def test_every_record_is_a_small_fraction():
+    # catches a per-mille figure typed as a percentage (not for the smallest bond rates); 0 is a sourced waiver or
+    # exemption. The largest recorded rate is the BSE 0.5‰; outside the BSE and B shares nothing reaches 0.15‰.
     recs = [r for r in mr.records() if r.rule in RULES]
-    assert len(recs) == 17
+    assert len(recs) == len(HISTORY) == 39
     for r in recs:
         assert isinstance(r.value, (int, float)) and not isinstance(r.value, bool), r.id
-        assert 0 <= r.value < 0.00015, f"{r.id}: {r.value}"      # the largest recorded rate is 0.122‰
+        bound = 0.00051 if r.scope in ('bse_stock', 'b_share') else 0.00015
+        assert 0 <= r.value < bound, f"{r.id}: {r.value}"
         assert r.unit is None, r.id
+        assert r.verification == 'single-source', r.id
 
 
-def test_eight_targets_and_gap_days():
+def test_targets_and_gap_days():
     # scripts/ is not a package: put it on the path, as tests/test_coverage_targets.py does (a bare `pytest` run does
     # not have the repository root on sys.path, unlike `python -m pytest`)
     import sys
@@ -203,14 +354,32 @@ def test_eight_targets_and_gap_days():
     from coverage_report import run
     rep = run('2026-12-02')
     rows = [t for t in rep['rows'] if t['rule'] in RULES]
-    assert len(rows) == 8
-    assert {(t['market'], t['scope'], t['rule']) for t in rows} == {
-        (m, s, r) for m in ('XSHG', 'XSHE') for s in ('stock', 'convertible') for r in RULES}
-    assert sum(g['days'] for t in rows for g in t['gaps']) == 365 + 182      # G-0526, G-0527
+    both = {(m, s, r) for m in ('XSHG', 'XSHE') for s in ('stock', 'convertible', 'etf', 'reits', 'b_share') for r in RULES}
+    waived = {(m, s, HANDLING) for m in ('XSHG', 'XSHE') for s in ('etf_bond', 'etf_money')}
+    assert {(t['market'], t['scope'], t['rule']) for t in rows} == both | waived | {('BJSE', 'bse_stock', HANDLING)}
+    assert len(rows) == 25
+    gaps = {(t['market'], t['scope'], t['rule']): sum(g['days'] for g in t['gaps']) for t in rows if t['gaps']}
+    assert gaps == {('XSHG', 'convertible', HANDLING): 365,           # G-0526
+                    ('XSHE', 'convertible', HANDLING): 182,           # G-0527
+                    ('XSHE', 'etf', HANDLING): 182,                   # G-0528
+                    ('XSHE', 'b_share', HANDLING): 182,               # G-0529
+                    ('XSHG', 'etf_money', HANDLING): 915,             # G-0530
+                    ('XSHE', 'etf_money', HANDLING): 285}             # G-0531
     assert not rep['failing_targets']
     targets = yaml.safe_load((Path(__file__).resolve().parents[1] / 'coverage/cn_targets.yaml').read_text())['targets']
-    for target in (t for t in targets if t['rule'] in RULES):
+    by_id = {t['id']: t for t in targets}
+    for target in (t for t in targets if t['rule'] in RULES and t['scope'] in ('stock', 'convertible')):
         template = next(t for t in targets if t['rule'] == 'stamp_duty_sell'
                         and (t['market'], t['scope']) == (target['market'], target['scope']))
         assert target['applies_to'] == [x for x in template['applies_to'] if x not in ('b_share', 'st_b_share')]
         assert target['start'] == '2006-07-01' and target['existence'] == 'a_share_floor'
+    for market in ('XSHG', 'XSHE'):
+        # bond and money-market ETFs are left out of the fund handling-fee target and have targets of their own
+        assert by_id[f'{market}:etf:{HANDLING}']['applies_to'] == ['etf_20pct', 'etf_gold', 'etf_commodity', 'etf_crossborder']
+        assert set(by_id[f'{market}:etf:{REGULATORY}']['applies_to']) == set(
+            by_id[f'{market}:etf:stamp_duty_sell']['applies_to'])
+        for rule in RULES:
+            assert by_id[f'{market}:b_share:{rule}']['applies_to'] == ['st_b_share']
+            assert by_id[f'{market}:reits:{rule}']['applies_to'] == ['reits_day1']
+    gap_ids = {g['gap_id'] for g in mr.known_gaps() if g['rule'] in RULES}
+    assert gap_ids == {f'G-{n:04d}' for n in range(526, 533)}       # G-0532: BSE regulatory fee, not targeted

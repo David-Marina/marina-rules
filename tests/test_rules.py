@@ -190,6 +190,8 @@ def test_publication_dates_and_sourced_retroactive_exceptions():
     retroactive = {
         "cn.fee.regulatory_fee_each_side.2012-01-01": ("2012-01-01", "2012-07-13"),
         "cn.fee.regulatory_fee_each_side.convertible.2012-01-01": ("2012-01-01", "2012-07-13"),
+        "cn.fee.regulatory_fee_each_side.etf.2012-01-01": ("2012-01-01", "2012-07-13"),
+        "cn.fee.regulatory_fee_each_side.b_share.2012-01-01": ("2012-01-01", "2012-07-13"),
         "cn.fee.handling_fee_each_side.convertible.sse.2008-10-06": ("2008-10-06", "2008-10-08"),
     }
     seen = {}
