@@ -23,7 +23,7 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
-## [2026.11.30] - 2026-12-01
+## [2026.12.07] - 2026-12-07
 
 **In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; sixty-eight records were added - thirty-nine handling / regulatory fee records, nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
 hydroxide futures (listed 2026-11-26), SHFE corrugated base paper futures (announced for 2026-12-18) and the US
@@ -36,7 +36,7 @@ that was found by 2026-11-28.
 Dataset: `sha256:345148f8c2073c7a` · 2947 records (1423 `verified`, 1523 `single-source`, 1 `unverified`).
 
 ### Corrected (re-run needed)
-- None. `python -m marina_rules.diff 2026.11.23 2026.11.30` reports no `correction`.
+- None. `python -m marina_rules.diff 2026.11.23 2026.12.07` reports no `correction`.
 
 ### Added
 - **China exchange handling fee and securities regulatory fee** (`handling_fee_each_side`, `regulatory_fee_each_side`):
@@ -175,7 +175,7 @@ Dataset: `sha256:345148f8c2073c7a` · 2947 records (1423 `verified`, 1523 `singl
 - China A-shares (XSHG, XSHE): 2026-11-20 → 2026-11-27. The weekly listing check of 2026-11-30 found no new title
   matching rule keywords on the six listing pages.
 
-## [marina-rules-core 1.1.0] - 2026-12-01
+## [marina-rules-core 1.1.0] - 2026-12-07
 
 **In three lines.** *Code:* the fill checker distinguishes facts derived from the code, supplied by the log,
 and merely declared by naming a scope. *Behaviour:* a clean log that rests on declared facts gets a different
@@ -226,7 +226,7 @@ canonical fill logs and stamp hashes are unchanged.
   revision); the records' range is a test of the dataset, not a load-time check.
 
 - Checker/adapter context columns `listing_event`, `event_day_index` and `share_reform_completed` support the three
-  new main-board scopes of dataset 2026.11.30. A row whose own cells state event day 1 or an unreformed share under
+  new main-board scopes of dataset 2026.12.07. A row whose own cells state event day 1 or an unreformed share under
   a scope that does not assert that fact is `SCOPE_CONTEXT_CONFLICT` (also `st_main` with
   `share_reform_completed: false`); with an empty scope nothing is derived; one of `listing_event` /
   `event_day_index` without the other is `ROW_INVALID`. `resolve` applies the same to price-limit rules (a

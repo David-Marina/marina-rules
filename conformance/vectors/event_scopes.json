@@ -20,7 +20,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0002",
@@ -45,7 +45,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0003",
@@ -68,7 +68,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0004",
@@ -93,7 +93,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0005",
@@ -116,7 +116,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0006",
@@ -139,7 +139,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0007",
@@ -161,7 +161,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0008",
@@ -185,7 +185,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0009",
@@ -210,7 +210,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0010",
@@ -234,7 +234,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0011",
@@ -258,7 +258,7 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "EVT-0012",
@@ -276,6 +276,6 @@
   "tags": [
    "event-scopes"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  }
 ]

@@ -773,7 +773,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
   (`日内平今仓交易手续费`) for each product, so a `verified` threshold returns `UNVERIFIED`; it is not a claim of zero
   fees or unlimited opening.
 
-## Rule names · GFEX commodity futures (2026.11.02; LI added 2026.11.30)
+## Rule names · GFEX commodity futures (2026.11.02; LI added 2026.12.07)
 
 Data file: `data/cn/gfex_futures.yaml`. Market `GFEX` (ISO 10383 MIC of the Guangzhou Futures Exchange; MIC and
 operating MIC are both `GFEX`), asset class `commodity_futures`; one scope per product (6), read from the contract code

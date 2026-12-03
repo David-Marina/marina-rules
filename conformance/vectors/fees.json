@@ -517,7 +517,7 @@
    "fund",
    "non-levy"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-0034",
@@ -1159,7 +1159,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1181,7 +1181,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1203,7 +1203,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1225,7 +1225,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1249,7 +1249,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1271,7 +1271,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1293,7 +1293,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1317,7 +1317,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1340,7 +1340,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1361,7 +1361,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1382,7 +1382,7 @@
    "non-levy",
    "context"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1403,7 +1403,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-SZSE-PORTION",
@@ -1423,7 +1423,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-JOINT-2012",
@@ -1443,7 +1443,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-STOCK-CURRENT",
@@ -1463,7 +1463,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-CB-WAIVER",
@@ -1483,7 +1483,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1506,7 +1506,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1527,7 +1527,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1548,7 +1548,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1569,7 +1569,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1590,7 +1590,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-REG-RETROACTIVE",
@@ -1610,7 +1610,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-REG-BEFORE-PUBLICATION",
@@ -1630,7 +1630,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-REG-PUBLICATION",
@@ -1651,7 +1651,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-REG-CB-EXEMPT",
@@ -1671,7 +1671,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1691,7 +1691,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-FUND-REG-EXEMPT",
@@ -1711,7 +1711,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1732,7 +1732,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1753,7 +1753,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1774,7 +1774,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1795,7 +1795,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1816,7 +1816,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1837,7 +1837,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1857,7 +1857,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1878,7 +1878,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1899,7 +1899,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1919,7 +1919,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1940,7 +1940,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1961,7 +1961,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -1982,7 +1982,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2003,7 +2003,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2024,7 +2024,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2045,7 +2045,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2066,7 +2066,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2087,7 +2087,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  },
  {
@@ -2108,7 +2108,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-BJSE-2022",
@@ -2128,7 +2128,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30"
+  "ruleset_version_min": "2026.12.07"
  },
  {
   "id": "FEE-HR-BJSE-STOCK",
@@ -2148,7 +2148,7 @@
    "fees",
    "handling-regulatory"
   ],
-  "ruleset_version_min": "2026.11.30",
+  "ruleset_version_min": "2026.12.07",
   "code_version_min": "1.1.0"
  }
 ]
