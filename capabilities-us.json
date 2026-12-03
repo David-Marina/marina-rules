@@ -531,9 +531,9 @@
    {
     "market": "XNYS+XNAS",
     "scopes": null,
-    "tracked_through": "2026-11-25",
-    "basis": "SEC fee-rate advisories, the FINRA trading-activity-fee page and CAT fee alerts, read on 2026-11-28 (nothing newer than on 2026-11-19); Nasdaq equity trader alerts to no. 2026-74 (2026-11-25); FINRA regulatory notices to 2026-11-25 and NYSE trader updates to 2026-11-28, both screened for trading hours, price bands, circuit breakers and fees; the Federal Register searched by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees) through 2026-11-27. Not read - the full list of SEC documents in the Federal Register after 2026-11-19, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).",
-    "updated": "2026-11-28"
+    "tracked_through": "2026-12-03",
+    "basis": "The Federal Register - every SEC document published from 2026-11-20 to 2026-12-03, and the public-inspection list for 2026-12-04, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); NYSE trader updates to 2026-12-03; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories, FINRA's regulatory notices (to 2026-11-30) and its trading-activity-fee page, read on 2026-12-04. Not read - Nasdaq equity trader alerts after no. 2026-74 (2026-11-25), whose site asked for a human check, and alerts 2026-47 and 2026-55 (not retrievable).",
+    "updated": "2026-12-04"
    }
   ],
   "untracked_markets": [],

@@ -1721,11 +1721,11 @@ and is `None` if any member is untracked; `scope=None` takes the earliest entry 
 records has no entry; `market=None` → `None`. In `resolve()` without a market the answering record's market is used, so
 an `XSHG+XSHE+BJSE` record is untracked there (BJSE has no entry for scope `stock`) but tracked for a query with market `XSHG` or `XSHE`.
 
-**Entries (2026-12-01).** `XSHG+XSHE` 2026-11-27 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
-rule keywords reviewed by title, not every notice read); `XSGE` 2026-11-27; `XINE` 2026-11-27 (daily files; notices from
-2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-11-27; `XHKG` 2026-11-27 (the SFC's own news list and
-HKEX circulars of 2026-11-19 to 2026-11-26 not read); `XNYS+XNAS` 2026-11-25 (the full list of SEC documents in the Federal
-Register after 2026-11-19 not read); `BJSE` 2026-11-27 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
+**Entries (2026-12-04).** `XSHG+XSHE` 2026-12-03 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
+rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-03; `XINE` 2026-12-03 (daily files; notices from
+2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-12-03; `XHKG` 2026-12-03 (the SFC's own news list and
+the text of HKEX circulars not read); `XNYS+XNAS` 2026-12-03 (Nasdaq equity trader alerts after no. 2026-74
+not read); `BJSE` 2026-12-03 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
 `ipo_day1_bse`, `delisting_day1_bse`, `bse_stock`: the rules in force in BSE's trading-management column read in full).
 Untracked: `BJSE` under scope `stock` (stamp duty, transfer fee) and `CCFX`.
 

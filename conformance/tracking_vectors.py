@@ -18,7 +18,7 @@ PATH = os.path.join(os.path.dirname(__file__), "vectors", "tracking.json")
 PLAN = {
     "TRK-0001": ("XSGE", 0), "TRK-0002": ("XSGE", 7), "TRK-0003": ("XSGE", 7),
     "TRK-0004": ("XHKG", 1), "TRK-0005": ("XHKG", 0),
-    "TRK-0006": ("XNYS+XNAS", None), "TRK-0007": ("XNYS+XNAS", None),
+    "TRK-0006": ("XNYS+XNAS", 1), "TRK-0007": ("XNYS+XNAS", 1),   # TAF waiver record, ends 2027-01-01
     "TRK-0011": ("XSHG+XSHE", -3), "TRK-0012": ("XSHG+XSHE", 7), "TRK-0013": ("XSHG+XSHE", 7),
 }
 MARK = " || "   # the generated first sentence of an oracle ends here; what follows is the vector's own reasoning

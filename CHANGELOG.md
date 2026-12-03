@@ -113,8 +113,12 @@ Dataset: `sha256:345148f8c2073c7a` · 2947 records (1423 `verified`, 1523 `singl
 - **The condition on all of the above.** The date 2026-12-06 is the one in the notices of Nasdaq, FINRA and NYSE Arca.
   The SEC's approval (Federal Register 2026-07259) lets the night session start only once the consolidated data plans
   have said they are ready and Nasdaq has filed to confirm it. No document showing those conditions met was found by
-  2026-11-28 in Nasdaq's alerts (to no. 2026-74) or by a subject search of the Federal Register (to 2026-11-27; its
-  full list of SEC documents after 2026-11-19 was not read). The notes of the records begin with "ANNOUNCED, NOT
+  2026-12-04 in Nasdaq's alerts (to no. 2026-74, 2026-11-25; later alerts were not read) or in the Federal Register
+  (every SEC document to 2026-12-03). What was found points the same way: Nasdaq's fee filing for the night session
+  (Federal Register 2026-24296, 2026-11-30) says it "will not commence until December 6, 2026"; NYSE's trader updates
+  of 2026-12-02 give 21:00 ET on 2026-12-06 for its trade reporting facility and NYSE Arca, with a final test with the
+  SIPs on 2026-12-04/05; FINRA Regulatory Notice 26-25 (2026-11-30) extends the trade reporting facilities' hours from
+  the same day. The notes of the records begin with "ANNOUNCED, NOT
   OBSERVED", and the records are `single-source`. `luld_band_overnight` has an end date: with `marina-rules-core`
   1.1.0 an answer from it for a date after the tracked-through date carries `CARRY_FORWARD_BEYOND_TRACKED` like any
   other (1.0.0 gives no warning for a record with an end date: read its notes). If the launch moves, the records will be corrected in the first release
@@ -145,35 +149,42 @@ Dataset: `sha256:345148f8c2073c7a` · 2947 records (1423 `verified`, 1523 `singl
 
 ### Announced, not yet in the data
 - **CAT fee, January 2027.** Still as in 2026.11.23: CAT Fee Alert 2026-3 announces USD 0.000008 per executed
-  equivalent share from January 2027, subject to fee filings; no such filing was in the Federal Register on 2026-12-01
-  (searched by subject). Separately, the SEC proposed on 2026-11-24 to take over the CAT and change how it is funded
-  (Federal Register 2026-23951, comments until 2027-01-25); a proposal changes no fee. And an SEC order of 2026-11-20
-  (Federal Register 2026-23950) lets the plan participants recover part of the costs of the plan's fourth
-  implementation period from industry members; CAT LLC estimates about USD 0.000022 per executed equivalent share over
-  one year. That too needs its own fee filing before anything is charged: no rate, and no date, is recorded.
+  equivalent share from January 2027, subject to fee filings; no such filing was in the Federal Register by 2026-12-03
+  (every SEC document read), nor on its public-inspection list for 2026-12-04. Separately, the SEC proposed on
+  2026-11-24 to take over the CAT and change how it is funded (Federal Register 2026-23951, comments until 2027-01-25);
+  a proposal changes no fee. And an SEC order of 2026-11-20 (Federal Register 2026-23950) lets the plan participants
+  recover part of the costs of the plan's fourth implementation period from industry members. CAT Fee Alert 2026-4
+  (2026-12-02) announces it as Historical CAT Assessment 2: USD 0.000021 per executed equivalent share, charged on
+  transactions from January 2027 (first invoice February 2027), in addition to any other CAT fee, until
+  USD 259,946,926 has been collected (estimated at about a year). The participants "will file fee filings to implement"
+  it; none was in the Federal Register by 2026-12-03. Neither fee is recorded: no filing, so no rate and no date.
 - **Hong Kong settlement on half-day trading days, 2027-01-29.** HKEX announced on 2026-11-27 that regular settlement
-  services will run on half-day trading days from 2027-01-29. `settlement_cycle_days` stays T+2; which days count is
-  a matter for a trading calendar, which Marina does not hold. The circulars have not been read yet.
+  services will run on half-day trading days from 2027-01-29: "These half-days will be treated as normal settlement
+  days". `settlement_cycle_days` stays T+2; which days count is a matter for a trading calendar, which Marina does not
+  hold. The circulars themselves have not been read.
 
 ### Tracked through
-- SHFE (XSGE), INE (XINE), CZCE (XZCE): 2026-11-18 → 2026-11-27. Every trading day's settlement and trading parameters
+- SHFE (XSGE), INE (XINE), CZCE (XZCE): 2026-11-18 → 2026-12-03. Every trading day's settlement and trading parameters
   were compared with the records: no difference outside the listed gaps. CZCE contracts that have not traded since
   listing still show the doubled listing band (strong wheat, three cotton yarn months); the records hold the
   ordinary band. INE notices were again read only where shfe.com.cn republishes them.
-- GFEX: 2026-11-18 → 2026-11-27 (daily settlement parameters and the notice list; apart from the new listing, the
-  only change is a hedging margin, which Marina does not record).
-- BSE (BJSE), stock-trading scopes: 2026-11-18 → 2026-11-27. One document was added to the trading-management column,
+- GFEX: 2026-11-18 → 2026-12-03 (daily settlement parameters and the notice list; apart from the new listing, the
+  only changes are a hedging margin and the delivery-month margins of the 2612 contracts, which Marina does not
+  record).
+- BSE (BJSE), stock-trading scopes: 2026-11-18 → 2026-12-03. One document was added to the trading-management column,
   the margin-financing ratio notice of 2026-11-22 (in force 2026-11-30); it is not a rule Marina records. The weekly
   source watch now follows this column document by document (its listing page carries no links) and reports every
   new document, with or without a rule keyword; until now it was read by hand.
-- US (XNYS, XNAS): 2026-11-17 → 2026-11-25. NYSE trader updates and FINRA regulatory notices, not read before, were
-  screened for trading hours, price bands, circuit breakers and fees. Not read: the full list of SEC documents in the
-  Federal Register after 2026-11-19 (it was searched by subject).
-- Hong Kong (XHKG): 2026-11-18 → 2026-11-27. No amendment to the Rules of the Exchange after the one in force on
-  2026-11-16; fees, spreads and trading hours on HKEX's pages equal the records. Not read: HKEX circulars of
-  2026-11-19 to 2026-11-26 and the SFC's own news list.
-- China A-shares (XSHG, XSHE): 2026-11-20 → 2026-11-27. The weekly listing check of 2026-11-30 found no new title
-  matching rule keywords on the six listing pages.
+- US (XNYS, XNAS): 2026-11-17 → 2026-12-03. NYSE trader updates and FINRA regulatory notices, not read before, were
+  screened for trading hours, price bands, circuit breakers and fees, and every SEC document in the Federal Register
+  from 2026-11-20 to 2026-12-03 was read by title. Not read: Nasdaq equity trader alerts after no. 2026-74
+  (2026-11-25); the site asked for a human check.
+- Hong Kong (XHKG): 2026-11-18 → 2026-12-03. No amendment to the Rules of the Exchange after the one in force on
+  2026-11-16; fees, spreads and trading hours on HKEX's pages equal the records. HKEX published a discussion paper on
+  longer trading hours on 2026-12-03 (comments until 2027-01-29); it proposes no date, and nothing is recorded. Read
+  by title only: HKEX circulars of 2026-11-19 to 2026-12-03. Not read: the SFC's own news list.
+- China A-shares (XSHG, XSHE): 2026-11-20 → 2026-12-03. The listing checks of 2026-11-30 and 2026-12-04 found no
+  new title matching rule keywords on the SSE, SZSE, CSDC and MOF listing pages.
 
 ## [marina-rules-core 1.1.0] - 2026-12-07
 

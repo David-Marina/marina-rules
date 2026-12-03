@@ -365,13 +365,13 @@ each market's `known_gaps.yaml` are the statement.
 
 | Market group | `tracked_through` | Checked against |
 |---|---|---|
-| China A-share (XSHG, XSHE) | 2026-11-27 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
-| SHFE (XSGE) | 2026-11-27 | notices and daily settlement parameters, every trading day from 2024-01-02 |
-| INE (XINE) | 2026-11-27 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
-| CZCE (XZCE), GFEX | 2026-11-27 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of two CZCE rule amendments not read) |
-| Hong Kong (XHKG) | 2026-11-27 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases; government press releases. The SFC's own news list and most HKEX circulars were not read (stamp duty checked on HKEX's fee page) |
-| US equities (XNYS, XNAS) | 2026-11-25 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts, Nasdaq equity trader alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; the Federal Register searched by subject (its full list of SEC documents not read after 2026-11-19) |
-| BSE (BJSE), stock-trading scopes | 2026-11-27 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
+| China A-share (XSHG, XSHE) | 2026-12-03 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
+| SHFE (XSGE) | 2026-12-03 | notices and daily settlement parameters, every trading day from 2024-01-02 |
+| INE (XINE) | 2026-12-03 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
+| CZCE (XZCE), GFEX | 2026-12-03 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of two CZCE rule amendments not read) |
+| Hong Kong (XHKG) | 2026-12-03 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases. The SFC's own news list and the circulars themselves were not read (stamp duty checked on HKEX's fee page) |
+| US equities (XNYS, XNAS) | 2026-12-03 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; every SEC document in the Federal Register. Nasdaq equity trader alerts read to no. 2026-74 (2026-11-25) only |
+| BSE (BJSE), stock-trading scopes | 2026-12-03 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
 | BJSE under scope `stock` (stamp duty, transfer fee), CFFEX (CCFX) | not tracked | every open-ended answer is a carry-forward |
 
 A record whose market includes BJSE (e.g. the `XSHG+XSHE+BJSE` stamp duty) is tracked for a query with market `XSHG` or
@@ -416,7 +416,7 @@ announced for a date nobody has checked yet is an announcement, not a finding. A
 `tracked_through` is never flagged. To refuse carry-forwards instead, opt in:
 
 ```python
-mr.tracked_through("XSGE")                                                          # '2026-11-27'
+mr.tracked_through("XSGE")                                                          # '2026-12-03'
 resolve("session_schedule", "2026-12-02", "shfe_cu", "XSGE")["warnings"]             # ['CARRY_FORWARD_BEYOND_TRACKED']
 resolve("session_schedule", "2026-12-02", "shfe_cu", "XSGE", require_tracked=True)["status"]  # 'BEYOND_TRACKING'
 mr.rule_at("session_schedule", "2026-12-02", "shfe_cu", "XSGE", require_tracked=True)  # raises BeyondTracking (a KeyError)

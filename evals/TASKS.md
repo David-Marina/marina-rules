@@ -155,7 +155,7 @@ Shanghai Futures Exchange copper futures: what is the exchange trading fee rate 
 
 *Why:* the value must come flagged as a carry-forward (or be declined as beyond tracking).
 
-*Derived from:* `resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-11-27`
+*Derived from:* `resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-12-03`
 
 ## T13 · CFFEX index futures price limit
 

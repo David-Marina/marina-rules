@@ -3,11 +3,13 @@
 schema: 1
 tracking:
 - market: XHKG
-  tracked_through: '2026-11-27'
+  tracked_through: '2026-12-03'
   basis: HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee,
-    settlement-fee, trading-hours, minimum-spread and short-selling pages, HKEX news releases and the government's daily
-    press-release index, read on 2026-11-28 for 2026-11-19 to 2026-11-27. Announced in the window - settlement services
-    on half-day trading days from 2027-01-29 (HKEX news release of 2026-11-27; its circulars were not read). Not read -
-    the SFC's own news list, HKEX circulars of 2026-11-19 to 2026-11-26 (the list shows only the latest batch) and the
+    settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages, HKEX news releases, the
+    titles of HKEX circulars of 2026-11-19 to 2026-12-03, and the government's daily press-release index, read on
+    2026-11-28 and 2026-12-04. Announced in the window - settlement services on half-day trading days from 2027-01-29
+    (news release of 2026-11-27, "treated as normal settlement days"); a discussion paper on longer trading hours
+    (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the
+    VCM securities list effective 2026-12-07 and the year-end holiday arrangements), the SFC's own news list and the
     stamp-duty rate page on gov.hk; the stamp duty and the SFC levy were checked on HKEX's fee page only.
-  updated: '2026-11-28'
+  updated: '2026-12-04'
