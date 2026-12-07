@@ -42,11 +42,13 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 # the code; the oldest marina-rules-core that reads this dataset (scripts/check_release_metadata.py checks it)
-dependencies = ["marina-rules-core>=1.0.0,<2"]
+# 1.1.0, not 1.0.0: the event scopes and fee scopes this dataset records are refused or mapped only by 1.1.0; with
+# 1.0.0 the checker stamps a main-board row that carries a relisting day as rules-verified.
+dependencies = ["marina-rules-core>=1.1.0,<2"]
 
 [project.optional-dependencies]
 # The MCP server (marina-rules-mcp) for AI assistants: the extra of the code package, which names the MCP Python SDK.
-mcp = ["marina-rules-core[mcp]>=1.0.0,<2"]
+mcp = ["marina-rules-core[mcp]>=1.1.0,<2"]
 
 [project.urls]
 Homepage = "https://github.com/David-Marina/marina-rules"
