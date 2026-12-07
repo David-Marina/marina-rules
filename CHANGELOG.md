@@ -23,6 +23,55 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
+## [marina-rules-core 1.2.0] - 2026-12-14
+
+**In three lines.** *Code:* the fill checker reads every cell of a fill log through one gate that returns either a
+definite value or "not read". *Behaviour:* a log with any cell the gate cannot read, or with no fills at all, gets no
+stamp of any kind. *Compatibility:* reads marina-rules 2026.11.23 or later (data schemas 1, 1.1 and 1.2); data,
+versions, the canonical fill log and the stamp hash formula are unchanged, and a log whose cells all follow the
+documented grammar keeps the stamp it had under 1.1.0.
+
+### Corrected (re-run needed)
+- **A cell is read whole or not at all.** Under 1.1.0 and earlier several cells were read by their first characters
+  or with a lenient parser, and the rest was ignored: `2024-06-03T25:99:99` was read as 2024-06-03, a `list_date`
+  as its first ten characters, a code in full-width digits passed the same-day and fund checks unrecognised, and a
+  number such as `1e30` raised an internal error. Each of these now marks its row `ROW_INVALID` with an `unread`
+  list (column, raw text, reason); the report carries `unread_cells` and **no stamp**. Re-run any log that contained
+  timestamps or listing dates with trailing text, non-ASCII digits, numbers with signs, exponents or thousands
+  separators, or boolean spellings other than `true` / `false`. The grammar of every column is in docs/SCHEMA.md.
+- **Row width is checked.** A row with more cells than the header, or fewer, is refused; 1.1.0 ignored the extra
+  cell and stamped the log. A `csv.DictReader` with a custom `restkey` / `restval` is a file-level error.
+- **Zero fills is not a pass.** An empty log (header only, an empty list, an empty MCP array) returns `NO_FILLS`,
+  `clean: false`, no stamp, and exit status 1. 1.1.0 stamped it `rules-verified@...`.
+- **Adapter, Python entry point.** A timezone-aware datetime is converted to UTC+8 before its date is taken (1.1.0
+  took the date in the datetime's own zone); fill and join columns are discovered over all rows, not the first 50.
+  Re-run adapted logs built from aware datetimes or from tables whose columns first appear after row 50.
+
+### Changed
+- A file that cannot be read as CSV / UTF-8 exits with status 2 and a one-line message, without a traceback.
+- `check_rows` accepts any iterable of rows, including a generator. A six-digit integer code is accepted.
+- Checker arithmetic uses a fixed decimal context, independent of the caller's.
+- Python, the command line and the MCP tool pass the same rows through the same gate and return the same report.
+- Query functions, market resolution, the data and its formats are unchanged.
+
+### Known issues
+A stamp says that every row was read and that no row broke the rule Marina applied to it. It is not yet evidence
+that the log itself is sound. Open in 1.2.0, to be closed by the later stages of the same restructuring:
+- **Same-day previous-close conflicts are missed when one security's rows spell the market differently** (`XSHG`
+  on one row, `XSHG+XSHE` on another).
+- **A scope inferred from `board` is not checked against the security's class**: a fund or B-share code under
+  `board: chinext` is checked under the stock rule and stamped.
+- **`marina-rules adapt --format generic` drops `listing_day_index` and `issue_regime`**, and the adapters keep
+  their lenient conventions (date spellings such as `2021/03/01`, side aliases, absolute fees, whitespace and
+  line breaks trimmed from passed-through cells): a cell the checker refuses directly can be accepted, and
+  stamped, after conversion.
+- **`limit_price` with market `XSHG+XSHE` applies the Shanghai rule**; **`resolve` without a market answers from
+  one exchange** when the other has no record for the key.
+- **The Python fee functions treat any `side` other than lower-case `sell` as a buy**; **`marina-rules query`
+  ignores options it does not know.**
+- **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
+  with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
+
 ## [2026.12.07] - 2026-12-07
 
 **In three lines.** *Rules:* no recorded value in force on 2026.11.23 changed; sixty-eight records were added - thirty-nine handling / regulatory fee records, nine zero-valued non-levy fee records, five main-board listing-event / S-share records, GFEX lithium
