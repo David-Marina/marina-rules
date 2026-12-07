@@ -249,11 +249,17 @@ def test_registry_entry_agrees_with_the_package_and_the_readme():
         core_py = fh.read()            # marina-rules-core, the code: its extra names the SDK
     with open(os.path.join(ROOT, "packages", "marina-rules", "pyproject.toml"), encoding="utf-8") as fh:
         py = fh.read()                 # marina-rules, the package people install: the command and its own extra
-    assert entry["name"] == ms.REGISTRY_NAME and entry["version"] == mr.VERSION
+    # The registry sorts versions as semantic versions, and a component with a leading zero ("2026.12.07") is not one:
+    # such an entry is never marked "latest" while an older, well-formed one ("2026.11.23") exists. So the entry
+    # carries the dataset version with the leading zeros dropped ("2026.12.7") - the form PyPI itself lists, and
+    # one `pip` / `uvx` resolve to the same files. data/VERSION, the tag and the citation keep "2026.12.07".
+    registry_version = ".".join(str(int(part)) for part in mr.VERSION.split("."))
+    assert entry["name"] == ms.REGISTRY_NAME and entry["version"] == registry_version
+    assert not any(len(part) > 1 and part.startswith("0") for part in entry["version"].split("."))
     assert entry["$schema"].startswith("https://static.modelcontextprotocol.io/schemas/")
     assert len(entry["description"]) <= 100 and entry["description"].isascii()
     (pkg,) = entry["packages"]
-    assert (pkg["registryType"], pkg["identifier"], pkg["version"]) == ("pypi", "marina-rules", mr.VERSION)
+    assert (pkg["registryType"], pkg["identifier"], pkg["version"]) == ("pypi", "marina-rules", registry_version)
     assert pkg["transport"] == {"type": "stdio"} and [a["value"] for a in pkg["packageArguments"]] == ["mcp"]
     assert [a["value"] for a in pkg["runtimeArguments"]] == [ms.SDK_REQUIREMENT] and ms.SDK_REQUIREMENT in core_py
     assert 'name = "marina-rules-core"' in core_py and 'mcp = ["marina-rules-core[mcp]' in py
