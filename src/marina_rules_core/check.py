@@ -185,7 +185,7 @@ Keys appearing only in when/unless qualifiers are not asserted facts. Scopes wit
 ``declared_facts`` is always present: rows with declared facts, counts by_fact and by_scope, the first 20 1-based
 row_indexes, and a note explaining how to supply context (or list_date, or --st / --listing via marina-rules adapt).
 
-A clean run with nothing relaxed gets one of two stamp kinds:
+A non-empty clean run with no unread cells and nothing relaxed gets one of two stamp kinds:
   ``stamp_kind: "verified"``, ``rules_verified: true`` and ``rules-verified@<data version>:<hash32>`` when no fact
   is declared; otherwise ``stamp_kind: "as_declared"``, ``rules_verified: false`` and
   ``rules-checked-as-declared@<data version>:<hash32>``. The latter does not verify the security's classification.
@@ -205,30 +205,32 @@ followed by one line per row, in input order:
 A log in which any row has a non-empty day_high or day_low instead starts with
     marina-check-canon/3 strict=<0|1> day_range=1\n
 and every row's list ends with day_high, day_low. Logs without them hash exactly as before.
-where every field is the row's value as a string with surrounding whitespace stripped ("" when absent), except
-date (first 10 characters), side (lower-cased) and scope (the scope chosen from context when derived, else default
+where every field is the row's value as a string with surrounding ASCII space/tab stripped ("" when absent), except
+date (the validated calendar day), side (lower-cased) and scope (the scope chosen from context when derived, else default
 "stock" when absent) — exactly the values the checks used. Changing any of these fields, the row order or the strict flag changes the stamp. It says only that fills respect the rules in this
 dataset; it says nothing about look-ahead, survivorship, or overfitting.
 """
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import math
-import re
 import sys
 from dataclasses import asdict, dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import (Context, Decimal, DecimalException, DivisionByZero, InvalidOperation,
+                     Overflow, ROUND_HALF_EVEN, localcontext)
+from functools import wraps
 from functools import lru_cache
 
 from . import (RuleConflict, citation, dataset_digest, limit_price, market_prefix_for, record_at, scopes, tick_family,
-               tick_size, tracked_through, tracked_scopes, VERSION, __version__, _agreed_tick, _check_date, _rounding_tick,
+               tick_size, tracked_through, tracked_scopes, VERSION, __version__, _agreed_tick, _rounding_tick,
                statutory_fee_floor)
-from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, _iso, all_context_keys, board_for_code,
+from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
-                     listing_index_from_list_date, not_a_stock_code, parse_context_value, pick_scope,
+                     listing_index_from_list_date, not_a_stock_code, pick_scope,
                      seasoned_listing_day_index, special_scope_facts)
+
+from .read import ReadRow, read_records, read_csv_table
 
 CANON_VERSION = 2
 CANON_FIELDS = ("date", "code", "side", "price", "prev_close", "scope", "market", "decimals", "fee", "turnover")
@@ -247,9 +249,6 @@ CONTEXT_ALIASES = {"st": "st_status"}
 MAX_DECIMALS = 8                   # a ``decimals`` cell must be an integer from 0 to this
 B_SHARE_MARKETS = {"900": "XSHG", "200": "XSHE"}   # B-share code prefix → exchange
 STOCK_FAMILIES = ("stock", "bse_stock")            # tick families of the A-share stock scopes
-# what may follow the day in a date cell: a time of day, as engines and pandas write it
-# (exchange time: a UTC offset other than +08:00 could put the trade on another day there, so it is refused)
-TIME_TAIL = re.compile(r"[ T]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?(\+08(:?00)?)?")
 ROW_INVALID_OPENING = "need date, code, side (buy|sell), and finite numeric price and prev_close: "
 
 
@@ -258,28 +257,6 @@ def READ_COLUMNS() -> frozenset:
     """The column names marina-check reads; any other column of the input is listed in ``columns_not_read``."""
     return frozenset(CANON_FIELDS + DAY_RANGE_FIELDS + tuple(all_context_keys()) + tuple(CONTEXT_ALIASES)
                      + ("list_date", "row_error"))
-
-
-def clean_keys(r: dict) -> tuple:
-    """(the row with its column names in lower case and stripped of surrounding white space, names that two columns
-    share).
-
-    Every reader below looks a column up by its exact lower-case name, so a header written ``"fee "`` or ``"Fee"``
-    would be a column nobody reads: the fee check would be skipped without a trace. Two columns whose names differ
-    only in case or white space and whose cells both hold something different are reported, not settled; where one
-    of the two is empty the other is the value."""
-    out, clash = {}, []
-    for k, v in r.items():
-        name = k.strip().lower() if isinstance(k, str) else k
-        if name in out:
-            if _s(out[name]) != _s(v) and _s(v) != "":
-                if _s(out[name]) == "":
-                    out[name] = v
-                else:
-                    clash.append(name)
-            continue
-        out[name] = v
-    return out, clash
 
 
 @dataclass
@@ -298,36 +275,33 @@ def _finding(f: Finding, extra: dict | None = None) -> dict:
     return d
 
 
-def _f(x) -> float | None:
-    """A finite float, or None for missing / unparsable / non-finite (nan, inf) input."""
-    try:
-        v = float(x) if x not in (None, "") else None
-    except (TypeError, ValueError):
+def _f(value):
+    """Convert an admitted Decimal for the existing rule API's float arithmetic."""
+    if value is None:
         return None
-    return v if v is not None and math.isfinite(v) else None
+    if isinstance(value, Decimal):
+        return float(value)
+    raise TypeError("internal: numeric value did not pass the reading gate")
 
 
-def _s(x) -> str:
-    return "" if x is None else str(x).strip()
+def _s(value) -> str:
+    """Display a canonical value; never parse or trim an external cell."""
+    return "" if value is None else str(value)
 
 
 def canonical_row(r: dict) -> dict:
-    """The normalised field values the checks use and the stamp commits to (see module docstring)."""
-    c = {k: _s(r.get(k)) for k in CANON_FIELDS}
-    c["date"] = c["date"][:10]
-    c["side"] = c["side"].lower()
-    c["market"] = c["market"].upper()
-    c["scope"] = c["scope"] or "stock"
+    """Historical stamp spelling, after the entire row passed the reading gate."""
+    if not isinstance(r, ReadRow):
+        r = read_records([r])[0]
+    c = {k: r.spelling.get(k, "") for k in CANON_FIELDS}
+    c["scope"] = c["scope"] or "stock"  # existing unspecified-scope policy
     return c
 
 
-def _off_tick(price_text: str, tick: float) -> bool:
-    """Is the price, as written, not an integer multiple of ``tick``? Exact Decimal arithmetic: 10.001 vs 0.01."""
-    try:
-        p, t = Decimal(price_text), Decimal(repr(tick))
-    except InvalidOperation:
-        return False
-    return t > 0 and p % t != 0
+def _off_tick(price: Decimal, tick: float) -> bool:
+    """Exact arithmetic on the admitted price. The row boundary catches DecimalException."""
+    t = Decimal(repr(tick))
+    return t > 0 and price % t != 0
 
 
 def _row_context(r: dict, keys=None) -> dict:
@@ -338,17 +312,10 @@ def _row_context(r: dict, keys=None) -> dict:
     for k, v in r.items():
         if k is None:
             continue
-        name = CONTEXT_ALIASES.get(str(k).strip(), str(k).strip())
+        name = CONTEXT_ALIASES.get(k, k)
         if name in keys and _s(v) != "":
-            out[name] = _s(v)
+            out[name] = v
     return out
-
-
-def _same_cell(key: str, a: str, b: str) -> bool:
-    try:
-        return parse_context_value(key, a) == parse_context_value(key, b)
-    except ValueError:
-        return a == b
 
 
 def row_problems(r: dict, c: dict) -> list:
@@ -370,24 +337,22 @@ def row_problems(r: dict, c: dict) -> list:
     raw_date = _s(r.get("date"))
     if not raw_date:
         bad.append("date is missing")
-    elif len(raw_date) > 10 and not TIME_TAIL.fullmatch(raw_date[10:]):
-        bad.append(f"date {raw_date!r} has characters after the day that are not a time")
     if not c["code"]:
         bad.append("code is missing")
     err = r.get("row_error")
-    err = "" if isinstance(err, float) and err != err else _s(err)     # a DataFrame's empty text cell is NaN
+    err = _s(err)
     if err:
         bad.append(f"the input does not make one statement about this fill: {err}")
     seen: dict = {}
     for k, v in r.items():
         if k is None or _s(v) == "":
             continue
-        col = str(k).strip()
+        col = k
         name = CONTEXT_ALIASES.get(col, col)
-        if name in seen and not _same_cell(name, seen[name][1], _s(v)):
+        if name in seen and seen[name][1] != v:
             bad.append(f"columns {seen[name][0]!r} and {col!r} give {name} two values "
                        f"({seen[name][1]!r}, {_s(v)!r})")
-        seen.setdefault(name, (col, _s(v)))
+        seen.setdefault(name, (col, v))
     ev, ev_day = seen.get("listing_event"), seen.get("event_day_index")
     if (ev is None) != (ev_day is None):
         have, lack = ("listing_event", "event_day_index") if ev is not None else ("event_day_index", "listing_event")
@@ -395,7 +360,7 @@ def row_problems(r: dict, c: dict) -> list:
                    "nothing (give both or neither)")
     ld = seen.get("list_date")
     if ld is not None:
-        iso = _iso(ld[1])
+        iso = ld[1]
         if iso is None:
             bad.append(f"list_date {ld[1]!r} is not a date (YYYY-MM-DD or YYYYMMDD)")
         elif c["date"] and c["date"] < iso:
@@ -403,10 +368,7 @@ def row_problems(r: dict, c: dict) -> list:
         elif c["date"] and seen.get("listing_day_index") is not None:
             # The cell wins over the list_date heuristics (a stock suspended inside its first days), but never over the
             # calendar: day 1 is the listing day, and d calendar days later the index is at most d + 1.
-            try:
-                n = parse_context_value("listing_day_index", seen["listing_day_index"][1])
-            except ValueError:
-                n = None                                   # an unreadable cell is reported by the context checks
+            n = seen["listing_day_index"][1]
             lo, hi = listing_index_bounds(c["date"], iso)
             if isinstance(n, int) and not isinstance(n, bool) and lo is not None and not lo <= n <= hi:
                 bad.append(f"listing_day_index {n} is impossible {c['date']} with list_date {iso} "
@@ -443,12 +405,7 @@ def derive_scope(r: dict, date: str, assume_seasoned: bool = False) -> tuple:
     (``seasoned_listing_day_index()``). ``relied_on_assumption`` is True when that assumption decided the scope."""
     raw = _row_context(r)
     list_date = raw.pop("list_date", None)
-    ctx = {}
-    try:
-        for k, v in raw.items():
-            ctx[k] = parse_context_value(k, v)
-    except ValueError as e:
-        return None, str(e), False
+    ctx = dict(raw)
     special = special_scope_facts(ctx)
     if len(special) > 1:
         return None, ("the row states both an event first day and an unreformed share: no scope covers the two "
@@ -603,12 +560,7 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
                                           "(5xxxxx and 1xxxxx are funds and bonds)")
     raw = _row_context(r, all_context_keys())
     list_date = raw.pop("list_date", None)
-    ctx, origin = {}, {}
-    try:
-        for k, v in raw.items():
-            ctx[k] = parse_context_value(k, v)
-    except ValueError as e:
-        return "ROW_INVALID", f"context cell cannot be read: {e}"
+    ctx, origin = dict(raw), {}
     asserts = reg.get("asserts") or {}
     for key, needed in special_scope_facts(ctx).items():
         if key not in asserts:
@@ -674,7 +626,7 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
                            for qualifier in ("when", "unless") for key in (e.get(qualifier) or {})}
     raw = _row_context(r, all_context_keys())
     list_date = raw.pop("list_date", None)
-    ctx = {k: parse_context_value(k, v) for k, v in raw.items() if k in keys}
+    ctx = {k: v for k, v in raw.items() if k in keys}
     bm = board_for_code(code)
     if bm is None and B_SHARE_MARKETS.get((code_digits(code) or "")[:3]):
         bm = ("main_board", B_SHARE_MARKETS[code_digits(code)[:3]])   # a 900… / 200… code is a main-board B share
@@ -717,7 +669,20 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
 
 
 
-def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
+_CHECK_CONTEXT = Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+                         capitals=1, clamp=0, traps=[InvalidOperation, DivisionByZero, Overflow])
+
+
+def _fixed_decimal_context(fn):
+    @wraps(fn)
+    def run(*args, **kwargs):
+        with localcontext(_CHECK_CONTEXT):
+            return fn(*args, **kwargs)
+    return run
+
+
+@_fixed_decimal_context
+def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
                per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
                assume_not_st: bool = False) -> dict:
     """Check fills (see module docstring). ``tick=False`` skips PRICE_OFF_TICK; ``band_tolerance_pct`` > 0 lets a
@@ -730,9 +695,13 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     if isinstance(top_codes, bool) or not isinstance(top_codes, int) or top_codes < 0:
         raise ValueError(f"top_codes must be an integer >= 0, got {top_codes!r}")
     relaxed = (not tick) or tol > 0 or bool(assume_seasoned) or bool(assume_not_st)
+    rows = read_records(rows)
     day_range = _uses_day_range(rows)
     fields = CANON_FIELDS + (DAY_RANGE_FIELDS if day_range else ())
     findings: list[dict] = []
+    unread_cells = {}
+    if not rows:
+        findings.append(_finding(Finding(0, "", "", "NO_FILLS", "no fills were supplied")))
     foreign = set(scopes("hk")) | set(scopes("us"))
     row_status: list[dict] = []
     summary: dict = {"by_scope": {}, "by_year": {}, "by_side": {}}
@@ -753,21 +722,25 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
             else f"marina-check-canon/{CANON_VERSION} strict={int(bool(strict))}\n")
     canon = hashlib.sha256(head.encode())
     for i, r in enumerate(rows, start=1):
-        r, clash = clean_keys(r)
+        clash = r.clashes
         c = canonical_row(r)
         for k in DAY_RANGE_FIELDS:
-            c[k] = _s(r.get(k))
+            c[k] = r.spelling.get(k, "")
         for k in r:
             if k not in columns:
                 columns[k] = None
         row_f: list[dict] = []
         within: list = []
         derived = assumed = not_st = False
-        if c["date"]:
-            try:
-                _check_date(c["date"])
-            except ValueError as e:
-                row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID", str(e))))
+        if r.unread:
+            row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
+                                          ROW_INVALID_OPENING + "; ".join(f"{u.column}: {u.reason} ({u.raw})" for u in r.unread)),
+                                  {"unread": [asdict(u) for u in r.unread]}))
+            for reason in dict.fromkeys(u.reason for u in r.unread):
+                count = unread_cells.setdefault(reason, {"rows": 0, "first_rows": []})
+                count["rows"] += 1
+                if len(count["first_rows"]) < 5:
+                    count["first_rows"].append(i)
         if not row_f:
             bad = [f"two columns are named {n!r} and their cells differ" for n in clash] + row_problems(r, c)
             if bad:
@@ -776,7 +749,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
         if not row_f and not _s(r.get("scope")) and _row_context(r):
             sc, why, assumed = derive_scope(r, c["date"], assume_seasoned)
             if sc is None and assume_not_st and "st_status" not in _row_context(r):
-                sc2, why2, assumed2 = derive_scope(dict(r, st_status="false"), c["date"], assume_seasoned)
+                sc2, why2, assumed2 = derive_scope(dict(r, st_status=False), c["date"], assume_seasoned)
                 if sc2 is not None:
                     sc, why, assumed, not_st = sc2, why2 + " (--assume-not-st: no ST cell, taken as not ST)", assumed2, True
             derived = True
@@ -789,11 +762,11 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
             if bad:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], bad[0],
                                               (ROW_INVALID_OPENING if bad[0] == "ROW_INVALID" else "") + bad[1])))
-        if not row_f and _f(c["prev_close"]) is not None:
+        if not row_f and _f(r.get("prev_close")) is not None:
             # Fills of one instrument on one day share one previous close and one scope. The instrument is the
             # code's digits on one exchange: a row that names no market is compared with the others of its digits,
             # rows that name different markets are different instruments.
-            mine = (i, _f(c["prev_close"]), c["scope"], c["market"])
+            mine = (i, _f(r.get("prev_close")), c["scope"], c["market"])
             key = (code_digits(c["code"]) or c["code"], c["date"])
             first = next((x for x in same_day.setdefault(key, []) if not (x[3] and mine[3] and x[3] != mine[3])), None)
             if first is None:
@@ -814,7 +787,16 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
         flags: dict = {}
         facts: dict = {}
         if not row_f:
-            flags = _check_one(i, c, strict, tick, tol, row_f, within, foreign, out_of_range, excesses) or {}
+            try:
+                flags = _check_one(i, c, r, strict, tick, tol, row_f, within, foreign, out_of_range, excesses) or {}
+            except DecimalException as exc:
+                row_f[:] = [_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
+                                             "decimal arithmetic failed: " + type(exc).__name__))]
+                within.clear()
+                excesses.clear()
+                for items in out_of_range.values():
+                    items[:] = [item for item in items if item[0] != i]
+                flags = {}
             n_dec += bool(flags.get("decimals_override"))
             if "fee_checked" in flags:
                 n_fee += flags["fee_checked"]
@@ -882,7 +864,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     dg = dataset_digest()
     relaxed = relaxed or n_dec > 0      # a row that sets its own price grid is not checked against the exchange's
     clean = not findings
-    ok = clean and not relaxed
+    ok = clean and not relaxed and not unread_cells
     stamp_kind = ("as_declared" if declared_rows else "verified") if ok else None
     stamp_prefix = "rules-checked-as-declared" if declared_rows else "rules-verified"
     stamp = hashlib.sha256((dg + "\n" + canon.hexdigest()).encode()).hexdigest() if ok else None
@@ -900,7 +882,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
     summary["within_tolerance_excess"] = {b: buckets.get(b, 0) for b in order}
     out = {
         "marina_rules_version": VERSION, "code_version": __version__, "dataset_sha256": dg, "citation": citation(),
-        "rows": len(rows), "findings": findings, "counts": counts,
+        "rows": len(rows), "findings": findings, "counts": counts, "unread_cells": unread_cells,
         "rules_verified": stamp_kind == "verified",
         "stamp": (f"{stamp_prefix}@{VERSION}:{stamp[:32]}" if ok else None),
         "stamp_kind": stamp_kind,
@@ -936,7 +918,7 @@ def check_rows(rows: list[dict], strict: bool = False, *, tick: bool = True, ban
                                "run without the tick check; for them the result (and a stamp) says nothing about "
                                "the price grid. Rows refused before the checks are in neither count"},
         "columns_not_read": sorted(str(k) for k in columns
-                                   if k is not None and str(k).strip() not in READ_COLUMNS()),
+                                   if k is not None and k not in READ_COLUMNS()),
         "summary": summary,
         "hints": _basis_hints(out_of_range, per_row),
         "tracking": {"rows_beyond_tracked_through": trk_beyond, "rows_untracked": trk_untracked,
@@ -966,7 +948,7 @@ def _excess(price: float, hi: float, lo: float) -> tuple:
     return which, bound, excess, pct
 
 
-def _check_one(i: int, c: dict, strict: bool, tick_on: bool, tol: float, row_f: list, within: list, foreign: set,
+def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: float, row_f: list, within: list, foreign: set,
                out_of_range: dict, excesses: list) -> dict:
     """Run the checks on one canonical row, appending finding dicts to ``row_f`` and tolerated excesses to
     ``within``. Returns ``decimals_override`` (the row's ``decimals`` cell is not the recorded tick, so the row was
@@ -982,8 +964,8 @@ def _check_one(i: int, c: dict, strict: bool, tick_on: bool, tol: float, row_f: 
     home = bm[1] if bm is not None else B_SHARE_MARKETS.get((code_digits(code) or "")[:3])
     if home is not None and market is not None and "+" in market and home in market.split("+"):
         market = home             # "XSHG+XSHE" on a recognised code: the rules of the code's own exchange apply
-    price, pc = _f(c["price"]), _f(c["prev_close"])
-    fee, turnover = _f(c["fee"]), _f(c["turnover"])
+    price, pc = _f(r.get("price")), _f(r.get("prev_close"))
+    fee, turnover = _f(r.get("fee")), _f(r.get("turnover"))
     dec = None                                                # None → tick from the dataset
     bad = []
     if not date:
@@ -997,13 +979,7 @@ def _check_one(i: int, c: dict, strict: bool, tick_on: bool, tol: float, row_f: 
             bad.append(f"{name} {c[name]!r} is not a finite number")
         elif v <= 0:
             bad.append(f"{name} {c[name]!r} is not greater than 0")
-    if c["decimals"]:
-        try:
-            dec = int(c["decimals"])
-        except ValueError:
-            dec = -1
-        if not 0 <= dec <= MAX_DECIMALS:
-            bad.append(f"decimals {c['decimals']!r} is not an integer from 0 to {MAX_DECIMALS}")
+    dec = r.get("decimals")
     # A cell that is present but unreadable is an invalid row, not an absent cell: skipping the fee check for
     # fee "nan" would pass a log that fee "0" fails.
     if c["fee"] and fee is None:
@@ -1038,7 +1014,7 @@ def _check_one(i: int, c: dict, strict: bool, tick_on: bool, tol: float, row_f: 
         tick = 10.0 ** -dec if dec is not None else recorded
         if dec is None and conflict is not None:
             add("MARKET_REQUIRED", f"tick differs by exchange: {conflict}")
-        if tick is not None and _off_tick(c["price"], tick):
+        if tick is not None and _off_tick(r["price"], tick):
             add("PRICE_OFF_TICK", f"price {c['price']} is not a multiple of tick {tick}")
         tick_checked = recorded is not None and not override     # the grid checked is the recorded one
     try:
@@ -1072,7 +1048,7 @@ def _check_one(i: int, c: dict, strict: bool, tick_on: bool, tol: float, row_f: 
                     add("LIMIT_SELL_BELOW_DOWN", f"price {price} < limit_down {dn}", nums)
                 add("PRICE_OUTSIDE_BAND", f"{price} not in [{dn}, {up}]", nums)
     if c.get("day_high") or c.get("day_low"):
-        hi, lo = _f(c.get("day_high")), _f(c.get("day_low"))
+        hi, lo = _f(r.get("day_high")), _f(r.get("day_low"))
         if hi is None or lo is None or lo > hi + 1e-12 or lo <= 0:
             add("DAY_RANGE_INVALID", f"need finite day_low <= day_high, both > 0 (got {c.get('day_low')!r}, "
                                      f"{c.get('day_high')!r})")
@@ -1168,11 +1144,10 @@ def main(argv: list[str] | None = None) -> int:
         if use_adapter:      # an engine's export: rewrite it into checker rows first (marina_rules.adapt)
             rows, report = adapt.adapt_files(paths[0], adapter)
         else:
-            with open(paths[0], newline="", encoding="utf-8-sig") as fh:
-                rows = adapt.dict_rows(csv.DictReader(fh), paths[0])
+            rows = read_csv_table(paths[0])
     except OSError as e:
         print(f"marina-check: cannot read {e.filename or paths[0]}: {e.strerror}", file=sys.stderr); return 2
-    except ValueError as e:
+    except (ValueError, adapt.csv.Error) as e:
         print(f"marina-check: {e}", file=sys.stderr); return 2
     out = check_rows(rows, strict=strict, tick=tick, band_tolerance_pct=tol, per_row=per_row,
                      assume_seasoned=seasoned, top_codes=top, assume_not_st=not_st)

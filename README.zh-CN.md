@@ -112,6 +112,15 @@ resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE", {"board": "main_boar
 
 ## 检查一份成交记录
 
+直接核验统一使用[单元格读取文法](docs/SCHEMA.md)：CSV 只收 UTF-8（可有 BOM），
+逗号分隔；只去掉单元格两端的 ASCII 空格和制表符。数值文本须为范围内的普通非负十进制数，
+不收指数、正负号、千位分隔符、下划线、前导零或全角数字；布尔值只收 `true` / `false`，不收 `1` / `yes`。
+日期须完整合法，`list_date` 只收 `YYYY-MM-DD` 或 `YYYYMMDD`；Python 带时区 datetime 先换算到 UTC+8。
+任何未读懂的单元格都会产生带 `unread` 明细的 `ROW_INVALID`，在 `unread_cells` 汇总，整次核验不发任何章。
+多格、缺格和超过 4096 字符的单元格是行错误；重复表头、非法 UTF-8 和损坏的 CSV 是文件错误（退出码 2）。
+**零笔成交不算通过**：空文件、仅表头和空列表统一返回 `NO_FILLS`、`clean: false`、无章，CLI 退出码 1。
+符合文法的原有日志保留原来的章；哈希公式和规范日志格式不变。
+
 ```bash
 python -m marina_rules.check fills.csv
 ```

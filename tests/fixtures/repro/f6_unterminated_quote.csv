@@ -1,0 +1,4 @@
+date,code,side,price,prev_close,scope,market,st,list_date
+2024-06-03,600001,buy,10,10,main_board,XSHG,false,"2001-01-01
+2024-06-04,600001,buy,15,10,main_board,XSHG,false,2001-01-01
+2024-06-05,600001,buy,20,10,main_board,XSHG,false,2001-01-01

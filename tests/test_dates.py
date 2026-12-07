@@ -95,7 +95,7 @@ def test_checker_refuses_the_row_instead_of_using_the_wrong_band(d):
     # non-ISO date used to select the later band and the row passed.
     rep = check_rows([_row(d, "11.5")])
     assert [(f["check"]) for f in rep["findings"]] == ["ROW_INVALID"]
-    assert "did you mean '2020-01-02'?" in rep["findings"][0]["detail"]
+    assert rep["findings"][0]["unread"][0]["reason"] == "bad_date"
     iso = check_rows([_row("2020-01-02", "11.5")])
     assert [f["check"] for f in iso["findings"]] == ["PRICE_OUTSIDE_BAND"] or \
         "LIMIT_BUY_ABOVE_UP" in [f["check"] for f in iso["findings"]]

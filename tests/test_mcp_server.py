@@ -179,6 +179,14 @@ def test_check_fills_is_check_rows_on_the_inline_rows():
     ("resolve", {"rule": "price_limit_pct", "trade_date": "2024-06-14", "colour": "red"}, "colour"),
 ])
 def test_bad_arguments_are_refused_with_what_to_change(name, args, needle):
+    if name == "check_fills" and args.get("rows") == []:
+        report = ms.run_tool(name, args)
+        assert report == check_rows([]) and report["counts"] == {"NO_FILLS": 1}
+        return
+    if name == "check_fills" and isinstance(args.get("rows"), list) and args["rows"] and isinstance(args["rows"][0].get("note"), dict):
+        report = ms.run_tool(name, args)
+        assert report == check_rows(args["rows"]) and "note" in report["columns_not_read"]
+        return
     text = _failure(name, args)
     assert text.startswith("invalid argument: ") and needle in text, text
 

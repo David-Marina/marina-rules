@@ -139,7 +139,7 @@ def test_generic_map_side_values_and_date_format():
 
 def test_generic_numbers_1_and_2_are_not_read_as_sides():
     rows, rep = adapt_rows([{"date": "2020-01-02", "code": "300001.SZ", "side": "1", "price": "11.0"}])
-    assert rows[0]["side"] == "" and rep["cells_not_read"]["side_not_read"]["rows"] == 1
+    assert rows[0]["side"] == "1" and rep["cells_not_read"]["side_not_read"]["rows"] == 1
 
 
 def test_a_commission_alone_is_not_taken_as_the_fee():

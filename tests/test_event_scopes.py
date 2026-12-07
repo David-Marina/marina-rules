@@ -327,7 +327,7 @@ def test_list_date_reset_to_the_relisting_day_does_not_turn_the_row_into_an_ipo_
     assert check_rows([r])['stamp_kind'] == 'verified'
 
 
-@pytest.mark.parametrize('cell, ok', [(False, True), ('False', True), ('0', True), ('否', False), ('N/A', False), ('1.0', False)])
+@pytest.mark.parametrize('cell, ok', [(False, True), ('False', True), ('0', False), ('否', False), ('N/A', False), ('1.0', False)])
 def test_adapter_never_drops_an_event_cell_it_cannot_read(cell, ok):
     """An unreadable cell must reach the checker and fail there; dropped, the row would be checked as ordinary."""
     r = row('s_unreformed_main'); r['share_reform_completed'] = cell

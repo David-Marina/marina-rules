@@ -148,13 +148,14 @@ def test_the_same_row_with_the_right_scope_is_checked_against_the_st_band():
 
 
 def test_st_alias_and_python_values():
-    assert checks(run(st="1")) == ["SCOPE_CONTEXT_CONFLICT"]
+    assert checks(run(st="1")) == ["ROW_INVALID"]
     assert checks(check_rows([dict(BASE, st_status=True)], strict=True)) == ["SCOPE_CONTEXT_CONFLICT"]
 
 
 def test_board_and_listing_window_conflicts():
+    assert checks(run(code="X1")) == ["ROW_INVALID"]
     # a code that names no board: the board cell is all the row says, and it is not the scope's
-    assert checks(run(code="X1", scope="chinext", market="XSHE", board="main_board", fee="", turnover="")) == ["SCOPE_CONTEXT_CONFLICT"]
+    assert checks(run(code="999999", scope="chinext", market="XSHE", board="main_board", fee="", turnover="")) == ["SCOPE_CONTEXT_CONFLICT"]
     assert checks(run(listing_day_index="1")) == ["SCOPE_CONTEXT_CONFLICT"]            # day 1 is not main_board
     # a listing date years back puts the row past every listing window: it cannot be an IPO-window fill
     out = run(scope="ipo_first5_main", list_date="2001-01-05", fee="", turnover="")
@@ -205,7 +206,7 @@ def test_absent_fee_or_turnover_is_reported_as_not_checked(cells):
 
 
 def test_negative_fee_is_a_fee_finding():
-    assert checks(run(fee="-1")) == ["FEE_BELOW_STATUTORY"]
+    assert checks(run(fee="-1")) == ["ROW_INVALID"]
 
 
 @pytest.mark.parametrize("cells", [dict(price="0"), dict(price="-10"), dict(prev_close="0"), dict(prev_close="-10"),
@@ -232,7 +233,7 @@ def test_two_columns_that_give_one_context_key_two_values():
     assert invalid(run(st="true", st_status="false", price="10.95"), "st", "st_status", "two values")
     assert invalid(run(st_status="false", st="true"), "two values")
     assert invalid(check_rows([dict(BASE, scope="", st="true", st_status="false")], strict=True), "two values")
-    assert as_declared(run(st="0", st_status="false"))            # two spellings of one value agree
+    assert invalid(run(st="0", st_status="false"), "bad_bool")            # numeric boolean spelling is refused before alias comparison
 
 
 def test_context_keys_of_the_fund_scopes_are_compared_too():
@@ -256,7 +257,7 @@ def test_the_code_itself_is_compared_with_the_scope_and_the_market():
     assert checks(run(**b, market="XSHE")) == ["PRICE_OFF_TICK"]
 
 
-@pytest.mark.parametrize("ld,word", [("garbage", "not a date"), ("2024-13-45", "not a date"), ("99999999", "not a date"),
+@pytest.mark.parametrize("ld,word", [("garbage", "bad_date"), ("2024-13-45", "bad_date"), ("99999999", "bad_date"),
                                      ("2025-01-01", "before list_date")])
 def test_a_list_date_that_cannot_be_read_or_is_after_the_trade(ld, word):
     assert invalid(run(list_date=ld), "list_date", word)
@@ -273,7 +274,7 @@ def test_a_trade_on_its_list_date_is_listing_day_one():
 
 def test_a_missing_code_and_a_date_with_a_tail_are_invalid():
     assert invalid(run(code=""), "code is missing")
-    assert invalid(run(date="2024-06-14XYZ"), "after the day")
+    assert invalid(run(date="2024-06-14XYZ"), "trailing_text")
     assert run(date="2024-06-14 09:31:00")["stamp"] == run(date="2024-06-14T09:31")["stamp"] == run()["stamp"]
 
 
@@ -288,7 +289,9 @@ def test_rows_of_one_code_on_one_day_must_agree():
     assert as_declared(two(market=""))
     assert checks(two(market="", prev_close="10.50", price="10.50")) == ["ROWS_DISAGREE"]
     # the same digits on two exchanges are two instruments (an unrecognised code: nothing says which exchange)
-    x = lambda mk, pc: dict(BASE, code="X12345", market=mk, prev_close=pc, price=pc)
+    old_code = check_rows([dict(BASE, code="X12345")], strict=True)
+    assert checks(old_code) == ["ROW_INVALID"] and old_code["stamp"] is None
+    x = lambda mk, pc: dict(BASE, code="999999", market=mk, prev_close=pc, price=pc)
     assert as_declared(check_rows([x("XSHG", "10.00"), x("XSHE", "20.00")], strict=True))
     assert checks(check_rows([x("XSHG", "10.00"), x("XSHG", "20.00")], strict=True)) == ["ROWS_DISAGREE"]
     assert as_declared(two(prev_close="10.0"))                    # another spelling of the same number
@@ -406,8 +409,8 @@ def test_adapter_passes_other_unreadable_cells_on_too():
     for cell, reason in (("turnover", "turnover_not_a_number"), ("st", "st_not_read"), ("list_date", "list_date_not_read")):
         rows, report = adapt.adapt_rows([dict(base, **{cell: "??"})], "generic")
         assert reason in report["cells_not_read"], cell
-        # an ST cell that cannot be read leaves the scope undetermined (the row has no scope of its own)
-        assert checks(check_rows(rows, strict=True)) == ["SCOPE_UNDETERMINED" if cell == "st" else "ROW_INVALID"], cell
+        # an ST cell that cannot be read is refused before scope inference
+        assert checks(check_rows(rows, strict=True)) == ["ROW_INVALID"], cell
     rows, report = adapt.adapt_rows([base], "generic")
     assert report["cells_not_read"] == {} and check_rows(rows, strict=True)["rules_verified"]
     # a code whose suffix names another exchange than its prefix: the adapter counts it, the checker refuses the row
@@ -547,11 +550,12 @@ def test_a_market_in_lower_case_is_the_same_market(market):
 def test_funds_and_bonds_with_their_own_codes_are_checked_as_before():
     assert as_declared(run(scope="etf", code="510050", price="10.001", fee="", turnover=""))
     assert as_declared(run(scope="convertible", code="113001", price="10.001", fee="", turnover=""))
-    assert as_declared(run(scope="etf", code="X1", fee="", turnover=""))            # an unrecognised code
+    assert checks(run(scope="etf", code="X1", fee="", turnover="")) == ["ROW_INVALID"]
+    assert as_declared(run(scope="etf", code="999999", fee="", turnover=""))            # an unrecognised code
 
 
 @pytest.mark.parametrize("tail,ok", [(" 09:31:00", True), ("T09:31", True), (" 09:31:00.123456", True),
-                                     ("T09:31:00+08:00", True), ("T09:31+0800", True), (" 9:31", True),
+                                     ("T09:31:00+08:00", True), ("T09:31+0800", True), (" 9:31", False),
                                      ("T09:31:00Z", False), ("T20:31:00-05:00", False),   # not exchange time
                                      (" XYZ", False), ("Tjunk", False), (" 09:31 and more", False),
                                      ("T", False), (" 2024-06-15", False), ("-09:31", False)])
@@ -560,7 +564,7 @@ def test_only_a_time_may_follow_the_day(tail, ok):
     if ok:
         assert as_declared(out) and out["stamp"] == run()["stamp"]
     else:
-        assert checks(out) == ["ROW_INVALID"] and "not a time" in out["findings"][0]["detail"]
+        assert checks(out) == ["ROW_INVALID"] and out["findings"][0]["unread"][0]["reason"] in {"bad_time", "foreign_offset", "trailing_text"}
 
 
 @pytest.mark.parametrize("other", ["600001.SH", "sh600001", "SH.600001", "600001.XSHG"])
@@ -654,12 +658,14 @@ def test_a_b_share_row_naming_both_exchanges_is_checked_on_its_codes_exchange(co
 
 
 def test_both_exchanges_on_a_code_that_does_not_say_which_is_market_required_where_the_tick_differs():
-    row = dict(date="2024-06-14", code="X1", side="buy", price="10.90", prev_close="10.00", scope="b_share",
+    row = dict(date="2024-06-14", code="999999", side="buy", price="10.90", prev_close="10.00", scope="b_share",
                market="XSHG+XSHE")
+    assert checks(check_rows([dict(row, code="X1")], strict=True)) == ["ROW_INVALID"]
+    assert checks(check_rows([dict(row, scope="etf", code="X2", price="10.901")], strict=True)) == ["ROW_INVALID"]
     out = check_rows([row], strict=True)
     assert checks(out) == ["MARKET_REQUIRED"] and "differs by exchange" in out["findings"][0]["detail"]
     # where both exchanges record the same tick the row is checked: funds, and convertible bonds from 2022-08-01
-    assert as_declared(check_rows([dict(row, scope="etf", code="X2", price="10.901")], strict=True))
+    assert as_declared(check_rows([dict(row, scope="etf", code="999998", price="10.901")], strict=True))
 
 
 # --- round 5: the third review — what the adapter, the vendor tables and the MCP tool still settled --------------------
@@ -749,7 +755,7 @@ def test_an_st_table_that_cannot_be_read_or_says_two_things_is_refused():
 def test_a_bar_whose_st_cell_cannot_be_read_does_not_become_not_st():
     out, rows, _ = through_adapter(GEN, bars=[dict(code="600000", date="2024-06-14", pre_close="10.00", st="?")],
                                    st=[dict(code="000004", date="2024-06-14")])
-    assert rows[0]["st"] == "?" and checks(out) == ["SCOPE_UNDETERMINED"] and out["stamp"] is None
+    assert rows[0]["st"] == "?" and checks(out) == ["ROW_INVALID"] and out["stamp"] is None
 
 
 def test_a_listing_table_with_two_dates_for_one_security_is_refused():

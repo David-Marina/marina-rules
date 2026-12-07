@@ -124,10 +124,14 @@ def test_adapter_st_and_listing_tables_are_supplied():
         "board": "code", "st_status": "supplied", "listing_day_index": "supplied"}
 
 
-@pytest.mark.parametrize("code,board_basis", [("603001", "code"), ("unrecognised", "supplied")])
+@pytest.mark.parametrize("code,board_basis", [("603001", "code"), ("unrecognised", "invalid"), ("999999", "supplied")])
 def test_derived_scope_has_no_declared_facts(code, board_basis):
     out = check_rows([dict(MAIN, code=code, scope="", board="main_board", st="false", listing_day_index="20")],
                      per_row=True)
+    if board_basis == "invalid":
+        assert out["counts"] == {"ROW_INVALID": 1} and out["stamp"] is None
+        assert out["findings"][0]["unread"][0]["reason"] == "bad_code"
+        return
     assert out["stamp_kind"] == "verified" and out["row_status"][0]["scope_derived"]
     assert out["row_status"][0]["facts"] == {
         "board": board_basis, "st_status": "supplied", "listing_day_index": "supplied"}

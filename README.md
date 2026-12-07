@@ -293,6 +293,16 @@ No listing-day index? Give `list_date` instead: Marina has no trading calendar, 
 
 **Model-price logs.** Backtest fills are quote ± slippage, not exchange prices. `--no-tick` skips `PRICE_OFF_TICK`; `--band-tolerance-pct X` lets a fill outside the band (or the day range) by at most X % of the violated bound pass, counted in `within_tolerance`. Any relaxation (`--no-tick`, a tolerance, `--assume-seasoned`, `--assume-not-st`, or a `decimals` cell that is not the recorded tick) makes the run *relaxed*: `options` records what was used and **no stamp is issued** (`stamp_withheld` says why) — a stamp only ever certifies a run with nothing relaxed. (`--strict` is a different thing: it makes the checks use only records that are not `unverified`; runs with and without it can both be stamped, with different stamps.) The tolerance also absorbs small price-basis errors (rows of an affected stock that exceed a limit by less than the tolerance), so read a relaxed run together with `hints` and `summary.by_code`.
 
+**Direct input grammar.** CSV is comma-delimited UTF-8 (BOM allowed). Parsed cells trim only ASCII space/tab;
+non-ASCII digits, malformed dates/times, numeric signs/exponents/separators, and boolean `1` / `yes` are refused.
+Use `true` / `false`, `buy` / `sell`, six ASCII code digits (recognized exchange affixes allowed), and plain
+non-negative decimal text within the [cell grammar and ranges](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#direct-fill-log-reading-gate).
+`list_date` accepts only a complete `YYYY-MM-DD` or `YYYYMMDD`. Aware Python datetimes convert to UTC+8.
+Any unread cell produces `ROW_INVALID` with `unread` details and contributes to `unread_cells`; **no stamp is issued**.
+Extra/short CSV rows and cells over 4096 characters are row failures; malformed CSV, duplicate headers and
+invalid UTF-8 are file errors. Empty input returns `NO_FILLS`, `clean: false`, no stamp, and exit 1, equally in
+Python, CLI and MCP. The stamp formula and canonical log are unchanged for grammar-conforming inputs.
+
 **Exit codes:** 0 = no findings under the options used (`clean`; in a relaxed run this is not a verification), 1 = findings, 2 = usage error (bad option, unreadable file). Scripts should read `relaxed`, `within_tolerance`, `assumed_seasoned`, `assumed_not_st` and `decimals_override` from the JSON, not just the exit code.
 
 **Reading the output.** `counts` counts findings: an out-of-band buy above limit-up is both `LIMIT_BUY_ABOVE_UP` and `PRICE_OUTSIDE_BAND` (the `LIMIT_*` rows are a subset). `rows_with_findings` counts rows; `summary` breaks rows, rows with findings and findings down by scope, year and side, lists the top 20 codes (`--top-codes N`) by rows with findings with their median excess (`by_code`), and buckets tolerated excesses (`within_tolerance_excess`: ≤0.1 %, ≤0.25 %, ≤0.5 %, ≤1 %, >1 %). Band findings carry `limit_up`, `limit_down`, `violated_limit`, `excess` and `excess_pct` as numbers. `--rows` adds `row_status`, one entry per input row in order (`row`, `scope`, `status`: ok / within_tolerance / findings + `checks`), to join back to the log, and lists every row index in `hints` (otherwise the first 20 plus the total).

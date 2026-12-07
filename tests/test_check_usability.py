@@ -203,8 +203,8 @@ def test_undetermined_scope_is_its_own_finding():
                        "2024-03-01,510300,buy,10.00,10.00,,XSHG,,false,100,\n"        # not a stock code, no board
                        "2024-03-01,600000,buy,10.00,10.00,,XSHG,,maybe,100,\n")       # unparsable st
     out = check_rows(rows, per_row=True)
-    assert out["counts"] == {"SCOPE_UNDETERMINED": 3} and out["stamp"] is None
-    assert out["summary"]["by_scope"]["undetermined"]["rows"] == 3
+    assert out["counts"] == {"SCOPE_UNDETERMINED": 2, "ROW_INVALID": 1} and out["stamp"] is None
+    assert out["summary"]["by_scope"]["undetermined"]["rows"] == 2
     assert "510300" in out["findings"][1]["detail"] and "maybe" in out["findings"][2]["detail"]
 
 

@@ -130,33 +130,21 @@ def _context(v) -> Optional[Dict[str, Scalar]]:
     return {_text("context key", k): _scalar(f"context[{k!r}]", x) for k, x in v.items()}
 
 
-def _cell(v) -> str:
-    """A fill-log cell as the CSV reader would have given it (check_rows reads text): true/false for booleans."""
-    if v is None:
-        return ""
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    return str(v)
-
-
-def _rows(v) -> List[Dict[str, str]]:
+def _rows(v):
+    """Retain the MCP envelope cap; cells belong exclusively to the shared reading gate."""
     if not isinstance(v, list):
         raise ValueError("rows must be a JSON array of objects, one per fill")
-    if not v:
-        raise ValueError("rows is empty: pass at least one fill")
     if len(v) > MAX_ROWS:
-        raise ValueError(f"rows has {len(v)} fills; at most {MAX_ROWS} are checked per call. Split the log into "
-                         f"batches of {MAX_ROWS} (each batch gets its own result), or run marina-check on the CSV file")
-    out = []
-    for i, r in enumerate(v, start=1):
-        if not isinstance(r, dict):
+        raise ValueError(f"rows has {len(v)} fills; at most {MAX_ROWS} are checked per call")
+    for i, row in enumerate(v, start=1):
+        if not isinstance(row, dict):
             raise ValueError(f"row {i} is not an object")
-        if len(r) > MAX_ROW_KEYS:
+        if len(row) > MAX_ROW_KEYS:
             raise ValueError(f"row {i} has more than {MAX_ROW_KEYS} columns")
-        for k in r:
-            _text(f"row {i} column name", k)          # a non-empty string of reasonable length; kept as written
-        out.append({k: _cell(_scalar(f"row {i} {k}", x)) for k, x in r.items()})
-    return out
+        for key in row:
+            _text(f"row {i} column name", key)
+    from .read import read_records
+    return read_records(v)
 
 
 # ------------------------------------------------------------------------------------------------------------- tools
@@ -325,7 +313,7 @@ DESCRIPTIONS = {
         f"strings are checked exactly as written (the tick check compares the written price). A file path is not "
         f"accepted. Returns findings per row, counts, hints and, for a clean run with nothing relaxed, "
         f"rules-verified when no facts are declared or rules-checked-as-declared when any are declared. "
-        f"China A-shares only."),
+        f"Unread cells withhold every stamp; zero rows returns NO_FILLS and no stamp. China A-shares only."),
     "citation": (
         "The citation line and version of the rule dataset this server answers from (marina-rules version, dataset "
         "sha256, and the marina-rules-core version that reads it). Put it in any result built on these answers so it "

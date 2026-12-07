@@ -144,6 +144,8 @@ def to_iso(value, fmt: str = "auto") -> str | None:
     ``auto``: either of those, or a year-first date with ``/`` ``.`` ``-`` (2020/1/2). A date object is accepted in
     every mode. Day-first and month-first spellings are never read: 03/04/2020 has no single meaning."""
     if isinstance(value, _dt.datetime):
+        if value.utcoffset() is not None:
+            value = value.astimezone(_dt.timezone(_dt.timedelta(hours=8)))
         value = value.date().isoformat()
     elif isinstance(value, _dt.date):
         value = value.isoformat()
@@ -383,7 +385,7 @@ def _need(cols: dict, fields: tuple, what: str, header: list, fmt: str) -> None:
 
 def _header(rows: list) -> list:
     seen: dict = {}
-    for r in rows[:50]:
+    for r in rows:
         for k in r:
             if k is not None:
                 seen.setdefault(k, None)
@@ -507,6 +509,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         else:
             row["side"] = values.get(_key(r.get(cols["side"])), "")
         if not row["side"]:
+            row["side"] = _cell(r.get(sign_col if sign_col is not None else cols["side"]))
             _bump(problems, "side_not_read", i)
         row["price"] = _cell(r.get(cols["price"]))
         if _num(row["price"]) is None:
@@ -597,19 +600,15 @@ def _table_same(field: str, a: str, b: str) -> bool:
 
 
 def _table(rows, spec: dict, need: tuple, what: str, fmt: str):
-    """(iterator over the table's rows, resolved columns). Reads the first row to find the header, then streams."""
-    it = iter(rows)
-    first = next(it, None)
-    if first is None:
+    """Resolve the union of columns over the entire joined table, consuming it once."""
+    rows = list(rows)
+    if not rows:
         return iter(()), {}
-    header = [k for k in first if k is not None]
+    header = _header(rows)
     cols = _resolve_columns(header, spec["columns"], None, what)
     _need(cols, need, what, header, fmt)
+    return iter(rows), cols
 
-    def gen():
-        yield first
-        yield from it
-    return gen(), cols
 
 
 def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict) -> dict:

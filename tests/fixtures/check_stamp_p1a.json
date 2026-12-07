@@ -1,0 +1,4419 @@
+[
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:bccdc134367de19bf8869a33ea6846d9",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "45.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:83d82a3fd1fd527923304e24101e18a0",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-03-01",
+        "code": "600000",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "101.0",
+        "turnover": "100000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:395bbb2f5bce9332feabf216ea97e4dc",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-12-01",
+        "code": "000001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "fee": "102.40",
+        "turnover": "100000",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:9db61a8e1381c2004f7e247b095fb9c5",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-12-01",
+        "code": "000001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "fee": "102.40",
+        "turnover": "100000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:e30edc8c427cd30519926fca948aadf3",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:427b53cc3fd39dd6f76d77620d137e87",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:40640a6076c8d7e7d8adfd7f89eddec0",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:427b53cc3fd39dd6f76d77620d137e87",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:38887d45f63e1171875dc487efa6017e",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.95",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "board": "",
+        "st": "false",
+        "listing_day_index": "100",
+        "issue_regime": ""
+      },
+      {
+        "date": "2024-03-01",
+        "code": "603999",
+        "side": "buy",
+        "price": "30.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "board": "",
+        "st": "false",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:9d90c5701c4fb300142b6a3ac7cab12e",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.95",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "board": "",
+        "st": "false",
+        "listing_day_index": "100",
+        "issue_regime": ""
+      },
+      {
+        "date": "2024-03-01",
+        "code": "603999",
+        "side": "buy",
+        "price": "30.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "board": "",
+        "st": "false",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:9d90c5701c4fb300142b6a3ac7cab12e",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.03",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-03-02",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.02",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-03-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.04",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-03-04",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.01",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:1a56558e01f133434fb8a3d57ccc8f86",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:8863e42ef2bda25aad47169032a46e84",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "day_high": "10.60",
+        "day_low": "10.20"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:abc5857ea50e01747430daf34d013cd4",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "day_high": "10.70",
+        "day_low": "10.20"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:2d933326cc1bf13af3244575e4ddbc42",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "day_high": "",
+        "day_low": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:8863e42ef2bda25aad47169032a46e84",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "decimals": "2"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:00f4fa11f2cae45ecfb05ad6c36f0505",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "510050",
+        "side": "sell",
+        "price": "10.001",
+        "prev_close": "10.00",
+        "scope": "etf",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "decimals": "3"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:2b7dd4bee91720c24679a8da1053d0f4",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "900901",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "decimals": "3"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:fc5bd5392455da31326aa49296b3d99a",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2005-06-01",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "decimals": "2"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:b98fd31201227fde4b20df35c84cc121",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2006-07-03",
+        "code": "510050",
+        "side": "buy",
+        "price": "1.234",
+        "prev_close": "1.200",
+        "scope": "etf",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:f96b07dfaf801a3fa342af18bc2b0045",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "board": "main_board",
+        "st_status": "false",
+        "listing_day_index": "500"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "list_date": "2024-06-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "listing_day_index": "500"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ef831151e9a532ddf71fdaab6244c2e0",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:6e83ace5543bc3cb863107578062f63c",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:91d634c8cbe1a4e4ab94e6a9c55849b5",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": null,
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ef831151e9a532ddf71fdaab6244c2e0",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "510300",
+        "side": "sell",
+        "price": "11.900",
+        "prev_close": "10.000",
+        "scope": "etf_20pct",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "fund_constituents": "all_20pct_band"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:32cd3815c202432ba6c2c30a87693493",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001.SH",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:c48efde8f81a637da4b2971e56e276ba",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG+XSHE",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:4121dd616f979bb83d08bb66e84f9806",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "30.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "st": "false",
+        "list_date": "2024-06-14",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a5e40dde437da224a6a9aceb6b64f125",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14 09:31:00",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14T09:31",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:e8d3e1344cab77bcb2f9221204f43ccb",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:b79da1e167cc678ebde124c9c6fdc5a9",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:8ac3e3d2053b38ccb5cbb0797d4b6ef9",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.0",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:86bdbe7b68b291c1f6132e6845760f86",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-17",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.50",
+        "prev_close": "10.50",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:91ef54f3d3e40432963352d1fe442485",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2012-01-05",
+        "code": "128001",
+        "side": "sell",
+        "price": "110.1234",
+        "prev_close": "105.000",
+        "scope": "convertible",
+        "market": "XSHE",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:13360403b6ab687c64aadabf478c6b50",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "is_st": "1",
+        "note": "x",
+        "st": "false",
+        "fund_type": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2000-01-01",
+        "fee": "5.1",
+        "turnover": "10000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600000",
+        "side": "sell",
+        "price": "10.80",
+        "prev_close": "10.00",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2000-01-01",
+        "fee": "20",
+        "turnover": "10800",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:841c663449eca4aeccc10cae9b7a54a1",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "fee ": "5.1"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "fee ": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "900901",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:b2220d0b5459c62130c818a73eeead97",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "sh900901",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:399d3df6c245a7e9793f85ebf8b260ea",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "200002.SZ",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHE",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:07d0b81bd1155c9bfa5ab7cf66743915",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "xshg",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "Xshg",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "510050",
+        "side": "sell",
+        "price": "10.001",
+        "prev_close": "10.00",
+        "scope": "etf",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:a4d3552ed284a3063eec2b813745311a",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "113001",
+        "side": "sell",
+        "price": "10.001",
+        "prev_close": "10.00",
+        "scope": "convertible",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ca3adbd4e413bf83ed1c69c2168d161b",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14 09:31:00.123456",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14T09:31:00+08:00",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14T09:31+0800",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:edd0c1afa9f77e9e69e4c5295041e256",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001.SH",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:f214e7ba3f198a0dc997678d1972e6ac",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "sh600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:517fed370a84ae07851ffb8ffc4239e3",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "SH.600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:71ba3d60d86168b9cceed77b21bc155e",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      },
+      {
+        "date": "2024-06-14",
+        "code": "600001.XSHG",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:59539b07d4e08917a44e01cd3aca06a9",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "510050",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "etf",
+        "market": "XSHG",
+        "fee": "0.5",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:63a7b36d3b2d98cb57a04cce02a3fcda",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "113001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "convertible",
+        "market": "XSHG",
+        "fee": "0",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ace376defa8483fc883155c1c13ec461",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "900901",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG",
+        "fee": "0",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:4c7d4a864a5a3dae1fe5723454943a1f",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2015-01-05",
+        "code": "000001",
+        "side": "buy",
+        "price": "0.05",
+        "prev_close": "0.04",
+        "scope": "main_board",
+        "fee": "",
+        "turnover": "",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:250275a653386e11af8d3e8737918be8",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2015-01-05",
+        "code": "000001",
+        "side": "buy",
+        "price": "0.05",
+        "prev_close": "0.04",
+        "scope": "main_board",
+        "fee": "",
+        "turnover": "",
+        "market": "XSHG+XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:df5ca21f7286f2b930c2a7357c4450e1",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "list_date": "2024-05-05",
+        "issue_regime": "registration",
+        "st_status": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:8767f4f8ca2eb566a6b06b8dc9280158",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "list_date": "2024-06-11",
+        "issue_regime": "registration",
+        "st_status": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:8767f4f8ca2eb566a6b06b8dc9280158",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "list_date": "2024-05-05",
+        "issue_regime": "registration",
+        "st_status": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:1bbb6a7ab2d4cd4aa02134b6a03bcb17",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.50",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "",
+        "turnover": "",
+        "list_date": "2024-06-11",
+        "issue_regime": "approval",
+        "st_status": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:1bbb6a7ab2d4cd4aa02134b6a03bcb17",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "900901",
+        "side": "buy",
+        "price": "10.901",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG+XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:c10bc0c5276ad62c9afdaf5eace7edf2",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "900901",
+        "side": "buy",
+        "price": "10.901",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:03c5b97fec84c05460d3a5e3c43ee5b9",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "sh900901",
+        "side": "buy",
+        "price": "10.901",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG+XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:e0739364b0bc3e27a2f64f1f80886c98",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "sh900901",
+        "side": "buy",
+        "price": "10.901",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:f84a25a5dab4acc9cf9f833feba5977b",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "200002",
+        "side": "buy",
+        "price": "10.90",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG+XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:c13a682aba750b6d77107b03e8d508df",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "200002",
+        "side": "buy",
+        "price": "10.90",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:2436f8e23f4cc5a3cddf0dee02dce63e",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "200002.SZ",
+        "side": "buy",
+        "price": "10.90",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG+XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:9073a2457eb231831038c7e237a4de10",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "200002.SZ",
+        "side": "buy",
+        "price": "10.90",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:eb308ccebfeafb97ff78ea6127b23bf7",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600000",
+        "side": "sell",
+        "price": "10.80",
+        "prev_close": "10.00",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2000-01-01",
+        "fee": "20",
+        "turnover": "10799.5",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:daf852c5ca6221e07bec6148fd0aa0b8",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600000",
+        "side": "sell",
+        "price": "10.80",
+        "prev_close": "10.00",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2000-01-01",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:c56b7ba1864a21596e88fc3ffbf86607",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "sell",
+        "price": "10.80",
+        "prev_close": "10.00",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "1991-04-03",
+        "fee": "",
+        "turnover": "10800",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:2a8a33effba38c073d4c4dca60b9e8be",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [
+      false
+    ],
+    "kwargs": {
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:8daa33fb05ae4de85880326eef78d675",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:59e5b4ecd67ec691b49e1b72ad0d142c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:59e5b4ecd67ec691b49e1b72ad0d142c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "day_high": "16.00",
+        "day_low": "9.00"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:18e78abcb9a24340ec9377f306a41e4c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "day_high": "16.00",
+        "day_low": "9.00",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:18e78abcb9a24340ec9377f306a41e4c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "day_high": "16.00",
+        "day_low": "9.00"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ae26260fcd6d30304692950c463aff13",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "day_high": "16.00",
+        "day_low": "9.00",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:ae26260fcd6d30304692950c463aff13",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "st": "false",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "list_date": "2024-05-28"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "list_date": "2024-06-03",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "list_date": "2024-06-01",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "list_date": "2024-05-30",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "list_date": "2024-05-29",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "list_date": "2024-03-05",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "list_date": "2024-04-04",
+        "st": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "list_date": "2024-04-03",
+        "st": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2001-01-01",
+        "fee": "",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:ce3b89be72312f40b72208d47cb1a803",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "listing_day_index": "20"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:aa03d0cd0b8dbb64ec2d27befd03ffb1",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:aa03d0cd0b8dbb64ec2d27befd03ffb1",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      },
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:0e3f8588f49a7d0b7566f5ac231d1096",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2023-04-09",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "st": "false",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a27b117631583f71e2bc244b28cf4e9b",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2023-04-10",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "st": "false",
+        "listing_day_index": "3",
+        "issue_regime": "approval"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:bb99022c710fc4c35587712dd8c60086",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "issue_regime": "approval"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "delisting",
+        "market": "XSHG",
+        "delisting_day_index": "3"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:efaa95c296c4877a3880c301c7d47d3c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "900901",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "b_share",
+        "market": "XSHG",
+        "st": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:fddae4c6eab35410a8e5160b7f2557a2",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": true,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:59e5b4ecd67ec691b49e1b72ad0d142c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "st": "",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:bb07c8e6ea901ec883870d015f3a07b6",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:57f8075b11709cf9acb81b549d32a525",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "300750",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "st": "false",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:57f8075b11709cf9acb81b549d32a525",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "688981",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "star",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:30f99fea9d8f3a0c021ae9f6ad75d725",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "688981",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "star",
+        "market": "XSHG",
+        "st": "false",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:30f99fea9d8f3a0c021ae9f6ad75d725",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "st_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:3d377e3d0af096779659b2bed62ae593",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "st_main",
+        "market": "XSHG",
+        "st": "true",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:3d377e3d0af096779659b2bed62ae593",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "830799",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "bse",
+        "market": "BJSE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:ac312fb29aabc80ce2e297864b72805c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "830799",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "bse",
+        "market": "BJSE",
+        "st": "false",
+        "list_date": "2001-01-01"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:ac312fb29aabc80ce2e297864b72805c",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2019-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "ipo_day1_main",
+        "market": "XSHG",
+        "list_date": "2019-06-03"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:75f6dbef5f6afaf9187ad22046dd5266",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2019-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "ipo_day1_main",
+        "market": "XSHG",
+        "list_date": "2019-06-03",
+        "issue_regime": "approval"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:75f6dbef5f6afaf9187ad22046dd5266",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [
+      false
+    ],
+    "kwargs": {
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "resumed_listing_day1_main"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:4cd248336dd51327a3c69609359080ba",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "resumed_listing_day1_main",
+        "board": "main_board",
+        "listing_event": "resumed_listing",
+        "event_day_index": 1
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:4cd248336dd51327a3c69609359080ba",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:6edff4a7a7aea683c77a6d1f04bed85a",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main",
+        "board": "main_board",
+        "listing_event": "relisting",
+        "event_day_index": 1
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:6edff4a7a7aea683c77a6d1f04bed85a",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "s_unreformed_main"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:44addc7624e7c8a741f6bca2c91ed125",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "s_unreformed_main",
+        "board": "main_board",
+        "share_reform_completed": false
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:44addc7624e7c8a741f6bca2c91ed125",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "13.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:db790513a57d2ec4bf73c40aa1f62e24",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.70",
+        "prev_close": "10.00",
+        "scope": "main_board"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:c27872a3a7db366202acb89da90ff1b9",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": "",
+        "scope": "resumed_listing_day1_main",
+        "listing_event": "resumed_listing",
+        "event_day_index": "1",
+        "share_reform_completed": "true"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:4cd248336dd51327a3c69609359080ba",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "st_status": false,
+        "listing_day_index": 100
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:402c3be69f4860c8a4af9f210a693e25",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "603001",
+        "side": "buy",
+        "price": "15.00",
+        "prev_close": "10.00",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "listing_day_index": "3",
+        "issue_regime": "registration"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:a1ad7d208047a66926b1a24eef40c469",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "sell",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "main_board",
+        "market": "XSHG",
+        "fee": "5.1",
+        "turnover": "10000",
+        "st": "false",
+        "listing_day_index": "100"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:598ef2324e1d1c962003657b1d4d9f6b",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": "",
+        "scope": "s_unreformed_main",
+        "share_reform_completed": "false"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:44addc7624e7c8a741f6bca2c91ed125",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": "",
+        "scope": "resumed_listing_day1_main",
+        "listing_event": "resumed_listing",
+        "event_day_index": "1"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:4cd248336dd51327a3c69609359080ba",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "resumed_listing_day1_main",
+        "board": "main_board",
+        "listing_event": "resumed_listing",
+        "event_day_index": "1"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-verified@2026.12.07:4cd248336dd51327a3c69609359080ba",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main",
+        "board": "main_board",
+        "listing_event": "relisting",
+        "event_day_index": "1"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-verified@2026.12.07:6edff4a7a7aea683c77a6d1f04bed85a",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "s_unreformed_main",
+        "board": "main_board",
+        "share_reform_completed": "False"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-verified@2026.12.07:44addc7624e7c8a741f6bca2c91ed125",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "market": "XSHE",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "st_main",
+        "st": "true"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:5e3cdc91061ec3f29d5703d5b3a06535",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "13.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main",
+        "listing_event": "relisting",
+        "event_day_index": "1",
+        "list_date": "2024-06-03"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:db790513a57d2ec4bf73c40aa1f62e24",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "market": "XSHG",
+        "side": "buy",
+        "price": "13.00",
+        "prev_close": "10.00",
+        "scope": "relisted_day1_main",
+        "listing_event": "relisting",
+        "event_day_index": "1",
+        "list_date": "2024-06-03",
+        "listing_day_index": "1"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:db790513a57d2ec4bf73c40aa1f62e24",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2010-06-03",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": "",
+        "scope": "s_unreformed_main",
+        "share_reform_completed": "False"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:44addc7624e7c8a741f6bca2c91ed125",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2020-01-02",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "10.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "5",
+        "turnover": "11000",
+        "day_high": "11.0",
+        "day_low": "10.0",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "300001",
+        "side": "sell",
+        "price": "11.5",
+        "prev_close": "11.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "16.5",
+        "turnover": "11500",
+        "day_high": "11.6",
+        "day_low": "10.9",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "12.31",
+        "prev_close": "12.3",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "1999-11-10",
+        "fee": "5",
+        "turnover": "1231",
+        "day_high": "12.4",
+        "day_low": "12.2",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:a04878b6ef76f37d91a30720baa1d167",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2020-01-02",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "10.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "5",
+        "turnover": "11000",
+        "day_high": "11.0",
+        "day_low": "10.0",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "300001",
+        "side": "sell",
+        "price": "11.5",
+        "prev_close": "11.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "16.5",
+        "turnover": "11500",
+        "day_high": "11.6",
+        "day_low": "10.9",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "12.31",
+        "prev_close": "12.3",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "1999-11-10",
+        "fee": "5",
+        "turnover": "1231",
+        "day_high": "12.4",
+        "day_low": "12.2",
+        "row_error": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-verified@2026.12.07:a04878b6ef76f37d91a30720baa1d167",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2020-01-02",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "10.0",
+        "scope": "chinext",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false,
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "top_codes": 20,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:b9bc2e026d7f27e295efbdcf53bcf8c5",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.01",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:b1738d3458546ba8060e3eae02cb8e06",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:421e508e9dac4a473a867cec13ec7aac",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "9.07",
+        "prev_close": "9.00",
+        "scope": "main_board",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:8f04deb01e6afcf87a17f1b84a66e274",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "159915",
+        "side": "buy",
+        "price": "1.001",
+        "prev_close": "1",
+        "scope": "etf",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:ab8aa8a66a3385e4b4133e94c9ec7ac5",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "123001",
+        "side": "buy",
+        "price": "110.123",
+        "prev_close": "100",
+        "scope": "convertible",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:025250c84a46614000792cb10cf0ca95",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "1",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:aa6308e8c549d9df796ae9bd9487fc06",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "2",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:b509fa8192c30a3f31b2752696109189",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:a012d5c919b798d837c30fdf0cd54189",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "",
+        "fee": "100",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:7eae35d16ac0d2f315fc7d2e07b36b66",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10001"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:f557f2c83d69ea75ffb5af3c241c9b5a",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10000",
+        "decimals": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:a012d5c919b798d837c30fdf0cd54189",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10000",
+        "decimals": "2"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:bbf9a02ad7340d1156a9eed40c1d3afc",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000002",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:b353c482788d90b4f3f7b74f1417637a",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "st_main",
+        "market": "XSHE",
+        "fee": "100",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:457d3f615c09213a6c7112c6b684226b",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "000001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHE",
+        "fee": "5",
+        "turnover": "10000"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:947741df1d0a651cd675eb7354b3e72b",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.49",
+        "prev_close": "10.00",
+        "scope": "st_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [
+      false
+    ],
+    "kwargs": {
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": false,
+      "assume_seasoned": false,
+      "assume_not_st": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:a182e4142e70d2d921b24321b4e15d77",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.49",
+        "prev_close": "10.00",
+        "scope": "st_main",
+        "market": "XSHG"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:a182e4142e70d2d921b24321b4e15d77",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.49",
+        "prev_close": "10",
+        "scope": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st_status": "true",
+        "listing_day_index": "500"
+      }
+    ],
+    "args": [
+      false
+    ],
+    "kwargs": {
+      "tick": true,
+      "band_tolerance_pct": 0.0,
+      "per_row": true,
+      "assume_seasoned": false,
+      "assume_not_st": false
+    },
+    "stamp": "rules-verified@2026.12.07:7b028f7f943534c7d7dd0cf2e601308e",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600001",
+        "side": "buy",
+        "price": "10.49",
+        "prev_close": "10",
+        "scope": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st_status": "true",
+        "listing_day_index": "500"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "per_row": true
+    },
+    "stamp": "rules-verified@2026.12.07:7b028f7f943534c7d7dd0cf2e601308e",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2020-01-02 09:31:00",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "10.0",
+        "scope": "chinext",
+        "market": "XSHE"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-checked-as-declared@2026.12.07:b9bc2e026d7f27e295efbdcf53bcf8c5",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2026-11-27",
+        "code": "113000",
+        "scope": "convertible",
+        "market": "XSHG",
+        "side": "sell",
+        "price": "100",
+        "prev_close": "100",
+        "fee": "0",
+        "turnover": "100000",
+        "listing_day_index": "2"
+      },
+      {
+        "date": "2026-11-27",
+        "code": "510300",
+        "scope": "etf",
+        "market": "XSHG",
+        "side": "sell",
+        "price": "100",
+        "prev_close": "100",
+        "fee": "0",
+        "turnover": "100000",
+        "fund_constituents": "mixed"
+      },
+      {
+        "date": "2026-11-27",
+        "code": "508000",
+        "scope": "reits",
+        "market": "XSHG",
+        "side": "sell",
+        "price": "100",
+        "prev_close": "100",
+        "fee": "0",
+        "turnover": "100000",
+        "listing_day_index": "2"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "stamp": "rules-verified@2026.12.07:d6b54e5a11642722b94c50c606feb3eb",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2026-11-13",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "false",
+        "listing_day_index": "1000"
+      },
+      {
+        "date": "2026-11-20",
+        "code": "000001",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHE",
+        "board": "main_board",
+        "st": "false",
+        "listing_day_index": "1000"
+      },
+      {
+        "date": "2026-11-20",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "",
+        "board": "main_board",
+        "st": "false",
+        "listing_day_index": "1000"
+      },
+      {
+        "date": "2026-11-05",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "listing_day_index": "1000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-verified@2026.12.07:809214a20e3565ad6954596de53e06e4",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:87ff86b08134065c107cbb5368058de5",
+    "digest": "80188ec249ce22ae0b4fd74f5acd8f420ac280846a5cf081dd6dcf091f102536"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": false
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:427b53cc3fd39dd6f76d77620d137e87",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2021-03-01",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.50",
+        "prev_close": "10.00",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "5.10",
+        "turnover": "115000"
+      },
+      {
+        "date": "2021-03-04",
+        "code": "300001",
+        "side": "sell",
+        "price": "12.80",
+        "prev_close": "11.90",
+        "scope": "chinext",
+        "market": "XSHE",
+        "fee": "141.0",
+        "turnover": "128000"
+      },
+      {
+        "date": "2024-01-30",
+        "code": "603375",
+        "side": "buy",
+        "price": "25.00",
+        "prev_close": "30.12",
+        "scope": "ipo_first5_main",
+        "market": "XSHG",
+        "fee": "6.0",
+        "turnover": "250000"
+      }
+    ],
+    "args": [],
+    "kwargs": {
+      "strict": true
+    },
+    "stamp": "rules-checked-as-declared@2026.12.07:40640a6076c8d7e7d8adfd7f89eddec0",
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": 600000,
+        "side": "buy",
+        "price": "10.95",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "st": "false",
+        "listing_day_index": "100"
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e",
+    "name": "S1 integer code",
+    "stamp": "rules-verified@2026.12.07:d82644500e602a027dc03aa09d797053"
+  },
+  {
+    "rows": [
+      {
+        "date": "2024-03-01",
+        "code": "600000",
+        "side": "buy",
+        "price": "10.95",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "st": "false",
+        "listing_day_index": "100",
+        "issue_regime": "",
+        "": ""
+      },
+      {
+        "date": "2024-03-01",
+        "code": "603999",
+        "side": "buy",
+        "price": "30.00",
+        "prev_close": "10.00",
+        "scope": "",
+        "market": "XSHG",
+        "st": "false",
+        "listing_day_index": "3",
+        "issue_regime": "registration",
+        "": ""
+      }
+    ],
+    "args": [],
+    "kwargs": {},
+    "digest": "345148f8c2073c7a065f520db830a0f29da0192b66ff4459d825c3804e2c872e",
+    "name": "S4 two empty headers",
+    "csv_text": "date,code,side,price,prev_close,scope,market,st,listing_day_index,issue_regime,,\n2024-03-01,600000,buy,10.95,10.00,,XSHG,false,100,,,\n2024-03-01,603999,buy,30.00,10.00,,XSHG,false,3,registration,,\n",
+    "stamp": "rules-verified@2026.12.07:9d90c5701c4fb300142b6a3ac7cab12e"
+  }
+]

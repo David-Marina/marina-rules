@@ -1742,3 +1742,64 @@ Untracked: `BJSE` under scope `stock` (stamp duty, transfer fee) and `CCFX`.
 `scripts/check_release_metadata.py` fails on a `tracked_through` or `updated` after today (Asia/Tokyo), and with
 `--release data` (the release workflow, on a data tag) after the date of the version's CHANGELOG heading; it prints each entry's age. An old
 date is not an error.
+
+## Direct fill-log reading gate
+
+`check_rows`, `marina-check` (without `--format`) and MCP `check_fills` use the same reading gate.
+An unread cell withholds **every** stamp for the run: `stamp` and `stamp_kind` are null and
+`rules_verified` is false. Its row gets one `ROW_INVALID` with `unread` entries containing
+`column`, `reason`, and a safe representation of the raw value (at most 64 characters);
+unbounded integers and values whose representation fails use a placeholder. Other rows still run.
+`unread_cells` groups reasons by affected row count and up to five first row numbers.
+**Zero fills is not a pass:** an empty iterable, header-only CSV or zero-byte file returns
+`NO_FILLS`, `rows: 0`, `clean: false`, and no stamp; the checker CLI exits 1.
+
+Only ASCII space and tab are stripped at the ends of parsed text cells. Non-ASCII text is
+`non_ascii`; this includes full-width digits and Unicode whitespace. Empty cells and Python
+`None` mean “not given”; required cells must still be supplied. Free text and ignored named
+columns are not parsed as rule values. The existing NaN sentinel for free-text `row_error`
+remains empty; a numeric NaN in any parsed cell is refused.
+
+| Cell | Accepted grammar / Python values |
+|---|---|
+| `date` | Real calendar `YYYY-MM-DD`, optionally followed by `T` or one space and `HH:MM[:SS[.f]]` (1–6 fractional digits, HH 00–23, MM/SS 00–59). Optional text offset must be exactly `+08:00`, `+0800`, or `+08`; `Z` and other offsets are `foreign_offset`. No trailing text. Python `date` and naive `datetime` use their date; aware `datetime` converts to UTC+8 first. |
+| `list_date` | Real `YYYY-MM-DD` or `YYYYMMDD`, with nothing after it; Python date/datetime follow the same timezone rule as `date`. |
+| `price`, `prev_close`, `day_high`, `day_low`, `turnover`, `fee` | Text matches `(0\|[1-9][0-9]{0,11})(\.[0-9]{1,8})?` in full. No sign, exponent, leading zeros, separators, underscores, `nan`, `inf`, `.5` or `5.`. Python int (not bool), finite Decimal, and finite float (`Decimal(repr(value))`) are also accepted, then range checked. |
+| Numeric ranges | Price and previous-close/day-range cells: `(0, 10^7]`; turnover: `(0, 10^13]`; fee: `[0, 10^11]`. The text grammar independently limits the integer part to 12 digits; the turnover upper endpoint is therefore available as a Python number, not text. |
+| `decimals`, day indexes | Text matches `(0\|[1-9][0-9]{0,4})` in full, or Python int excluding bool. `decimals`: 0–8; listing/event/delisting day indexes: 1–99999. |
+| Boolean context, including `st` / `st_status` | ASCII case-insensitive `true` / `false`, or Python bool. `1`, `0`, `yes`, `y`, `t`, `1.0` and integer 1 are refused. |
+| `side` | ASCII case-insensitive `buy` / `sell`, canonical lower-case. |
+| `code` | Six ASCII digits, optionally with the exchange prefixes/suffixes already recognized by the checker (e.g. `SH600001`, `sh.600001`, `600001.SH`, `XSHG:600001`). Python int (not bool) is accepted only from 100000 through 999999; no leading zeros are inferred. Codes in unsupported markets/scopes are display-only: those rows receive `MARKET_UNSUPPORTED`, not `bad_code`. |
+| `market` | One ASCII-letter MIC token, or tokens joined by `+`; no empty or duplicate segment, case-insensitive. Canonical upper-case retains segment order. This stage checks syntax only; market knowledge and joint-market rule selection are unchanged. |
+| Enum context | Existing registry values, ASCII case-insensitive, canonical lower-case (e.g. board, issue regime, listing event, fund constituents/type). |
+
+Cell refusals use `bad_date`, `bad_time`, `foreign_offset`, `trailing_text`, `bad_number`,
+`bad_integer`, `out_of_range`, `bad_bool`, `bad_side`, `bad_code`, `bad_market`, `bad_enum`, or
+`non_ascii`. Numeric text `1e30` is `bad_number`; Python numeric `1e30` is `out_of_range`.
+Exceptions from Python cell objects also become refusals (`bad_text` for failed free-text
+conversion, `bad_cell` for a failed cell operation), never a traceback from those objects.
+
+Direct CSV is comma-delimited UTF-8 (BOM allowed). Duplicate non-empty headers after whitespace trimming and
+lower-casing, invalid UTF-8 and malformed CSV are file errors (CLI exit 2, stderr, no traceback).
+Empty header names may repeat: columns under them are dropped when their cells are empty.
+A non-empty cell under any empty header is `unnamed_column` at `<unnamed>` on that row.
+Extra cells are row-level `overflow_cell` at `<overflow>`; missing cells are `short_row` at the
+first missing header. A cell longer than 4096 characters is row-level `cell_too_long`, including
+when a process previously set a smaller CSV field limit; the reader restores that global limit.
+`check_rows` accepts any iterable of mappings, including a generator or `csv.DictReader`, once.
+Pass a `DictReader` with the default `restkey=None` and `restval=None`; custom values are a
+file-level error. A list of dicts built by the caller (e.g. `list(csv.DictReader(...))`) has
+already lost row-width information. Use `marina-check file.csv` or `read_csv_table` to check
+the original widths and all cells under repeated empty headers.
+Checker Decimal arithmetic uses a fixed local context (precision 28 and default traps),
+independent of the caller's precision, rounding, exponent limits, flags, and traps.
+
+Adapters retain their documented lenient input conventions. Passed-through price, previous-close,
+day-range and event-context cells have whitespace at both ends removed (Unicode whitespace,
+including line breaks and full-width spaces) and are otherwise handed to the gate unchanged, so a
+cell that the direct path refuses only for such whitespace is accepted through an adapter. Only cells
+the adapter computes or formats use checker-compatible spelling. Aware adapter datetimes convert
+to UTC+8, and fill/join column discovery covers all rows. Fee/turnover absolute-value handling is
+unchanged. Query APIs and market resolution are unchanged. The stamp hash formula and canonical
+fill log remain unchanged: grammar-conforming previously stamped logs retain their stamp, and
+row order remains significant to the hash.

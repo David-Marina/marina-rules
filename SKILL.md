@@ -329,6 +329,14 @@ you computed. Keep both citations (old and new) in the re-run report.
 
 ## Verify a finished fill log
 
+The direct Python, CSV and MCP checker uses the [strict cell grammar](docs/SCHEMA.md#direct-fill-log-reading-gate).
+Use complete valid dates, plain non-negative decimal text within the documented ranges, six ASCII code digits
+(with recognized exchange affixes), `buy`/`sell`, and `true`/`false`; only ASCII space/tab padding is stripped.
+Do not repair an unread cell by guessing. `ROW_INVALID.unread` identifies each refused cell, and `unread_cells`
+counts affected rows by reason. Any unread cell withholds every stamp. Zero fills returns `NO_FILLS`,
+`clean: false`, and no stamp (CLI exit 1); malformed CSV/encoding/duplicate headers are file errors (exit 2).
+Adapters keep their existing lenient input conventions; direct checking does not inherit them.
+
 ```bash
 python -m marina_rules.check fills.csv --strict      # [--no-tick] [--band-tolerance-pct X] [--rows] | --list-scopes
 ```
