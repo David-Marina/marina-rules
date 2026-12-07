@@ -531,9 +531,9 @@
    {
     "market": "XNYS+XNAS",
     "scopes": null,
-    "tracked_through": "2026-12-03",
-    "basis": "The Federal Register - every SEC document published from 2026-11-20 to 2026-12-03, and the public-inspection list for 2026-12-04, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); NYSE trader updates to 2026-12-03; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories, FINRA's regulatory notices (to 2026-11-30) and its trading-activity-fee page, read on 2026-12-04. Not read - Nasdaq equity trader alerts after no. 2026-74 (2026-11-25), whose site asked for a human check, and alerts 2026-47 and 2026-55 (not retrievable).",
-    "updated": "2026-12-04"
+    "tracked_through": "2026-12-04",
+    "basis": "The Federal Register - every SEC document published from 2026-11-20 to 2026-12-07, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); Nasdaq equity trader alerts to no. 2026-77 (2026-12-04); NYSE trader updates and CTA announcements to 2026-12-04; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories and FINRA's regulatory notices (latest 2026-11-30), read on 2026-12-07; FINRA's trading-activity-fee page, read on 2026-12-04. Every document read about the overnight session of 2026-12-06 was written before it - whether it opened as announced was not observed. Not read - UTP plan alerts, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).",
+    "updated": "2026-12-07"
    }
   ],
   "untracked_markets": [],

@@ -3,19 +3,19 @@
   "id": "TRK-0001",
   "query": {
    "rule": "session_schedule",
-   "trade_date": "2026-12-03",
+   "trade_date": "2026-12-07",
    "scope": "shfe_cu",
    "market": "XSGE"
   },
   "expect": {
    "status": "DETERMINED",
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-07",
     "beyond": false
    },
    "warnings": []
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-03 (SHFE notices (list pages to 2026-12-04) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-12-03 (trade-argument files to 2026-12-04). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-03 is on or before it. || The last checked day is within tracking: the open-ended session record answers with no warning.",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-07 (SHFE notices (list page to 2026-12-07) and daily settlement-parameter and trade-argument files, every trading day from 2024-01-02 to 2026-12-07. Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-07 is on or before it. || The last checked day is within tracking: the open-ended session record answers with no warning.",
   "tags": [
    "tracking",
    "within",
@@ -27,21 +27,21 @@
   "id": "TRK-0002",
   "query": {
    "rule": "session_schedule",
-   "trade_date": "2026-12-10",
+   "trade_date": "2026-12-14",
    "scope": "shfe_cu",
    "market": "XSGE"
   },
   "expect": {
    "status": "DETERMINED",
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-07",
     "beyond": true
    },
    "warnings": [
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-03 (SHFE notices (list pages to 2026-12-04) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-12-03 (trade-argument files to 2026-12-04). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-10 is after it. || An open-ended record answering for a day after the tracked-through date is a carry-forward: DETERMINED with CARRY_FORWARD_BEYOND_TRACKED.",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-07 (SHFE notices (list page to 2026-12-07) and daily settlement-parameter and trade-argument files, every trading day from 2024-01-02 to 2026-12-07. Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-14 is after it. || An open-ended record answering for a day after the tracked-through date is a carry-forward: DETERMINED with CARRY_FORWARD_BEYOND_TRACKED.",
   "tags": [
    "tracking",
    "beyond",
@@ -53,7 +53,7 @@
   "id": "TRK-0003",
   "query": {
    "rule": "session_schedule",
-   "trade_date": "2026-12-10",
+   "trade_date": "2026-12-14",
    "scope": "shfe_cu",
    "market": "XSGE",
    "require_tracked": true
@@ -61,7 +61,7 @@
   "expect": {
    "status": "BEYOND_TRACKING"
   },
-  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-03 (SHFE notices (list pages to 2026-12-04) and daily settlement-parameter files, every trading day from 2024-01-02 to 2026-12-03 (trade-argument files to 2026-12-04). Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-10 is after it. || Same query as TRK-0002 with require_tracked=True: the carry-forward is refused (BEYOND_TRACKING).",
+  "oracle": "data/cn/tracking.yaml: XSGE tracked_through 2026-12-07 (SHFE notices (list page to 2026-12-07) and daily settlement-parameter and trade-argument files, every trading day from 2024-01-02 to 2026-12-07. Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.) 2026-12-14 is after it. || Same query as TRK-0002 with require_tracked=True: the carry-forward is refused (BEYOND_TRACKING).",
   "tags": [
    "tracking",
    "beyond",
@@ -73,7 +73,7 @@
   "id": "TRK-0004",
   "query": {
    "rule": "stamp_duty_sell",
-   "trade_date": "2026-12-04",
+   "trade_date": "2026-12-05",
    "scope": "hk_stock",
    "market": "XHKG"
   },
@@ -81,14 +81,14 @@
    "status": "DETERMINED",
    "value": 0.001,
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-04",
     "beyond": true
    },
    "warnings": [
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/hk/tracking.yaml: XHKG tracked_through 2026-12-03 (HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages, HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-03, and the government's daily press-release index, read on 2026-11-28 and 2026-12-04. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements), the SFC's own news list and the stamp-duty rate page on gov.hk; the stamp duty and the SFC levy were checked on HKEX's fee page only.) 2026-12-04 is after it. || Stamp duty 0.1% per side from 2023-11-17 (open-ended): the first day after the tracked-through date is a carry-forward, value unchanged, flagged.",
+  "oracle": "data/hk/tracking.yaml: XHKG tracked_through 2026-12-04 (HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages (text unchanged between 2026-11-28 and 2026-12-07), HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-07, the government's daily press-release index and its stamp-duty rate page, read on 2026-11-28, 2026-12-04 and 2026-12-07. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements) and the SFC's own news list; the SFC levy was checked on HKEX's fee page only.) 2026-12-05 is after it. || Stamp duty 0.1% per side from 2023-11-17 (open-ended): the first day after the tracked-through date is a carry-forward, value unchanged, flagged.",
   "tags": [
    "tracking",
    "beyond",
@@ -100,7 +100,7 @@
   "id": "TRK-0005",
   "query": {
    "rule": "stamp_duty_sell",
-   "trade_date": "2026-12-03",
+   "trade_date": "2026-12-04",
    "scope": "hk_stock",
    "market": "XHKG"
   },
@@ -108,12 +108,12 @@
    "status": "DETERMINED",
    "value": 0.001,
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-04",
     "beyond": false
    },
    "warnings": []
   },
-  "oracle": "data/hk/tracking.yaml: XHKG tracked_through 2026-12-03 (HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages, HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-03, and the government's daily press-release index, read on 2026-11-28 and 2026-12-04. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements), the SFC's own news list and the stamp-duty rate page on gov.hk; the stamp duty and the SFC levy were checked on HKEX's fee page only.) 2026-12-03 is on or before it. || Stamp duty 0.1% per side from 2023-11-17: the last checked day is within tracking, no warning.",
+  "oracle": "data/hk/tracking.yaml: XHKG tracked_through 2026-12-04 (HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages (text unchanged between 2026-11-28 and 2026-12-07), HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-07, the government's daily press-release index and its stamp-duty rate page, read on 2026-11-28, 2026-12-04 and 2026-12-07. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements) and the SFC's own news list; the SFC levy was checked on HKEX's fee page only.) 2026-12-04 is on or before it. || Stamp duty 0.1% per side from 2023-11-17: the last checked day is within tracking, no warning.",
   "tags": [
    "tracking",
    "within"
@@ -124,21 +124,21 @@
   "id": "TRK-0006",
   "query": {
    "rule": "finra_taf_sell",
-   "trade_date": "2026-12-04",
+   "trade_date": "2026-12-05",
    "scope": "us_stock",
    "market": "XNYS+XNAS"
   },
   "expect": {
    "status": "DETERMINED",
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-04",
     "beyond": true
    },
    "warnings": [
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-12-03 (The Federal Register - every SEC document published from 2026-11-20 to 2026-12-03, and the public-inspection list for 2026-12-04, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); NYSE trader updates to 2026-12-03; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories, FINRA's regulatory notices (to 2026-11-30) and its trading-activity-fee page, read on 2026-12-04. Not read - Nasdaq equity trader alerts after no. 2026-74 (2026-11-25), whose site asked for a human check, and alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-04 is after it. || The FINRA TAF fee holiday record is closed: [2026-10-01, 2027-01-01) (SR-FINRA-2026-021: transactions from 2026-10-01 through 2026-12-31). Its end lies after tracked_through: for a day after tracked_through the end is an announcement nobody has checked since, so the answer is a carry-forward and carries the warning (marina-rules-core 1.1.0; 1.0.0 gave no warning for a record with an end date).",
+  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-12-04 (The Federal Register - every SEC document published from 2026-11-20 to 2026-12-07, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); Nasdaq equity trader alerts to no. 2026-77 (2026-12-04); NYSE trader updates and CTA announcements to 2026-12-04; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories and FINRA's regulatory notices (latest 2026-11-30), read on 2026-12-07; FINRA's trading-activity-fee page, read on 2026-12-04. Every document read about the overnight session of 2026-12-06 was written before it - whether it opened as announced was not observed. Not read - UTP plan alerts, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-05 is after it. || The FINRA TAF fee holiday record is closed: [2026-10-01, 2027-01-01) (SR-FINRA-2026-021: transactions from 2026-10-01 through 2026-12-31). Its end lies after tracked_through: for a day after tracked_through the end is an announcement nobody has checked since, so the answer is a carry-forward and carries the warning (marina-rules-core 1.1.0; 1.0.0 gave no warning for a record with an end date).",
   "tags": [
    "tracking",
    "beyond",
@@ -151,7 +151,7 @@
   "id": "TRK-0007",
   "query": {
    "rule": "finra_taf_sell",
-   "trade_date": "2026-12-04",
+   "trade_date": "2026-12-05",
    "scope": "us_stock",
    "market": "XNYS+XNAS",
    "require_tracked": true
@@ -162,7 +162,7 @@
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-12-03 (The Federal Register - every SEC document published from 2026-11-20 to 2026-12-03, and the public-inspection list for 2026-12-04, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); NYSE trader updates to 2026-12-03; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories, FINRA's regulatory notices (to 2026-11-30) and its trading-activity-fee page, read on 2026-12-04. Not read - Nasdaq equity trader alerts after no. 2026-74 (2026-11-25), whose site asked for a human check, and alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-04 is after it. || Same as TRK-0006 with require_tracked=True: after tracked_through a record with an end date is refused like an open-ended one (marina-rules-core 1.1.0; 1.0.0 answered).",
+  "oracle": "data/us/tracking.yaml: XNYS+XNAS tracked_through 2026-12-04 (The Federal Register - every SEC document published from 2026-11-20 to 2026-12-07, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); Nasdaq equity trader alerts to no. 2026-77 (2026-12-04); NYSE trader updates and CTA announcements to 2026-12-04; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories and FINRA's regulatory notices (latest 2026-11-30), read on 2026-12-07; FINRA's trading-activity-fee page, read on 2026-12-04. Every document read about the overnight session of 2026-12-06 was written before it - whether it opened as announced was not observed. Not read - UTP plan alerts, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).) 2026-12-05 is after it. || Same as TRK-0006 with require_tracked=True: after tracked_through a record with an end date is refused like an open-ended one (marina-rules-core 1.1.0; 1.0.0 answered).",
   "tags": [
    "tracking",
    "beyond",
@@ -250,7 +250,7 @@
   "id": "TRK-0011",
   "query": {
    "rule": "stamp_duty_sell",
-   "trade_date": "2026-11-30",
+   "trade_date": "2026-12-01",
    "scope": "stock",
    "market": "XSHE",
    "require_tracked": true
@@ -259,12 +259,12 @@
    "status": "DETERMINED",
    "value": 0.0005,
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-04",
     "beyond": false
    },
    "warnings": []
   },
-  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-03 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-23 against the 2026-11-16 snapshot, three new titles matching rule keywords, reviewed by title, none a rule Marina records; 2026-11-30 against the 2026-11-23 snapshot, no new matching titles; 2026-12-04, no matching title newer than those already reviewed). A title-keyword check, not a reading of every notice.) 2026-11-30 is on or before it. || Stamp duty record cn.fee.stamp_duty_sell.2023-08-28 (XSHG+XSHE+BJSE, open-ended, 0.05% on sales): a query with market XSHE on a checked day is tracked and answers with require_tracked=True.",
+  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-04 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-30 against the 2026-11-23 snapshot, no new title matching rule keywords; 2026-12-07 against the 2026-11-30 snapshot, one - CSDC Shenzhen's revised bond registration and settlement guide of 2026-12-04, in force 2026-12-07, whose notice concerns the listing-registration service; the guide itself was not read). A title-keyword check, not a reading of every notice.) 2026-12-01 is on or before it. || Stamp duty record cn.fee.stamp_duty_sell.2023-08-28 (XSHG+XSHE+BJSE, open-ended, 0.05% on sales): a query with market XSHE on a checked day is tracked and answers with require_tracked=True.",
   "tags": [
    "tracking",
    "within",
@@ -277,7 +277,7 @@
   "id": "TRK-0012",
   "query": {
    "rule": "stamp_duty_sell",
-   "trade_date": "2026-12-10",
+   "trade_date": "2026-12-11",
    "scope": "stock",
    "market": "XSHG"
   },
@@ -285,14 +285,14 @@
    "status": "DETERMINED",
    "value": 0.0005,
    "tracking": {
-    "tracked_through": "2026-12-03",
+    "tracked_through": "2026-12-04",
     "beyond": true
    },
    "warnings": [
     "CARRY_FORWARD_BEYOND_TRACKED"
    ]
   },
-  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-03 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-23 against the 2026-11-16 snapshot, three new titles matching rule keywords, reviewed by title, none a rule Marina records; 2026-11-30 against the 2026-11-23 snapshot, no new matching titles; 2026-12-04, no matching title newer than those already reviewed). A title-keyword check, not a reading of every notice.) 2026-12-10 is after it. || Stamp duty record cn.fee.stamp_duty_sell.2023-08-28, market XSHG, a day after the tracked-through date: a carry-forward, flagged.",
+  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-04 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-30 against the 2026-11-23 snapshot, no new title matching rule keywords; 2026-12-07 against the 2026-11-30 snapshot, one - CSDC Shenzhen's revised bond registration and settlement guide of 2026-12-04, in force 2026-12-07, whose notice concerns the listing-registration service; the guide itself was not read). A title-keyword check, not a reading of every notice.) 2026-12-11 is after it. || Stamp duty record cn.fee.stamp_duty_sell.2023-08-28, market XSHG, a day after the tracked-through date: a carry-forward, flagged.",
   "tags": [
    "tracking",
    "beyond",
@@ -304,7 +304,7 @@
   "id": "TRK-0013",
   "query": {
    "rule": "stamp_duty_sell",
-   "trade_date": "2026-12-10",
+   "trade_date": "2026-12-11",
    "scope": "stock",
    "market": "XSHG",
    "require_tracked": true
@@ -312,7 +312,7 @@
   "expect": {
    "status": "BEYOND_TRACKING"
   },
-  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-03 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-23 against the 2026-11-16 snapshot, three new titles matching rule keywords, reviewed by title, none a rule Marina records; 2026-11-30 against the 2026-11-23 snapshot, no new matching titles; 2026-12-04, no matching title newer than those already reviewed). A title-keyword check, not a reading of every notice.) 2026-12-10 is after it. || Same as TRK-0012 with require_tracked=True: refused.",
+  "oracle": "data/cn/tracking.yaml: XSHG+XSHE tracked_through 2026-12-04 (Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-30 against the 2026-11-23 snapshot, no new title matching rule keywords; 2026-12-07 against the 2026-11-30 snapshot, one - CSDC Shenzhen's revised bond registration and settlement guide of 2026-12-04, in force 2026-12-07, whose notice concerns the listing-registration service; the guide itself was not read). A title-keyword check, not a reading of every notice.) 2026-12-11 is after it. || Same as TRK-0012 with require_tracked=True: refused.",
   "tags": [
    "tracking",
    "beyond",

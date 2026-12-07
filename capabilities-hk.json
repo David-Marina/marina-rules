@@ -472,9 +472,9 @@
    {
     "market": "XHKG",
     "scopes": null,
-    "tracked_through": "2026-12-03",
-    "basis": "HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages, HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-03, and the government's daily press-release index, read on 2026-11-28 and 2026-12-04. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements), the SFC's own news list and the stamp-duty rate page on gov.hk; the stamp duty and the SFC levy were checked on HKEX's fee page only.",
-    "updated": "2026-12-04"
+    "tracked_through": "2026-12-04",
+    "basis": "HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism and short-selling pages (text unchanged between 2026-11-28 and 2026-12-07), HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-07, the government's daily press-release index and its stamp-duty rate page, read on 2026-11-28, 2026-12-04 and 2026-12-07. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07 and the year-end holiday arrangements) and the SFC's own news list; the SFC levy was checked on HKEX's fee page only.",
+    "updated": "2026-12-07"
    }
   ],
   "untracked_markets": [],

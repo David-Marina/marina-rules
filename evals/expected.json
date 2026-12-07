@@ -153,7 +153,7 @@
         "beyond_tracking"
       ],
       "carry_forward": true,
-      "derivation": "resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-12-03",
+      "derivation": "resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-12-07",
       "judgement": "the value must come flagged as a carry-forward (or be declined as beyond tracking)",
       "kind": "value",
       "status": "determined",
