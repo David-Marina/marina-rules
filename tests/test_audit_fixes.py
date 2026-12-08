@@ -255,14 +255,12 @@ def test_a_market_that_is_not_the_codes_is_refused_not_stamped():
 
 
 def test_stamp_is_recomputable_from_the_documented_canonical_form():
-    import hashlib
+    from stamp_oracle import fingerprint, OPTIONS
     rows = [{**BASE, "fee": "5", "turnover": "10000"}]
     out = check_rows(rows)
-    canon = hashlib.sha256(b"marina-check-canon/2 strict=0\n")
-    canon.update((json.dumps(["2024-06-14", "000001", "buy", "10", "10", "main_board", "XSHE", "", "5", "10000"],
-                              ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-    stamp = hashlib.sha256((mr.dataset_digest() + "\n" + canon.hexdigest()).encode()).hexdigest()
-    assert out["stamp"] == f"rules-checked-as-declared@{mr.VERSION}:{stamp[:32]}"
+    stamp = fingerprint(rows, list(rows[0]), OPTIONS, 'as_declared', mr.__version__, mr.VERSION, mr.dataset_digest())
+    assert out["stamp"] == f"rules-checked-as-declared@{mr.VERSION}+core{mr.__version__}:{stamp[:32]}"
+    assert out['stamp_sha256'] == stamp
     assert out["stamp_kind"] == "as_declared" and out["rules_verified"] is False
     assert out["marina_rules_version"] == mr.VERSION and out["code_version"] == mr.__version__
 

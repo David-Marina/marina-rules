@@ -23,7 +23,8 @@ def test_checker_base_reports(name, monkeypatch):
     if name.startswith('external-1 False'):
         assert 'ROWS_DISAGREE' in new_checks and new['stamp'] is None
         return
-    assert old==new, (name,old,new)
+    assert old['findings']==new['findings'], (name,old,new)
+    assert old['counts']==new['counts']
 
 
 @pytest.mark.parametrize('reverse',[False,True])

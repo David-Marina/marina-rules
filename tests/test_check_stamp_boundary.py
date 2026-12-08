@@ -166,7 +166,7 @@ def test_context_that_agrees_or_cannot_decide_leaves_the_row_alone():
     plain = run()
     agree = run(board="main_board", st_status="false", listing_day_index="500")
     assert agree["rules_verified"] and agree["stamp_kind"] == "verified" and as_declared(plain)
-    assert agree["stamp"].split(":")[1] == plain["stamp"].split(":")[1]  # context changes kind, never hash
+    assert agree["stamp"].split(":")[1] != plain["stamp"].split(":")[1]  # both context and kind enter v4
     recent = run(list_date="2024-06-01")     # 13 days: the trading-day index is unknown, nothing to contradict
     assert as_declared(recent)
     only_some = run(listing_day_index="500")                               # absent keys are not demanded here
@@ -251,7 +251,7 @@ def test_the_code_itself_is_compared_with_the_scope_and_the_market():
     assert invalid(run(market="XSHE"), "market", "contradicts code")                 # 600001 is an SSE code
     assert invalid(run(board="chinext", scope=""), "board", "contradicts code")
     assert invalid(run(code="300001", scope="chinext", market="XSHE", board="main_board"), "board")
-    assert as_declared(run(code="600001.SH")) and as_declared(run(market="XSHG+XSHE"))
+    assert checks(run(code="600001.SH")) == ["ROW_INVALID"] and as_declared(run(market="XSHG+XSHE"))
     b = dict(code="200002", scope="b_share", price="4.565", prev_close="4.500", fee="", turnover="")
     assert invalid(run(**b, market="XSHG"), "B-share")                              # an SZSE B share labelled SSE
     assert checks(run(**b, market="XSHE")) == ["PRICE_OFF_TICK"]
@@ -269,13 +269,13 @@ def test_a_trade_on_its_list_date_is_listing_day_one():
     assert checks(out) == ["SCOPE_CONTEXT_CONFLICT"] and "from list_date" in out["findings"][0]["detail"]
     derived = check_rows([dict(BASE, scope="", st="false", list_date=BASE["date"], issue_regime="registration",
                                price="30.00", fee="", turnover="")], strict=True, per_row=True)
-    assert derived["row_status"][0]["scope"] == "ipo_first5_main" and derived["rules_verified"]
+    assert derived["row_status"][0]["scope"] == "ipo_first5_main" and derived["stamp_kind"] == "as_inferred"
 
 
 def test_a_missing_code_and_a_date_with_a_tail_are_invalid():
     assert invalid(run(code=""), "code is missing")
     assert invalid(run(date="2024-06-14XYZ"), "trailing_text")
-    assert run(date="2024-06-14 09:31:00")["stamp"] == run(date="2024-06-14T09:31")["stamp"] == run()["stamp"]
+    assert run(date="2024-06-14 09:31:00")["stamp"] == run(date="2024-06-14T09:31")["stamp"] != run()["stamp"]
 
 
 def test_rows_of_one_code_on_one_day_must_agree():
@@ -349,16 +349,23 @@ def test_columns_the_checker_does_not_read_are_listed():
     (dict(List_Date="2030-01-01"), ["ROW_INVALID"]),           # a trade before its listing date
 ])
 def test_a_column_name_in_another_case_is_read_not_ignored(cells, want):
+    if 'Fee' in cells:
+        with pytest.raises(ValueError, match='more than once'):
+            run(**cells)
+        return
     out = run(**cells)
     assert checks(out) == want and out["stamp"] is None and out["columns_not_read"] == []
 
 
-def test_stamps_of_logs_these_cases_do_not_touch_are_the_ones_2026_11_16_issued():
-    # recorded from the released 2026.11.16 package; the canonical form did not change
+def test_stamps_of_logs_these_cases_do_not_touch_are_the_ones_2026_11_16_issued(monkeypatch):
+    import marina_rules_core.check as check
+    monkeypatch.setattr(check, "VERSION", "2026.12.07")
+    monkeypatch.setattr(check, "__version__", "1.2.0")
+    # v4 pin with the old dataset digest; all old stamp strings intentionally change
     assert run()["stamp"].split(":")[1] == GOLDEN_BASE
 
 
-GOLDEN_BASE = "edd0c1afa9f77e9e69e4c5295041e256"
+GOLDEN_BASE = "0276268e1158239b8623cae446659602"
 
 
 # --- the command line and the adapter reach the same checks --------------------------------------------------
@@ -377,7 +384,7 @@ def cli(tmp_path, capsys, text, *opts):
 
 def test_command_line_refuses_the_same_rows(tmp_path, capsys):
     code, out, _ = cli(tmp_path, capsys, HEAD + ROW % "5.1")
-    assert code == 0 and out["stamp"].split(":")[1] == GOLDEN_BASE
+    assert code == 0 and out["stamp"] == check_rows([BASE], strict=True)["stamp"]
     code, out, _ = cli(tmp_path, capsys, HEAD + ROW % "nan")
     assert code == 1 and out["counts"] == {"ROW_INVALID": 1} and out["stamp"] is None
     code, out, _ = cli(tmp_path, capsys, HEAD.replace("turnover", "turnover,st") + (ROW % "5.1").replace("\n", ",true\n"))
@@ -412,7 +419,7 @@ def test_adapter_passes_other_unreadable_cells_on_too():
         # an ST cell that cannot be read is refused before scope inference
         assert checks(check_rows(rows, strict=True)) == ["ROW_INVALID"], cell
     rows, report = adapt.adapt_rows([base], "generic")
-    assert report["cells_not_read"] == {} and check_rows(rows, strict=True)["rules_verified"]
+    assert report["cells_not_read"] == {} and check_rows(rows, strict=True)["clean"] and check_rows(rows, strict=True)["stamp"] is None
     # a code whose suffix names another exchange than its prefix: the adapter counts it, the checker refuses the row
     rows, report = adapt.adapt_rows([dict(base, code="600001", exchange="SZSE")], "generic")
     if "code_prefix_and_exchange_disagree" in report["cells_not_read"]:
@@ -426,12 +433,12 @@ GEN = dict(date="2024-06-14", code="600000.SH", side="sell", price="10.80", prev
 
 def through_adapter(fill, **tables):
     rows, rep = adapt.adapt_rows([fill], "generic", **tables)
-    return check_rows(rows, strict=True), rows, rep
+    return check_rows(rows, strict=True), rows.to_records(), rep
 
 
 def test_the_plain_row_is_stamped_through_the_adapter():
     out, rows, rep = through_adapter(dict(GEN, st="0"))
-    assert out["rules_verified"] and out["stamp"] and rows[0]["row_error"] == "" and rep["rows_refused"] == {}
+    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == "" and rep["rows_refused"] == {}
 
 
 @pytest.mark.parametrize("extra,reason", [
@@ -454,9 +461,9 @@ def test_columns_that_disagree_behind_the_adapter_are_refused_not_settled(extra,
 def test_columns_that_agree_in_another_spelling_are_not_a_conflict():
     out, rows, _ = through_adapter(dict(GEN, st="0", is_st="false", pre_close="10.0", exchange="SSE", market="XSHG",
                                         ipo_date="20000101"))
-    assert out["rules_verified"] and rows[0]["row_error"] == ""
+    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == ""
     out, rows, _ = through_adapter(dict(GEN, st="0", quantity="nan", turnover="10800"))   # the quantity was not needed
-    assert out["rules_verified"] and rows[0]["row_error"] == ""
+    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == ""
 
 
 @pytest.mark.parametrize("tables,reason", [
@@ -474,13 +481,13 @@ def test_a_joined_table_that_agrees_changes_nothing():
     out, rows, rep = through_adapter(dict(GEN, st="0"), bars=[dict(code="600000", date="2024-06-14", pre_close="10.0")],
                                      st=[dict(code="000004", date="2024-06-14")],
                                      listing=[dict(code="600000", list_date="20000101")])
-    assert out["rules_verified"] and rep["rows_refused"] == {}
+    assert out["clean"] and out["stamp"] is None and rep["rows_refused"] == {}
 
 
 def test_a_row_error_cell_is_refused_and_is_not_an_unread_column():
     out = run(row_error="columns 'st' and 'is_st' give st two values")
     assert checks(out) == ["ROW_INVALID"] and "row_error" not in out["columns_not_read"]
-    assert run(row_error="")["stamp"] == run()["stamp"]
+    assert run(row_error="")["stamp"] != run()["stamp"]
 
 
 @pytest.mark.parametrize("name", ["fee ", " fee", "turnover ", " prev_close", "date ", "st_status\t"])
@@ -494,15 +501,14 @@ def test_a_column_name_with_white_space_around_it_is_still_read(name):
 
 
 def test_two_columns_whose_names_differ_only_in_white_space():
-    out = check_rows([{**BASE, "fee ": "0"}], strict=True)
-    assert checks(out) == ["ROW_INVALID"] and "two columns are named 'fee'" in out["findings"][0]["detail"]
-    assert as_declared(check_rows([{**BASE, "fee ": "5.1"}], strict=True))          # same cell twice
-    assert as_declared(check_rows([{**BASE, "fee ": ""}], strict=True))             # one of them empty
+    for value in ('0','5.1',''):
+        with pytest.raises(ValueError, match='more than once'):
+            check_rows([{**BASE, "fee ": value}], strict=True)
 
 
 @pytest.mark.parametrize("cells", [
     dict(scope="convertible", price="13.00"), dict(scope="etf"), dict(scope="b_share"), dict(scope="reits"),
-    dict(scope="convertible", code="SH600001"), dict(scope="etf", code="600001.SH"),
+    dict(scope="convertible", code="XSHG600001"), dict(scope="etf", code="600001.XSHG"),
 ])
 def test_a_stock_code_under_a_scope_of_another_instrument_is_a_conflict(cells):
     out = run(**dict(dict(fee="", turnover=""), **cells))
@@ -510,7 +516,7 @@ def test_a_stock_code_under_a_scope_of_another_instrument_is_a_conflict(cells):
     assert out["stamp"] is None
 
 
-@pytest.mark.parametrize("code,market", [("900901", "XSHG"), ("sh900901", "XSHG"), ("200002.SZ", "XSHE"), ("900901", "")])
+@pytest.mark.parametrize("code,market", [("900901", "XSHG"), ("xshg900901", "XSHG"), ("200002.XSHE", "XSHE"), ("900901", "")])
 def test_a_b_share_code_under_an_a_share_scope_is_a_conflict(code, market):
     out = run(code=code, market=market, fee="", turnover="")
     assert checks(out) == ["SCOPE_CONTEXT_CONFLICT"] and "B-share code" in out["findings"][0]["detail"]
@@ -518,16 +524,16 @@ def test_a_b_share_code_under_an_a_share_scope_is_a_conflict(code, market):
     assert as_declared(ok), ok["findings"]
 
 
-@pytest.mark.parametrize("code", ["900901", "sh900901", "900901.SH", "SH.900901"])
+@pytest.mark.parametrize("code", ["900901", "xshg900901", "900901.XSHG", "XSHG.900901"])
 def test_a_b_share_code_with_the_other_exchange_is_refused_in_every_spelling(code):
     out = run(code=code, market="XSHE", scope="b_share", fee="", turnover="")
     assert checks(out) == ["ROW_INVALID"] and "contradicts code" in out["findings"][0]["detail"]
 
 
 @pytest.mark.parametrize("code,market,scope", [
-    ("600000.SZ", "XSHE", "main_board"), ("600000.SZ", "XSHG", "main_board"), ("300750.SH", "XSHE", "chinext"),
-    ("510300.SZ", "XSHG", "etf"), ("900901.SZ", "XSHG", "b_share"), ("SH200002", "XSHE", "b_share"),
-    ("SH600000.SZ", "XSHG", "main_board"),
+    ("600000.XSHE", "XSHE", "main_board"), ("600000.XSHE", "XSHG", "main_board"), ("300750.XSHG", "XSHE", "chinext"),
+    ("510300.XSHE", "XSHG", "etf"), ("900901.XSHE", "XSHG", "b_share"), ("XSHG200002", "XSHE", "b_share"),
+    ("XSHG600000.XSHE", "XSHG", "main_board"),
 ])
 def test_an_exchange_in_the_code_that_contradicts_the_digits_or_the_market_is_refused(code, market, scope):
     out = run(code=code, market=market, scope=scope, fee="", turnover="")
@@ -535,7 +541,7 @@ def test_an_exchange_in_the_code_that_contradicts_the_digits_or_the_market_is_re
     assert "names" in out["findings"][0]["detail"]
 
 
-@pytest.mark.parametrize("code", ["510300", "159915.SZ", "sh113050", "128001", "508000"])
+@pytest.mark.parametrize("code", ["510300", "159915.XSHE", "xshg113050", "128001", "508000"])
 def test_a_fund_or_bond_code_under_a_stock_scope_is_a_conflict(code):
     out = run(code=code, market="", fee="", turnover="")
     assert checks(out) == ["SCOPE_CONTEXT_CONFLICT"] and "not a stock code" in out["findings"][0]["detail"]
@@ -562,12 +568,12 @@ def test_funds_and_bonds_with_their_own_codes_are_checked_as_before():
 def test_only_a_time_may_follow_the_day(tail, ok):
     out = run(date="2024-06-14" + tail)
     if ok:
-        assert as_declared(out) and out["stamp"] == run()["stamp"]
+        assert as_declared(out) and out["stamp"] != run()["stamp"]
     else:
         assert checks(out) == ["ROW_INVALID"] and out["findings"][0]["unread"][0]["reason"] in {"bad_time", "foreign_offset", "trailing_text"}
 
 
-@pytest.mark.parametrize("other", ["600001.SH", "sh600001", "SH.600001", "600001.XSHG"])
+@pytest.mark.parametrize("other", ["600001.XSHG", "xshg600001", "XSHG.600001", "600001.XSHG"])
 def test_two_spellings_of_one_code_are_one_code_for_rows_that_disagree(other):
     rows = [dict(BASE), dict(BASE, code=other, prev_close="9.60")]
     out = check_rows(rows, strict=True)
@@ -644,7 +650,7 @@ def test_command_line_reads_a_header_with_white_space_and_refuses_what_the_adapt
 
 
 # --- round 5: a market cell that names both exchanges ------------------------------------------------------------------
-@pytest.mark.parametrize("code,grid", [("900901", "10.901"), ("sh900901", "10.901"), ("200002", "10.90"), ("200002.SZ", "10.90")])
+@pytest.mark.parametrize("code,grid", [("900901", "10.901"), ("xshg900901", "10.901"), ("200002", "10.90"), ("200002.XSHE", "10.90")])
 def test_a_b_share_row_naming_both_exchanges_is_checked_on_its_codes_exchange(code, grid):
     # the B-share tick is 0.001 USD in Shanghai and 0.01 HKD in Shenzhen; 2026.11.16 stamped such rows (on a 0.01 grid)
     row = dict(date="2024-06-14", code=code, side="buy", price=grid, prev_close="10.00", scope="b_share",
@@ -688,7 +694,7 @@ def test_the_adapter_refuses_the_date_tails_the_checker_refuses(date):
                                   "2024-06-14T09:31:00+08:00"])
 def test_the_adapter_still_reads_a_day_with_a_time(date):
     out, rows, _ = through_adapter(dict(OK, date=date))
-    assert out["rules_verified"] and rows[0]["date"] == "2024-06-14"
+    assert out["clean"] and out["stamp"] is None and rows[0]["date"] == "2024-06-14"
 
 
 @pytest.mark.parametrize("extra,reason", [
@@ -711,20 +717,20 @@ def test_any_two_columns_of_one_field_that_differ_are_refused(extra, reason):
 def test_naming_the_column_with_map_settles_it_and_a_column_of_another_kind_is_not_a_twin():
     fill = dict(OK, trade_date="2024-06-17", trade_price="12.95")
     rows, rep = adapt.adapt_rows([fill], "generic", mapping={"date": "date", "price": "price"})
-    assert check_rows(rows, strict=True)["rules_verified"] and rep["rows_refused"] == {}
+    assert check_rows(rows, strict=True)["clean"] and check_rows(rows, strict=True)["stamp"] is None and rep["rows_refused"] == {}
     assert rep["columns_not_used"] == ["trade_date", "trade_price"]
     # tushare stock_basic: exchange = SSE, market = 主板 (the board); symbol = a name; time = a time of day
     out, rows, rep = through_adapter(dict(OK, exchange="SSE", market="主板", symbol="浦发银行", time="09:31:00"))
-    assert out["rules_verified"] and rows[0]["row_error"] == "" and rows[0]["market"] == "XSHG"
+    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == "" and rows[0]["market"] == "XSHG"
 
 
 def test_vnpy_symbol_and_vt_symbol_must_be_one_security():
     t = dict(symbol="600000", exchange="Exchange.SSE", direction="Direction.LONG", price="10.5", volume="100",
              datetime="2024-06-14 09:31:00", vt_symbol="000001.SZSE")
     rows, rep = adapt.adapt_rows([t], "vnpy")
-    assert rows[0]["row_error"] and "code_columns_disagree" in rep["rows_refused"]
+    assert rows.to_records()[0]["row_error"] and "code_columns_disagree" in rep["rows_refused"]
     rows, rep = adapt.adapt_rows([dict(t, vt_symbol="600000.SSE")], "vnpy")
-    assert rows[0]["row_error"] == ""
+    assert rows.to_records()[0]["row_error"] == ""
 
 
 @pytest.mark.parametrize("turnover,ok", [("10800", True), ("10799.5", True), ("1", False), ("5400", False),
@@ -740,20 +746,20 @@ def test_a_turnover_that_is_not_price_times_quantity_is_refused(turnover, ok):
 def test_an_unreadable_quantity_matters_only_where_a_fee_is_to_be_checked():
     no_fee = {k: v for k, v in OK.items() if k != "fee"}
     out, rows, rep = through_adapter(dict(no_fee, quantity="abc"))
-    assert out["rules_verified"] and rows[0]["row_error"] == "" and "quantity_not_a_number" in rep["cells_not_read"]
+    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == "" and "quantity_not_a_number" in rep["cells_not_read"]
 
 
 def test_an_st_table_that_cannot_be_read_or_says_two_things_is_refused():
     fill = {k: v for k, v in GEN.items()}
     good = [dict(code="000004", date="2024-06-14")]
-    assert through_adapter(fill, st=good)[0]["rules_verified"]            # the day is covered: 600000 is not ST
+    assert through_adapter(fill, st=good)[0]["clean"]            # the day is covered: 600000 is not ST
     for bad in ([dict(code="000004", date="2024-06-14"), dict(code="600000.SH", date="2024-6-14x")],
                 [dict(code="000004", date="2024-06-14"), dict(code="600000.SHH", date="2024-06-14")],
                 [dict(code="600000", date="2024-06-14", st="1"), dict(code="600000", date="2024-06-14", st="0")],
                 [dict(code="600000", date="2024-06-14", st="?")]):
         with pytest.raises(ValueError, match="ST table"):
             adapt.adapt_rows([fill], "generic", st=bad)
-    assert through_adapter(fill, st=good + [dict(code="", date="")])[0]["rules_verified"]     # an empty line
+    assert through_adapter(fill, st=good + [dict(code="", date="")])[0]["clean"]     # an empty line
 
 
 def test_a_bar_whose_st_cell_cannot_be_read_does_not_become_not_st():
@@ -774,7 +780,7 @@ def test_bars_of_the_same_digits_on_two_exchanges_are_two_securities():
     bars = [dict(code="000001.SH", date="2024-06-14", pre_close="3000.00"),
             dict(code="000001.SZ", date="2024-06-14", pre_close="10.00")]
     out, rows, _ = through_adapter(fill, bars=bars)
-    assert rows[0]["prev_close"] == "10.00" and out["rules_verified"]
+    assert rows[0]["prev_close"] == "10.00" and out["clean"] and out["stamp"] is None
     with pytest.raises(ValueError, match="two rows for 000001 XSHE"):
         adapt.adapt_rows([fill], "generic", bars=bars + [bars[1]])
 
@@ -787,15 +793,15 @@ def test_a_file_that_names_a_column_twice_with_two_values_is_refused(tmp_path, c
     rows = adapt.read_table(str(f))
     assert "row_error" not in rows[0] and "two columns named 'datetime'" in rows[1]["row_error"]
     out, rep = adapt.adapt_rows(rows, "rqalpha")
-    assert out[0]["row_error"] == "" and out[1]["row_error"]
+    assert out.to_records()[0]["row_error"] == "" and out.to_records()[1]["row_error"]
 
 
 def test_the_mcp_tool_does_not_merge_two_columns_into_one():
     from marina_rules import mcp_server as ms
     row = dict(BASE, fee="0")
     row[" fee"] = "10"
-    got = ms.run_tool("check_fills", {"rows": [row]})
-    assert got["stamp"] is None and got["counts"] == {"ROW_INVALID": 1}
+    with pytest.raises(ms.ToolFailure, match="more than once"):
+        ms.run_tool("check_fills", {"rows": [row]})
     got = ms.run_tool("check_fills", {"rows": [dict(BASE, ST="true")]})
     assert got["stamp"] is None and got["counts"] == {"SCOPE_CONTEXT_CONFLICT": 1}
     assert ms.run_tool("check_fills", {"rows": [dict(BASE)]})["stamp"]

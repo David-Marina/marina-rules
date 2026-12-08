@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / 'tests' / 'fixtures' / 'repro'
 GOOD = dict(BASE, st='false', list_date='2001-01-01')
 LOGS = [[GOOD], [dict(MAIN, st='false', list_date='2001-01-01')],
-        [GOOD, dict(GOOD, date='2024-06-17', code='600002', price='10.10')]]
+        [GOOD, dict(GOOD, date='2024-06-17', code='600002', price='10.10')],
+        [dict(GOOD, scope='main_board', market='XSHG', board='main_board', st_status='false', listing_day_index='500')]]
 
 
 def csv_bytes(rows):
@@ -56,7 +57,7 @@ MUTATIONS = [('date', '2024-06-14junk'), ('date', '2024-06-14\0'),
 @pytest.mark.parametrize('key,value', MUTATIONS)
 def test_mutations_never_silently_change_a_verified_log(rows, key, value):
     before = check_rows(rows)
-    assert before['stamp_kind'] == 'verified'
+    assert before['stamp_kind'] == ('verified' if 'listing_day_index' in rows[0] else 'as_inferred')
     changed = [dict(r) for r in rows]
     changed[0][key] = value
     after = check_rows(read_csv_table(csv_bytes(changed)))
@@ -146,7 +147,9 @@ def test_external_2_zero_fills(empty, tmp_path):
 
 
 def test_external_4_invalid_and_valid_time():
-    assert check_rows([dict(GOOD, date='2024-06-14T09:30:00+08:00')]) == check_rows([GOOD])
+    timed = check_rows([dict(GOOD, date='2024-06-14T09:30:00+08:00')])
+    assert timed['findings'] == check_rows([GOOD])['findings']
+    assert timed['stamp'] != check_rows([GOOD])['stamp']
     out = check_rows([dict(GOOD, date='2024-06-14T25:99:99+08:00')])
     assert out['unread_cells'] == {'bad_time': {'rows': 1, 'first_rows': [1]}}
 
@@ -201,13 +204,13 @@ def test_audit_A_H5_all_fill_and_joined_columns():
     fills = [dict(GOOD) for _ in range(51)]
     fills[-1].update(day_high='9', day_low='8')
     rows, _ = adapt.adapt_rows(iter(fills))
-    assert rows[-1]['day_high'] == '9'
+    assert rows.to_records()[-1]['day_high'] == '9'
     out = check_rows(rows)
     assert 'PRICE_OUTSIDE_DAY_RANGE' in out['counts'] and out['stamp'] is None
     bars = [dict(code='600001', date='2024-06-13', prev_close='10'),
             dict(code='600001', date='2024-06-14', prev_close='10', day_high='9', day_low='8')]
     rows, _ = adapt.adapt_rows([GOOD], bars=iter(bars))
-    assert rows[0]['day_high'] == '9'
+    assert rows.to_records()[0]['day_high'] == '9'
     assert 'PRICE_OUTSIDE_DAY_RANGE' in check_rows(rows)['counts']
 
 
@@ -251,11 +254,11 @@ def test_file_errors_have_exit_2_without_traceback(data, tmp_path):
 def test_adapter_plain_output_and_raw_refusals():
     rows, _ = adapt.adapt_rows([dict(GOOD, price='1e1', prev_close='+10', side='SELL',
                                     share_reform_completed='0')])
-    assert rows[0]['price'] == '1e1' and rows[0]['prev_close'] == '+10'
-    assert rows[0]['side'] == 'sell' and rows[0]['share_reform_completed'] == '0'
-    assert {u.reason for u in read_records(rows)[0].unread} == {'bad_number', 'bad_bool'}
+    assert rows.to_records()[0]['price'] == '1e1' and rows.to_records()[0]['prev_close'] == '+10'
+    assert rows.to_records()[0]['side'] == 'sell' and rows.to_records()[0]['share_reform_completed'] == 'false'
+    assert {u.reason for u in read_records(rows)[0].unread} == {'bad_number'}
     rows, _ = adapt.adapt_rows([dict(GOOD, price='nonsense', side='nope')])
-    assert rows[0]['price'] == 'nonsense' and rows[0]['side'] == 'nope'
+    assert rows.to_records()[0]['price'] == 'nonsense' and rows.to_records()[0]['side'] == 'nope'
     assert len(check_rows(rows)['findings'][0]['unread']) == 2
 
 

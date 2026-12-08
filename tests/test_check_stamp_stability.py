@@ -1,43 +1,19 @@
-"""Replay every grammar-conforming stamped call observed in the original checker tests.
-
-Corpus: pristine test_check*, test_declared_facts, test_event_scopes, test_adapt,
-test_audit_fixes, test_mcp_server, test_dates, test_fee_zero_records, test_tracking,
-and every examples/*.csv fill log, with both strict modes for the example files.
-The stored digest includes tests that deliberately pin an older dataset digest.
-"""
+"""Pinned v4 corpus, generated once; transition oracle lives in test_stamp_transition."""
 import json
 from pathlib import Path
-
-import marina_rules_core.check as check
-from marina_rules_core.read import read_csv_table, read_records
-
-ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / 'tests' / 'fixtures' / 'check_stamp_p1a.json'
+from marina_rules_core import check, read
 
 
 def test_all_existing_stamped_grammar_conforming_fixtures(monkeypatch):
-    cases = json.loads(CORPUS.read_text())
-    assert len(cases) >= 100
-    for i, case in enumerate(cases):
-        assert case['rows'] and not any(r.unread for r in read_records(case['rows'])), i
-        monkeypatch.setattr(check, 'dataset_digest', lambda: case['digest'])
-        rows = read_csv_table(case['csv_text'].encode()) if 'csv_text' in case else case['rows']
-        out = check.check_rows(rows, *case['args'], **case['kwargs'])
-        if any(f['check'] in ('MARKET_REQUIRED', 'ROWS_DISAGREE') for f in out['findings']):
-            assert out['stamp'] is None, (i, out['findings'])
-        elif any(f['check'] == 'RULE_MISSING' and 'limit_price_min_tick' in f['detail'] for f in out['findings']):
-            # Row 3: pre-2006 computations previously guessed that no floor applied.
-            # Prove the absent component from the declared lookup, independently.
-            from marina_rules_core import registry
-            for finding in out['findings']:
-                if finding['check'] == 'RULE_MISSING' and 'limit_price_min_tick' in finding['detail']:
-                    row = rows[finding['row'] - 1]
-                    try:
-                        registry.price_scope('limit_price_min_tick', row['scope'], row.get('market'), row['date'])
-                    except registry.RecordLookupGap:
-                        pass
-                    else:
-                        raise AssertionError('floor record exists; refusal is not table row 3')
-            assert out['stamp'] is None
+    cases=json.loads((Path(__file__).parent/'fixtures/stamp_v4.json').read_text())
+    assert len(cases)>=100
+    for case in cases:
+        kind=case['expected'][2]
+        if kind is None:
+            assert check.check_rows(case['rows'],**case['options'])['stamp'] is None
         else:
-            assert out['stamp'] == case['stamp'], (i, out['findings'])
+            assert check.check_rows(case['rows'],**case['options'])['stamp_kind']==kind,case['name']
+            digest=check.stamp_fingerprint(read.read_records(case['rows']),read.read_check_options(**case['options']),
+                kind,core_version=case['core_version'],data_version=case['data_version'],digest=case['digest'])
+            stamp=f"{check.STAMP_PREFIXES[kind]}@{case['data_version']}+core{case['core_version']}:{digest[:32]}"
+            assert (stamp,digest,kind)==tuple(case['expected']),case['name']

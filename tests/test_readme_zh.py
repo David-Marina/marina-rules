@@ -137,7 +137,7 @@ def test_check_help_prints_the_canonical_form_literally(capsys):
     from marina_rules.check import main as check_main
     assert check_main(["--help"]) == 0
     text = capsys.readouterr().out
-    assert 'marina-check-canon/2 strict=<0|1>\\n' in text and 'separators=(",", ":")) + "\\n"' in text
+    assert "marina-stamp/4" in text and "canonical_table_bytes" in text and "stamp_sha256" in text
 
 
 def test_packaging_metadata_names_both_licences_and_the_search_words():

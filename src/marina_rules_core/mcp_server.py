@@ -270,11 +270,14 @@ def list_rules(scope: str, market: Optional[str] = None, intervals: bool = False
 
 
 def check_fills(rows: List[dict], strict: bool = False, tick: bool = True, band_tolerance_pct: float = 0.0,
-                per_row: bool = False, assume_seasoned: bool = False, assume_not_st: bool = False) -> dict:
-    from .check import check_rows
-    return check_rows(_rows(rows), strict, tick=tick,
-                      band_tolerance_pct=band_tolerance_pct, per_row=per_row,
-                      assume_seasoned=assume_seasoned, assume_not_st=assume_not_st)
+                per_row: bool = False, assume_seasoned: bool = False, assume_not_st: bool = False,
+                top_codes: int = 20) -> dict:
+    from .check import check_table
+    from .read import read_check_options, read_records
+    options = read_check_options(strict=strict, tick=tick, band_tolerance_pct=band_tolerance_pct,
+                                 per_row=per_row, assume_seasoned=assume_seasoned,
+                                 assume_not_st=assume_not_st, top_codes=top_codes)
+    return check_table(read_records(_rows(rows)), options)
 
 
 def citation() -> dict:
@@ -343,15 +346,15 @@ DESCRIPTIONS = {
         "for a rule only by a name listed here; a similar name is a different rule. intervals=true lists every "
         "interval. An empty result means the dataset holds nothing there, not that no rule exists."),
     "check_fills": (
-        f"Check a small fill log from a backtest or broker (backtest validation) against the rules of each day: "
-        f"price inside the A-share daily price limit 涨跌停 band, on the tick, fee not below stamp duty 印花税 + "
-        f"transfer fee. rows is a JSON array of at most {MAX_ROWS} objects with the columns of marina-check: date "
-        f"(YYYY-MM-DD), code, side (buy/sell), price, prev_close (same price basis, unadjusted), scope or its context "
-        f"(board, st_status, listing_day_index …), market, and optional fee, turnover, day_high, day_low. Values as "
-        f"strings are checked exactly as written (the tick check compares the written price). A file path is not "
-        f"accepted. Returns findings per row, counts, hints and, for a clean run with nothing relaxed, "
-        f"rules-verified when no facts are declared or rules-checked-as-declared when any are declared. "
-        f"Unread cells withhold every stamp; zero rows returns NO_FILLS and no stamp. China A-shares only."),
+        "Check a fill log (backtest validation) against price limits 涨跌停, ticks and statutory fees. "
+        "Returns the same report as check_rows and marina-check. verified requires every needed fact, "
+        "scope and single MIC in row cells; as_inferred uses scope/list_date/code-allocation inference; "
+        "as_declared rests on a named scope for at least one fact. Only verified sets rules_verified. "
+        "Stamps concern rows as written, not real listing dates, ST status or security codes. "
+        "V4 hashes all cells, unknown columns, options, core/data versions and dataset digest. "
+        "No stamp for findings, unread cells, zero rows, relaxing options or adapted provenance. "
+        "Unknown columns are inventoried; ambiguous known-column spellings are refused. "
+        "Use per_row for fact bases and rows_by_basis for counts; no guess replaces missing evidence."),
     "citation": (
         "The citation line and version of the rule dataset this server answers from (marina-rules version, dataset "
         "sha256, and the marina-rules-core version that reads it). Put it in any result built on these answers so it "

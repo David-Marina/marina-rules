@@ -2,7 +2,7 @@
 
 **把 A 股、期货（中金所；上期所、上期能源、郑商所、广期所的商品期货自 2024 年起，大商所未覆盖）、港股、美股的交易制度做成按时间点可查的数据：涨跌停幅度、印花税和过户费、交易时段、最小报价单位、T+N 交收——每条规则从哪天起生效、依据哪份官方文件，都有记录。给回测引擎和 AI Agent 用。**
 
-它的用处是让回测**可以被别人复核**：按成交日取当天的规则，而不是把今天的写死；`marina-check` 逐笔核对成交是否遵守当天的规则，没有放宽任何检查、且没有发现问题时给出一个印章，任何人拿着同一份成交记录、同一版数据都能重算出来；`citation()` 写明结果用的是哪一版规则。印章只说明成交遵守了这些规则，不说明回测没有未来函数、幸存者偏差或过拟合。没有「仅凭声明」的分类事实时用 `rules-verified@…`；否则用 `rules-checked-as-declared@…`。只写 `main_board` 而没有 ST、上市日信息的成交记录，现在得到的是 `rules-checked-as-declared@…`。两种印章都不代表 Marina 确认了上市日或 ST 状态：Marina 只有规则，没有个股资料；`rules-verified@…` 只说明成交记录自己给出的信息和所写类别一致。
+它的用处是让回测**可以被别人复核**：按成交日取当天的规则，而不是把今天的写死；`marina-check` 逐笔核对成交是否遵守当天的规则，没有放宽任何检查、且没有发现问题时给出一个印章，任何人拿着同一份成交记录、相同选项、同一版代码和数据都能重算出来；`citation()` 写明结果用的是哪一版规则。印章只说明成交遵守了这些规则，不说明回测没有未来函数、幸存者偏差或过拟合。事实、范围和单一市场均由行内提供时用 `rules-verified@…`；依赖推断时用 `rules-checked-as-inferred@…`；有仅凭声明的事实时用 `rules-checked-as-declared@…`。只写 `main_board` 而没有 ST、上市日信息的成交记录，现在得到的是 `rules-checked-as-declared@…`。三种印章都不代表 Marina 确认了上市日或 ST 状态：Marina 只有规则，没有个股资料；`rules-verified@…` 只说明成交记录自己给出的信息和所写类别一致。
 
 A 股回测里最常见的一类错误不是策略写错，而是交易规则用错：把创业板涨跌幅写死成 20%（2020-08-24 之前是 10%），忘了 ST 股另有涨跌幅（主板 ST 在 2026-07-06 之前是 5%），用今天的印花税率算十年前的成交，或者用 `round()` 算涨跌停价（沪深交易所四舍五入；北交所规则没写取整方式，按价格不得超出涨跌幅推得向前收盘价方向取整；`round()` 两样都不是）。Marina 把这些规则连同生效日期和出处放进一张公开的表里，查询时按交易日返回当天实际有效的规则；查不到就报错，不猜。
 
@@ -66,7 +66,7 @@ mr.citation()   # 'rules: marina-rules@<数据版本> sha256:<16 位摘要> code
 三点约定：
 
 - **查询日期与成交 date 共用完整语法**：`YYYY-MM-DD`，可加 `T` 或一个空格与合法 `HH:MM[:SS[.f{1,6}]]`，再可加且仅可加 `+08:00` / `+0800` / `+08`；两端 ASCII 空格和制表符会去除。Python `date`、`datetime` 及其子类可直接传入：无时区取日期；查询参数带时区时只接受偏移恰为 +08:00，取其本地日期，tzinfo 只收 datetime.timezone / zoneinfo.ZoneInfo。成交单元格仍换算到 UTC+8。拒绝垃圾尾巴、非法时间、外国文本时区（包括 `Z`）、紧凑日期及任意对象的字符串转换；不会截断尾巴。错误给出参数名、原因码和最多 64 字符的原值。
-- **三个入口共用参数读取规则**：`side` 收 ASCII 大小写的 `buy` / `sell`，统一为小写；`short` 拒绝。价格和前收须有限且在 `(0, 10000000]`，成交额在 `[0, 1000000000000000]`；数值文本只收无符号普通十进制，成交额最多 16 位整数（价格 12 位）、8 位小数，不收指数、分隔符和前导零。Python 布尔参数只收 `bool`，数值不收布尔。市场只校验字母与 `+` 的语法，不允许空段或重复，大小写规范化；省略市场和联合市场按决策协议 v2 的共同答案语义处理。
+- **三个入口共用参数读取规则**：`side` 收 ASCII 大小写的 `buy` / `sell`，统一为小写；`short` 拒绝。价格和前收须有限且在 `(0, 10000000]`，成交额在 `[0, 1000000000000000]`；数值文本只收无符号普通十进制，成交额最多 16 位整数（价格 12 位）、8 位小数，不收指数、分隔符和前导零。检查选项 `band_tolerance_pct` 同样遵守该文本语法；`top_codes` 文本必须为 0…99999 的整数，`1e1`、`20.0` 均拒绝。`-0`、`+0`、`020`、`0e0`、`1e-1` 等文本在三个入口均拒绝；Python / JSON 的数值对象按值读取，浮点 `-0.0` 与 `0` 相同，整数值浮点 `20.0` 可作 `top_codes`。Python 布尔参数只收 `bool`，数值不收布尔。市场只校验字母与 `+` 的语法，不允许空段或重复，大小写规范化；省略市场和联合市场按决策协议 v2 的共同答案语义处理。
 - **Python 类型**：字符串子类通过 `str.__str__` 读取；注册为 `numbers.Integral` / `numbers.Real` 的数值通过 `operator.index` / `float` 读取，转换失败则拒绝。`numpy.bool_` 不是 Python bool；`numpy.datetime64` 等仅可转成日期文本的对象仍拒绝。`round_half_up` 保留原运算：x 可为负数，绝对值不超过 1e15，decimals 为 -12…12 的整数（不收 bool 或 2.0）。
 - **注册表名称**：scopes / capabilities 共用读取器，忽略 ASCII 大小写，只接受数据集实际存在的注册表；未知名称报错。必填 market 不收 null 或空串；Python coverage 允许 None，并检查该 scope 在区间内已开市的所有市场，MCP coverage 必须提供市场。
 - **命令行**：带值选项可用 `--as-of DATE` 或 `--as-of=DATE`。`--strict`、`--require-tracked` 等开关不带值；`--require-tracked=true` 报错。上下文布尔文本为 `true` / `false`。未知选项、多余参数、重复的不可重复选项、缺值或坏 `--context key=value`：stderr 报错，退出 2，stdout 无答案。query / fees 的结构化决定均退出 0（必须读 `status`）；rules / scopes / capabilities / schema / skill / version / adapt / diff 成功为 0；check 为 0 无发现、1 有发现、2 输入错误；MCP 正常关闭为 0，坏参数或缺 SDK 为 2。
@@ -127,13 +127,19 @@ resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE", {"board": "main_boar
 任何未读懂的单元格都会产生带 `unread` 明细的 `ROW_INVALID`，在 `unread_cells` 汇总，整次核验不发任何章。
 多格、缺格和超过 4096 字符的单元格是行错误；重复表头、非法 UTF-8 和损坏的 CSV 是文件错误（退出码 2）。
 **零笔成交不算通过**：空文件、仅表头和空列表统一返回 `NO_FILLS`、`clean: false`、无章，CLI 退出码 1。
-符合文法的原有日志保留原来的章；哈希公式和规范日志格式不变。
+所有旧章都会改变：v4 指纹覆盖完整规范表格、上下文、未知列原文、行顺序、所有选项、core 版本、数据版本和完整数据摘要。
 
 ```bash
 python -m marina_rules.check fills.csv
 ```
 
-无发现且未放宽的运行中，`stamp_kind` 为 `verified` 或 `as_declared`：前者盖 `rules-verified@…`，后者盖 `rules-checked-as-declared@…` 且 `rules_verified` 为 false（同一份成交记录在两种前缀下哈希相同，算法未变；哈希不含 ST、上市日等列，所以核对印章要用同一个文件重跑、比对包括前缀在内的整串）；失败或放宽时，印章及 `stamp_kind` 均为 null。`declared_facts` 始终统计「仅凭声明」的事实；`--rows` 下的 `facts` 逐项标记由证券代码推出（`code`）、成交记录里写明且一致（`supplied`）、仅凭声明（`declared`）、放宽假设（`assumed`）。补充上下文列、`list_date` 或经 `marina-rules adapt` 的 `--st` / `--listing` 表可检查一致性；`supplied` 不代表 Marina 独立确认了事实，`--strict` 与这个区分无关。
+直接输入、非空、零 finding、零未读单元格且未放宽的日志，按各行最弱依据发章：`verified`（`rules-verified@<数据版本>+core<代码版本>:<hash32>`）要求规则需要的事实、scope 和单一 MIC 都由该行写明且相互一致；`as_inferred`（`rules-checked-as-inferred@…`）表示 scope、上市日序号、板块或交易所依赖推断，包括 `list_date` 的 60 日余量和代码分配约定；`as_declared`（`rules-checked-as-declared@…`）表示至少一个事实仅由 scope 名称声明，优先级最弱。只有 `verified` 的 `rules_verified` 为 true。`rows_by_basis` 统计已进入检查的行；`declared_facts` 和 `--rows` 的 `facts` 说明未从日志直接读到的部分，依据值为 `supplied`、`code`、`list_date`、`declared`、`assumed`。
+
+三种章都只描述**写下来的这些行**，不确认真实证券的上市日、ST 状态、板块或代码是否属实，也不保证不存在未来函数、幸存者偏差或过拟合。完整哈希为 `stamp_sha256`；v4 同时覆盖上下文和未知列，未知列不要求 `x_` 前缀，报告列在 `columns_not_interpreted`。`fees`、`prev-close` 等近似已知列名会被拒绝，原来接受的大小写及首尾空白表头仍接受。重复归一化列名是文件错误。
+`per_row` 和 `top_codes` 只影响展示，不进入指纹；报告仍回显全部选项。`row_error` 是已知列，非空则拒绝该行，写出适配文件再读取也不会丢掉拒绝信息。
+
+
+适配器只转换：`--format`、Python `adapt_rows` / `adapt_files` 不发章。先 `marina-rules adapt <source.csv> -o FILE` 写成文件，再核验 FILE 可以发章，但只证明这个文件，不担保原始导出。适配报告的 `source_sha256` 追溯各输入文件，`columns_not_used` 列出未用列，`conversions` 计数转换。费用、成交额不再取绝对值或截小数，`fee=-5` 会被拒绝。零行、任何 finding、任何未读单元格、放宽选项或 decimals 覆盖均不发章，`stamp_withheld` 说明原因。
 
 逐笔核对回测或实盘的成交：买入价不高于涨停价、卖出价不低于跌停价、价格落在当日有效的最小报价单位上、费用不低于法定下限。目前只检查 A 股成交。`prev_close` 必须和成交价同一口径（都不复权；除权除息日用交易所公布的除权参考价）。`rules-verified` 印章不会建立在「仅凭声明」的事实、你自己改过的标准或读不出的输入上：`decimals` 与当日交易所最小报价单位不一致时，本次运行按放宽模式处理、不给印章；`scope` 与同一行的 ST / 板块 / 上市日信息或股票代码矛盾时报 `SCOPE_CONTEXT_CONFLICT`；同一行里两处说法不一致（`st` 与 `st_status`、`market` 与代码所属交易所），或 `fee`、`turnover`、`list_date` 填了但读不出（如 `nan`），报 `ROW_INVALID`；同一代码同一天的两行前收盘价不同，报 `ROWS_DISAGREE`。经适配器（`--format`）读入时，两列或两张表对同一项给出不同的值，也按 `ROW_INVALID` 拒绝，不替你挑一个（用 `--map 字段=列名` 指明用哪一列）；列名不区分大小写。费用只在 A 股股票、且同时给出 `fee` 和 `turnover` 的行上检查（基金、可转债、B 股的费用不检查），最小报价单位只在当日有记录的行上检查（没有记录时，A 股股票的涨跌停价按 0.01 取整，即 2006-07-01 之前，已知缺口 G-0005；基金和 B 股的行报 `RULE_MISSING`，不按 0.01 猜），输出里的 `fee_check`、`tick_check` 写明各检查了多少行、没检查多少行；检查器没有读的列列在 `columns_not_read` 里。全部选项和各类发现的含义见英文版的 [Check a fill log](README.md#check-a-fill-log)。
 

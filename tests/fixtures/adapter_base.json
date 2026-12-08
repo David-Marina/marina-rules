@@ -1,0 +1,721 @@
+[
+  {
+    "name": "backtrader.csv",
+    "path": "adapter_formats/backtrader.csv",
+    "format": "backtrader",
+    "source": [
+      {
+        "date": "2024-06-03",
+        "amount": "-100",
+        "price": "10",
+        "sid": "0",
+        "symbol": "600001.SH",
+        "value": "-1000"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "side": "sell",
+        "price": "10",
+        "prev_close": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "backtrader",
+      "basis": "backtrader 1.9.78.123, backtrader/analyzers/transactions.py",
+      "notes": [
+        "the analyzer nets every fill of one data feed within a bar into one row: a buy and a sell in the same bar cancel, and the price is the net position's price, not a fill price",
+        "no fee column: FEE_BELOW_STATUTORY cannot be checked",
+        "symbol is the data feed's name; it must be a security code"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "date",
+        "code": "symbol",
+        "price": "price",
+        "quantity": "amount",
+        "side_from_sign": "amount"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [
+        "sid",
+        "value"
+      ],
+      "rows_without_prev_close": 1,
+      "rows_without_st": 1,
+      "rows_without_list_date": 1
+    }
+  },
+  {
+    "name": "generic.csv",
+    "path": "adapter_formats/generic.csv",
+    "format": "generic",
+    "source": [
+      {
+        "date": "2024-06-03",
+        "code": "600001.SH",
+        "side": "BUY",
+        "price": "10",
+        "quantity": "100",
+        "prev_close": "10",
+        "st": "0",
+        "list_date": "2000-01-01"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "2000-01-01",
+        "fee": "",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "generic",
+      "basis": "column-name conventions only; say --map / --side-values when a table differs",
+      "notes": [
+        "a fee is taken from one total-fee column, or from commission + tax (+ transfer fee) when both a commission and a tax column exist; a commission column alone is not a total and is left out"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "date",
+        "code": "code",
+        "side": "side",
+        "price": "price",
+        "quantity": "quantity",
+        "prev_close": "prev_close",
+        "st": "st",
+        "list_date": "list_date"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [],
+      "rows_without_prev_close": 0,
+      "rows_without_st": 0,
+      "rows_without_list_date": 0
+    }
+  },
+  {
+    "name": "gm.csv",
+    "path": "adapter_formats/gm.csv",
+    "format": "gm",
+    "source": [
+      {
+        "created_at": "2024-06-03 09:30:00",
+        "symbol": "SHSE.600001",
+        "side": "1",
+        "price": "10",
+        "volume": "100",
+        "amount": "1000"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "gm",
+      "basis": "myquant.cn API documentation (ExecRpt, OrderSide), read 2026-11-14",
+      "notes": [
+        "no fee field: FEE_BELOW_STATUTORY cannot be checked"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "created_at",
+        "code": "symbol",
+        "side": "side",
+        "price": "price",
+        "quantity": "volume",
+        "turnover": "amount"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [],
+      "rows_without_prev_close": 1,
+      "rows_without_st": 1,
+      "rows_without_list_date": 1
+    }
+  },
+  {
+    "name": "rqalpha.csv",
+    "path": "adapter_formats/rqalpha.csv",
+    "format": "rqalpha",
+    "source": [
+      {
+        "datetime": "2024-06-03 09:30:00",
+        "order_book_id": "600001.XSHG",
+        "side": "BUY",
+        "last_price": "10",
+        "last_quantity": "100",
+        "transaction_cost": "5"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "5",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "rqalpha",
+      "basis": "rqalpha 6.5.0, rqalpha/mod/rqalpha_mod_sys_analyser/mod.py (_to_trade_record) and report/report.py",
+      "notes": [
+        "transaction_cost is the engine's own commission + tax, so FEE_BELOW_STATUTORY tests the engine's fee model",
+        "last_price is the engine's matching price; it must be on the same unadjusted basis as the bars joined to it"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "datetime",
+        "code": "order_book_id",
+        "side": "side",
+        "price": "last_price",
+        "quantity": "last_quantity",
+        "fee": "transaction_cost"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [],
+      "rows_without_prev_close": 1,
+      "rows_without_st": 1,
+      "rows_without_list_date": 1
+    }
+  },
+  {
+    "name": "vnpy.csv",
+    "path": "adapter_formats/vnpy.csv",
+    "format": "vnpy",
+    "source": [
+      {
+        "datetime": "2024-06-03 09:30:00",
+        "symbol": "600001",
+        "exchange": "Exchange.SSE",
+        "direction": "Direction.LONG",
+        "price": "10",
+        "volume": "100"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-03",
+        "code": "600001",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "1000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "vnpy",
+      "basis": "vnpy 4.5.0, vnpy/trader/object.py (TradeData) and vnpy/trader/constant.py (Direction, Exchange)",
+      "notes": [
+        "TradeData carries no fee: FEE_BELOW_STATUTORY cannot be checked",
+        "vn.py has no fill export of its own; write the TradeData attributes to a table yourself"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "datetime",
+        "code": "symbol",
+        "exchange": "exchange",
+        "side": "direction",
+        "price": "price",
+        "quantity": "volume"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [],
+      "rows_without_prev_close": 1,
+      "rows_without_st": 1,
+      "rows_without_list_date": 1
+    }
+  },
+  {
+    "name": "documented/fills.csv",
+    "path": "documented/fills.csv",
+    "format": "generic",
+    "source": [
+      {
+        "date": "2024-06-14",
+        "code": "600000",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "scope": "main_board",
+        "market": "XSHG"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2024-06-14",
+        "code": "600000",
+        "side": "buy",
+        "price": "10",
+        "prev_close": "10",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "",
+        "turnover": "",
+        "day_high": "",
+        "day_low": "",
+        "row_error": "",
+        "scope": "main_board"
+      }
+    ],
+    "report": {
+      "format": "generic",
+      "basis": "column-name conventions only; say --map / --side-values when a table differs",
+      "notes": [
+        "a fee is taken from one total-fee column, or from commission + tax (+ transfer fee) when both a commission and a tax column exist; a commission column alone is not a total and is left out"
+      ],
+      "rows": 1,
+      "columns_used": {
+        "date": "date",
+        "code": "code",
+        "exchange": "market",
+        "side": "side",
+        "price": "price",
+        "prev_close": "prev_close",
+        "scope": "scope"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [],
+      "rows_without_prev_close": 0,
+      "rows_without_st": 0,
+      "rows_without_list_date": 0
+    }
+  },
+  {
+    "name": "documented/trades.csv",
+    "path": "documented/trades.csv",
+    "format": "rqalpha",
+    "source": [
+      {
+        "datetime": "2020-01-02 15:00:00",
+        "trading_datetime": "2020-01-02 15:00:00",
+        "order_book_id": "300001.XSHE",
+        "symbol": "特锐德",
+        "side": "BUY",
+        "position_effect": "OPEN",
+        "exec_id": "1",
+        "tax": "0.0",
+        "commission": "5.0",
+        "last_quantity": "1000",
+        "last_price": "11.0",
+        "order_id": "1",
+        "transaction_cost": "5.0"
+      },
+      {
+        "datetime": "2020-01-03 15:00:00",
+        "trading_datetime": "2020-01-03 15:00:00",
+        "order_book_id": "300001.XSHE",
+        "symbol": "特锐德",
+        "side": "SELL",
+        "position_effect": "CLOSE",
+        "exec_id": "2",
+        "tax": "11.5",
+        "commission": "5.0",
+        "last_quantity": "1000",
+        "last_price": "11.5",
+        "order_id": "2",
+        "transaction_cost": "16.5"
+      },
+      {
+        "datetime": "2020-01-03 15:00:00",
+        "trading_datetime": "2020-01-03 15:00:00",
+        "order_book_id": "600000.XSHG",
+        "symbol": "浦发银行",
+        "side": "BUY",
+        "position_effect": "OPEN",
+        "exec_id": "3",
+        "tax": "0.0",
+        "commission": "5.0",
+        "last_quantity": "100",
+        "last_price": "12.31",
+        "order_id": "3",
+        "transaction_cost": "5.0"
+      }
+    ],
+    "kwargs": {},
+    "rows": [
+      {
+        "date": "2020-01-02",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "",
+        "list_date": "",
+        "fee": "5",
+        "turnover": "11000",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "300001",
+        "side": "sell",
+        "price": "11.5",
+        "prev_close": "",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "",
+        "list_date": "",
+        "fee": "16.5",
+        "turnover": "11500",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "12.31",
+        "prev_close": "",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "",
+        "list_date": "",
+        "fee": "5",
+        "turnover": "1231",
+        "day_high": "",
+        "day_low": "",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "rqalpha",
+      "basis": "rqalpha 6.5.0, rqalpha/mod/rqalpha_mod_sys_analyser/mod.py (_to_trade_record) and report/report.py",
+      "notes": [
+        "transaction_cost is the engine's own commission + tax, so FEE_BELOW_STATUTORY tests the engine's fee model",
+        "last_price is the engine's matching price; it must be on the same unadjusted basis as the bars joined to it"
+      ],
+      "rows": 3,
+      "columns_used": {
+        "date": "datetime",
+        "code": "order_book_id",
+        "side": "side",
+        "price": "last_price",
+        "quantity": "last_quantity",
+        "fee": "transaction_cost"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [
+        "trading_datetime",
+        "symbol",
+        "position_effect",
+        "exec_id",
+        "tax",
+        "commission",
+        "order_id"
+      ],
+      "rows_without_prev_close": 3,
+      "rows_without_st": 3,
+      "rows_without_list_date": 3
+    }
+  },
+  {
+    "name": "documented/trades.csv-joined",
+    "path": "documented/trades.csv",
+    "format": "rqalpha",
+    "source": [
+      {
+        "datetime": "2020-01-02 15:00:00",
+        "trading_datetime": "2020-01-02 15:00:00",
+        "order_book_id": "300001.XSHE",
+        "symbol": "特锐德",
+        "side": "BUY",
+        "position_effect": "OPEN",
+        "exec_id": "1",
+        "tax": "0.0",
+        "commission": "5.0",
+        "last_quantity": "1000",
+        "last_price": "11.0",
+        "order_id": "1",
+        "transaction_cost": "5.0"
+      },
+      {
+        "datetime": "2020-01-03 15:00:00",
+        "trading_datetime": "2020-01-03 15:00:00",
+        "order_book_id": "300001.XSHE",
+        "symbol": "特锐德",
+        "side": "SELL",
+        "position_effect": "CLOSE",
+        "exec_id": "2",
+        "tax": "11.5",
+        "commission": "5.0",
+        "last_quantity": "1000",
+        "last_price": "11.5",
+        "order_id": "2",
+        "transaction_cost": "16.5"
+      },
+      {
+        "datetime": "2020-01-03 15:00:00",
+        "trading_datetime": "2020-01-03 15:00:00",
+        "order_book_id": "600000.XSHG",
+        "symbol": "浦发银行",
+        "side": "BUY",
+        "position_effect": "OPEN",
+        "exec_id": "3",
+        "tax": "0.0",
+        "commission": "5.0",
+        "last_quantity": "100",
+        "last_price": "12.31",
+        "order_id": "3",
+        "transaction_cost": "5.0"
+      }
+    ],
+    "kwargs": {
+      "bars": [
+        {
+          "ts_code": "300001.SZ",
+          "trade_date": "20200102",
+          "high": "11.0",
+          "low": "10.0",
+          "close": "11.0",
+          "pre_close": "10.0"
+        },
+        {
+          "ts_code": "300001.SZ",
+          "trade_date": "20200103",
+          "high": "11.6",
+          "low": "10.9",
+          "close": "11.5",
+          "pre_close": "11.0"
+        },
+        {
+          "ts_code": "600000.SH",
+          "trade_date": "20200103",
+          "high": "12.4",
+          "low": "12.2",
+          "close": "12.31",
+          "pre_close": "12.3"
+        }
+      ],
+      "bars_format": "tushare",
+      "st": [
+        {
+          "ts_code": "000004.SZ",
+          "trade_date": "20200102"
+        },
+        {
+          "ts_code": "000004.SZ",
+          "trade_date": "20200103"
+        }
+      ],
+      "st_format": "tushare",
+      "listing": [
+        {
+          "ts_code": "300001.SZ",
+          "list_date": "20091030"
+        },
+        {
+          "ts_code": "600000.SH",
+          "list_date": "19991110"
+        }
+      ],
+      "listing_format": "tushare"
+    },
+    "rows": [
+      {
+        "date": "2020-01-02",
+        "code": "300001",
+        "side": "buy",
+        "price": "11.0",
+        "prev_close": "10.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "5",
+        "turnover": "11000",
+        "day_high": "11.0",
+        "day_low": "10.0",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "300001",
+        "side": "sell",
+        "price": "11.5",
+        "prev_close": "11.0",
+        "market": "XSHE",
+        "board": "chinext",
+        "st": "false",
+        "list_date": "2009-10-30",
+        "fee": "16.5",
+        "turnover": "11500",
+        "day_high": "11.6",
+        "day_low": "10.9",
+        "row_error": ""
+      },
+      {
+        "date": "2020-01-03",
+        "code": "600000",
+        "side": "buy",
+        "price": "12.31",
+        "prev_close": "12.3",
+        "market": "XSHG",
+        "board": "main_board",
+        "st": "false",
+        "list_date": "1999-11-10",
+        "fee": "5",
+        "turnover": "1231",
+        "day_high": "12.4",
+        "day_low": "12.2",
+        "row_error": ""
+      }
+    ],
+    "report": {
+      "format": "rqalpha",
+      "basis": "rqalpha 6.5.0, rqalpha/mod/rqalpha_mod_sys_analyser/mod.py (_to_trade_record) and report/report.py",
+      "notes": [
+        "transaction_cost is the engine's own commission + tax, so FEE_BELOW_STATUTORY tests the engine's fee model",
+        "last_price is the engine's matching price; it must be on the same unadjusted basis as the bars joined to it"
+      ],
+      "rows": 3,
+      "columns_used": {
+        "date": "datetime",
+        "code": "order_book_id",
+        "side": "side",
+        "price": "last_price",
+        "quantity": "last_quantity",
+        "fee": "transaction_cost"
+      },
+      "date_format": "auto",
+      "cells_not_read": {},
+      "rows_refused": {},
+      "columns_not_used": [
+        "trading_datetime",
+        "symbol",
+        "position_effect",
+        "exec_id",
+        "tax",
+        "commission",
+        "order_id"
+      ],
+      "bars": {
+        "format": "tushare",
+        "basis": "tushare.pro documentation of daily, read 2026-11-14: unadjusted; pre_close is 昨收价【除权价】",
+        "columns_used": {
+          "code": "ts_code",
+          "date": "trade_date",
+          "prev_close": "pre_close",
+          "day_high": "high",
+          "day_low": "low"
+        },
+        "rows_read": 3,
+        "fills_with_a_bar": 3,
+        "fills_without_a_bar": 0,
+        "fields_joined": [
+          "day_high",
+          "day_low",
+          "prev_close"
+        ]
+      },
+      "st": {
+        "format": "tushare",
+        "basis": "tushare.pro documentation of stock_st, read 2026-11-14",
+        "columns_used": {
+          "code": "ts_code",
+          "date": "trade_date"
+        },
+        "rows_read": 2,
+        "days_covered": 2,
+        "fills_st": 0,
+        "fills_not_st": 3,
+        "fills_st_unknown": 0,
+        "rule": "not ST only on a day the table has rows for; a day it does not cover stays unknown"
+      },
+      "listing": {
+        "format": "tushare",
+        "basis": "tushare.pro documentation of stock_basic, read 2026-11-14 (list_date as YYYYMMDD)",
+        "columns_used": {
+          "code": "ts_code",
+          "list_date": "list_date"
+        },
+        "rows_read": 2,
+        "fills_with_a_list_date": 3,
+        "fills_without_a_list_date": 0
+      },
+      "rows_without_prev_close": 0,
+      "rows_without_st": 0,
+      "rows_without_list_date": 0
+    }
+  }
+]

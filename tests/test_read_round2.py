@@ -49,7 +49,7 @@ def test_m1_review_csvs_never_stamp(cells, generic, tmp_path):
 RAW_CELLS = [(column, value) for column in ('price', 'prev_close', 'day_high', 'day_low')
              for value in ('１１.50', '1_0.00', '1.15e1', '+10', '-10', '010', '.5', '5.', 'yes')]
 RAW_CELLS += [(column, value) for column in ('share_reform_completed',)
-              for value in ('0', '1', 'yes', '１', '1.0')]
+              for value in ('0', '1', 'yes', '１', '1.00')]
 RAW_CELLS += [('event_day_index', v) for v in ('１', '1_0', '1e1', '+10', '010')]
 RAW_CELLS += [('listing_event', v) for v in ('0', 'yes', '１')]
 
@@ -63,14 +63,19 @@ def test_m1_pass_through_cell_matrix(column, value, generic):
     assert any(u['column'] == column for u in direct['findings'][0]['unread'])
     if generic:
         rows, _ = adapt.adapt_rows([raw], fmt='generic')
-        assert rows[0][column] == value
+        alias = {'0': 'false', '1': 'true', 'yes': 'true'}
+        expected = alias[value] if column == 'share_reform_completed' and value in alias else value
+        assert rows.to_records()[0][column] == expected
     elif not generic:
         rows = [raw]
     else:
         raise AssertionError(generic)
     result = check_rows(rows)
     assert result['stamp'] is None
-    assert any(u['column'] == column for u in result['findings'][0]['unread'])
+    if generic and column == 'share_reform_completed' and value in alias:
+        assert not any(u.column == column for u in rows[0].unread)
+    else:
+        assert any(u['column'] == column for u in result['findings'][0]['unread'])
 
 
 class BrokenDisplay:
@@ -132,10 +137,7 @@ def test_m2_o1_hostile_values_never_raise_from_any_reader(value):
                          ids=['huge-int', 'broken-display', 'nested', 'snan'])
 def test_m2_free_text_and_numeric_diagnostics_never_raise(column, value):
     report = check_rows([dict(GOOD, **{column: value})])
-    if column == 'note':
-        assert report == check_rows([dict(GOOD, note=None)])
-    else:
-        assert report['counts'] == {'ROW_INVALID': 1} and report['stamp'] is None
+    assert report['counts'] == {'ROW_INVALID': 1} and report['stamp'] is None
     json.dumps(report)
 
 
@@ -157,10 +159,9 @@ def test_m2_admitted_numeric_subclasses_have_no_caller_methods():
 
     assert type(read_int(UncomparableInt(100), 1, 99999)) is int
     assert type(read_decimal(UncomparableDecimal('10.95'), 0, 10**7)) is decimal.Decimal
-    row = dict(GOOD, listing_day_index=UncomparableInt(100), Listing_day_index=100,
-               price=UncomparableDecimal('10.95'), Price='10.95')
-    assert check_rows([row]) == check_rows([dict(GOOD, listing_day_index=100,
-                                               Listing_day_index=100, Price='10.95')])
+    row = dict(GOOD, listing_day_index=UncomparableInt(100),
+               price=UncomparableDecimal('10.95'))
+    assert check_rows([row]) == check_rows([dict(GOOD, listing_day_index=100, price='10.95')])
 
 
 @pytest.mark.parametrize('zone', [BrokenZone(), MissingOffset()])

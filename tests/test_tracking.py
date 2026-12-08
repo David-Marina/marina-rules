@@ -338,12 +338,13 @@ def test_check_counts_rows_beyond_tracking_without_touching_the_stamp(registry):
 
 def test_check_example_stamp_unchanged(frozen, monkeypatch):
     import csv
-    # the stamp is sha256(dataset digest, canonical log): with the digest of 2026.11.16 it must be the one that release
-    # issued, whatever the data holds this week
+    # V4 pins the supplied historical digest, recorded core/data versions and complete table.
     monkeypatch.setattr(chk, "dataset_digest", lambda: DIGEST_2026_11_16)
+    monkeypatch.setattr(chk, "VERSION", "2026.12.07")
+    monkeypatch.setattr(chk, "__version__", "1.2.0")
     with open(os.path.join(ROOT, "examples", "fills_ok.csv"), newline="", encoding="utf-8") as fh:
         out = chk.check_rows(list(csv.DictReader(fh)), strict=True)
-    assert out["stamp"].endswith("87ff86b08134065c107cbb5368058de5")
+    assert out["stamp"].endswith("74aceaef183627fa56bd21ece2ccddd6")
     # every example row has a market (XSHG / XSHE, tracked) and a date before 2026-11-13
     assert out["tracking"]["rows_untracked"] == out["tracking"]["rows_beyond_tracked_through"] == 0
     assert out["tracking"]["tracked_through"] == {"XSHE": "2026-11-13", "XSHG": "2026-11-13"}

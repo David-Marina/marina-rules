@@ -33,7 +33,8 @@ answers which rule has moved into the dataset. A query that names several exchan
 with what all of them share, and otherwise refused with each exchange's value. *Compatibility:* **reads only
 datasets in data schema 1.3**, the first of which is marina-rules 2026.12.14; with an older dataset the import
 fails with `IncompatibleData` and says to upgrade `marina-rules`. Upgrade both packages together
-(`pip install -U marina-rules` does). The stamp hash formula is unchanged.
+(`pip install -U marina-rules` does). **Every stamp string changes**: a stamp now says how much of what was
+checked was written in the log, and no stamp issued by an earlier version is reproduced.
 
 ### Corrected (re-run needed)
 - **A cell is read whole or not at all.** Under 1.1.0 and earlier several cells were read by their first characters
@@ -116,6 +117,60 @@ What this changes in practice:
 - `lookup_scope` and `tick_family` without a date are refused where the answer depends on the date.
 - The text of refusal messages changed throughout; match on the exception type and `reason_code`, not on the text.
 
+### Changed (what a stamp promises; every stamp string changes)
+Under 1.1.0 a log was stamped `rules-verified` when nothing was found wrong with it. From 1.2.0 a stamp says how
+much of what the check rested on was written in the log, and its hash covers everything that was read. **No stamp
+issued by an earlier version is reproduced by this one**; stamps stored in reports or CI must be regenerated.
+- **Three kinds.** `rules-verified@...`: every fact the checked rules needed was written in a cell of the row and
+  agrees with the row's written scope and single market. `rules-checked-as-inferred@...`: something was inferred -
+  the scope was not written, the market was not written or names several exchanges, the board was taken from the
+  code, or the listing-day index was derived from `list_date`. `rules-checked-as-declared@...`: as in 1.1.0, a fact
+  was only declared by naming a scope. A log gets the weakest kind any of its rows needs; `rows_by_basis` counts
+  the rows of each kind and `rules_verified` is true only for the first. Most logs that were `rules-verified`
+  under 1.1.0 and leave `scope`, `market`, `board` or `listing_day_index` unwritten are now
+  `rules-checked-as-inferred`; write those columns to get `rules-verified`.
+- **No stamp** (`stamp: null`, and `stamp_withheld` says why): no fills; any finding; any cell that was not read; a
+  relaxing option; a column name that resembles a known column; input converted by an adapter.
+- **Fingerprint v4.** `rules-verified@<data version>+core<code version>:<32 hex>`; the full hash is in
+  `stamp_sha256`. It covers the code version, the data version and digest, the options that change what is checked,
+  the kind, and every cell of the log as read - including the time of day, empty known columns and columns Marina
+  does not interpret. It does not change with what the grammar discards (outer blanks, `1.50` against `1.5`, the
+  case of `BUY`, the order of columns) or with the display options (`--rows`, the number of codes listed). The
+  formula, with a worked example a test recomputes with `hashlib` alone, is in docs/SCHEMA.md.
+- **Columns.** A column Marina does not know is allowed, is never interpreted, is listed in
+  `columns_not_interpreted`, and its name and cells are part of the stamp. A name that differs from a known column
+  only by case, blanks, `-` / `_` or a plural `s` and was ignored before (`fees`, `prev-close`) is refused:
+  `COLUMN_NAME_AMBIGUOUS`, no stamp. Two columns whose names are the same after that normalisation (`fee` and
+  `Fee`) are a file-level error even when their values agree.
+- **Adapters convert; they do not stamp.** `marina-check --format ...`, `check_rows(adapt_rows(...)[0])` and every
+  other way of checking converted input report findings as before and never stamp. To stamp, write the converted
+  log with `marina-rules adapt -o FILE` and check `FILE`; that stamp is about the rows in `FILE`, not about the
+  original export (the adapter's report carries the `source_sha256` of each input file).
+- **The adapters no longer rewrite values.** A negative fee or turnover is passed through and refused (it was made
+  positive and could be stamped); amounts keep their precision (they were cut to four decimals); `--format generic`
+  keeps `listing_day_index`, `issue_regime` and every other context column (it dropped them, so an IPO-day fill was
+  checked as an ordinary one). Each kind of conversion an adapter performs is listed in docs/SCHEMA.md and counted
+  in its report (`conversions`).
+- **One table of yes / no spellings in the adapters.** `1`, `1.0`, `t`, `true`, `y`, `yes` and `0`, `0.0`, `f`,
+  `false`, `n`, `no` (any case, outer blanks ignored) are converted for every yes / no column an adapter carries;
+  before, only the ST columns were converted and the others were refused or dropped. Anything else (`1.00`, `2`,
+  `on`) is passed through and refused by the check. The direct path still accepts `true` / `false` only.
+- **A row the adapter could not convert stays refused.** The `row_error` column written by `adapt -o` is a known
+  column: a row that carries it is `ROW_INVALID` when the file is checked, so the log is not stamped. Every export
+  of a table (`adapt -o`, `.to_records()`, `dict(row)`) writes `row_error` for a row with any refusal; the
+  guarantee ends if the column is removed or overwritten afterwards. The adapter's report lists those rows under
+  `rows_refused.row_error`, a total that overlaps the per-reason entries.
+- **A code with an exchange nickname is for the adapters.** `600001.SH` and `sh600001` were accepted by the direct
+  path; they are now refused with the ways out: `600001` with `market: XSHG`, `600001.XSHG`, or
+  `marina-rules adapt`. `XSHG600001` and `600001.XSHG` are different rows as written and get different stamps.
+- **Python.** The table readers and `adapt_rows` / `adapt_files` return an immutable `Table` of read rows that
+  remembers where it came from; slicing, copying or listing it keeps that. `.to_records()` gives plain dictionaries.
+- **Options are read with the same grammar as cells.** As text, a numeric option takes plain decimals only (`0.05`;
+  not `+0.05`, `5e-2`, `.05`, `005`), and `top_codes` an integer; as a number it is taken by value (`-0.0` is `0`).
+  Two spellings of one value give one stamp.
+- One path: Python, the command line and the MCP tool read options and rows through the same readers and call the
+  same `check_table`; the report is byte-identical between them.
+
 ### Changed (now refused)
 Arguments that were accepted, with whatever Python made of them, and are now refused (`ValueError` in Python, exit
 status 2 on the command line, an error result from the MCP tools):
@@ -168,12 +223,10 @@ and returned 0).
 - `BeyondTracking` names the exchange the answer was for (`market`), not every exchange the record covers.
 
 ### Known issues
-A stamp says that every row was read and that no row broke the rule Marina applied to it. It is not yet evidence
-that the log itself is sound. Open in 1.2.0, to be closed by the later stages of the same restructuring:
-- **`marina-rules adapt --format generic` drops `listing_day_index` and `issue_regime`**, and the adapters keep
-  their lenient conventions (date spellings such as `2021/03/01`, side aliases, absolute fees, whitespace and
-  line breaks trimmed from passed-through cells): a cell the checker refuses directly can be accepted, and
-  stamped, after conversion.
+A stamp is about the rows as written: it does not confirm that a listing date, an ST status or a code is true of
+the real security. Open in 1.2.0:
+- **The adapters keep their own spellings** (dates such as `2021/03/01`, side aliases, yes / no aliases). They
+  convert and never stamp; a stamp is obtained only by checking the file written with `adapt -o`.
 - **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
   with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
 

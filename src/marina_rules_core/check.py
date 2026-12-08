@@ -43,10 +43,10 @@ Input: CSV with columns  date, code, side, price, prev_close, scope  [, market, 
                 assert that fact are SCOPE_CONTEXT_CONFLICT; an empty scope is SCOPE_UNDETERMINED with a hint.
                 Named scopes without these cells are checked as declared; agreeing cells are supplied facts.
   * column names are read in any case and without surrounding white space (``Fee``, ``"fee "``); two columns that
-                are the same name by that rule and hold different values are ROW_INVALID.
+                are the same name after normalization are a file-level error, whether their values agree or differ.
   * row_error   written by the adapter (``marina_rules.adapt``, ``--format``) when the input did not make one
                 statement about a fill; a row whose ``row_error`` is not empty is ROW_INVALID. Leave it out of
-                a log you write yourself.
+                a log you write yourself unless reporting a refusal. It is known on every path, including after adapt -o.
   * list_date   optional listing date (YYYY-MM-DD or YYYYMMDD), used only when ``listing_day_index`` is empty. Marina
                 has no trading calendar and never computes a trading-day index: a trade more than
                 LIST_DATE_MARGIN_DAYS (60) calendar days after ``list_date`` is past every listing window (the
@@ -57,7 +57,7 @@ Input: CSV with columns  date, code, side, price, prev_close, scope  [, market, 
                 ``listing_day_index``.
   * an engine's own export (RQAlpha, vn.py, backtrader, 掘金 …) is read with ``--format NAME`` and, for the previous
                 close, ST status and listing dates, ``--bars`` / ``--st`` / ``--listing`` tables from a data vendor:
-                see ``marina-rules adapt --help``. The rows checked (and stamped) are the adapted ones; the output
+                see ``marina-rules adapt --help``. The rows checked are the adapted ones (never stamped); the output
                 carries the adapter's report under ``adapter``.
   * day_high / day_low   optional, SAME PRICE BASIS as ``price``: the day's traded high and low. When both are given,
                 the fill price must lie within them (PRICE_OUTSIDE_DAY_RANGE). This is a DATA-CONSISTENCY check, not
@@ -174,9 +174,10 @@ Output: JSON with findings, counts, the dataset digest, and per-fact provenance 
 ``row_status`` (``--rows`` / ``per_row=True``) includes ``facts`` for applicable keys asserted by the scope:
   code       board derived from a recognised A-share stock code (a 900… / 200… B-share code: main board) and
              consistent with the scope;
-  supplied   stated by a context cell (including adapter tables), or listing-day bounds from list_date that
-             satisfy every applicable assertion, and consistent with the scope; NOT confirmed by Marina. A
-             listing_day_index cell wins over list_date; list_date alone supports "past every listing window"
+  supplied   stated by a context cell (including adapter tables) and consistent with the scope;
+             NOT confirmed by Marina. A listing_day_index cell wins over list_date;
+  list_date  listing-day bounds inferred from list_date satisfy every applicable assertion;
+             list_date alone supports "past every listing window"
              only beyond LIST_DATE_MARGIN_DAYS (a longer suspension inside the first days would defeat it);
   declared   holds only because the log named the scope; Marina checked the fill against that scope's rule,
              but did not check this fact about the security;
@@ -185,30 +186,30 @@ Keys appearing only in when/unless qualifiers are not asserted facts. Scopes wit
 ``declared_facts`` is always present: rows with declared facts, counts by_fact and by_scope, the first 20 1-based
 row_indexes, and a note explaining how to supply context (or list_date, or --st / --listing via marina-rules adapt).
 
-A non-empty clean run with no unread cells and nothing relaxed gets one of two stamp kinds:
-  ``stamp_kind: "verified"``, ``rules_verified: true`` and ``rules-verified@<data version>:<hash32>`` when no fact
-  is declared; otherwise ``stamp_kind: "as_declared"``, ``rules_verified: false`` and
-  ``rules-checked-as-declared@<data version>:<hash32>``. The latter does not verify the security's classification.
-Relaxed or failing runs have ``stamp: null`` and ``stamp_kind: null``. Exit codes are unchanged.
-The data version is ``VERSION`` (the marina-rules release; ``marina_rules_version`` in the report); hash32 is the
-first 32 hex characters of sha256(dataset_digest ‖ "\n" ‖ sha256(canonical fill log)). Both stamp kinds use the same
-hash formula and canonical log. Context cells next to an explicit scope and list_date can change the kind or stop
-a row, but do not change the hash or the rule checked; so the two kinds share a hash for the same fills, and a
-stamp is verified by re-running the same file (context columns included) and comparing the whole string. The stamp can be recomputed with the same log and dataset.
-``columns_not_read`` lists ignored input columns; ``code_version`` names the marina-rules-core version.
+A non-empty direct log with no findings, unread cells or relaxing options gets the weakest row basis:
+  verified: every fact needed was supplied in row cells, with written scope and one MIC;
+  as_inferred: otherwise scope, exchange or a fact used code allocation or list_date inference;
+  as_declared: at least one fact rests only on naming a scope (takes precedence over inference).
+The strings are rules-verified@<data>+core<core>:<hash32>, rules-checked-as-inferred@...,
+and rules-checked-as-declared@... . rules_verified is true only for verified.
+They describe rows as written, never the real security's listing date, ST status or code.
+rows_by_basis counts checked rows. --rows shows fact bases: supplied, code, list_date, declared, assumed.
+--format input has adapted provenance and is never stamped: write with marina-rules adapt -o FILE,
+then check FILE. The resulting stamp is about FILE; source_sha256 traces the original export.
 
-Canonical fill log (``CANON_VERSION`` = 2): the UTF-8 bytes of
-    marina-check-canon/2 strict=<0|1>\n
-followed by one line per row, in input order:
-    json.dumps([date, code, side, price, prev_close, scope, market, decimals, fee, turnover],
-               ensure_ascii=False, separators=(",", ":")) + "\n"
-A log in which any row has a non-empty day_high or day_low instead starts with
-    marina-check-canon/3 strict=<0|1> day_range=1\n
-and every row's list ends with day_high, day_low. Logs without them hash exactly as before.
-where every field is the row's value as a string with surrounding ASCII space/tab stripped ("" when absent), except
-date (the validated calendar day), side (lower-cased) and scope (the scope chosen from context when derived, else default
-"stock" when absent) — exactly the values the checks used. Changing any of these fields, the row order or the strict flag changes the stamp. It says only that fills respect the rules in this
-dataset; it says nothing about look-ahead, survivorship, or overfitting.
+Fingerprint v4 (UTF-8, LF; full hash in stamp_sha256):
+  sha256("marina-stamp/4\\n" + "core=" + core_version + "\\n" + "data=" + data_version + "\\n"
+         + "digest=" + dataset_digest + "\\n" + "options=" + canonical_json(options) + "\\n"
+         + "kind=" + stamp_kind + "\\n" + canonical_table_bytes)
+Options JSON has sorted keys, compact separators and normalized decimal numbers. Only checking
+options enter it; per_row and top_codes affect display only. The report echoes all options. The table has present standard columns in
+standard order, then uninterpreted column names in UTF-8 byte order; rows retain input order.
+Canonical cells preserve complete timestamps; numbers have no exponent or redundant zeros.
+Tabs separate cells and LF separates lines, including the final LF. Backslash, tab, LF and CR
+inside cells are escaped as \\\\, \\t, \\n and \\r. See docs/SCHEMA.md, Standard fill log v1.
+Unknown named columns are allowed, listed in columns_not_interpreted and fully fingerprinted.
+Near-miss known-column names yield COLUMN_NAME_AMBIGUOUS and no stamp; duplicate normalized
+names are file errors. Existing known header case and padding aliases remain accepted.
 """
 from __future__ import annotations
 
@@ -258,8 +259,7 @@ ROW_INVALID_OPENING = "need date, code, side (buy|sell), and finite numeric pric
 @lru_cache(maxsize=None)
 def READ_COLUMNS() -> frozenset:
     """The column names marina-check reads; any other column of the input is listed in ``columns_not_read``."""
-    return frozenset(CANON_FIELDS + DAY_RANGE_FIELDS + tuple(all_context_keys()) + tuple(CONTEXT_ALIASES)
-                     + ("list_date", "row_error"))
+    return frozenset(read.standard_columns())
 
 
 @dataclass
@@ -296,7 +296,7 @@ def _s(value) -> str:
 
 
 def canonical_row(r: dict) -> dict:
-    """Historical stamp spelling, after the entire row passed the reading gate."""
+    """Legacy diagnostic spelling for unchanged findings; never used by v4 hashing."""
     if not isinstance(r, ReadRow):
         r = read_records([r])[0]
     c = {k: r.spelling.get(k, "") for k in CANON_FIELDS}
@@ -324,7 +324,7 @@ def _row_context(r: dict, keys=None) -> dict:
     return out
 
 
-def row_problems(r: dict, c: dict) -> list:
+def row_problems(r: dict, c: dict, diagnostic=None) -> list:
     """What makes a row unusable before any rule is looked up: cells that cannot be read, and cells of the same row
     that state two different things. Each is a reason for ROW_INVALID; none is ever skipped or settled by picking one
     of the two.
@@ -345,7 +345,7 @@ def row_problems(r: dict, c: dict) -> list:
         bad.append("date is missing")
     if not c["code"]:
         bad.append("code is missing")
-    err = r.get("row_error")
+    err = diagnostic
     err = _s(err)
     if err:
         bad.append(f"the input does not make one statement about this fill: {err}")
@@ -511,7 +511,7 @@ def _spread_ok(items: list) -> bool:
 
 
 def _uses_day_range(rows: list) -> bool:
-    return any(_s(r.get(k)) != "" for r in rows for k in DAY_RANGE_FIELDS)
+    return any(_s(r.cells.get(k)) != "" for r in rows for k in DAY_RANGE_FIELDS)
 
 
 def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str = "") -> tuple:
@@ -657,14 +657,14 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
         if not entries:
             continue
         basis = "declared"
-        if key == "board" and bm is not None and all(_holds(e, bm[0]) for e in entries):
+        if key == "board" and key not in raw and bm is not None and all(_holds(e, bm[0]) for e in entries):
             basis = "code"
         elif (key == "listing_day_index" and assumed) or (key == "st_status" and not_st):
             basis = "assumed"
         elif key in raw and all(_holds(e, ctx[key]) for e in entries):
             basis = "supplied"
         elif key == "listing_day_index" and bounds and _bounds_satisfy(entries, *bounds):
-            basis = "supplied"
+            basis = "list_date"
         facts[key] = basis
     return facts
 
@@ -682,6 +682,35 @@ def _fixed_decimal_context(fn):
     return run
 
 
+def _unread_detail(unread):
+    details = "; ".join(f"{u.column}: {u.reason} ({u.raw})" for u in unread)
+    if any(u.reason == 'exchange_alias_requires_adapter' for u in unread):
+        remedies = []
+        for u in unread:
+            if u.reason == 'exchange_alias_requires_adapter':
+                remedy = read.exchange_alias_remedy(u.raw)
+                if remedy is None:  # bounded diagnostics may omit part of the original spelling
+                    remedy = ('write six digits with market=<MIC>, write <six digits>.<MIC>, '
+                              'or convert with marina-rules adapt')
+                remedies.append(remedy)
+        remedies = '; '.join(remedies)
+        return "exchange aliases are not accepted in direct codes; " + remedies + ': ' + details
+    for u in unread:
+        if u.column == 'code' and u.reason == 'bad_code':
+            remedy = read.exchange_alias_remedy(u.raw)
+            if remedy is not None:
+                return 'exchange nickname is not accepted in a direct code; ' + remedy + ': ' + details
+    return ROW_INVALID_OPENING + details
+
+
+def stamp_fingerprint(table, options, stamp_kind, *, core_version, data_version, digest):
+    """V4 formula with explicit release inputs, also usable for historical pins."""
+    canonical_options = options.canonical_json()
+    envelope = (f'marina-stamp/4\ncore={core_version}\ndata={data_version}\ndigest={digest}\n'
+                f'options={canonical_options}\nkind={stamp_kind}\n').encode('utf-8')
+    return hashlib.sha256(envelope + read.canonical_table_bytes(table)).hexdigest()
+
+
 def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
                per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
                assume_not_st: bool = False) -> dict:
@@ -691,32 +720,54 @@ def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_
     ``assume_not_st`` treats rows without an ST cell as not ST when the scope cannot be chosen otherwise.
     Any of these makes the run relaxed: no stamp. ``per_row=True`` adds ``row_status`` and full hint row lists;
     ``top_codes`` sets the length of ``summary.by_code``."""
-    strict = require(read_argument(strict, 'strict', optional=False))
-    tick = require(read_argument(tick, 'tick', optional=False))
-    band_tolerance_pct = require(read_argument(band_tolerance_pct, 'band_tolerance_pct', optional=False))
-    per_row = require(read_argument(per_row, 'per_row', optional=False))
-    assume_seasoned = require(read_argument(assume_seasoned, 'assume_seasoned', optional=False))
-    assume_not_st = require(read_argument(assume_not_st, 'assume_not_st', optional=False))
-    top_codes = require(read_argument(top_codes, 'top_codes', optional=False))
-    return _check_rows_impl(rows, strict, tick=tick, band_tolerance_pct=band_tolerance_pct, per_row=per_row, assume_seasoned=assume_seasoned, top_codes=top_codes, assume_not_st=assume_not_st)
+    options = read.read_check_options(strict=strict, tick=tick, band_tolerance_pct=band_tolerance_pct,
+                                      per_row=per_row, assume_seasoned=assume_seasoned,
+                                      top_codes=top_codes, assume_not_st=assume_not_st)
+    return check_table(read_records(rows), options)
+
+
+# Exhaustive fact-basis classification. Assumptions always withhold the stamp.
+FACT_BASIS_KINDS = {'supplied': 'verified', 'code': 'as_inferred', 'list_date': 'as_inferred',
+                    'declared': 'as_declared', 'assumed': None}
+STAMP_PREFIXES = {'verified': 'rules-verified', 'as_inferred': 'rules-checked-as-inferred',
+                  'as_declared': 'rules-checked-as-declared'}
+
+
+def _row_basis(r, facts):
+    kinds = {FACT_BASIS_KINDS[value] for value in facts.values()}
+    if 'as_declared' in kinds:
+        return 'as_declared'
+    elif 'as_inferred' in kinds or None in kinds or not r.get('scope') or not isinstance(
+            read.market_selection(r.get('market')), markets.One):
+        return 'as_inferred'
+    elif kinds <= {'verified', None}:
+        return 'verified'
+    raise AssertionError('unclassified row basis')
+
+
+def _check_rows_impl(rows, strict=False, **kwargs):
+    """Compatibility internal entrance; no checking or stamping decisions here."""
+    return check_table(read_records(rows), read.read_check_options(strict=strict, **kwargs))
 
 
 @_fixed_decimal_context
-def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
-               per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
-               assume_not_st: bool = False) -> dict:
-    """Implementation of check_rows for already-read arguments."""
-    tol = band_tolerance_pct
-    if isinstance(top_codes, bool) or not isinstance(top_codes, int) or top_codes < 0:
-        raise ValueError(f"top_codes must be an integer >= 0, got {top_codes!r}")
-    relaxed = (not tick) or tol > 0 or bool(assume_seasoned) or bool(assume_not_st)
-    rows = read_records(rows)
+def check_table(table, options):
+    """The sole checking/stamping implementation; requires immutable reader results."""
+    if not isinstance(table, read.Table) or not isinstance(options, read.CheckOptions):
+        raise TypeError('check_table requires Table and CheckOptions from read.py')
+    rows = table
+    strict, tick, tol, per_row, assume_seasoned, top_codes, assume_not_st = (
+        options.values[k] for k in ('strict', 'tick', 'band_tolerance_pct', 'per_row',
+                                    'assume_seasoned', 'top_codes', 'assume_not_st'))
+    rows_by_basis = dict.fromkeys(STAMP_PREFIXES, 0)
     day_range = _uses_day_range(rows)
-    fields = CANON_FIELDS + (DAY_RANGE_FIELDS if day_range else ())
     findings: list[dict] = []
     unread_cells = {}
     if not rows:
         findings.append(_finding(Finding(0, "", "", "NO_FILLS", "no fills were supplied")))
+    for name, known in table.ambiguous_columns:
+        findings.append(_finding(Finding(0, '', '', 'COLUMN_NAME_AMBIGUOUS',
+            f"column {name!r} resembles known column {known!r}; rename it explicitly")))
     foreign = set(scopes("hk")) | set(scopes("us"))
     row_status: list[dict] = []
     summary: dict = {"by_scope": {}, "by_year": {}, "by_side": {}}
@@ -733,9 +784,6 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
     declared_by_fact: dict = {}
     declared_by_scope: dict = {}
     declared_indexes: list = []
-    head = (f"marina-check-canon/3 strict={int(bool(strict))} day_range=1\n" if day_range
-            else f"marina-check-canon/{CANON_VERSION} strict={int(bool(strict))}\n")
-    canon = hashlib.sha256(head.encode())
     for i, r in enumerate(rows, start=1):
         clash = r.clashes
         c = canonical_row(r)
@@ -749,7 +797,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
         derived = assumed = not_st = False
         if r.unread:
             row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
-                                          ROW_INVALID_OPENING + "; ".join(f"{u.column}: {u.reason} ({u.raw})" for u in r.unread)),
+                                          _unread_detail(r.unread)),
                                   {"unread": [asdict(u) for u in r.unread]}))
             for reason in dict.fromkeys(u.reason for u in r.unread):
                 count = unread_cells.setdefault(reason, {"rows": 0, "first_rows": []})
@@ -757,7 +805,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                 if len(count["first_rows"]) < 5:
                     count["first_rows"].append(i)
         if not row_f:
-            bad = [f"two columns are named {n!r} and their cells differ" for n in clash] + row_problems(r, c)
+            bad = [f"two columns are named {n!r} and their cells differ" for n in clash] + row_problems(r, c, r.get('row_error'))
             if bad:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
                                               ROW_INVALID_OPENING + "; ".join(bad))))
@@ -821,14 +869,19 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                                                         f" there, {mine[1 + ('prev_close', 'scope').index(n)]!r} here)"
                                                         for n in diff) +
                                               ": one of the two rows is wrong, so neither can be taken as checked")))
-        canon.update((json.dumps([c[k] for k in fields], ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         date, code, side, scope = c["date"], c["code"], c["side"], c["scope"]
         excesses: list = []
         flags: dict = {}
         facts: dict = {}
         if not row_f:
             try:
-                flags = _check_one(i, c, r, strict, tick, tol, row_f, within, foreign, out_of_range, excesses, effective) or {}
+                result = _check_one(i, c, r, strict, tick, tol, row_f, within, foreign, out_of_range, excesses, effective)
+                if result is None:  # explicit early refusal, with no checks counted
+                    flags = {}
+                elif isinstance(result, dict):
+                    flags = result
+                else:
+                    raise TypeError('internal: invalid row-check result')
             except DecimalException as exc:
                 row_f[:] = [_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
                                              "decimal arithmetic failed: " + type(exc).__name__))]
@@ -845,6 +898,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                 n_no_tick += not flags["tick_checked"]
             if date and flags:   # rows the checks ran on; a row refused before them rests on no rule
                 facts = fact_bases(r, scope, date, code, assumed=assumed, not_st=not_st)
+                rows_by_basis[_row_basis(r, facts)] += 1
                 declared = [k for k, basis in facts.items() if basis == "declared"]
                 if declared:
                     declared_rows += 1
@@ -902,12 +956,44 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                 st["tick_not_checked"] = True
             row_status.append(st)
     dg = dataset_digest()
-    relaxed = relaxed or n_dec > 0      # a row that sets its own price grid is not checked against the exchange's
+    relaxations = options.relaxing(n_dec)
+    relaxed = bool(relaxations)
     clean = not findings
-    ok = clean and not relaxed and not unread_cells
-    stamp_kind = ("as_declared" if declared_rows else "verified") if ok else None
-    stamp_prefix = "rules-checked-as-declared" if declared_rows else "rules-verified"
-    stamp = hashlib.sha256((dg + "\n" + canon.hexdigest()).encode()).hexdigest() if ok else None
+    if table.provenance == 'adapted':
+        withheld = "adapted input: write it with `marina-rules adapt -o FILE`, then check FILE"
+    elif table.provenance == 'direct':
+        if not rows:
+            withheld = 'NO_FILLS: no fills were supplied.'
+        elif table.ambiguous_columns:
+            withheld = 'COLUMN_NAME_AMBIGUOUS: a column resembles a known column.'
+        elif unread_cells:
+            withheld = 'UNREAD_CELLS: at least one cell could not be read.'
+        elif findings:
+            withheld = 'FINDINGS: at least one check refused the log.'
+        elif relaxations:
+            withheld = 'RELAXED: checks were relaxed by ' + ', '.join(relaxations) + '.'
+        elif sum(rows_by_basis.values()) == len(rows):
+            withheld = None
+        else:
+            raise AssertionError('internal: clean row lacks a checked basis')
+    else:
+        raise AssertionError('unknown provenance')
+    if withheld is not None:
+        stamp_kind = None
+    elif rows_by_basis['as_declared']:
+        stamp_kind = 'as_declared'
+    elif rows_by_basis['as_inferred']:
+        stamp_kind = 'as_inferred'
+    elif rows_by_basis['verified'] == len(rows) and rows:
+        stamp_kind = 'verified'
+    else:
+        raise AssertionError('unclassified stamp kind')
+    stamp = None
+    stamp_text = None
+    if stamp_kind is not None:
+        stamp = stamp_fingerprint(table, options, stamp_kind, core_version=__version__,
+                                  data_version=VERSION, digest=dg)
+        stamp_text = f'{STAMP_PREFIXES[stamp_kind]}@{VERSION}+core{__version__}:{stamp[:32]}'
     counts: dict[str, int] = {}
     for f in findings:
         counts[f["check"]] = counts.get(f["check"], 0) + 1
@@ -924,7 +1010,10 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
         "marina_rules_version": VERSION, "code_version": __version__, "dataset_sha256": dg, "citation": citation(),
         "rows": len(rows), "findings": findings, "counts": counts, "unread_cells": unread_cells,
         "rules_verified": stamp_kind == "verified",
-        "stamp": (f"{stamp_prefix}@{VERSION}:{stamp[:32]}" if ok else None),
+        "stamp": stamp_text,
+        "stamp_sha256": stamp,
+        "stamp_withheld": withheld,
+        "rows_by_basis": rows_by_basis,
         "stamp_kind": stamp_kind,
         "declared_facts": {
             "rows": declared_rows, "by_fact": dict(sorted(declared_by_fact.items())),
@@ -935,8 +1024,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                     "log and consistent with the scope, not confirmed by Marina."},
         "disclaimer": "Checks fills against price-limit and fee rules only. Not a statement about "
                       "look-ahead bias, survivorship, capacity, or statistical validity.",
-        "options": {"strict": bool(strict), "tick": bool(tick), "band_tolerance_pct": tol,
-                    "assume_seasoned": bool(assume_seasoned), "assume_not_st": bool(assume_not_st)},
+        "options": dict(options.values),
         "relaxed": relaxed, "clean": clean,
         "rows_with_findings": n_flagged, "within_tolerance": n_tol, "assumed_seasoned": n_assumed,
         "assumed_not_st": n_not_st,
@@ -957,6 +1045,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                                "(decimals_override), and every row of a "
                                "run without the tick check; for them the result (and a stamp) says nothing about "
                                "the price grid. Rows refused before the checks are in neither count"},
+        "columns_not_interpreted": list(table.columns_not_interpreted),
         "columns_not_read": sorted(str(k) for k in columns
                                    if k is not None and k not in READ_COLUMNS()),
         "summary": summary,
@@ -969,14 +1058,10 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                      "note": "not findings: a row dated after its market's tracked_through, or on an untracked market, may "
                              "rest on rules carried forward past the date the official sources were last checked"},
     }
-    if relaxed:
-        out["stamp_withheld"] = ("relaxed run (" + ", ".join(
-            ([] if tick else ["no tick check"]) + ([f"band tolerance {tol:g}%"] if tol > 0 else []) +
-            (["assume seasoned"] if assume_seasoned else []) + (["assume not ST"] if assume_not_st else []) +
-            ([f"decimals cell overrides the recorded tick on {n_dec} row(s)"] if n_dec else [])) +
-            "): a rules-verified stamp is issued only for a run with nothing relaxed")
     if per_row:
         out["row_status"] = row_status
+    if table.adapter_report_json is not None:
+        out["adapter"] = json.loads(table.adapter_report_json)
     return out
 
 
@@ -1181,11 +1266,10 @@ def main(argv: list[str] | None = None) -> int:
         raise CLIInputError("give exactly one fills file")
     paths = [ns.path]
     use_adapter = any(v for v in adapter.values())
-    tick, strict, tol = not ns.no_tick, ns.strict, cli_value(_validate_tolerance, ns.band_tolerance_pct)
-    per_row, seasoned, not_st = ns.rows, ns.assume_seasoned, ns.assume_not_st
-    top = cli_value(require, read_int(ns.top_codes, 0, 99999, "top_codes"))
-    if top is None:      # an empty value is not a number; the default applies only when the option is absent
-        raise CLIInputError("--top-codes needs an integer from 0 to 99999")
+    options = cli_value(read.read_check_options, strict=ns.strict, tick=not ns.no_tick,
+                        band_tolerance_pct=ns.band_tolerance_pct, per_row=ns.rows,
+                        assume_seasoned=ns.assume_seasoned, top_codes=ns.top_codes,
+                        assume_not_st=ns.assume_not_st)
     report = None
     try:
         if use_adapter:      # an engine's export: rewrite it into checker rows first (marina_rules.adapt)
@@ -1196,10 +1280,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"marina-check: cannot read {e.filename or paths[0]}: {e.strerror}", file=sys.stderr); return 2
     except (ValueError, adapt.csv.Error) as e:
         print(f"marina-check: {e}", file=sys.stderr); return 2
-    out = _check_rows_impl(rows, strict=strict, tick=tick, band_tolerance_pct=tol, per_row=per_row,
-                     assume_seasoned=seasoned, top_codes=top, assume_not_st=not_st)
-    if report is not None:
-        out["adapter"] = report
+    out = check_table(rows, options)
     print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
     return 0 if out["clean"] else 1
 

@@ -37,15 +37,17 @@ ACCEPT = [
     (read_bool, True, True), (read_bool, False, False),
     (INT, '0', 0), (INT, 8, 8), (INT, ' 2\t', 2),
     (read_side, 'Sell', 'sell'), (read_side, ' BUY\t', 'buy'),
-    (read_code, '600001', '600001'), (read_code, ' sh.600001 ', 'sh.600001'),
+    (read_code, '600001', '600001'), (read_code, ' xshg.600001 ', 'xshg.600001'),
     (read_code, 600001, '600001'),
-    (read_code, 'XSHG:600001', 'XSHG:600001'), (read_code, '600001.SH', '600001.SH'),
+    (read_code, 'XSHG:600001', 'XSHG:600001'), (read_code, '600001.XSHG', '600001.XSHG'),
     (read_market_text, ' xshg+xSHe ', 'XSHG+XSHE'),
     (read_market_text, 'unknown', 'UNKNOWN'),
     (ENUM, ' APPROVAL\t', 'approval'),
 ]
 
 REFUSE = [
+    (read_code, ' sh.600001 ', 'exchange_alias_requires_adapter'),
+    (read_code, '600001.SH', 'exchange_alias_requires_adapter'),
     (read_trade_date, '2001-01-01junk', 'trailing_text'),
     (read_trade_date, '2024-06-03T25:99:99+08:00', 'bad_time'),
     (read_trade_date, '2024-06-03T09:30:00Z', 'foreign_offset'),

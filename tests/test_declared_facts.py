@@ -16,20 +16,10 @@ IPO = dict(date="2024-06-03", code="603001", side="buy", price="15.00", prev_clo
 MAIN = dict(IPO, scope="main_board", price="10.00")
 
 
-def hash_by_hand(rows, strict=False, day_range=False):
-    # Independent of canonical_row/CANON_FIELDS: the documented CANON_VERSION 2 / 3 formula.
-    header = (f"marina-check-canon/3 strict={int(strict)} day_range=1\n" if day_range
-              else f"marina-check-canon/2 strict={int(strict)}\n")
-    fields = ["date", "code", "side", "price", "prev_close", "scope", "market", "decimals", "fee", "turnover"]
-    if day_range:
-        fields += ["day_high", "day_low"]
-    lines = [header]
-    for row in rows:
-        cells = [str(row.get(k, "")).strip() for k in fields]
-        cells[0], cells[2], cells[5], cells[6] = cells[0][:10], cells[2].lower(), cells[5] or "stock", cells[6].upper()
-        lines.append(json.dumps(cells, ensure_ascii=False, separators=(",", ":")) + "\n")
-    log_hash = hashlib.sha256("".join(lines).encode()).hexdigest()
-    return hashlib.sha256((mr.dataset_digest() + "\n" + log_hash).encode()).hexdigest()[:32]
+def hash_by_hand(rows, strict=False, day_range=False, kind='as_declared'):
+    from stamp_oracle import fingerprint, OPTIONS
+    return fingerprint(rows,list(rows[0]),dict(OPTIONS,strict=strict,per_row=True),kind,
+                       mr.__version__,mr.VERSION,mr.dataset_digest())[:32]
 
 
 @pytest.mark.parametrize("strict", [False, True])
@@ -37,7 +27,7 @@ def hash_by_hand(rows, strict=False, day_range=False):
 def test_reproduction_and_supplied_context_keep_the_original_hash(strict, day_range):
     row = dict(IPO, **(dict(day_high="16.00", day_low="9.00") if day_range else {}))
     out = check_rows([row], strict=strict, per_row=True)
-    suffix = f"@{mr.VERSION}:" + hash_by_hand([row], strict, day_range)
+    suffix = f"@{mr.VERSION}+core{mr.__version__}:" + hash_by_hand([row], strict, day_range)
     assert out["clean"] and not out["relaxed"]
     assert out["stamp_kind"] == "as_declared" and out["rules_verified"] is False
     assert out["stamp"] == "rules-checked-as-declared" + suffix
@@ -48,8 +38,11 @@ def test_reproduction_and_supplied_context_keep_the_original_hash(strict, day_ra
     assert out["declared_facts"]["by_scope"] == {"ipo_first5_main": 1}
     supplied = check_rows([dict(row, listing_day_index="3", issue_regime="registration")],
                           strict=strict, per_row=True)
-    assert supplied["stamp"] == "rules-verified" + suffix
-    assert supplied["stamp_kind"] == "verified" and supplied["rules_verified"] is True
+    supplied_row = dict(row, listing_day_index="3", issue_regime="registration")
+    assert supplied["stamp"] == "rules-checked-as-inferred" + f"@{mr.VERSION}+core{mr.__version__}:" + hash_by_hand(
+        [supplied_row], strict, day_range, 'as_inferred')
+    assert supplied["stamp_sha256"] != out["stamp_sha256"]
+    assert supplied["stamp_kind"] == "as_inferred" and supplied["rules_verified"] is False
     assert supplied["row_status"][0]["facts"] == {
         "board": "code", "listing_day_index": "supplied", "issue_regime": "supplied"}
     assert supplied["declared_facts"]["rows"] == 0
@@ -61,9 +54,9 @@ def test_main_board_needs_st_and_listing_context():
     assert out["declared_facts"]["by_fact"] == {"listing_day_index": 1, "st_status": 1}
     assert "issue_regime" not in out["row_status"][0]["facts"]  # qualifier only
     supplied = check_rows([dict(MAIN, st="false", list_date="2001-01-01")], per_row=True)
-    assert supplied["stamp_kind"] == "verified"
+    assert supplied["stamp_kind"] == "as_inferred"
     assert supplied["row_status"][0]["facts"] == {
-        "board": "code", "st_status": "supplied", "listing_day_index": "supplied"}
+        "board": "code", "st_status": "supplied", "listing_day_index": "list_date"}
 
 
 def test_uncertain_listing_bounds_are_declared_and_impossible_bounds_are_refused():
@@ -78,13 +71,13 @@ def test_uncertain_listing_bounds_are_declared_and_impossible_bounds_are_refused
     assert "facts" not in conflict["row_status"][0]
 
 
-@pytest.mark.parametrize("listed,basis", [("2024-06-03", "supplied"), ("2024-06-01", "supplied"),
-                                         ("2024-05-30", "supplied"), ("2024-05-29", "declared")])
+@pytest.mark.parametrize("listed,basis", [("2024-06-03", "list_date"), ("2024-06-01", "list_date"),
+                                         ("2024-05-30", "list_date"), ("2024-05-29", "declared")])
 def test_first_five_days_require_every_possible_index_to_fit(listed, basis):
     out = check_rows([dict(IPO, list_date=listed, issue_regime="registration")], per_row=True)
     assert out["clean"]
     assert out["row_status"][0]["facts"]["listing_day_index"] == basis
-    assert out["stamp_kind"] == ("verified" if basis == "supplied" else "as_declared")
+    assert out["stamp_kind"] == ("as_inferred" if basis == "list_date" else "as_declared")
 
 
 def test_listing_cell_takes_precedence_over_list_date():
@@ -92,7 +85,7 @@ def test_listing_cell_takes_precedence_over_list_date():
     # caller's statement (supplied), the list_date heuristic does not overrule it
     out = check_rows([dict(IPO, list_date="2024-03-05", listing_day_index="3", issue_regime="registration")],
                      per_row=True)
-    assert out["stamp_kind"] == "verified"
+    assert out["stamp_kind"] == "as_inferred"
     assert out["row_status"][0]["facts"]["listing_day_index"] == "supplied"
 
 
@@ -105,11 +98,11 @@ def test_listing_cell_the_calendar_rules_out_is_row_invalid(listed, index):
     assert "facts" not in out["row_status"][0]
 
 
-@pytest.mark.parametrize("listed,basis", [("2024-04-04", "declared"), ("2024-04-03", "supplied")])
+@pytest.mark.parametrize("listed,basis", [("2024-04-04", "declared"), ("2024-04-03", "list_date")])
 def test_sixty_day_margin_is_exclusive(listed, basis):
     out = check_rows([dict(MAIN, list_date=listed, st="false")], per_row=True)
     assert out["row_status"][0]["facts"]["listing_day_index"] == basis
-    assert out["stamp_kind"] == ("verified" if basis == "supplied" else "as_declared")
+    assert out["stamp_kind"] == ("as_inferred" if basis == "list_date" else "as_declared")
 
 
 def test_adapter_st_and_listing_tables_are_supplied():
@@ -119,12 +112,12 @@ def test_adapter_st_and_listing_tables_are_supplied():
                         listing=[dict(code="603001", list_date="2001-01-01")],
                         st=[dict(code="603001", date="2024-06-03", st="false")])
     out = check_rows(rows, per_row=True)
-    assert out["stamp_kind"] == "verified", out["findings"]
+    assert out["stamp_kind"] is None and out["stamp_withheld"].startswith("adapted input:"), out["findings"]
     assert out["row_status"][0]["facts"] == {
-        "board": "code", "st_status": "supplied", "listing_day_index": "supplied"}
+        "board": "supplied", "st_status": "supplied", "listing_day_index": "list_date"}
 
 
-@pytest.mark.parametrize("code,board_basis", [("603001", "code"), ("unrecognised", "invalid"), ("999999", "supplied")])
+@pytest.mark.parametrize("code,board_basis", [("603001", "supplied"), ("unrecognised", "invalid"), ("999999", "supplied")])
 def test_derived_scope_has_no_declared_facts(code, board_basis):
     out = check_rows([dict(MAIN, code=code, scope="", board="main_board", st="false", listing_day_index="20")],
                      per_row=True)
@@ -132,7 +125,7 @@ def test_derived_scope_has_no_declared_facts(code, board_basis):
         assert out["counts"] == {"ROW_INVALID": 1} and out["stamp"] is None
         assert out["findings"][0]["unread"][0]["reason"] == "bad_code"
         return
-    assert out["stamp_kind"] == "verified" and out["row_status"][0]["scope_derived"]
+    assert out["stamp_kind"] == "as_inferred" and out["row_status"][0]["scope_derived"]
     assert out["row_status"][0]["facts"] == {
         "board": board_basis, "st_status": "supplied", "listing_day_index": "supplied"}
 
@@ -166,7 +159,7 @@ def test_relaxed_and_failing_runs_still_report_declared_facts():
         assert out["stamp"] is None and out["stamp_kind"] is None and not out["rules_verified"]
         assert out["declared_facts"]["rows"] == 1
     assert "stamp_withheld" in check_rows([IPO], tick=False)
-    assert "stamp_withheld" not in check_rows([dict(IPO, price="15.001")])
+    assert check_rows([dict(IPO, price="15.001")])["stamp_withheld"].startswith("FINDINGS:")
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -208,7 +201,7 @@ def test_rows_disagree_does_not_add_facts_for_the_refused_row():
 def test_date_and_unless_qualifiers_use_the_contract_rules():
     for date, regime in [("2023-04-09", "registration"), ("2023-04-10", "approval")]:
         out = check_rows([dict(MAIN, date=date, st="false", listing_day_index="3", issue_regime=regime)], per_row=True)
-        assert out["stamp_kind"] == "verified"
+        assert out["stamp_kind"] == "as_inferred"
         assert "issue_regime" not in out["row_status"][0]["facts"]
     out = check_rows([dict(MAIN, date="2023-04-10", st="false", listing_day_index="3")])
     assert out["counts"] == {"SCOPE_CONTEXT_CONFLICT": 1}
@@ -233,11 +226,11 @@ def test_inactive_asserted_keys_and_qualifier_only_keys_are_omitted(monkeypatch)
 
 def test_delisting_context_and_non_stock_board_basis():
     out = check_rows([dict(MAIN, scope="delisting", delisting_day_index="3")], per_row=True)
-    assert out["stamp_kind"] == "verified"
+    assert out["stamp_kind"] == "as_inferred"
     assert out["row_status"][0]["facts"] == {"board": "code", "delisting_day_index": "supplied"}
     out = check_rows([dict(MAIN, code="900901", scope="b_share", st="false")], per_row=True)
     assert out["row_status"][0]["facts"] == {"board": "code", "st_status": "supplied"}
-    assert out["stamp_kind"] == "verified"
+    assert out["stamp_kind"] == "as_inferred"
 
 
 def test_mcp_limit_price_marks_caller_chosen_scope_and_python_api_stays_tuple():
@@ -302,17 +295,17 @@ def test_band_scopes_of_each_board_need_their_context(scope, code, cells):
     assert bare["stamp_kind"] == "as_declared" and bare["row_status"][0]["facts"]["board"] == "code"
     full = dict(row, st="true" if scope.startswith("st_") else "false", list_date="2001-01-01")
     out = check_rows([full], per_row=True)
-    assert out["stamp_kind"] == "verified", out["row_status"]
-    assert set(out["row_status"][0]["facts"].values()) <= {"code", "supplied"}
+    assert out["stamp_kind"] == "as_inferred", out["row_status"]
+    assert set(out["row_status"][0]["facts"].values()) <= {"code", "list_date", "supplied"}
 
 
 def test_listing_day_scope_on_its_listing_date():
     row = dict(IPO, scope="ipo_day1_main", date="2019-06-03", list_date="2019-06-03", price="10.00")
     out = check_rows([row], per_row=True)
-    assert out["row_status"][0]["facts"] == {"board": "code", "listing_day_index": "supplied",
+    assert out["row_status"][0]["facts"] == {"board": "code", "listing_day_index": "list_date",
                                              "issue_regime": "declared"}
     assert out["stamp_kind"] == "as_declared"
-    assert check_rows([dict(row, issue_regime="approval")])["stamp_kind"] == "verified"
+    assert check_rows([dict(row, issue_regime="approval")])["stamp_kind"] == "as_inferred"
 
 
 def test_every_scope_with_a_price_band_asserts_something():

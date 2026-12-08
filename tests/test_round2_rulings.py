@@ -110,7 +110,8 @@ def test_R3_unknown_type_never_runs_caller_code():
         assert out.raw == (Unknown.__module__ + '.' + Unknown.__qualname__)[:64]
     for value in (value, {'nested': [value]}):
         out = check_rows([dict(GOOD, note=value)])
-        assert out == check_rows([dict(GOOD, note=None)])
+        assert out['counts'] == {'ROW_INVALID': 1} and out['stamp'] is None
+        assert out['findings'][0]['unread'][0]['reason'] == 'bad_type'
     assert calls == []
 
 
@@ -130,9 +131,9 @@ def test_R3_numeric_subclass_display_and_comparisons_are_not_called():
 
 @pytest.mark.parametrize('error', [AssertionError, RuntimeError])
 def test_R3_injected_reader_bug_propagates(error, monkeypatch):
-    def broken(*args):
+    def broken(*args, **kwargs):
         raise error('internal bug')
-    monkeypatch.setitem(read.READERS, 'date', broken)
+    monkeypatch.setattr(read, 'read_trade_date', broken)
     with pytest.raises(error, match='internal bug'):
         check_rows([GOOD])
 

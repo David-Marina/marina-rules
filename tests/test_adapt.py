@@ -69,14 +69,14 @@ def test_to_iso(value, fmt, want):
 def test_rqalpha_with_tushare_tables_checks_clean_and_is_stamped():
     rows, rep = adapt_rows(RQ, "rqalpha", bars=TS_DAILY, bars_format="tushare", listing=TS_BASIC,
                            listing_format="tushare", st=TS_ST, st_format="tushare")
-    assert rows[0] == {"date": "2020-01-02", "code": "300001", "side": "buy", "price": "11.0", "prev_close": "10.0",
-                       "market": "XSHE", "board": "chinext", "st": "false", "list_date": "2009-10-30", "fee": "5",
+    assert {k:v for k,v in rows.to_records()[0].items() if v != "" or k == "row_error"} == {"date": "2020-01-02", "code": "300001", "side": "buy", "price": "11.0", "prev_close": "10.0",
+                       "market": "XSHE", "board": "chinext", "st": "false", "list_date": "2009-10-30", "fee": "5.0",
                        "turnover": "11000", "day_high": "11.0", "day_low": "10.0", "row_error": ""}
-    assert rows[1]["side"] == "sell" and rows[1]["fee"] == "16.5" and rows[2]["board"] == "main_board"
+    assert rows.to_records()[1]["side"] == "sell" and rows.to_records()[1]["fee"] == "16.5" and rows.to_records()[2]["board"] == "main_board"
     assert rep["cells_not_read"] == {} and rep["rows_without_prev_close"] == 0 and rep["rows_without_st"] == 0
     assert rep["bars"]["fills_with_a_bar"] == 3 and rep["st"]["fills_not_st"] == 3 and rep["listing"]["fills_with_a_list_date"] == 3
     out = check_rows(rows)
-    assert out["clean"] and out["stamp"] and not out["relaxed"]
+    assert out["clean"] and out["stamp"] is None and not out["relaxed"]
     assert set(out["summary"]["by_scope"]) == {"chinext", "main_board"}
 
 
@@ -98,17 +98,17 @@ def test_vnpy_trade_rows():
              {"symbol": "600000", "exchange": "SSE", "direction": "Short", "price": 10.0, "volume": 100,
               "datetime": "2021-03-02 09:31:00"}]
     rows, rep = adapt_rows(fills, "vnpy")
-    assert [(r["date"], r["code"], r["market"], r["side"], r["turnover"]) for r in rows] == [
+    assert [(r["date"], r["code"], r["market"], r["side"], r["turnover"]) for r in rows.to_records()] == [
         ("2021-03-01", "000001", "XSHE", "buy", "2100"), ("2021-03-02", "600000", "XSHG", "sell", "1000"),
         ("2021-03-02", "600000", "XSHG", "sell", "1000")]
-    assert all(r["fee"] == "" for r in rows) and rep["rows_without_prev_close"] == 3
+    assert all(r["fee"] == "" for r in rows.to_records()) and rep["rows_without_prev_close"] == 3
 
 
 def test_backtrader_transactions_side_from_sign():
     fills = [{"date": dt.datetime(2021, 3, 1, 23, 59, 59, 999990), "amount": 100, "price": 10.0, "sid": 0, "symbol": "000001.SZ", "value": -1000.0},
              {"date": "2021-03-02 23:59:59.999990", "amount": -100, "price": 10.2, "sid": 0, "symbol": "000001.SZ", "value": 1020.0}]
     rows, rep = adapt_rows(fills, "backtrader")
-    assert [(r["date"], r["side"], r["turnover"]) for r in rows] == [("2021-03-01", "buy", "1000"), ("2021-03-02", "sell", "1020")]
+    assert [(r["date"], r["side"], r["turnover"]) for r in rows.to_records()] == [("2021-03-01", "buy", "1000"), ("2021-03-02", "sell", "1020")]
     assert any("nets every fill" in n for n in rep["notes"])
 
 
@@ -116,7 +116,7 @@ def test_gm_execution_reports():
     fills = [{"symbol": "SHSE.600000", "side": 1, "price": 10.0, "volume": 100, "amount": 1000.0, "created_at": "2021-03-01 09:31:00+08:00"},
              {"symbol": "SZSE.000001", "side": 2, "price": 10.2, "volume": 100, "amount": 1020.0, "created_at": "2021-03-02 09:31:00+08:00"}]
     rows, _ = adapt_rows(fills, "gm")
-    assert [(r["code"], r["market"], r["side"]) for r in rows] == [("600000", "XSHG", "buy"), ("000001", "XSHE", "sell")]
+    assert [(r["code"], r["market"], r["side"]) for r in rows.to_records()] == [("600000", "XSHG", "buy"), ("000001", "XSHE", "sell")]
 
 
 # --- generic tables -----------------------------------------------------------------------------------------------------
@@ -124,7 +124,7 @@ def test_generic_recognises_common_names_and_chinese_headers():
     fills = [{"成交日期": "20200102", "证券代码": "300001.SZ", "买卖方向": "买入", "成交价格": "11.0", "成交数量": "1000",
               "手续费": "5"}]
     rows, rep = adapt_rows(fills)
-    assert (rows[0]["date"], rows[0]["code"], rows[0]["side"], rows[0]["fee"], rows[0]["turnover"]) == \
+    assert (rows.to_records()[0]["date"], rows.to_records()[0]["code"], rows.to_records()[0]["side"], rows.to_records()[0]["fee"], rows.to_records()[0]["turnover"]) == \
         ("2020-01-02", "300001", "buy", "5", "11000")
     assert rep["columns_used"]["date"] == "成交日期"
 
@@ -134,20 +134,20 @@ def test_generic_map_side_values_and_date_format():
              {"d": "20200103", "sec": "300001.SZ", "bs": "24", "px": "11.5", "n": "1000"}]
     rows, _ = adapt_rows(fills, mapping={"date": "d", "code": "sec", "side": "bs", "price": "px", "quantity": "n"},
                          side_values={"buy": ("23",), "sell": ("24",)}, date_format="yyyymmdd")
-    assert [r["side"] for r in rows] == ["buy", "sell"] and rows[1]["date"] == "2020-01-03"
+    assert [r["side"] for r in rows.to_records()] == ["buy", "sell"] and rows.to_records()[1]["date"] == "2020-01-03"
 
 
 def test_generic_numbers_1_and_2_are_not_read_as_sides():
     rows, rep = adapt_rows([{"date": "2020-01-02", "code": "300001.SZ", "side": "1", "price": "11.0"}])
-    assert rows[0]["side"] == "1" and rep["cells_not_read"]["side_not_read"]["rows"] == 1
+    assert rows.to_records()[0]["side"] == "1" and rep["cells_not_read"]["side_not_read"]["rows"] == 1
 
 
 def test_a_commission_alone_is_not_taken_as_the_fee():
     base = {"date": "2020-01-03", "code": "300001.SZ", "side": "sell", "price": "11.5", "quantity": "1000"}
     rows, rep = adapt_rows([dict(base, commission="5")])
-    assert rows[0]["fee"] == "" and any("not a total fee" in n for n in rep["notes"])
+    assert rows.to_records()[0]["fee"] == "" and any("not a total fee" in n for n in rep["notes"])
     rows, _ = adapt_rows([dict(base, commission="5", tax="11.5", transfer_fee="0.23")])
-    assert rows[0]["fee"] == "16.73"
+    assert rows.to_records()[0]["fee"] == "16.73"
 
 
 def test_a_table_without_the_needed_columns_says_which_and_lists_the_header():
@@ -165,7 +165,7 @@ def test_unreadable_cells_stay_in_place_and_the_checker_refuses_the_row():
              {"date": "2020-01-02", "code": "AAPL", "side": "buy", "price": "11.0"},
              {"date": "2020-01-02", "code": "300001.SZ", "side": "hold", "price": "x"}]
     rows, rep = adapt_rows(fills)
-    assert len(rows) == 3 and rows[0]["date"] == "02/01/2020" and rows[1]["code"] == "AAPL"
+    assert len(rows) == 3 and rows.to_records()[0]["date"] == "02/01/2020" and rows.to_records()[1]["code"] == "AAPL"
     assert {k: v["rows"] for k, v in rep["cells_not_read"].items()} == {
         "date_not_read": 1, "code_not_read": 1, "side_not_read": 1, "price_not_a_number": 1}
     assert rep["cells_not_read"]["date_not_read"]["first_rows"] == [1]
@@ -177,7 +177,7 @@ def test_a_vendor_date_format_is_converted_not_compared_as_text():
     fills = [{"date": "20200102", "code": "300001.SZ", "side": "buy", "price": "11.5", "prev_close": "10.0",
               "st": "0", "list_date": "20091030"}]
     rows, _ = adapt_rows(fills)
-    assert rows[0]["date"] == "2020-01-02"
+    assert rows.to_records()[0]["date"] == "2020-01-02"
     assert "LIMIT_BUY_ABOVE_UP" in [f["check"] for f in check_rows(rows)["findings"]]
 
 
@@ -187,7 +187,7 @@ def test_baostock_bars_carry_st_and_refuse_adjusted_prices():
     bars = [{"date": "2020-01-02", "code": "sz.000004", "high": "20.5", "low": "19.5", "preclose": "20.0",
              "adjustflag": "3", "isST": "1"}]
     rows, rep = adapt_rows(fills, bars=bars, bars_format="baostock")
-    assert (rows[0]["prev_close"], rows[0]["st"], rows[0]["day_high"]) == ("20.0", "true", "20.5")
+    assert (rows.to_records()[0]["prev_close"], rows.to_records()[0]["st"], rows.to_records()[0]["day_high"]) == ("20.0", "true", "20.5")
     assert rep["bars"]["fields_joined"] == ["day_high", "day_low", "prev_close", "st"]
     with pytest.raises(ValueError, match="price-adjusted"):
         adapt_rows(fills, bars=[dict(bars[0], adjustflag="2")], bars_format="baostock")
@@ -197,12 +197,12 @@ def test_rqdata_bars():
     fills = [{"date": "2020-01-02", "code": "000001.XSHE", "side": "buy", "price": "16.0"}]
     bars = [{"order_book_id": "000001.XSHE", "date": "2020-01-02", "high": 16.9, "low": 15.9, "prev_close": 16.45}]
     rows, _ = adapt_rows(fills, bars=bars, bars_format="rqdata")
-    assert rows[0]["prev_close"] == "16.45"
+    assert rows.to_records()[0]["prev_close"] == "16.45"
 
 
 def test_a_fill_without_a_bar_gets_no_previous_close_and_is_counted():
     rows, rep = adapt_rows(RQ, "rqalpha", bars=TS_DAILY[:1], bars_format="tushare")
-    assert [r["prev_close"] for r in rows] == ["10.0", "", ""]
+    assert [r["prev_close"] for r in rows.to_records()] == ["10.0", "", ""]
     assert rep["bars"]["fills_without_a_bar"] == 2 and rep["rows_without_prev_close"] == 2
 
 
@@ -214,16 +214,16 @@ def test_two_bars_for_one_security_and_day_are_refused():
 def test_previous_close_is_never_computed_from_other_columns():
     bars = [{"日期": "2020-01-02", "股票代码": "300001", "开盘": 10.1, "收盘": 11.0, "最高": 11.0, "最低": 10.0, "涨跌额": 1.0}]
     rows, rep = adapt_rows(RQ[:1], "rqalpha", bars=bars)
-    assert rows[0]["prev_close"] == "" and rows[0]["day_high"] == "11.0"
+    assert rows.to_records()[0]["prev_close"] == "" and rows.to_records()[0]["day_high"] == "11.0"
     assert rep["bars"]["fields_joined"] == ["day_high", "day_low"]
 
 
 def test_st_is_unknown_on_a_day_the_table_does_not_cover():
     rows, rep = adapt_rows(RQ, "rqalpha", st=TS_ST[:1], st_format="tushare")        # the table has 2020-01-02 only
-    assert [r["st"] for r in rows] == ["false", "", ""]
+    assert [r["st"] for r in rows.to_records()] == ["false", "", ""]
     assert rep["st"]["fills_st_unknown"] == 2 and rep["st"]["days_covered"] == 1
     st_fill = [{"date": "2020-01-02", "code": "000004.SZ", "side": "buy", "price": "20.0"}]
-    assert adapt_rows(st_fill, st=TS_ST, st_format="tushare")[0][0]["st"] == "true"
+    assert adapt_rows(st_fill, st=TS_ST, st_format="tushare")[0][0]["st"] is True
 
 
 # --- --assume-not-st ------------------------------------------------------------------------------------------------------
@@ -234,7 +234,7 @@ def test_without_st_the_scope_is_undetermined_and_assume_not_st_is_a_relaxed_run
     relaxed = check_rows(rows, assume_not_st=True, per_row=True)
     assert relaxed["clean"] and relaxed["relaxed"] and relaxed["stamp"] is None
     assert relaxed["assumed_not_st"] == 3 and relaxed["options"]["assume_not_st"] is True
-    assert "assume not ST" in relaxed["stamp_withheld"]
+    assert relaxed["stamp_withheld"].startswith("adapted input:")
     assert all(s.get("assumed_not_st") for s in relaxed["row_status"])
 
 
@@ -280,7 +280,7 @@ def test_check_with_format_adapts_then_checks(files, capsys):
     assert check_main([rq, "--format", "rqalpha", "--bars", daily, "--bars-format", "tushare", "--listing", basic,
                        "--listing-format", "tushare", "--st", st, "--st-format", "tushare"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out["stamp"] and out["adapter"]["format"] == "rqalpha" and out["adapter"]["bars"]["format"] == "tushare"
+    assert out["stamp"] is None and out["adapter"]["format"] == "rqalpha" and out["adapter"]["bars"]["format"] == "tushare"
     assert check_main([rq, "--format", "rqalpha", "--bars", daily, "--bars-format", "tushare", "--listing", basic,
                        "--listing-format", "tushare", "--assume-not-st"]) == 0
     out = json.loads(capsys.readouterr().out)

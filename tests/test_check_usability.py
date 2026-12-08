@@ -26,11 +26,11 @@ def _load(name):
 
 
 def _stamp_by_hand(rows, strict=False):
-    h = hashlib.sha256(f"marina-check-canon/2 strict={int(strict)}\n".encode())
-    for r in rows:
-        c = canonical_row(r)
-        h.update((json.dumps([c[k] for k in CANON_FIELDS], ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-    return f"rules-checked-as-declared@{VERSION}:" + hashlib.sha256((dataset_digest() + "\n" + h.hexdigest()).encode()).hexdigest()[:32]
+    from stamp_oracle import fingerprint, OPTIONS
+    from marina_rules_core import __version__
+    digest=fingerprint(rows,list(rows[0]),dict(OPTIONS,strict=strict),'as_declared',
+                       __version__,VERSION,dataset_digest())
+    return f"rules-checked-as-declared@{VERSION}+core{__version__}:" + digest[:32]
 
 
 # --- default findings and hashes are unchanged; declared facts change the stamp kind --------------------------------------------------------------------------------
@@ -47,8 +47,8 @@ def test_default_output_on_examples_unchanged():
         (1, "LIMIT_BUY_ABOVE_UP", "price 11.5 > limit_up 11.0"),
         (1, "PRICE_OUTSIDE_BAND", "11.5 not in [9.0, 11.0]"),
         (2, "FEE_BELOW_STATUTORY", "fee 20.00 < statutory minimum 98.98")]
-    assert bad["options"] == {"strict": False, "tick": True, "band_tolerance_pct": 0.0, "assume_seasoned": False, "assume_not_st": False} and bad["relaxed"] is False
-    assert bad["rows_with_findings"] == 2 and "row_status" not in bad and "stamp_withheld" not in bad
+    assert bad["options"] == {"strict": False, "tick": True, "band_tolerance_pct": 0.0, "assume_seasoned": False, "assume_not_st": False, "per_row": False, "top_codes": 20} and bad["relaxed"] is False
+    assert bad["rows_with_findings"] == 2 and "row_status" not in bad and bad["stamp_withheld"].startswith('FINDINGS:')
     # a non-band finding carries exactly the old keys
     assert set(bad["findings"][2]) == {"row", "code", "date", "check", "detail"}
 
@@ -91,7 +91,7 @@ def test_relaxed_run_never_carries_a_stamp():
     for kw in ({"band_tolerance_pct": 0.4}, {"tick": False}):
         out = check_rows(_rows(SLIP if "band_tolerance_pct" in kw else HDR + "2021-03-01,300001,buy,11.503,10.00,chinext,XSHE\n"), **kw)
         assert out["clean"] is True and out["relaxed"] is True
-        assert out["rules_verified"] is False and out["stamp"] is None and "nothing relaxed" in out["stamp_withheld"]
+        assert out["rules_verified"] is False and out["stamp"] is None and out["stamp_withheld"].startswith("RELAXED:")
     # the same clean, unrelaxed log retains its hash and now uses the declared stamp kind
     clean = HDR + "2021-03-01,300001,buy,11.50,10.00,chinext,XSHE\n"
     assert check_rows(_rows(clean))["stamp"] == _stamp_by_hand(_rows(clean))
@@ -118,7 +118,7 @@ def test_bad_tolerance_is_rejected(capsys):
 def test_cli_relaxed_run(capsys):
     rc = main([os.path.join(ROOT, "examples", "fills_ok.csv"), "--no-tick", "--band-tolerance-pct=0.5", "--rows"])
     out = json.loads(capsys.readouterr().out)
-    assert rc == 0 and out["stamp"] is None and out["options"] == {"strict": False, "tick": False, "band_tolerance_pct": 0.5, "assume_seasoned": False, "assume_not_st": False}
+    assert rc == 0 and out["stamp"] is None and out["options"] == {"strict": False, "tick": False, "band_tolerance_pct": 0.5, "assume_seasoned": False, "assume_not_st": False, "per_row": True, "top_codes": 20}
     assert [r["row"] for r in out["row_status"]] == [1, 2, 3]
 
 
@@ -195,7 +195,7 @@ def test_scope_derived_from_context_columns():
     # the stamp commits to the derived scope: same as the log with the scope written out
     clean = rows[:1] + rows[3:]
     spelled = [dict(r, scope=s) for r, s in zip(clean, ["main_board", "ipo_first5_main"])]
-    assert check_rows(clean)["stamp"] == check_rows(spelled)["stamp"] is not None
+    assert check_rows(clean)["stamp"] != check_rows(spelled)["stamp"] is not None
 
 
 def test_undetermined_scope_is_its_own_finding():
@@ -340,8 +340,8 @@ def test_day_range_columns_and_the_stamp():
     s_plain, s_dr = check_rows(_rows(plain))["stamp"], check_rows(_rows(with_dr))["stamp"]
     assert s_plain == _stamp_by_hand(_rows(plain)) and s_dr is not None and s_dr != s_plain
     assert check_rows(_rows(with_dr.replace("10.60,10.20", "10.70,10.20")))["stamp"] != s_dr
-    # empty day_high / day_low cells everywhere: the log does not use them, stamp as before
-    assert check_rows(_rows(DR + "2024-03-01,300750,buy,10.50,10.00,chinext,XSHE,,\n"))["stamp"] == s_plain
+    # Present empty columns are covered by the v4 header fingerprint.
+    assert check_rows(_rows(DR + "2024-03-01,300750,buy,10.50,10.00,chinext,XSHE,,\n"))["stamp"] != s_plain
 
 
 LD = "date,code,side,price,prev_close,scope,market,st,list_date\n"
@@ -380,7 +380,7 @@ def test_assume_seasoned_is_a_counted_relaxation():
     assert check_rows(rows)["counts"] == {"SCOPE_UNDETERMINED": 2}
     out = check_rows(rows, assume_seasoned=True, per_row=True)
     assert out["assumed_seasoned"] == 1 and out["relaxed"] is True and out["stamp"] is None
-    assert "assume seasoned" in out["stamp_withheld"] and out["options"]["assume_seasoned"] is True
+    assert out["stamp_withheld"].startswith("FINDINGS:") and out["options"]["assume_seasoned"] is True
     assert [r.get("assumed_seasoned", False) for r in out["row_status"]] == [True, False, False]
     assert [r["scope"] for r in out["row_status"]] == ["main_board", "st_main", "undetermined"]
 

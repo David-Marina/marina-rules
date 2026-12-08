@@ -11,7 +11,7 @@ import io
 import re
 import numbers
 import operator
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException
 from functools import lru_cache, wraps
@@ -183,8 +183,19 @@ def _calendar(t, x, column):
 
 
 @_cell_reader("bad_date", 1, "date", (str, dt.date, dt.datetime))
-def read_trade_date(x, column="date", *, query=False):
+def read_trade_date(x, column="date", *, query=False, complete=False):
     if isinstance(x, dt.date):
+        if complete and isinstance(x, dt.datetime):
+            day = _object_date(x, column, query=query)
+            if isinstance(day, Unread):
+                return day
+            value = dt.datetime(dt.date.year.__get__(x), dt.date.month.__get__(x), dt.date.day.__get__(x),
+                                dt.datetime.hour.__get__(x), dt.datetime.minute.__get__(x),
+                                dt.datetime.second.__get__(x), dt.datetime.microsecond.__get__(x),
+                                tzinfo=dt.datetime.tzinfo.__get__(x), fold=dt.datetime.fold.__get__(x))
+            zone = dt.timezone(dt.timedelta(hours=8))
+            value = value.replace(tzinfo=zone) if value.tzinfo is None else value.astimezone(zone)
+            return value.isoformat(timespec='microseconds')
         return _object_date(x, column, query=query)
     t = _text(x, column, "bad_date")
     if t is None or isinstance(t, Unread):
@@ -209,6 +220,10 @@ def read_trade_date(x, column="date", *, query=False):
     if fraction is not None and offset[:1].isdigit():
         return Unread(column, x, "bad_time")
     if offset in ("", "+08:00", "+0800", "+08"):
+        if complete:
+            seconds = '00' if ss is None else ss
+            micros = '000000' if fraction is None else fraction.ljust(6, '0')
+            return f'{day}T{hh}:{mm}:{seconds}.{micros}+08:00'
         return day
     # Read the whole offset token before deciding whether trailing text is present.
     zone = re.match(r"(?:[+-][0-9]{2}(?::[0-9]{2}|[0-9]{2})?|[Zz])", offset)
@@ -332,7 +347,7 @@ def read_side(x, column="side"):
 
 
 @_cell_reader("bad_code", 1, "code", (str, int))
-def read_code(x, column="code"):
+def read_code(x, column="code", *, allow_aliases=False):
     from .equity import _EXCHANGE_TOKENS
     if isinstance(x, int) and not isinstance(x, bool):
         if 100000 <= x <= 999999:
@@ -345,7 +360,51 @@ def read_code(x, column="code"):
     if m is None or any(token is not None and token.upper() not in _EXCHANGE_TOKENS
                         for token in (m.group(1), m.group(3))):
         return Unread(column, x, "bad_code")
-    return t   # historical stamp commits to the code's spelling, including case
+    from . import registry
+    for token in (m.group(1), m.group(3)):
+        if not allow_aliases and token is not None and registry.alias(token.upper()) != token.upper():
+            return Unread(column, x, 'exchange_alias_requires_adapter')
+    return t   # Keep legacy diagnostic spelling; canonical_cell folds MIC affixes.
+
+
+def exchange_alias_remedy(raw):
+    """Suggest a code spelling from a bounded Unread repr; never admit a cell."""
+    from ast import literal_eval
+    from . import registry
+    try:
+        text = literal_eval(raw)
+    except (ValueError, SyntaxError):
+        return None  # truncated or non-text diagnostic: only a general remedy is justified
+    if not isinstance(text, str):
+        return None
+    match = re.fullmatch(r"(?:([A-Za-z]+)[.:]?)?([0-9]{6})(?:\.([A-Za-z]+))?",
+                         text.strip(' \t'))
+    if match is None or not (match.group(1) or match.group(3)):
+        return None
+    prefix, digits, suffix = match.groups()
+    resolved = []
+    unknown = []
+    for token in (prefix, suffix):
+        if token is None:
+            continue
+        try:
+            resolved.append(registry.alias(token.upper()))
+        except registry.RegistryGap:
+            unknown.append(token)
+    if unknown:
+        return (f'nickname {", ".join(dict.fromkeys(unknown))!r} is not in the registry alias table; '
+                f'write {digits} with market=<MIC> or {digits}.<MIC> using the correct MIC, '
+                'or convert with marina-rules adapt')
+    if len(resolved) == 2:
+        if resolved[0] != resolved[1]:
+            return ('the code names two exchanges: prefix and suffix disagree; '
+                    'check the source and specify one exchange only')
+        return ('the code names one exchange twice: prefix and suffix repeat; '
+                'check the source and specify the exchange once')
+    if len(resolved) == 1:
+        mic = resolved[0]
+        return f'write {digits} with market={mic}, write {digits}.{mic}, or convert with marina-rules adapt'
+    raise AssertionError('unclassified exchange affixes')
 
 
 def read_unsupported_code(x, column="code"):
@@ -390,7 +449,7 @@ def _context_specs():
     from . import registry
     return {key: ("str" if registry.context_key(key).type == "enum" else registry.context_key(key).type,
                   frozenset(registry.context_key(key).values))
-            for key in registry.context_names('cn') if key != 'contract'}
+            for key in registry.context_names()}
 
 
 def read_context(key, x):
@@ -402,6 +461,8 @@ def read_context(key, x):
         info = registry.context_key(key)
         return read_int(x, info.minimum, info.maximum, key)
     if kind == "str":
+        if not values:
+            return _text(x, key, 'bad_text')
         return read_enum(x, values, key)
     raise AssertionError("unhandled context type: " + kind)
 
@@ -412,29 +473,185 @@ RANGES = {"price": (0, 10**7, True), "prev_close": (0, 10**7, True),
 READERS = {"date": read_trade_date, "list_date": read_plain_date, "code": read_code,
            "side": read_side, "market": read_market_text}
 
+STANDARD_FIELDS = ('date', 'code', 'side', 'price', 'prev_close', 'market', 'scope',
+                   'fee', 'turnover', 'day_high', 'day_low', 'list_date', 'decimals', 'row_error')
+
+
+@lru_cache(maxsize=None)
+def standard_columns():
+    from . import registry
+    return STANDARD_FIELDS + tuple(sorted(set(registry.context_names()) - set(STANDARD_FIELDS)))
+
+
+@lru_cache(maxsize=2048)
+def column_signature(name):
+    """ASCII case fold; remove whitespace, '-' and '_'; remove one trailing s."""
+    folded = name.translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
+    compact = ''.join(c for c in folded if not c.isspace() and c not in '-_')
+    return compact[:-1] if compact.endswith('s') else compact
+
+
+@lru_cache(maxsize=2048)
+def _column_name(name):
+    # Preserve the established header aliases, but retain every unknown name verbatim.
+    normalized = str.__str__(name).strip().lower()
+    if normalized in standard_columns() or normalized == '':
+        return normalized
+    return str.__str__(name)
+
+
+_context_cache_clear = _context_specs.cache_clear
+
+
+def _clear_context_views():
+    _context_cache_clear()
+    standard_columns.cache_clear()
+    _column_name.cache_clear()
+
+
+_context_specs.cache_clear = _clear_context_views
+
+
+def export_row_error(existing, reasons):
+    """Combine an existing diagnostic with unique reader reason codes in lexical order."""
+    suffix = '; '.join(sorted(set(reasons)))
+    if not suffix:
+        return existing
+    return suffix if existing is None or existing == '' else existing + '; ' + suffix
+
+
+@dataclass(frozen=True)
+class Table(Sequence):
+    """Immutable reader result. Every ReadRow retains its table's provenance.
+
+    Iteration, indexing, slices, copies and serialization preserve provenance;
+    mixed direct/adapted rows are refused. adapt -o (write and reread),
+    to_records(), and [dict(r) for r in table] explicitly produce direct input.
+    Both record exports are plain records re-read through the entire gate.
+    A refused row exports row_error; nothing else is promised about how a refused cell is written.
+    Every refusal contributes to row_error: unique reason codes sorted lexically,
+    joined by "; ", appended to existing row_error with "; ". Re-reading refuses
+    the row with ROW_INVALID. No export removes a reader refusal. Both exports
+    preserve the full canonical trade timestamp used by the fingerprint; clean
+    direct tables retain the same stamp string. Stamps concern the exported rows.
+    Hand-constructed rows/tables, rather than reader results, are outside what
+    a stamp vouches for. Provenance must be supplied explicitly at construction.
+    """
+    header: tuple
+    rows: tuple
+    provenance: str
+    adapter_report_json: str = None
+    export_rows_json: str = None
+
+    def __post_init__(self):
+        object.__setattr__(self, 'header', tuple(self.header))
+        object.__setattr__(self, 'rows', tuple(self.rows))
+        if self.provenance not in ('direct', 'adapted'):
+            raise ValueError('unknown table provenance')
+        if not all(isinstance(row, ReadRow) for row in self.rows):
+            raise TypeError('Table requires read cells')
+        _header(self.header)
+        if any(row.provenance != self.provenance for row in self.rows):
+            raise ValueError('mixed row/table provenance')
+        names = set(self.header)
+        if any(not names.issuperset(row.cells) for row in self.rows):
+            raise InputUnreadable('table header omits read columns')
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            import json
+            exports = None if self.export_rows_json is None else json.dumps(
+                json.loads(self.export_rows_json)[index], ensure_ascii=False)
+            return Table(self.header, self.rows[index], self.provenance,
+                         self.adapter_report_json, exports)
+        return self.rows[index]
+
+    def to_records(self):
+        """Independent writable export records; converting explicitly discards provenance."""
+        if self.export_rows_json is not None:
+            import json
+            records = json.loads(self.export_rows_json)
+        else:
+            # Keep admitted numeric objects by value: their precision can exceed
+            # the text grammar. The mapping also retains Unread and full times.
+            records = [{k: row[k] if k in row else '' for k in self.header} for row in self.rows]
+        for row, record in zip(self.rows, records):
+            if row._export_row_error() is not None:
+                record['row_error'] = row._export_row_error()
+        return records
+
+    @property
+    def columns_not_interpreted(self):
+        return tuple(sorted(set(self.header) - set(standard_columns())))
+
+    @property
+    def ambiguous_columns(self):
+        known = {column_signature(k): k for k in standard_columns()}
+        return tuple((name, known[column_signature(name)]) for name in self.columns_not_interpreted
+                     if column_signature(name) in known)
+
 
 @dataclass(frozen=True)
 class ReadRow(Mapping):
-    """Immutable admitted cells and spelling for unchanged CANON_VERSION 2/3 hashes."""
+    """Immutable admitted cells, diagnostic spelling, timestamp and required provenance.
+
+    Rows constructed by hand rather than by the readers are outside what a
+    stamp vouches for; use read_records/read_csv_table for checked input.
+    """
     cells: Mapping
     spelling: Mapping
     unread: tuple
     clashes: tuple
+    trade_time: str
+    raw_unknown: Mapping
+    provenance: str
 
     def __post_init__(self):
+        if self.provenance not in ('direct', 'adapted'):
+            raise ValueError('unknown row provenance')
         object.__setattr__(self, "cells", MappingProxyType(dict(self.cells)))
         object.__setattr__(self, "spelling", MappingProxyType(dict(self.spelling)))
         object.__setattr__(self, "unread", tuple(self.unread))
         object.__setattr__(self, "clashes", tuple(self.clashes))
+        unknown = {} if self.raw_unknown is None else dict(self.raw_unknown)
+        object.__setattr__(self, 'raw_unknown', MappingProxyType(unknown))
+
+    def __reduce__(self):
+        return (ReadRow, (dict(self.cells), dict(self.spelling), self.unread,
+                          self.clashes, self.trade_time, dict(self.raw_unknown), self.provenance))
+
+    def _export_row_error(self):
+        """One diagnostic for every export of a refused row, including named cells."""
+        reasons = sorted({u.reason for u in self.unread})
+        if not reasons:
+            return None
+        existing = self.cells.get('row_error')
+        for refused in self.unread:
+            if refused.column == 'row_error':
+                existing = refused.raw
+        return export_row_error(existing, reasons)
 
     def __getitem__(self, key):
-        return self.cells[key]
+        if key == 'row_error' and self._export_row_error() is not None:
+            return self._export_row_error()
+        value = self.cells[key]  # raise KeyError for absent columns
+        for refused in self.unread:
+            if refused.column == key:
+                return refused  # dict(row) must not turn a refused cell into an empty one
+        if key == 'date' and value is not None:
+            return self.trade_time
+        return self.raw_unknown[key] if key in self.raw_unknown else value
 
     def __iter__(self):
-        return iter(self.cells)
+        yield from self.cells
+        if 'row_error' not in self.cells and self._export_row_error() is not None:
+            yield 'row_error'
 
     def __len__(self):
-        return len(self.cells)
+        return len(self.cells) + int('row_error' not in self.cells and self._export_row_error() is not None)
 
 
 @_cell_reader("bad_text", 1, "text", (str, int, float, Decimal, bool, dt.date, dt.datetime))
@@ -442,6 +659,10 @@ def _spelling(value, column="text"):
     if value is None:
         return ""
     if isinstance(value, str):
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            return Unread(column, value, 'bad_text')
         return value.strip(" \t")
     if _large_int(value):
         return Unread(column, value, "out_of_range")
@@ -455,12 +676,16 @@ def _spelling(value, column="text"):
 
 
 @_cell_reader("bad_cell", 1, "cell", (str, int, float, Decimal, bool, dt.date, dt.datetime, Unread))
-def _read_cell(raw, key, unsupported):
+def _read_cell(raw, key, unsupported, *, adapted=False):
     if isinstance(raw, Unread):
         return raw
     elif key == "code" and unsupported:
         return read_unsupported_code(raw, key)
+    elif key == 'code':
+        return read_code(raw, key, allow_aliases=adapted)
     elif isinstance(raw, str) and len(raw) > 4096:
+        return Unread(key, raw, "cell_too_long")
+    elif key in RANGES and isinstance(raw, Decimal) and raw.is_finite() and raw.as_tuple().exponent < -4096:
         return Unread(key, raw, "cell_too_long")
     elif key in RANGES:
         return read_decimal(raw, *RANGES[key], column=key)
@@ -483,10 +708,12 @@ def _read_cell(raw, key, unsupported):
         raise AssertionError("unhandled column " + key)
 
 
-def _read_record(row):
+def _read_record(row, *, adapted=False):
     if not isinstance(row, Mapping):
         raise InputUnreadable("each row must be a mapping")
-    out, spelling, unread, clashes = {}, {}, [], []
+    out, spelling, unread, clashes, unknown = {}, {}, [], [], {}
+    trade_time = ''
+    _header([key for key in row if key is not None])
     # Determine whether the checker covers the row before applying its A-share code grammar.
     from . import _market_prefix_for_impl as market_prefix_for, _scopes_impl as scopes
     unsupported = False
@@ -506,16 +733,39 @@ def _read_record(row):
             continue
         if not isinstance(key, str):
             raise InputUnreadable("column names must be strings")
-        key = str.__str__(key).strip().lower()
+        key = _column_name(key)
         if not key:
             if raw is not None and not (type(raw) is str and raw == ""):
                 unread.append(Unread("<unnamed>", raw, "unnamed_column"))
             continue
-        if key not in (set(RANGES) | set(READERS) | set(_context_specs()) | {"decimals", "scope", "row_error"}):
-            # Ignored columns are inventoried, never inspected (including display/comparison).
+        if key not in standard_columns():
+            # Unknown text is opaque. It enters only the fingerprint, never rule evaluation.
+            if isinstance(raw, str):
+                try:
+                    str.encode(raw, 'utf-8')
+                except UnicodeEncodeError:
+                    unread.append(Unread(key, raw, 'bad_text'))
+                else:
+                    unknown[key] = str.__str__(raw)
+            elif raw is None:
+                unknown[key] = ''
+            elif type(raw) in (int, float, bool, Decimal, dt.date, dt.datetime):
+                value = read_trade_date(raw, key, complete=True) if type(raw) is dt.datetime else _spelling(raw, key)
+                if isinstance(value, Unread):
+                    unread.append(value)
+                else:
+                    unknown[key] = value
+            else:
+                unread.append(_bad_type(key, raw))
             out[key], spelling[key] = None, ""
             continue
-        value = read_unsupported_code(raw, key) if key == "code" and unsupported else _read_cell(raw, key, unsupported)
+        if key == 'date':
+            value = read_trade_date(raw, key, complete=True)
+            if isinstance(value, str):
+                trade_time = value
+                value = value[:10]
+        else:
+            value = read_unsupported_code(raw, key) if key == "code" and unsupported else _read_cell(raw, key, unsupported, adapted=adapted)
         written = None
         if not isinstance(value, Unread):
             if key == "code" and unsupported and type(value) is int:
@@ -535,32 +785,47 @@ def _read_record(row):
         if key not in out or out[key] is None or out[key] == "":
             out[key] = value
             spelling[key] = written
-    return ReadRow(out, spelling, tuple(unread), tuple(clashes))
+    return ReadRow(out, spelling, tuple(unread), tuple(clashes), trade_time, unknown,
+                   'adapted' if adapted else 'direct')
 
 
 _CSV_LOCK = RLock()
 
 
 def _header(names):
-    normalized = [str.__str__(name).strip().lower() for name in names]
-    named = [name for name in normalized if name]
+    if not all(isinstance(name, str) for name in names):
+        raise InputUnreadable('column names must be strings')
+    try:
+        for name in names:
+            str.encode(name, 'utf-8')
+    except UnicodeEncodeError as exc:
+        raise InputUnreadable('column names must be UTF-8-encodable') from exc
+    normalized = [_column_name(name) for name in names]
+    named = [column_signature(name) for name in normalized if name]
     if len(named) != len(set(named)):
         raise InputUnreadable("CSV header names a column more than once (" +
                               ", ".join(dict.fromkeys(n for n in named if named.count(n) > 1)) + ")")
     return normalized
 
 
-def read_records(rows):
+def read_records(rows, *, provenance=None, header=None):
     """Consume an iterable exactly once, including DictReader's overflow/short rows."""
+    if isinstance(rows, Table):
+        if provenance is not None and provenance != rows.provenance:
+            raise ValueError('mixed row/table provenance')
+        return rows
+    if provenance not in (None, 'direct', 'adapted'):
+        raise ValueError('unknown table provenance')
     with _CSV_LOCK:
         old_limit = csv.field_size_limit()
         csv.field_size_limit(max(old_limit, 2**31 - 1))
         try:
             if isinstance(rows, csv.DictReader):
+                provenance = 'direct' if provenance is None else provenance
                 if rows.restkey is not None or rows.restval is not None:
                     raise InputUnreadable("pass a DictReader with the default restkey/restval, or the path / bytes")
                 if rows.fieldnames is None:
-                    return []
+                    return Table((), (), provenance)
                 names = _header(rows.fieldnames)
                 out = []
                 # DictReader's dict would overwrite repeated empty headers. Inspect the underlying
@@ -580,11 +845,28 @@ def read_records(rows):
                             row[name] = cell
                         elif cell != "":
                             errors.append(Unread("<unnamed>", cell, "unnamed_column"))
-                    admitted = _read_record(row)
+                    admitted = _read_record(row, adapted=provenance == 'adapted')
                     out.append(ReadRow(admitted.cells, admitted.spelling,
-                                       admitted.unread + tuple(errors), admitted.clashes))
-                return out
-            return [row if isinstance(row, ReadRow) else _read_record(row) for row in rows]
+                                       admitted.unread + tuple(errors), admitted.clashes,
+                                       admitted.trade_time, admitted.raw_unknown, provenance))
+                return Table(tuple(n for n in names if n), tuple(out), provenance)
+            out = tuple(row if isinstance(row, ReadRow) else _read_record(row, adapted=provenance == 'adapted') for row in rows)
+            origins = {row.provenance for row in out}
+            if len(origins) > 1 or provenance is not None and origins - {provenance}:
+                raise ValueError('mixed row/table provenance')
+            if provenance is None:
+                provenance = next(iter(origins)) if origins else 'direct'
+            names = tuple(dict.fromkeys(k for row in out for k in row)) if header is None else tuple(n for n in _header(header) if n)
+            _header(names)
+            # A clean row carries even empty declared columns, so mapping export
+            # (including a slice) retains the complete fingerprinted header.
+            # Keep refused rows untouched: missing cells are non-keyed refusals.
+            out = tuple(ReadRow(dict.fromkeys(names) | dict(row.cells),
+                                dict.fromkeys(names, '') | dict(row.spelling),
+                                row.unread, row.clashes, row.trade_time, row.raw_unknown,
+                                provenance)
+                        if not row.unread and set(names) - set(row.cells) else row for row in out)
+            return Table(names, out, provenance)
         except csv.Error as exc:
             raise InputUnreadable(str(exc)) from exc
         finally:
@@ -606,11 +888,159 @@ def read_csv_table(path_or_bytes):
     return read_records(csv.DictReader(io.StringIO(text, newline=""), delimiter=",", strict=True))
 
 
+def canonical_cell(row, name):
+    if name in row.raw_unknown:
+        return row.raw_unknown[name]
+    value = row.get(name)
+    if value is None:
+        return ''
+    if name == 'date':
+        return row.trade_time
+    if isinstance(value, Decimal):
+        if value == 0:
+            return '0'
+        # Exact normalize-and-format, independent of the arithmetic context's precision.
+        # Decimal.normalize() under the checker's precision would round long Python inputs.
+        plain = format(value, 'f')
+        return plain.rstrip('0').rstrip('.') if '.' in plain else plain
+    if type(value) is bool:
+        return 'true' if value else 'false'
+    if type(value) is int:
+        return str(value)
+    if isinstance(value, str):
+        if name == 'market':
+            return '+'.join(sorted(value.split('+')))
+        if name == 'code':
+            return value.upper()
+        return value
+    raise TypeError('internal: unsupported canonical cell')
+
+
+def escape_cell(text):
+    return text.replace('\\', '\\\\').replace('\t', '\\t').replace('\n', '\\n').replace('\r', '\\r')
+
+
+def canonical_table_bytes(table):
+    if not isinstance(table, Table):
+        raise TypeError('expected a read Table')
+    known = standard_columns()
+    header = tuple(k for k in known if k in table.header) + tuple(sorted(
+        set(table.header) - set(known), key=lambda k: k.encode('utf-8')))
+    lines = ['\t'.join(escape_cell(k) for k in header)]
+    for row in table:
+        if row.unread:
+            raise ValueError('cannot fingerprint unread cells')
+        lines.append('\t'.join(escape_cell(canonical_cell(row, k)) for k in header))
+    return ('\n'.join(lines) + '\n').encode('utf-8')
+
+
+# The single options table also declares which options relax a check.
+CHECK_OPTIONS = {
+    'strict': (False, None, 'checking'), 'tick': (True, False, 'checking'),
+    'band_tolerance_pct': (0.0, 'positive', 'checking'),
+    'per_row': (False, None, 'display'), 'assume_seasoned': (False, True, 'checking'),
+    'top_codes': (20, None, 'display'), 'assume_not_st': (False, True, 'checking'),
+}
+
+
+@dataclass(frozen=True)
+class CheckOptions:
+    values: Mapping
+
+    def __post_init__(self):
+        if set(self.values) != set(CHECK_OPTIONS):
+            raise TypeError('incomplete check options')
+        object.__setattr__(self, 'values', MappingProxyType(dict(self.values)))
+
+    def canonical_json(self):
+        """Only checking options; numeric JSON tokens are normalized decimals."""
+        import json
+        fields = []
+        for key in sorted(CHECK_OPTIONS):
+            role = CHECK_OPTIONS[key][2]
+            if role == 'display':
+                continue
+            if role != 'checking':
+                raise AssertionError('unknown option role')
+            value = self.values[key]
+            if type(value) is bool:
+                token = 'true' if value else 'false'
+            elif type(value) in (int, float):
+                number = Decimal(str(value))
+                token = '0' if number == 0 else format(number.normalize(), 'f')
+            else:
+                raise TypeError('unread option value')
+            fields.append(json.dumps(key) + ':' + token)
+        return '{' + ','.join(fields) + '}'
+
+    def relaxing(self, decimals_override):
+        reasons = []
+        for key, (_, rule, _) in CHECK_OPTIONS.items():
+            value = self.values[key]
+            if rule is None:
+                continue
+            elif type(rule) is bool:
+                if value is rule:
+                    reasons.append(key)
+            elif rule == 'positive':
+                if value > 0:
+                    reasons.append(key)
+            else:
+                raise AssertionError('unknown relaxation rule')
+        if decimals_override:
+            reasons.append('decimals_override')
+        return reasons
+
+
+def read_check_options(**kwargs):
+    if set(kwargs) - set(CHECK_OPTIONS):
+        raise ValueError('unknown check options')
+    return CheckOptions({key: require(_read_check_option(kwargs[key] if key in kwargs else default, key))
+                         for key, (default, _, _) in CHECK_OPTIONS.items()})
+
+
+def _read_check_option(value, key):
+    # Checker-only options: do not broaden query/calculator input grammars.
+    if key not in ('band_tolerance_pct', 'top_codes'):
+        return read_argument(value, key, optional=False)
+    raw = _base_value(value, (str, int, float, Decimal), key)
+    if isinstance(raw, Unread):
+        return raw
+    if raw is None:
+        return Unread(key, value, 'missing')
+    if _large_int(raw):
+        return Unread(key, value, 'out_of_range')
+    # Text uses the P1 readers' grammar; numeric objects are read by value.
+    if isinstance(raw, str) and key == 'top_codes':
+        value_read = read_int(raw, 0, 99999, column=key)
+        return Unread(key, value, 'missing') if value_read is None else value_read
+    number = read_decimal(raw, 0, 99999 if key == 'top_codes' else 10**13,
+                          lo_open=False, column=key)
+    if isinstance(number, Unread):
+        return number
+    if number is None:
+        return Unread(key, value, 'missing')
+    maximum = 99999 if key == 'top_codes' else 10**13
+    if not number.is_finite() or number < 0 or number > maximum:
+        return Unread(key, value, 'out_of_range')
+    if key == 'top_codes':
+        if number != number.to_integral_value():
+            return Unread(key, value, 'bad_integer')
+        return int(number)
+    converted = float(number)
+    if number != 0 and converted == 0:
+        return Unread(key, value, 'out_of_range')
+    return 0.0 if number == 0 else converted
+
+
 # Query arguments share the cell grammar, but required values cannot be empty.
 def require(value):
     if isinstance(value, Unread):
         hint = ""
-        if value.reason == "bad_side":
+        if value.column in ('band_tolerance_pct', 'top_codes') and value.reason in ('bad_number', 'bad_integer'):
+            grammar = 'unsigned plain integer' if value.column == 'top_codes' else 'unsigned plain decimal'
+            hint = f" (text must be an {grammar}; no sign, exponent, separators or leading zeros)"
+        elif value.reason == "bad_side":
             hint = " (side must be 'buy' or 'sell')"
         elif value.reason == "bad_number":
             hint = " (must be a number: finite plain decimal)"

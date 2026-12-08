@@ -1,0 +1,2 @@
+datetime,symbol,exchange,direction,price,volume
+2024-06-03 09:30:00,600001,Exchange.SSE,Direction.LONG,10,100

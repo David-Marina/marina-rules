@@ -73,8 +73,8 @@ callbacks are refused. Internal reader AssertionError/RuntimeError exceptions pr
 | `round_half_up(x, decimals)` | Finite x with absolute value at most 1e15, negative allowed; integer decimals -12..12, excluding bool and 2.0. Historical arithmetic is unchanged. |
 | Numeric text | Plain unsigned decimal: at most 16 integer digits for amount/turnover/x, 12 for other quantities, and 8 fractional digits; no exponent, separators, signs or leading zeros. Python int/float/Decimal use the quantity's range; bool is refused. |
 | `decimals` | Integer 0..8; `None` only where the API explicitly defaults it. |
-| `band_tolerance_pct` | Finite 0..10000000000000; zero is the unchanged default. |
-| `top_codes` | Integer 0..99999. |
+| `band_tolerance_pct` | Finite 0..10000000000000; text follows Numeric text above (trim outer ASCII spaces/tabs). Numeric int/float/Decimal objects are accepted by value, so float `-0.0` is zero; bool is refused. Zero is the unchanged default. |
+| `top_codes` | Integer 0..99999; text matches `0` or `[1-9][0-9]{0,4}` after discarding outer ASCII spaces/tabs, as for cells and all text numeric options. Numeric int/float/Decimal objects are accepted by value only when integral; bool is refused. |
 | Boolean options | Actual Python bool; CLI switches take no value. Context boolean text is `true` / `false`. |
 | `market` | `read_market_text`: ASCII letter tokens joined by `+`, no empty or repeated token, canonical uppercase; selection semantics are defined by Market selection and decision contract v2 below. Only None/null or omission is unspecified for optional/nullable parameters. Empty or whitespace-only strings are always refused; required markets also refuse None/null. Python coverage accepts None and checks every exchange declared by its scope; MCP coverage requires a market. |
 | `market_prefix` | `scopes` and `capabilities` share a reader: ASCII case-insensitive, canonical lower case, must name a dataset registry (currently cn/hk/us). Unknown prefixes are refused. Other market_prefix APIs retain their existing lookup behavior. |
@@ -1820,7 +1820,7 @@ remains empty; a numeric NaN in any parsed cell is refused.
 | `decimals`, day indexes | Text matches `(0\|[1-9][0-9]{0,4})` in full, or Python int excluding bool. `decimals`: 0–8; listing/event/delisting day indexes: 1–99999. |
 | Boolean context, including `st` / `st_status` | ASCII case-insensitive `true` / `false`, or Python bool. `1`, `0`, `yes`, `y`, `t`, `1.0` and integer 1 are refused. |
 | `side` | ASCII case-insensitive `buy` / `sell`, canonical lower-case. |
-| `code` | Six ASCII digits, optionally with the exchange prefixes/suffixes already recognized by the checker (e.g. `SH600001`, `sh.600001`, `600001.SH`, `XSHG:600001`). Python int (not bool) is accepted only from 100000 through 999999; no leading zeros are inferred. For recorded-but-unchecked HK/US markets/scopes, any str (including subclasses) or non-bool int is display-only: Unicode, spaces, controls and long tickers retain `MARKET_UNSUPPORTED`. Findings escape controls and show at most 64 characters. Empty/missing codes still produce `ROW_INVALID` as missing; other types produce `bad_type`. |
+| `code` | Six ASCII digits, optionally with a MIC prefix or suffix (`XSHG600001`, `600001.XSHG`). Exchange nicknames (`SH600001`, `sh.600001`, `600001.SH`) require the adapter; direct input refuses them with `exchange_alias_requires_adapter` and remedies for the row's own code and exchange. Python int (not bool) is accepted only from 100000 through 999999; no leading zeros are inferred. For recorded-but-unchecked HK/US markets/scopes, any str (including subclasses) or non-bool int is display-only: Unicode, spaces, controls and long tickers retain `MARKET_UNSUPPORTED`. Findings escape controls and show at most 64 characters. Empty/missing codes still produce `ROW_INVALID` as missing; other types produce `bad_type`. |
 | `market` | One ASCII-letter MIC token, or tokens joined by `+`; no empty or duplicate segment, case-insensitive. Canonical upper-case retains segment order. This stage checks syntax only; market knowledge and joint-market rule selection are unchanged. |
 | Enum context | Existing registry values, ASCII case-insensitive, canonical lower-case (e.g. board, issue regime, listing event, fund constituents/type). |
 
@@ -1852,10 +1852,9 @@ day-range and event-context cells have whitespace at both ends removed (Unicode 
 including line breaks and full-width spaces) and are otherwise handed to the gate unchanged, so a
 cell that the direct path refuses only for such whitespace is accepted through an adapter. Only cells
 the adapter computes or formats use checker-compatible spelling. Aware adapter datetimes convert
-to UTC+8, and fill/join column discovery covers all rows. Fee/turnover absolute-value handling is
-unchanged. Query argument admission is described above; market resolution and calculation arithmetic are unchanged. The stamp hash formula and canonical
-fill log remain unchanged: grammar-conforming previously stamped logs retain their stamp, and
-row order remains significant to the hash.
+to UTC+8, and fill/join column discovery covers all rows. Fee/turnover signs and full precision
+are preserved. Query argument admission and calculation arithmetic are unchanged.
+The checker now uses fingerprint v4 below; every previous stamp changes.
 
 
 ## Knowledge registries (schema 1.3)
@@ -2003,7 +2002,7 @@ must agree with a known code allocation (`ROW_INVALID` on contradiction). A
 joint or missing market needs a known code exchange, belonging to the joint set
 when supplied; otherwise `MARKET_REQUIRED` prevents a stamp. Same-day consistency
 uses code digits, effective exchange and trading day. Allocation remains a
-convention; it does not add a sourced fact or change stamp kinds or hashing.
+convention; a fact or exchange inferred from it requires `as_inferred`, never `verified`.
 
 The MCP limit-price result follows the same complete-pair comparison. If band or rounding parameters differ but the final prices agree, it returns the common prices, sets the non-common parameter to null, and supplies `price_limit_pct_by_exchange` or `rounding_by_exchange`, with the contributing record IDs.
 
@@ -2046,3 +2045,176 @@ evaluated, the per-exchange tracking range is empty; the decision's tracking is
 A `lookup_candidates` list need not include `self` and may be declared for any
 exchange in the scope: only the listed scopes participate, and exactly one must
 have a record in force for the rule, exchange and date.
+
+
+## Standard fill log v1
+
+UTF-8 (BOM accepted), comma-separated CSV; use lower-case headers. The known columns are exactly
+`date, code, side, price, prev_close, market, scope, fee, turnover, day_high, day_low, list_date, decimals, row_error`
+followed by **every key in the registry's `context_keys`** (all registries, sorted by name).
+Cells follow the P1 grammar above. Direct market cells accept MICs only; exchange aliases such as
+SH / SSE belong to adapters. MIC affixes on codes remain accepted, but alias affixes such as `.SH` now require an adapter.
+A code affix is not evidence that a single market cell was written. Code affix case is folded to upper case.
+`XSHG600001` and `600001.XSHG` remain different rows as written and get different stamps.
+
+Unknown columns are allowed, never used to select or check trading rules, and listed in sorted
+`columns_not_interpreted`. Their names and raw cell text enter the fingerprint, including whitespace.
+There is no `x_` requirement. `row_error` is a known standard column on every path: empty
+means no diagnostic; nonempty text is reported as `ROW_INVALID` and prevents a stamp, including
+a file written by `adapt -o`. It participates in the fingerprint like every known column and
+is therefore empty in any stamped log. A present empty column differs from an absent column.
+UTF-8-unencodable cells (including lone surrogates from JSON) are unread and prevent a stamp;
+unencodable header names are file-level errors. Unknown UTF-8 text, including NUL and long
+cells, is retained exactly; known cells follow their own grammar and size limits.
+
+Column ambiguity uses one function, `read.column_signature`: ASCII case folding, removal of all
+whitespace and of `-` and `_`, then removal of one trailing `s`. For example `fees` resembles `fee`,
+and `prev close`, `prev-close`, `PrevClose`, `prevclose` resemble `prev_close`.
+An unknown name matching a known signature produces file-level `COLUMN_NAME_AMBIGUOUS`, naming
+both columns; row findings still follow. Duplicate nonempty signatures are file errors before
+checking. Previously accepted known headers (Unicode `strip()` padding and case folding, e.g.
+` Date ` → `date`) retain that acceptance. Unknown names retain their original case and padding.
+Repeated empty header names with empty cells remain allowed; nonempty unnamed cells are refused.
+
+### What the stamp promises
+
+A non-empty direct log with no findings, unread cells or relaxing options gets the weakest basis among its checked rows (`rows_by_basis`). `verified` / `rules-verified@<data version>+core<core version>:<hash32>` means every fact needed by the checked rules was written in a row cell, with an explicit scope and single MIC, and agreed with that scope. `as_inferred` / `rules-checked-as-inferred@…` means a scope, listing-day index (including the 60-day `list_date` margin), board or exchange came from inference or code-allocation conventions. `as_declared` / `rules-checked-as-declared@…` means at least one fact rests only on naming a scope; it takes precedence over inference. Only `verified` sets `rules_verified: true`.
+
+All three stamps concern the rows **as written**. They do not confirm that a listing date, ST status, board or code is true of the real security. They say nothing about look-ahead bias, survivorship, capacity or statistical validity, or checks that `fee_check` / `tick_check` mark as not performed. Read `declared_facts` and `--rows` fact bases (`supplied`, `code`, `list_date`, `declared`, `assumed`) to see which facts Marina did not read directly from the log. An unwritten scope or absent/joint market also requires inference. `supplied` means consistent with the row's scope, never independently confirmed.
+
+V4 commits to the complete canonical table, including every context cell and every unknown column, row order, checking options, core version, data version and full dataset digest. The complete SHA-256 is `stamp_sha256`; the string contains its first 32 hexadecimal characters. Every old stamp changes. Reproduce it with the same input, options, core and data; see [Standard fill log v1](#standard-fill-log-v1).
+
+Each read row retains direct/adapted provenance through iteration, indexing, slicing, generators,
+list/tuple/comprehension, copy/deepcopy and pickle. Mixing provenances raises `ValueError`.
+The explicit `.to_records()` and `[dict(r) for r in table]` exports produce plain records;
+checking them rereads every field through the direct-input gate. The mapping's `keys()`,
+`items()` and `__getitem__` expose the same fields. A refused row exports `row_error`; nothing else is promised about how a refused cell is written.
+The guarantee is carried by the `row_error` column: a caller who removes or overwrites that column before
+checking has removed it.
+Every refusal, whether attached to a named column or structural (including overflow,
+short row and unnamed column), contributes to the standard
+`row_error` column: unique reason codes in lexical order, joined by `; `. If a `row_error`
+cell already exists, its text comes first, followed by `; ` and those codes (an empty cell
+adds no prefix; an unread cell contributes its stored raw diagnostic). `.to_records()` does
+not raise for these rows. Re-reading reports `ROW_INVALID` and gives no stamp. `adapt -o`
+uses the same record export when writing CSV. Exporting reader-refused rows cannot strengthen
+the stamp, reduce the refused-row count or produce a stamp where there was none.
+This holds both when passing exported objects back and when writing them with `csv.DictWriter`
+and reading the resulting CSV text. The adapter report's `rows_refused.row_error` counts every
+row with a written diagnostic: `rows` is the count, `first_rows` the first ten row numbers,
+and `row_numbers` the complete list of one-based row numbers, including structural refusals.
+`rows_refused.row_error` is a total: its rows also appear under the per-reason entries, so the entries do not add up.
+Both record exports retain the complete canonical date/time used by the fingerprint, so a
+clean direct table retains exactly the same stamp string after either export and re-read.
+Hand-constructed ReadRow/Table objects are outside this reader guarantee.
+
+Adapters convert and never stamp: `--format` and Python `adapt_rows` / `adapt_files` return adapted provenance and `stamp: null`. Write with `marina-rules adapt <source.csv> -o FILE`, then check FILE to obtain a stamp about that written file. It does not vouch for the original export. The adapter report's `source_sha256` traces each input file, `columns_not_used` lists unused columns, and `conversions` counts transformations. Fees and turnover retain their signs and precision; `fee=-5` is refused, not repaired. Unknown columns need no `x_` prefix; `columns_not_interpreted` lists them and their raw text is fingerprinted. Near-miss known names (such as `fees` or `prev-close`) are refused; existing known-header case/padding aliases remain accepted.
+
+No stamp is emitted for zero rows, any finding, any unread cell, ambiguous columns, adapted
+provenance, or a relaxing option. The single `read.CHECK_OPTIONS` table declares band tolerance
+(positive), no-tick (`tick=false`), assume-seasoned and assume-not-st as relaxing; a row's
+`decimals_override` also relaxes the run. A decimals cell equal to the recorded tick is not an override.
+`strict` is a checking option and enters the hash. `per_row` and `top_codes` are display
+options: they change the report, never the stamp. The report echoes all seven options; the
+single `read.CHECK_OPTIONS` table classifies each as `checking` or `display`. Every clean
+row must have a checked basis; an internal violation raises rather than guessing a stamp.
+`INCOMPLETE` is not a public withheld reason: every reader refusal or early check exit
+already produces a finding, and every successful check supplies a basis. `stamp_withheld` is null on a stamped
+report, otherwise a reason code and sentence (adapted input uses the prescribed instruction).
+
+### Fingerprint v4
+
+```
+sha256("marina-stamp/4\n"
+       + "core=" + core_version + "\n"
+       + "data=" + data_version + "\n"
+       + "digest=" + full_dataset_digest + "\n"
+       + "options=" + canonical_json(options) + "\n"
+       + "kind=" + stamp_kind + "\n"
+       + canonical_table_bytes)
+```
+
+All strings are UTF-8. Options JSON has sorted keys, no extra spaces, no ASCII escaping and no
+NaN/Infinity. It contains only the five checking options (`strict`, `tick`,
+`band_tolerance_pct`, `assume_seasoned`, `assume_not_st`). Numbers are normalized decimal JSON
+tokens without an exponent: numeric objects `-0.0`, `0`, `0.0` and `Decimal("0e0")` all hash as `0`.
+The shared checker option reader follows the Argument grammar above at Python, MCP and CLI
+boundaries: text `-0`, `+0`, `020`, `0e0`, `1e-1` is refused; `top_codes` also refuses text
+`1e1` and `20.0`. Numeric objects are admitted by value and canonicalised. Present known columns use the fixed order above then sorted
+registry context keys, followed by unknown columns in UTF-8 byte order. The header and every row
+end with LF. TAB separates cells. Within each name or cell, escape backslash as `\\`, TAB as
+`\t`, LF as `\n`, and CR as `\r` (backslash first). This prefix code is uniquely decodable;
+escaped separators can never be confused with field or row boundaries.
+
+Empty cells are empty strings. Decimal numbers use `format(Decimal.normalize(), "f")`, with
+negative zero rendered as `0`. Booleans are `true` / `false`; case-insensitive enums use registry
+spellings; market members are sorted MICs. Dates are `YYYY-MM-DD`; timestamps are
+`YYYY-MM-DDTHH:MM:SS.ffffff+08:00` (always six fraction digits). The checker still groups by
+trade date, but the fingerprint preserves the time. An absent column differs from a present
+empty column. Unknown cells are their raw text. File name, encoding BOM, CSV quoting, transport,
+column order and platform line endings outside cells do not enter the fingerprint.
+
+### Adapter transformations
+
+No adapter emits a stamp. Output includes every standard column and every context key, plus
+`row_error` to carry conversion contradictions. Recognized context names that cannot map are
+errors; unused columns appear in `columns_not_used`. Failed conversions retain the source cell
+for the checker to refuse. `conversions` counts actual transformations by kind; zero counts are
+omitted. Whitespace is counted once per source cell (including joined tables); other conversions
+are counted when the converted field is produced. Multiple kinds can apply to one cell.
+
+| Kind | Input → output / operation |
+|---|---|
+| `header_normalization` | ` PRICE ` → `price` when matching a format column |
+| `whitespace_trim` | `　10　` → `10`, including Unicode whitespace and line breaks |
+| `date_respell` | `20210301`, `2021/03/01`, timestamp → `2021-03-01`; aware datetime converted to UTC+8 |
+| `side_alias` | `B`, `买入`, `BUY` → `buy`; format-defined `short` → `sell` only for vn.py |
+| `side_from_sign` | backtrader `amount=-100` → `sell` (quantity magnitude used for derived turnover) |
+| `code_split` | `600000.SH`, `sh600000` → `600000` |
+| `exchange_alias` | `SH`, `SSE`, `Exchange.SSE` → `XSHG`, through `registry.alias` |
+| `exchange_from_code` | suffixed code or recognized allocation → exchange MIC |
+| `code_allocation` | recognized stock code → board when not explicitly supplied |
+| `boolean_alias` | Exact case-insensitive tokens after whitespace trim: `1`, `1.0`, `t`, `true`, `y`, `yes` → `true`; `0`, `0.0`, `f`, `false`, `n`, `no` → `false`, for every carried boolean column (before 1.2.0 this table applied only to ST columns; from 1.2.0 it applies to every carried yes/no column; `1.0` / `0.0` is how pandas writes a float column). Any other text (`2`, `1.00`, `on`, `是`, `否`) is passed through raw and refused; the cell is matched as text, never parsed as a number. |
+| `turnover_product` | no turnover, price `10`, quantity `-100` → `1000` |
+| `fee_sum` | no total fee, commission `5` + tax `0.123456` → `5.123456` |
+| `join_value` | missing field + matching bars/listing/ST table → supplied joined value |
+| `st_absence` | code absent on a day covered by the ST table → `false` |
+
+An existing fee/turnover cell is never replaced by its absolute value and never rounded to four
+decimals: `-5` stays `-5`, `5.123456` stays `5.123456`. An explicit signed quantity can determine
+direction where the format defines it. CSV/TSV delimiter detection, UTF-8 BOM handling and the
+legacy GB18030 decoder are transport conventions; source file digests cover the original bytes.
+
+### Three-row worked example
+
+Input CSV (all facts supplied, one MIC per row):
+
+```csv
+date,code,side,price,prev_close,market,scope,board,listing_day_index,st_status
+2024-06-03,600001,buy,10,10,XSHG,main_board,main_board,500,false
+2024-06-03,600002,buy,10.5,10,XSHG,main_board,main_board,500,false
+2024-06-03,600003,sell,9.5,10,XSHG,main_board,main_board,500,false
+```
+
+The complete hash input follows literally (TAB between table cells, LF after every line,
+including the final row). The canonical table begins at the `date` header after `kind=verified`.
+
+<!-- stamp-v4-example -->
+```text
+marina-stamp/4
+core=1.2.0
+data=2026.12.07
+digest=e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1
+options={"assume_not_st":false,"assume_seasoned":false,"band_tolerance_pct":0,"strict":false,"tick":true}
+kind=verified
+date	code	side	price	prev_close	market	scope	board	listing_day_index	st_status
+2024-06-03	600001	buy	10	10	XSHG	main_board	main_board	500	false
+2024-06-03	600002	buy	10.5	10	XSHG	main_board	main_board	500	false
+2024-06-03	600003	sell	9.5	10	XSHG	main_board	main_board	500	false
+```
+
+Full SHA-256: `5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02`.
+
+<!-- stamp-v4-sha256: 5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02 -->
+
+Stamp: `rules-verified@2026.12.07+core1.2.0:5442b6906d907b99a1dcfe440a903d9c`.

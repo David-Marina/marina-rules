@@ -241,8 +241,12 @@ def test_M5_ignored_columns_never_execute_user_code():
         def fail(self, *args):
             raise AssertionError('must not inspect')
         __repr__ = __str__ = __eq__ = __bool__ = fail
-    for value in (Ignored(), {'nested': Ignored()}, [Ignored()], float('nan')):
-        assert check.check_rows([dict(GOOD, note=value)]) == check.check_rows([dict(GOOD, note=None)])
+    for value in (Ignored(), {'nested': Ignored()}, [Ignored()]):
+        out = check.check_rows([dict(GOOD, note=value)])
+        assert out['counts'] == {'ROW_INVALID': 1} and out['stamp'] is None
+        assert out['findings'][0]['unread'][0]['reason'] == 'bad_type'
+    # An opaque scalar has a safe raw text spelling; it is never a numeric rule input.
+    assert check.check_rows([dict(GOOD, note=float('nan'))]) == check.check_rows([dict(GOOD, note='nan')])
 
 
 @pytest.mark.parametrize('zone,reason', [(dt.timezone.utc, 'foreign_offset'),
@@ -330,7 +334,7 @@ def test_S10_internal_reader_errors_propagate(error, monkeypatch):
 def test_S10_cli_does_not_catch_internal_checker_value_error(monkeypatch):
     def bug(*args, **kwargs):
         raise ValueError('internal bug')
-    monkeypatch.setattr(check, '_check_rows_impl', bug)
+    monkeypatch.setattr(check, 'check_table', bug)
     with pytest.raises(ValueError, match='internal bug'):
         check.main([str(ROOT / 'tests/fixtures/documented/fills.csv')])
 

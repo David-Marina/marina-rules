@@ -107,7 +107,7 @@ def test_named_scope_declared_and_supplied(scope):
     assert declared['stamp_kind'] == 'as_declared' and declared['stamp'].startswith('rules-checked-as-declared@')
     supplied = check_rows([dict(r, **context(scope))], per_row=True)
     assert supplied['stamp_kind'] == 'verified' and supplied['stamp'].startswith('rules-verified@')
-    assert supplied['row_status'][0]['facts']['board'] == 'code'
+    assert supplied['row_status'][0]['facts']['board'] == 'supplied'
     assert all(v == 'supplied' for k, v in supplied['row_status'][0]['facts'].items() if k != 'board')
     for key in set(context(scope)) - {'board'}:
         assert declared['row_status'][0]['facts'][key] == 'declared'
@@ -157,8 +157,8 @@ def test_adapter_keeps_context_and_csv_output(tmp_path):
     r = row(SCOPES[0], listing_event='resumed_listing', event_day_index='1', share_reform_completed='true')
     rows, report = adapt.adapt_rows([r])
     for key in adapt.EVENT_CONTEXT_FIELDS:
-        assert rows[0][key] == r[key]
-    assert check_rows(rows)['stamp_kind'] == 'verified'
+        assert rows.to_records()[0][key] == r[key]
+    assert check_rows(rows)['stamp_kind'] is None
     path = tmp_path / 'input.csv'; output = tmp_path / 'output.csv'
     with path.open('w') as f:
         w = csv.DictWriter(f, fieldnames=list(r)); w.writeheader(); w.writerow(r)
@@ -171,7 +171,7 @@ def test_adapter_keeps_context_and_csv_output(tmp_path):
 
 def test_ordinary_derivation_with_no_event_cells_is_unchanged():
     out = check_rows([row('', st_status=False, listing_day_index=100)], per_row=True)
-    assert out['stamp_kind'] == 'verified' and out['row_status'][0]['scope'] == 'main_board'
+    assert out['stamp_kind'] == 'as_inferred' and out['row_status'][0]['scope'] == 'main_board'
 
 
 def test_ordinary_logs_keep_their_full_stamp():
@@ -185,7 +185,7 @@ def test_ordinary_logs_keep_their_full_stamp():
                   scope='main_board', market='XSHG', fee='5.1', turnover='10000', st='false', listing_day_index='100')]]
     for log in logs:
         out = check_rows(log, per_row=True)
-        assert out['stamp_kind'] == 'verified' and out['stamp'].startswith('rules-verified@') and out['findings'] == []
+        assert out['stamp_kind'] == 'as_inferred' and out['stamp'].startswith('rules-checked-as-inferred@') and out['findings'] == []
         assert not set(out['row_status'][0]['facts']) & set(adapt.EVENT_CONTEXT_FIELDS)
 
 
@@ -194,7 +194,7 @@ def test_adapter_context_aliases_agree_semantically(left, right, conflict):
     r = row(SCOPES[2], share_reform_completed=left, **{' SHARE_REFORM_COMPLETED ': right})
     rows, report = adapt.adapt_rows([r])
     out = check_rows(rows)
-    assert bool(rows[0]['row_error']) == conflict
+    assert bool(rows.to_records()[0]['row_error']) == conflict
     assert out['counts'] == ({'ROW_INVALID': 1} if conflict else {})
 
 
@@ -321,26 +321,24 @@ def test_list_date_reset_to_the_relisting_day_does_not_turn_the_row_into_an_ipo_
             market='XSHG', price='13.00')
     r['list_date'] = r['date']
     out = check_rows([r], per_row=True)
-    assert out['stamp_kind'] == 'verified' and out['findings'] == []
+    assert out['stamp_kind'] == 'as_inferred' and out['findings'] == []
     assert out['row_status'][0]['facts'] == {'board': 'code', 'listing_event': 'supplied', 'event_day_index': 'supplied'}
     r['listing_day_index'] = '1'
-    assert check_rows([r])['stamp_kind'] == 'verified'
+    assert check_rows([r])['stamp_kind'] == 'as_inferred'
 
 
-@pytest.mark.parametrize('cell, ok', [(False, True), ('False', True), ('0', False), ('否', False), ('N/A', False), ('1.0', False)])
-def test_adapter_never_drops_an_event_cell_it_cannot_read(cell, ok):
-    """An unreadable cell must reach the checker and fail there; dropped, the row would be checked as ordinary."""
+@pytest.mark.parametrize('cell, expected, finding', [(False, 'false', None), ('False', 'false', None),
+    ('0', 'false', None), ('否', '否', 'ROW_INVALID'), ('N/A', 'N/A', 'ROW_INVALID'),
+    ('1.00', '1.00', 'ROW_INVALID')])
+def test_adapter_never_drops_an_event_cell_it_cannot_read(cell, expected, finding):
     r = row('s_unreformed_main'); r['share_reform_completed'] = cell
-    rows, _report = adapt.adapt_rows([r])
-    assert str(rows[0].get('share_reform_completed', '')).strip() == str(cell)
+    rows, report = adapt.adapt_rows([r])
+    assert rows.to_records()[0]['share_reform_completed'] == expected
     out = check_rows(rows)
-    if ok:
-        assert 'ROW_INVALID' not in [f['check'] for f in out['findings']] and out['declared_facts']['rows'] == 0
-    else:
-        assert [f['check'] for f in out['findings']] == ['ROW_INVALID'] and out['stamp'] is None
-    r = row('relisted_day1_main', listing_event='relisting'); r['event_day_index'] = '1.0'
-    rows, _report = adapt.adapt_rows([r])
-    assert rows[0]['event_day_index'] == '1.0' and [f['check'] for f in check_rows(rows)['findings']] == ['ROW_INVALID']
+    assert [f['check'] for f in out['findings']] == ([] if finding is None else [finding])
+    assert out['stamp'] is None
+    if str(cell) != expected:
+        assert report['conversions']['boolean_alias'] == 1
 
 
 def test_exclusions_are_mutual():

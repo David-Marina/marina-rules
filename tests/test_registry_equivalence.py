@@ -163,8 +163,10 @@ def test_record_values_and_original_scope_constraints_are_unchanged():
     assert digest([{k:v for k,v in dataclasses.asdict(r).items() if k != 'record_ids'} for r in mr.records()]) == FIXTURE['records_sha256']
     assert digest({p: mr.scopes(p) for p in ('cn', 'hk', 'us')}) == FIXTURE['legacy_scopes_sha256']
     from marina_rules_core import read
-    assert set(read._context_specs()) == set(FIXTURE['context_specs'])
-    for key, (kind, values) in read._context_specs().items():
+    assert set(read._context_specs()) == set(registry.context_names())
+    assert set(FIXTURE['context_specs']) <= set(read._context_specs())
+    for key in FIXTURE['context_specs']:
+        kind, values = read._context_specs()[key]
         assert kind == FIXTURE['context_specs'][key][0]
         if kind == 'str':
             assert sorted(values, key=str) == FIXTURE['context_specs'][key][1]

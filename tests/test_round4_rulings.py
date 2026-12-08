@@ -113,13 +113,20 @@ def test_N3_whole_report_matches_base_option_types(capsys, monkeypatch):
     digest = json.loads(fixture['reports']['int'])['dataset_sha256']
     monkeypatch.setattr(mr, 'dataset_digest', lambda: digest)
     monkeypatch.setattr(check, 'dataset_digest', lambda: digest)
+    from stamp_oracle import expected_report
+    from test_stamp_transition import release_inputs
+    cases = json.loads((ROOT/'tests/fixtures/stamp_transition_base.json').read_text())
+    captured = next(c for c in cases if c['name']=='fixtures/round4_base_reports.json')
     for tag, value in [('int',1),('float',1.0),('decimal',Decimal('1'))]:
         out = check.check_rows(fixture['rows'], band_tolerance_pct=value)
-        assert json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False) == fixture['reports'][tag]
+        case = dict(captured, report=json.loads(fixture['reports'][tag]), options={'band_tolerance_pct':1.0})
+        assert out == expected_report(case, **release_inputs(case))
         assert type(out['options']['band_tolerance_pct']) is float
         assert mcp_server.check_fills(fixture['rows'], band_tolerance_pct=value) == out
     check.main([str(ROOT/'examples/fills_ok.csv'),'--band-tolerance-pct','1'])
-    assert capsys.readouterr().out == fixture['reports']['cli_text']+'\n'
+    cli_case = next(c for c in cases if c['name']=='fixtures/stamp_examples/fills_ok.csv')
+    cli_case = dict(cli_case, report=json.loads(fixture['reports']['cli_text']), options={'band_tolerance_pct':1.0})
+    assert json.loads(capsys.readouterr().out) == expected_report(cli_case, **release_inputs(cli_case))
 
 
 # Allow ingress calls only, with concrete transport reasons. No computational implementation is exempt.
@@ -244,4 +251,4 @@ def test_empty_top_codes_is_a_usage_error(args, capsys):
     fills = str(Path(__file__).resolve().parent / "fixtures" / "documented" / "fills.csv")
     assert check.main([fills] + args) == 2
     out, err = capsys.readouterr()
-    assert out == "" and "top-codes" in err
+    assert out == "" and "top_codes" in err

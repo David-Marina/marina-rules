@@ -12,11 +12,11 @@ previous close. This module rewrites it, and joins what the engine did not expor
   --st      one row per (security, day) on which it was ST   --st-format
   --list-formats   every format with the columns it reads and what that reading rests on
 
-Output columns: date, code, side, price, prev_close, market, board, st, list_date, fee, turnover, day_high, day_low,
-row_error (the checker's own; ``scope`` is left to the checker, which chooses it from board, st and the listing
-date, unless the table has a ``scope`` column, which is kept). The optional ``listing_event``,
-``event_day_index`` and ``share_reform_completed`` columns pass through every format and CSV output as context.
-Their presence is also reported by ``--list-formats``; ``--map`` can name each explicitly.
+Output includes every Standard fill log v1 column and registry context key, plus the diagnostic ``row_error``.
+An explicit ``scope`` is preserved. All registry context columns pass through every format and CSV output;
+``--map`` can name each explicitly. The immutable returned Table has provenance ``adapted``: checking it or
+using ``--format`` never stamps. Write it with ``adapt -o FILE`` and check FILE to stamp the written file.
+That stamp does not vouch for the source export; ``source_sha256`` traces the files actually converted.
 
 Nothing is guessed:
   * A format is a declared reading of named columns. Each one states what it rests on (package version and source
@@ -54,7 +54,8 @@ Nothing is guessed:
     (a relaxed run: no stamp).
 
 The report (JSON, to stderr or ``--report FILE``; ``adapter`` in the checker's output) lists the columns used, the
-cells that could not be read, and how many fills found a bar, an ST answer and a listing date.
+cells that could not be read, transformations counted by ``conversions``, and how many fills found a bar,
+an ST answer and a listing date. Fee and turnover signs and precision are preserved.
 
 From Python: ``rows, report = adapt_rows(df.to_dict("records"), "rqalpha", bars=bars.to_dict("records"),
 bars_format="tushare")`` then ``marina_rules.check.check_rows(rows)``. A DataFrame writes a missing cell as NaN,
@@ -69,13 +70,19 @@ import io
 import json
 import re
 import sys
+import hashlib
+from decimal import Decimal, localcontext
+from dataclasses import replace
 
 from .equity import board_for_code, parse_context_value
 from . import registry
+from .read import standard_columns, column_signature, read_records
 
 EVENT_CONTEXT_FIELDS = registry.EventFields()
 
-OUT_FIELDS = registry.AdapterFields("cn")
+CONTEXT_FIELDS = tuple(k for k in registry.context_names() if k not in ("board", "st"))
+
+OUT_FIELDS = standard_columns()
 # row_error: why the adapter could not turn the input into ONE statement about this fill — two columns, or the
 # fills and a joined table, that give different values; a turnover that is not price × quantity; a quantity it
 # needed and could not read. It never picks one of the two: the checker reports a non-empty row_error as
@@ -188,8 +195,8 @@ FILL_FORMATS = {
                     "day_high": ("day_high",), "day_low": ("day_low",),
                     "st": ("st", "st_status", "is_st", "isst"),
                     "list_date": ("list_date", "listed_date", "ipo_date", "ipodate", "上市日期"),
-                    "scope": ("scope",), "board": ("board",),
-                    **{k: (k,) for k in EVENT_CONTEXT_FIELDS}},
+                    "scope": ("scope",), "board": ("board",), "decimals": ("decimals",),
+                    **{k: (k,) for k in CONTEXT_FIELDS}},
         "side_values": {"buy": _BUY, "sell": _SELL},
         "basis": "column-name conventions only; say --map / --side-values when a table differs",
         "notes": ("a fee is taken from one total-fee column, or from commission + tax (+ transfer fee) when both a "
@@ -296,8 +303,9 @@ ST_FORMATS = {
                 "basis": "tushare.pro documentation of stock_st, read 2026-11-14"},
 }
 
-_TRUE = frozenset({"1", "true", "t", "yes", "y", "1.0"})
-_FALSE = frozenset({"0", "false", "f", "no", "n", "0.0"})
+# exactly the spellings the adapters converted before 1.2.0 (a float column exported by pandas writes 1.0 / 0.0)
+BOOLEAN_ALIASES = {"1": "true", "1.0": "true", "t": "true", "true": "true", "y": "true", "yes": "true",
+                   "0": "false", "0.0": "false", "f": "false", "false": "false", "n": "false", "no": "false"}
 
 
 # --- helpers --------------------------------------------------------------------------------------------------------
@@ -318,12 +326,15 @@ def _num(v):
 
 
 def _fmt(x: float) -> str:
-    return f"{x:.4f}".rstrip("0").rstrip(".")
+    text = format(x, 'f')
+    if '.' in text:
+        return text.rstrip('0').rstrip('.')
+    return text
 
 
 def _bool(v) -> str:
     t = _cell(v).lower()
-    return "true" if t in _TRUE else "false" if t in _FALSE else ""
+    return BOOLEAN_ALIASES.get(t, "")
 
 
 def _same(a, b) -> bool:
@@ -412,19 +423,46 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     if date_format is not None and date_format not in DATE_FORMATS:
         raise ValueError(f"--date-format must be one of {', '.join(DATE_FORMATS)}, got {date_format!r}")
     spec = FILL_FORMATS[fmt]
-    fills = list(fills)
+    conversions = {}
+    def converted(kind, n=1):
+        conversions[kind] = conversions.get(kind, 0) + n
+
+    def trimmed(source):
+        if source is None:
+            return None
+        result = []
+        for raw in source:
+            row = dict(raw)
+            for key, value in row.items():
+                if isinstance(value, str) and value != value.strip():
+                    row[key] = value.strip()
+                    converted('whitespace_trim')
+            result.append(row)
+        return result
+
+    fills, bars, listing, st = (trimmed(source) for source in (fills, bars, listing, st))
     header = _header(fills)
+    for name in header:
+        if _key(name) != name:
+            converted('header_normalization')
     # Preserve explicit event/reform facts in every engine format, including CSV output.
-    spec = dict(spec, columns={**spec["columns"], **{k: (k,) for k in EVENT_CONTEXT_FIELDS}})
+    spec = dict(spec, columns={**{k: (k,) for k in standard_columns()}, **spec["columns"]})
     cols = _resolve_columns(header, spec["columns"], mapping, "fills")
-    _need(cols, ("date", "code", "price"), "fills", header, fmt)
+    context_signatures = {column_signature(k): k for k in registry.context_names()}
+    for name in header:
+        signature = column_signature(name)
+        if signature in context_signatures and name not in cols.values() and not any(
+                _key(name) in spec['columns'][key] for key in cols if key in spec['columns']):
+            raise ValueError(f"fills: context column {name!r} cannot map to {context_signatures[signature]!r}")
+    if fills:
+        _need(cols, ("date", "code", "price"), "fills", header, fmt)
     sign_col = None
     sign_name = side_from_sign or spec.get("side_from_sign")
     if sign_name:
         sign_col = _resolve_columns(header, {"x": (_key(sign_name),)}, None, "fills").get("x")
-        if sign_col is None:
+        if sign_col is None and fills:
             raise ValueError(f"fills: --side-from-sign {sign_name}: no such column; columns are {', '.join(map(str, header))}")
-    elif "side" not in cols:
+    elif "side" not in cols and fills:
         _need(cols, ("side",), "fills", header, fmt)
     values = {}
     for side, names in (side_values or spec.get("side_values") or {}).items():
@@ -442,7 +480,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         ``market`` column holding 主板 is not an exchange, a ``symbol`` holding a name is not a code)."""
         if field in NUMERIC:
             return _num(cell)
-        if field in EVENT_CONTEXT_FIELDS:
+        if field in CONTEXT_FIELDS:
             try:
                 return parse_context_value(field, cell)
             except ValueError:
@@ -522,7 +560,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if qty_cell and qty is None:
             _bump(problems, "quantity_not_a_number", i)
         if t_cell and _num(t_cell) is not None:
-            row["turnover"] = _fmt(abs(_num(t_cell)))
+            row["turnover"] = t_cell
             # a turnover that is not price × quantity (in units, lots of 10 or lots of 100) contradicts the row: an
             # understated one would lower the statutory fee the row is held to
             pq = abs(qty) * _num(row["price"]) if qty is not None and _num(row["price"]) is not None else None
@@ -534,7 +572,10 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             row["turnover"] = t_cell
             _bump(problems, "turnover_not_a_number", i)
         elif qty is not None and _num(row["price"]) is not None:
-            row["turnover"] = _fmt(abs(qty) * _num(row["price"]))
+            with localcontext() as ctx:
+                ctx.prec = max(28, len(qty_cell) + len(row['price']) + 8)
+                row["turnover"] = _fmt(abs(Decimal(qty_cell)) * Decimal(row["price"]))
+            converted('turnover_product')
         elif qty_cell and qty is None and any(cells):
             # the turnover would have come from this cell: without it the fee check is dropped, so the row is refused
             _refuse(row, disagree, "turnover_cannot_be_formed",
@@ -544,7 +585,15 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             row["fee"] = unread[0]
             _bump(problems, "fee_not_a_number", i)
         elif cells and all(cells):                      # an empty part: no total can be formed, no fee is taken
-            row["fee"] = _fmt(sum(abs(_num(x)) for x in cells))
+            if len(cells) == 1:
+                row["fee"] = cells[0]
+            elif len(cells) > 1:
+                with localcontext() as ctx:
+                    ctx.prec = max(28, sum(len(x) for x in cells) + 8)
+                    row["fee"] = _fmt(sum(Decimal(x) for x in cells))
+                converted('fee_sum')
+            else:
+                raise AssertionError('empty fee cells')
         for k in ("prev_close", "day_high", "day_low"):
             if k in cols:
                 row[k] = _cell(r.get(cols[k]))
@@ -557,9 +606,31 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             if row["list_date"] and to_iso(row["list_date"]) is None:
                 _bump(problems, "list_date_not_read", i)
         # Keep explicit scope/board and event/reform facts; the checker validates their values.
-        for k in ("scope", "board") + EVENT_CONTEXT_FIELDS:
+        for k in ("scope", "board", "decimals") + tuple(k for k in registry.context_names() if k not in ("board", "st")):
             if k in cols and _cell(r.get(cols[k])):
                 row[k] = _cell(r.get(cols[k]))
+                if k in registry.context_names() and registry.context_key(k).type == 'bool':
+                    flag = _bool(row[k])
+                    if flag:
+                        row[k] = flag
+        for field, kind in (('date', 'date_respell'), ('list_date', 'date_respell'),
+                            ('side', 'side_alias'), ('code', 'code_split')):
+            if field in cols and row[field] and row[field] != _cell(r.get(cols[field])):
+                converted(kind)
+        for field in registry.context_names():
+            if registry.context_key(field).type == 'bool' and field in cols:
+                if row[field] != _cell(r.get(cols[field])):
+                    converted('boolean_alias')
+        if sign_col is not None and row['side'] in ('buy', 'sell'):
+            converted('side_from_sign')
+        if sc is not None:
+            if 'board' not in cols and row['board']:
+                converted('code_allocation')
+            if 'exchange' in cols:
+                if row['market'] != _cell(r.get(cols['exchange'])):
+                    converted('exchange_alias')
+            elif sc[1]:
+                converted('exchange_from_code')
         if day and sc:
             wanted.add((sc[0], day))
         out.append(row)
@@ -572,15 +643,23 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         report["notes"].append(f"column {cols['commission']!r} is a commission, not a total fee: no fee was taken")
     codes = {c for c, _ in wanted}
     if bars is not None:
-        report["bars"] = _join_bars(out, bars, bars_format, wanted, disagree)
+        report["bars"] = _join_bars(out, bars, bars_format, wanted, disagree, converted)
     if st is not None:
-        report["st"] = _join_st(out, st, st_format, wanted, disagree)
+        report["st"] = _join_st(out, st, st_format, wanted, disagree, converted)
     if listing is not None:
-        report["listing"] = _join_listing(out, listing, listing_format, codes, disagree)
+        report["listing"] = _join_listing(out, listing, listing_format, codes, disagree, converted)
     report["rows_without_prev_close"] = sum(1 for r in out if not r["prev_close"])
     report["rows_without_st"] = sum(1 for r in out if not r["st"] and not r.get("scope"))
     report["rows_without_list_date"] = sum(1 for r in out if not r["list_date"] and not r.get("scope"))
-    return out, report
+    report['conversions'] = dict(sorted(conversions.items()))
+    report['source_sha256'] = {}
+    table = read_records(out, provenance='adapted', header=OUT_FIELDS)
+    refused_rows = [i for i, row in enumerate(table.to_records(), start=1) if row['row_error']]
+    if refused_rows:
+        disagree['row_error'] = {'rows': len(refused_rows), 'first_rows': refused_rows[:10],
+                                 'row_numbers': refused_rows}
+    return replace(table, adapter_report_json=json.dumps(report, ensure_ascii=False),
+                   export_rows_json=json.dumps(out, ensure_ascii=False)), report
 
 
 def _table_same(field: str, a: str, b: str) -> bool:
@@ -597,21 +676,39 @@ def _table_same(field: str, a: str, b: str) -> bool:
     return _same(x, y) if x is not None and y is not None else a == b
 
 
-def _table(rows, spec: dict, need: tuple, what: str, fmt: str):
+def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
     """Resolve the union of columns over the entire joined table, consuming it once."""
     rows = list(rows)
     if not rows:
-        return iter(()), {}
+        return iter(()), {}, []
     header = _header(rows)
     cols = _resolve_columns(header, spec["columns"], None, what)
     _need(cols, need, what, header, fmt)
-    return iter(rows), cols
+    for name in header:
+        if _key(name) != name:
+            converted('header_normalization')
+    unused = [str(k) for k in header if k not in cols.values()]
+    return iter(rows), cols, unused
 
 
 
-def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict) -> dict:
+def _count_join_conversions(row, cols, code, day, date_key, converted):
+    if day is not None and day != _cell(row.get(cols[date_key])):
+        converted('date_respell')
+    if code is not None:
+        if code[0] != _cell(row.get(cols['code'])):
+            converted('code_split')
+        if code[1]:
+            converted('exchange_from_code')
+    if 'st' in cols:
+        flag = _bool(row.get(cols['st']))
+        if flag and flag != _cell(row.get(cols['st'])):
+            converted('boolean_alias')
+
+
+def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted) -> dict:
     spec = BAR_FORMATS[fmt]
-    it, cols = _table(bars, spec, ("code", "date"), "bars", fmt)
+    it, cols, unused = _table(bars, spec, ("code", "date"), "bars", fmt, converted)
     dfmt = spec.get("date_format", "auto")
     found: dict = {}
     n = 0
@@ -619,6 +716,7 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict) -> dict:
         n += 1
         sc = split_code(b.get(cols["code"]))
         day = to_iso(b.get(cols["date"]), dfmt)
+        _count_join_conversions(b, cols, sc, day, 'date', converted)
         if sc is None or day is None or (sc[0], day) not in wanted:
             continue
         if "adjustflag" in cols and _cell(b.get(cols["adjustflag"])) not in ("", "3"):
@@ -644,22 +742,24 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict) -> dict:
         for k, v in hit.items():
             if v != "" and not r[k]:
                 r[k] = v
+                converted('join_value')
             elif v != "" and not _table_same(k, r[k], v):      # the fills and the bars say different things: refuse
                 _refuse(r, disagree, f"{k}_differs_from_bars", f"{k} is {r[k]!r} in the fills and {v!r} in the bars", i)
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "rows_read": n,
+    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n,
             "fills_with_a_bar": matched, "fills_without_a_bar": len(out) - matched,
             "fields_joined": sorted({k for c in found.values() for h in c.values() for k, v in h.items() if v != ""})}
 
 
-def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict) -> dict:
+def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict, converted) -> dict:
     spec = ST_FORMATS[fmt]
-    it, cols = _table(st, spec, ("code", "date"), "ST table", fmt)
+    it, cols, unused = _table(st, spec, ("code", "date"), "ST table", fmt, converted)
     days_covered, flagged = set(), {}
     n = 0
     for s in it:
         n += 1
         sc = split_code(s.get(cols["code"]))
         day = to_iso(s.get(cols["date"]))
+        _count_join_conversions(s, cols, sc, day, 'date', converted)
         if sc is None or day is None:
             if not _cell(s.get(cols["code"])) and not _cell(s.get(cols["date"])):
                 continue                                   # an empty line
@@ -685,23 +785,26 @@ def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict) -> dict:
         v = flagged.get((r["code"], r["date"]))
         if v:
             r["st"] = v
+            converted("join_value")
         elif r["date"] in days_covered and v is None:
+            converted("st_absence")
             r["st"] = "false"          # the table covers this day and does not list the security
         yes += r["st"] == "true"; no += r["st"] == "false"; unknown += r["st"] == ""
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "rows_read": n, "days_covered": len(days_covered),
+    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n, "days_covered": len(days_covered),
             "fills_st": yes, "fills_not_st": no, "fills_st_unknown": unknown,
             "rule": "not ST only on a day the table has rows for; a day it does not cover stays unknown"}
 
 
-def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict) -> dict:
+def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, converted) -> dict:
     spec = LISTING_FORMATS[fmt]
-    it, cols = _table(listing, spec, ("code", "list_date"), "listing table", fmt)
+    it, cols, unused = _table(listing, spec, ("code", "list_date"), "listing table", fmt, converted)
     dates: dict = {}
     n = 0
     for s in it:
         n += 1
         sc = split_code(s.get(cols["code"]))
         day = to_iso(s.get(cols["list_date"]))
+        _count_join_conversions(s, cols, sc, day, 'list_date', converted)
         if sc is not None and day is not None and sc[0] in codes:
             if dates.setdefault(sc[0], day) != day:
                 raise ValueError(f"listing table (format {fmt}): two listing dates for {sc[0]} ({dates[sc[0]]} and "
@@ -710,19 +813,22 @@ def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict) -> d
     for i, r in enumerate(out, start=1):
         if not r["list_date"] and r["code"] in dates:
             r["list_date"] = dates[r["code"]]
+            converted("join_value")
         elif r["code"] in dates and not _table_same("list_date", r["list_date"], dates[r["code"]]):
             _refuse(r, disagree, "list_date_differs_from_listing_table",
                     f"list_date is {r['list_date']!r} in the fills and {dates[r['code']]!r} in the listing table", i)
         hit += bool(r["list_date"])
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "rows_read": n,
+    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n,
             "fills_with_a_list_date": hit, "fills_without_a_list_date": len(out) - hit}
 
 
 # --- files and the command line ---------------------------------------------------------------------------------------
-def read_table(path: str) -> list:
+def read_table(path: str, *, source_hashes=None) -> list:
     """Rows of a CSV / TSV file as dicts. UTF-8 (with or without BOM), else GB18030; the delimiter is sniffed."""
     with open(path, "rb") as fh:
         raw = fh.read()
+    if source_hashes is not None:
+        source_hashes[str(path)] = hashlib.sha256(raw).hexdigest()
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -748,6 +854,16 @@ def read_table(path: str) -> list:
             d[None] = cells[len(names):]
         if clash:     # the same column name twice with two values in this row: not one statement
             d["row_error"] = "; ".join(f"the file has two columns named {n!r} and their cells differ" for n in clash)
+        reasons = []
+        if len(cells) > len(names):
+            reasons.append('overflow_cell')
+        if len(cells) < len(names):
+            reasons.append('short_row')
+        if any(not name.strip() and cell != '' for name, cell in zip(names, cells)):
+            reasons.append('unnamed_column')
+        if reasons:
+            from .read import export_row_error
+            d['row_error'] = export_row_error(d.get('row_error'), reasons)
         out.append(d)
     return out
 
@@ -818,7 +934,7 @@ def split_options(argv: list) -> tuple:
             field, eq2, col = v.partition("=")
             if not eq2 or not field or not col:
                 raise ValueError(f"--map needs FIELD=COLUMN, got {v!r}")
-            if field not in FILL_FORMATS["generic"]["columns"]:
+            if field not in set(FILL_FORMATS["generic"]["columns"]) | set(standard_columns()):
                 raise ValueError(f"--map: unknown field {field!r}; fields are {', '.join(FILL_FORMATS['generic']['columns'])}")
             assigned = [part.partition("=")[0] for part in v.split(",") if "=" in part]
             if field in opts["map"] or len(assigned) != len(set(assigned)):
@@ -845,10 +961,13 @@ def adapt_files(fills_path: str, opts: dict) -> tuple:
           "side_from_sign": opts.get("side_from_sign"), "date_format": opts.get("date_format"),
           "bars_format": opts.get("bars_format", "generic"), "listing_format": opts.get("listing_format", "generic"),
           "st_format": opts.get("st_format", "generic")}
+    sources = {}
     for k in ("bars", "listing", "st"):
         if opts.get(k):
-            kw[k] = read_table(opts[k])
-    return adapt_rows(read_table(fills_path), opts.get("format", "generic"), **kw)
+            kw[k] = read_table(opts[k], source_hashes=sources)
+    table, report = adapt_rows(read_table(fills_path, source_hashes=sources), opts.get("format", "generic"), **kw)
+    report['source_sha256'] = sources
+    return replace(table, adapter_report_json=json.dumps(report, ensure_ascii=False)), report
 
 
 from .cli import argument_parser, cli_errors, cli_value, CLIInputError
@@ -882,11 +1001,9 @@ def main(argv: list | None = None) -> int:
         print(f"marina-rules adapt: {e}\n{USAGE}", file=sys.stderr)
         return 2
     buf = io.StringIO(newline="")
-    w = csv.DictWriter(buf, fieldnames=list(OUT_FIELDS) + (["scope"] if any(r.get("scope") for r in rows) else []) +
-                       [k for k in EVENT_CONTEXT_FIELDS if any(r.get(k) for r in rows)],
-                       extrasaction="ignore", lineterminator="\n")
+    w = csv.DictWriter(buf, fieldnames=OUT_FIELDS, lineterminator="\n")
     w.writeheader()
-    w.writerows(rows)
+    w.writerows(rows.to_records())
     if out_path:
         with open(out_path, "w", encoding="utf-8", newline="") as fh:
             fh.write(buf.getvalue())

@@ -29,11 +29,16 @@ not a reference to boat marinas.)
   server; stdio; tools resolve, limit_price, statutory_fees, coverage, list_scopes, list_rules, check_fills, citation).
 - Dates are `YYYY-MM-DD`; markets are ISO 10383 codes (XSHG, XSHE, BJSE, XHKG, XNYS, XNAS, CCFX, XSGE, XINE, XZCE, GFEX).
 
-A clean, unrelaxed fill log gets `rules-verified@…` only with no declared scope facts; otherwise it gets
-`rules-checked-as-declared@…` (`rules_verified: false`, `stamp_kind: "as_declared"`), which is not verification of
-the security’s classification. Read `declared_facts` and row `facts`; supplied context is checked for agreement,
-not independently confirmed by Marina. Neither stamp confirms a listing date or ST status. Report an as-declared stamp
-with its full prefix; never describe it as "rules verified".
+A nonempty, clean, unrelaxed direct fill log has three possible stamp kinds. `verified` means
+all needed facts, an explicit scope and one MIC were written and agree with the rules;
+`as_inferred` means a scope, listing-day index, board or exchange was inferred;
+`as_declared` means a fact rests only on naming a scope (the weakest kind wins).
+Prefixes are `rules-verified`, `rules-checked-as-inferred`, `rules-checked-as-declared`, followed
+by `@<data version>+core<core version>:<hash32>`. Only verified sets rules_verified=true.
+Read rows_by_basis, declared_facts and row facts. None of the three confirms real security
+facts such as listing dates or ST status. Adapters never stamp; explicitly write the output
+then check that file. A nonempty row_error refuses the row on every path. Fingerprints cover
+all canonical cells and checking options; per_row and top_codes affect display only.
 
 ## Documents
 

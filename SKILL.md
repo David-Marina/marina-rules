@@ -362,7 +362,7 @@ you computed. Keep both citations (old and new) in the re-run report.
 
 The direct Python, CSV and MCP checker uses the [strict cell grammar](docs/SCHEMA.md#direct-fill-log-reading-gate).
 Use complete valid dates, plain non-negative decimal text within the documented ranges, six ASCII code digits
-(with recognized exchange affixes), `buy`/`sell`, and `true`/`false`; only ASCII space/tab padding is stripped.
+(with MIC exchange affixes; aliases require an adapter), `buy`/`sell`, and `true`/`false`; only ASCII space/tab padding is stripped.
 Do not repair an unread cell by guessing. `ROW_INVALID.unread` identifies each refused cell, and `unread_cells`
 counts affected rows by reason. Any unread cell withholds every stamp. Zero fills returns `NO_FILLS`,
 `clean: false`, and no stamp (CLI exit 1); malformed CSV/encoding/duplicate headers are file errors (exit 2).
@@ -372,11 +372,16 @@ Adapters keep their existing lenient input conventions; direct checking does not
 python -m marina_rules.check fills.csv --strict      # [--no-tick] [--band-tolerance-pct X] [--rows] | --list-scopes
 ```
 
-Emits `rules-verified@<data version>:<hash>` on a clean, unrelaxed run when no scope facts are merely declared and every fill respects the price band, the tick in force
-(`PRICE_OFF_TICK`) and the statutory fee floor that day; non-finite prices and dates not written `YYYY-MM-DD` are `ROW_INVALID`. The stamp
-hash commits to every input column a price, tick or fee check used (date, code, side, price, prev_close, scope, market, decimals, fee,
-turnover; canonical form in `marina_rules.check`). The stamp says nothing about look-ahead, survivorship, or statistics.
-If a clean, unrelaxed log rests on any declared facts, it gets `rules-checked-as-declared@…` instead, with `rules_verified: false` and `stamp_kind: "as_declared"`: this is not a verification of the security’s classification. Neither stamp confirms a listing date, ST status or board history: Marina holds rules, not security histories, and `rules-verified@…` means only that the log's own context agrees with its scopes. The hash does not cover the context columns (`st`, `list_date`, `listing_day_index`, …) that decide the prefix, so the two prefixes carry the same hash for the same fills: to verify a stamp, re-run the same file, context columns included, and compare the whole string, prefix included. Report an as-declared stamp with its full prefix; never describe it as "rules verified" or as confirming ST or listing status. Read `declared_facts` and per-row `facts`; supply context columns, `list_date`, or adapter `--st` / `--listing` tables to check agreement (`supplied` is not independently confirmed by Marina).
+A non-empty direct log with no findings, unread cells or relaxing options gets the weakest basis among its checked rows (`rows_by_basis`). `verified` / `rules-verified@<data version>+core<core version>:<hash32>` means every fact needed by the checked rules was written in a row cell, with an explicit scope and single MIC, and agreed with that scope. `as_inferred` / `rules-checked-as-inferred@…` means a scope, listing-day index (including the 60-day `list_date` margin), board or exchange came from inference or code-allocation conventions. `as_declared` / `rules-checked-as-declared@…` means at least one fact rests only on naming a scope; it takes precedence over inference. Only `verified` sets `rules_verified: true`.
+
+All three stamps concern the rows **as written**. They do not confirm that a listing date, ST status, board or code is true of the real security. They say nothing about look-ahead bias, survivorship, capacity or statistical validity, or checks that `fee_check` / `tick_check` mark as not performed. Read `declared_facts` and `--rows` fact bases (`supplied`, `code`, `list_date`, `declared`, `assumed`) to see which facts Marina did not read directly from the log. An unwritten scope or absent/joint market also requires inference. `supplied` means consistent with the row's scope, never independently confirmed.
+
+V4 commits to the complete canonical table, including every context cell and every unknown column, row order, checking options, core version, data version and full dataset digest. The complete SHA-256 is `stamp_sha256`; the string contains its first 32 hexadecimal characters. Every old stamp changes. Reproduce it with the same input, options, core and data; see [Standard fill log v1](docs/SCHEMA.md#standard-fill-log-v1).
+Display options `per_row` and `top_codes` do not affect the stamp; all options remain in the report.
+`row_error` is a known column: nonempty text refuses the row, including after `adapt -o` and rereading.
+
+
+Adapters convert and never stamp: `--format` and Python `adapt_rows` / `adapt_files` return adapted provenance and `stamp: null`. Write with `marina-rules adapt <source.csv> -o FILE`, then check FILE to obtain a stamp about that written file. It does not vouch for the original export. The adapter report's `source_sha256` traces each input file, `columns_not_used` lists unused columns, and `conversions` counts transformations. Fees and turnover retain their signs and precision; `fee=-5` is refused, not repaired. Unknown columns need no `x_` prefix; `columns_not_interpreted` lists them and their raw text is fingerprinted. Near-miss known names (such as `fees` or `prev-close`) are refused; existing known-header case/padding aliases remain accepted.
 China A-share fills only: a Hong Kong or US row is reported as `MARKET_UNSUPPORTED` and not checked.
 A stamp never rests on your own standard or on unreadable input: a `decimals` cell that is not the recorded tick
 makes the run relaxed (no stamp; `decimals_override`); a `scope` cell contradicted by the row's own `st` / `board` /

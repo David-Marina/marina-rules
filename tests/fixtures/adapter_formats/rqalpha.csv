@@ -1,0 +1,2 @@
+datetime,order_book_id,side,last_price,last_quantity,transaction_cost
+2024-06-03 09:30:00,600001.XSHG,BUY,10,100,5
