@@ -52,7 +52,8 @@ from typing import Any
 
 from . import (DATA_VERSION, _rules_for_impl as rules_for, similar_names, _markets_recorded_impl as markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
                dataset_digest, _gaps_for_impl as gaps_for, _lookup_scope_impl as lookup_scope, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, records, _scopes_impl as scopes, _tracked_through_impl as tracked_through,
-               tracking_registry, _tracking_state_impl as tracking_state, _CN_FEE_RULES)
+               tracking_registry, _tracking_state_impl as tracking_state)
+from . import registry
 
 VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an import) up to 2026.11.16
 
@@ -66,17 +67,6 @@ WARNING_UNTRACKED = "CARRY_FORWARD_UNTRACKED"
 WARNINGS = [WARNING_BEYOND, WARNING_UNTRACKED]
 _LEVEL = {"verified": 0, "single-source": 1, "unverified": 2}
 
-_FAMILY_ONLY_RULES = {"tick_size"}   # depends on instrument family, not on the security's status that day
-# Rules that depend on only part of a scope's context. min_holding_days depends on WHAT the security is (A share,
-# B share, which fund type), never on its ST status, listing day or band; tick_size and session_schedule depend on
-# exchange and instrument family only. Ask only for the keys listed here (intersected with the scope's requires),
-# plus the rule's own ``rule_asserts.<rule>.requires`` from the scope registry.
-_RULE_CONTEXT = {"tick_size": frozenset(), "session_schedule": frozenset(), "min_holding_days": frozenset({"fund_type", "underlying_t0"})}
-# Hong Kong ``tick_size_table`` is deliberately absent: it has no tick family (lookup_scope leaves it under its own
-# scope) and it does depend on per-security context. Under ``hk_etf`` the scope requires nothing, and the rule's
-# ``rule_asserts.tick_size_table`` adds ``spread_table`` (required; part_a before 2020-06-01, part_d from it) for this
-# rule only, so fees, sessions and VCM under ``hk_etf`` still need no context; ``hk_etf_part_b`` requires
-# ``spread_table`` for every rule and asserts part_b. A contradicting value is a context conflict (MISSING_CONTEXT).
 _QUALIFIERS = ("from", "to", "unless", "when", "required")
 _OPS = ("eq", "in", "not_in", "min", "max")
 
@@ -132,13 +122,15 @@ def _describe(entry: dict) -> str:
     return " ".join(bits)
 
 
-EVENT_CONTEXT_KEYS = ("listing_event", "event_day_index", "share_reform_completed")
-_EVENT_SCOPES = {"resumed_listing": "resumed_listing_day1_main", "relisting": "relisted_day1_main"}
-_EVENT_TYPED = {"listing_event": lambda v: isinstance(v, str) and v in _EVENT_SCOPES,
-                "event_day_index": lambda v: type(v) is int and v >= 1,
-                "share_reform_completed": lambda v: type(v) is bool}
-_EVENT_WANTED = {"listing_event": "resumed_listing or relisting", "event_day_index": "an integer >= 1",
-                 "share_reform_completed": "true or false"}
+# Keys and their type predicates come from the context declarations.
+EVENT_CONTEXT_KEYS = registry.EventKeys()
+
+def _event_valid(key, value):
+    return registry.context_valid(key, value)
+
+
+def _event_wanted(key):
+    return registry.context_key(key).spec['wanted']
 
 
 def plain_event_context(ctx: dict) -> dict:
@@ -161,8 +153,8 @@ def event_context_problems(ctx: dict) -> dict:
     """{key: what is wrong} for event / reform context that cannot be used as given: a value of the wrong type, or
     one of ``listing_event`` / ``event_day_index`` without the other (an event without its day, or a day of no
     event, says nothing a scope could be chosen by)."""
-    bad = {k: f"must be {_EVENT_WANTED[k]}" for k in EVENT_CONTEXT_KEYS
-           if ctx.get(k) is not None and not _EVENT_TYPED[k](ctx[k])}
+    bad = {k: f"must be {_event_wanted(k)}" for k in EVENT_CONTEXT_KEYS
+           if ctx.get(k) is not None and not _event_valid(k, ctx[k])}
     has_event, has_day = ctx.get("listing_event") is not None, ctx.get("event_day_index") is not None
     if has_event != has_day:
         have, lack = ("listing_event", "event_day_index") if has_event else ("event_day_index", "listing_event")
@@ -174,12 +166,7 @@ def special_scope_facts(ctx: dict) -> dict:
     """{context key: the scope to use} for explicit facts that only a scope asserting that key may answer for: day 1
     of a resumed listing or a relisting, and a stock that has not completed the share reform. An absent cell never
     implies a fact; day 2 and later of an event are ordinary days."""
-    facts = {}
-    if ctx.get("event_day_index") == 1 and type(ctx.get("event_day_index")) is int and ctx.get("listing_event") in _EVENT_SCOPES:
-        facts["listing_event"] = _EVENT_SCOPES[ctx["listing_event"]]
-    if ctx.get("share_reform_completed") is False:
-        facts["share_reform_completed"] = "s_unreformed_main"
-    return facts
+    return registry.selected_facts(ctx)
 
 
 def check_context(asserts: dict, ctx: dict, date: str) -> tuple[list, list]:
@@ -200,7 +187,7 @@ def check_context(asserts: dict, ctx: dict, date: str) -> tuple[list, list]:
                 if e.get("required") and k not in missing:
                     missing.append(k)
                 continue
-            if k in EVENT_CONTEXT_KEYS and not _EVENT_TYPED[k](ctx[k]):
+            if k in EVENT_CONTEXT_KEYS and not _event_valid(k, ctx[k]):
                 continue    # reported once below, whether or not the scope asserts the key
             if not _holds(e, ctx[k]):
                 conflicts.append({"key": k, "supplied": ctx[k], "scope_asserts": _describe(e) if isinstance(spec, (dict, list)) else spec})
@@ -253,6 +240,7 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: str | None
     a carry-forward answer is refused with status BEYOND_TRACKING (``record_id`` and evidence kept, ``result`` null)."""
     trade_date = require(read_argument(trade_date, 'trade_date', optional=False))
     market = require(read_argument(market, 'market', optional=True))
+    market_prefix = require(read_argument(market_prefix, 'market_prefix', optional=True))
     as_of = require(read_argument(as_of, 'as_of', optional=True))
     require_tracked = require(read_argument(require_tracked, 'require_tracked', optional=False))
     context = require(read_argument(context, 'context', optional=True))
@@ -298,6 +286,8 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
     ctx = dict(context or {})
     reg = _scopes(market_prefix).get(scope)
     if reg is None:
+        # The decision API refuses unknown scopes in its documented no-result envelope.
+        # This is its single translation boundary (conformance DSC-0007 / CTX-0006).
         out["status"] = "OUT_OF_COVERAGE"
         d = out["trade_date"]
         kg = _gaps_for(market, scope, rule, d, d + "\x00", market_prefix)  # point query: [d, d]
@@ -313,14 +303,11 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
     #    Instrument-family rules and China fees do not need the scope's status context: asking
     #    for listing_day_index to answer a fee would be a false demand.
     #    Supplied keys are always checked against the scope's ``asserts`` — a contradiction is never ignored.
-    if market_prefix == "cn" and rule in _CN_FEE_RULES:
-        required = []
-    elif rule in _RULE_CONTEXT:
-        required = [k for k in reg["requires"] if k in _RULE_CONTEXT[rule]]
+    if rule in registry.rule_names():
+        required = registry.required_context(rule, scope, market_prefix)
     else:
-        required = list(reg["requires"])
+        required = list(reg["requires"])  # Unknown rule retains its historical diagnostic.
     rule_spec = (reg.get("rule_asserts") or {}).get(rule) or {}
-    required += [k for k in rule_spec.get("requires", ()) if k not in required]
     out["required_context"] = required
     d = out["trade_date"]
     missing = [k for k in required if not _supplied(ctx, k)]
@@ -465,8 +452,7 @@ def contract_schema() -> dict:
 
 
 def _tick_map() -> dict:
-    from . import _TICK_SCOPE
-    return dict(_TICK_SCOPE)
+    return registry.tick_map()
 
 
 def capabilities(market_prefix: str = "cn") -> dict:

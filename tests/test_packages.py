@@ -154,7 +154,7 @@ def test_python_dash_m_runs_the_code():
 
 # --- compatibility of data and code ----------------------------------------------------------------------------------
 
-def _meta_dir(tmp_path, version="2026.11.16", schema="1.2"):
+def _meta_dir(tmp_path, version="2026.11.16", schema="1.3"):
     d = tmp_path / "data"
     d.mkdir(parents=True)
     if version is not None:
@@ -165,12 +165,12 @@ def _meta_dir(tmp_path, version="2026.11.16", schema="1.2"):
 
 
 def test_compatible_data_is_accepted(tmp_path):
-    assert mr._check_data(_meta_dir(tmp_path, mr.MIN_DATA_VERSION, "1.2")) == mr.MIN_DATA_VERSION
+    assert mr._check_data(_meta_dir(tmp_path, mr.MIN_DATA_VERSION, "1.3")) == mr.MIN_DATA_VERSION
 
 
 @pytest.mark.parametrize("version", ["2099.01.01", "2099.01.01.3"])
 def test_newer_data_with_a_known_schema_is_accepted(tmp_path, version):
-    assert mr._check_data(_meta_dir(tmp_path, version, "1.1")) == version
+    assert mr._check_data(_meta_dir(tmp_path, version, "1.3")) == version
 
 
 def test_data_older_than_the_code_needs_says_upgrade_the_data(tmp_path):
@@ -179,8 +179,8 @@ def test_data_older_than_the_code_needs_says_upgrade_the_data(tmp_path):
 
 
 def test_data_newer_than_the_code_reads_says_upgrade_the_code(tmp_path):
-    with pytest.raises(mr.IncompatibleData, match=r"schema 1\.3.*newer than this code.*pip install -U marina-rules-core$"):
-        mr._check_data(_meta_dir(tmp_path, "2099.01.01", "1.3"))
+    with pytest.raises(mr.IncompatibleData, match=r"schema 1\.4.*newer than this code.*pip install -U marina-rules-core$"):
+        mr._check_data(_meta_dir(tmp_path, "2099.01.01", "1.4"))
     with pytest.raises(mr.IncompatibleData, match=r"schema 2.*pip install -U marina-rules-core$"):
         mr._check_data(_meta_dir(tmp_path / "data", "2099.01.01", "2"))
 
@@ -203,8 +203,8 @@ def test_a_data_file_in_a_newer_schema_says_upgrade_the_code(tmp_path, monkeypat
     d = tmp_path / "data" / "us"
     d.mkdir(parents=True)
     with open(d / "x.yaml", "w", encoding="utf-8") as fh:
-        yaml.safe_dump({"schema": 1.3, "records": []}, fh)
-    with pytest.raises(ValueError, match=r"unsupported or missing schema version: schema 1\.3 is newer.*-U marina-rules-core$"):
+        yaml.safe_dump({"schema": 1.4, "records": []}, fh)
+    with pytest.raises(ValueError, match=r"unsupported or missing schema version: schema 1\.4 is newer.*-U marina-rules-core$"):
         mr._records_from_yaml(str(tmp_path / "data"))
     with open(d / "x.yaml", "w", encoding="utf-8") as fh:
         yaml.safe_dump({"schema": 0.9, "records": []}, fh)

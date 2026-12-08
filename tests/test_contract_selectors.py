@@ -1,10 +1,13 @@
 """Schema 1.2 contract selectors: parsing, matching, load-time disjointness, lookup, coverage and resolve."""
 import textwrap
+import shutil
+from pathlib import Path
+import yaml
 
 import pytest
 
 import marina_rules as mr
-from marina_rules.contract import resolve
+from marina_rules.contract import resolve, _by_id
 
 SCOPES = """\
 schema: 1.1
@@ -81,12 +84,17 @@ gaps:
 
 def _install(tmp_path, monkeypatch, records=RECORDS, gaps=GAPS, scopes=SCOPES):
     d = tmp_path / "data" / "cn"
-    d.mkdir(parents=True)
-    (d / "scopes.yaml").write_text(scopes, encoding="utf-8")
+    shutil.copytree(Path(__file__).parent / 'fixtures/selector_registry', tmp_path / 'data')
+    scope_doc = yaml.safe_load(scopes)
+    scope_doc['schema'] = 1.3
+    scope_doc['context_keys'] = {'contract': {'type': 'str'}}
+    for spec in scope_doc['scopes'].values():
+        spec.update(markets=['XSGE'], security_class='futures', lookup={'default': 'self'}, price_lookup={})
+    (d / "scopes.yaml").write_text(yaml.safe_dump(scope_doc), encoding="utf-8")
     (d / "known_gaps.yaml").write_text(gaps, encoding="utf-8")
     (d / "test.yaml").write_text(records, encoding="utf-8")
     monkeypatch.setattr(mr, "DATA_DIR", str(tmp_path / "data"))
-    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest):
+    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest, mr._tracking_entries, _by_id):
         f.cache_clear()
 
 
@@ -94,14 +102,14 @@ def _install(tmp_path, monkeypatch, records=RECORDS, gaps=GAPS, scopes=SCOPES):
 def data(tmp_path, monkeypatch):
     _install(tmp_path, monkeypatch)
     yield
-    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest):
+    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest, mr._tracking_entries, _by_id):
         f.cache_clear()
 
 
 @pytest.fixture(autouse=True)
 def _clear_after():
     yield
-    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest):
+    for f in (mr.records, mr.scopes, mr.known_gaps, mr.dataset_digest, mr._tracking_entries, _by_id):
         f.cache_clear()
 
 

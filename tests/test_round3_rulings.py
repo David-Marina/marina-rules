@@ -31,6 +31,7 @@ def test_M1_old_data_new_core(tmp_path, command):
     site.mkdir()
     shutil.copytree(ROOT / 'tests/fixtures/old_data_package/marina_rules', site / 'marina_rules')
     shutil.copytree(ROOT / 'src/marina_rules_core', site / 'marina_rules_core')
+    # Old forwarding modules remain supported when paired with the current schema-1.3 data.
     shutil.copytree(ROOT / 'data', site / 'marina_rules/data')
     result = subprocess.run([sys.executable, '-B'] + command, cwd=site,
                             env=dict(os.environ, PYTHONPATH=str(site)), capture_output=True, text=True)
@@ -337,11 +338,13 @@ def test_S13_O17_context_keys_and_day_indexes(text, capsys):
 
 
 def test_S13_unknown_context_key_keeps_base_behavior(capsys):
-    expected = contract.resolve('tick_size', '2024-06-14', 'stock', 'XSHG', {'bogus': 1})
-    assert expected['status'] == 'DETERMINED'
-    assert run_tool('resolve', dict(rule='tick_size', trade_date='2024-06-14', scope='stock', market='XSHG', context={'bogus': 1}))['status'] == 'DETERMINED'
-    assert cli(['query', 'tick_size', '2024-06-14', 'stock', 'XSHG', '--context', 'bogus=1']) == 0
-    assert json.loads(capsys.readouterr().out) == expected
+    with pytest.raises(ValueError, match='closest known names'):
+        contract.resolve('tick_size', '2024-06-14', 'stock', 'XSHG', {'bogus': 1})
+    with pytest.raises(ToolFailure, match='closest known names'):
+        run_tool('resolve', dict(rule='tick_size', trade_date='2024-06-14', scope='stock', market='XSHG', context={'bogus': 1}))
+    assert cli(['query', 'tick_size', '2024-06-14', 'stock', 'XSHG', '--context', 'bogus=1']) == 2
+    out = capsys.readouterr()
+    assert not out.out and 'closest known names' in out.err
 
 
 def test_O16_empty_keyerror_is_structured_decision(monkeypatch, capsys):
@@ -369,12 +372,13 @@ def test_O14_mcp_preserves_float_envelope():
 
 
 def test_M4_other_prefix_apis_keep_base_unknown_registry_behavior():
-    assert mr.known_gaps('nowhere') == ()
-    assert mr.tracking_registry('nowhere') == []
-    assert mr.gaps_for('XSHG', 'stock', 'tick_size', '2024-06-14', '2024-06-15', market_prefix='nowhere') == []
-    assert mr.coverage('XSHG', 'stock', ['tick_size'], '2024-06-14', '2024-06-15', market_prefix='nowhere')['status'] == 'complete'
-    assert contract.resolve('tick_size', '2024-06-14', 'stock', 'XSHG', market_prefix='nowhere')['status'] == 'OUT_OF_COVERAGE'
-
+    calls = [lambda: mr.known_gaps('nowhere'), lambda: mr.tracking_registry('nowhere'),
+             lambda: mr.gaps_for('XSHG', 'stock', 'tick_size', '2024-06-14', '2024-06-15', market_prefix='nowhere'),
+             lambda: mr.coverage('XSHG', 'stock', ['tick_size'], '2024-06-14', '2024-06-15', market_prefix='nowhere'),
+             lambda: contract.resolve('tick_size', '2024-06-14', 'stock', 'XSHG', market_prefix='nowhere')]
+    for call in calls:
+        with pytest.raises(ValueError, match='registr'):
+            call()
 
 
 def test_M2_display_truncation_never_merges_distinct_foreign_codes():

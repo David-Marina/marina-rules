@@ -1,0 +1,15 @@
+schema: 1.2
+market: XSHG
+records:
+- id: test.rounding.star.2025-01-02
+  scope: star
+  rule: limit_price_rounding
+  value: toward_prev_close
+  effective_from: '2025-01-02'
+  verification: unverified
+- id: test.min_tick.star.2025-01-02
+  scope: star
+  rule: limit_price_min_tick
+  value: false
+  effective_from: '2025-01-02'
+  verification: unverified

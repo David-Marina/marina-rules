@@ -1,0 +1,10 @@
+schema: 1.3
+rules:
+  trans_fee_per_lot:
+    context: null
+    group: scope
+    context_by_registry: {}
+  close_today_fee_per_lot:
+    context: null
+    group: scope
+    context_by_registry: {}

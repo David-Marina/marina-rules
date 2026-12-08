@@ -18,7 +18,7 @@ def dataset(tmp_path):
     path = tmp_path / 'data'
     path.mkdir()
     (path / 'VERSION').write_text(mr.DATA_VERSION + '\n')
-    (path / 'SCHEMA').write_text('1.2\n')
+    (path / 'SCHEMA').write_text('1.3\n')
     (path / 'MIN_CODE_VERSION').write_text('1.1.0\n')
     return path
 

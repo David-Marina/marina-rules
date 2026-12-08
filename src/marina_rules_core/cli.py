@@ -61,6 +61,7 @@ def rules_payload(scope: str, market: str | None = None, intervals: bool = False
 def _rules_payload_impl(scope: str, market: str | None = None, intervals: bool = False) -> dict:
     """Implementation of rules_payload for already-read arguments."""
     import marina_rules_core as mr
+    mr.registry.scope(scope)
     have = mr._rules_for_impl(scope, market)
     shown = have if intervals else {k: {"from": v[0][0], "to": v[-1][1], "intervals": len(v)} for k, v in have.items()}
     out = {"scope": scope, "market": market, "rules": shown, "citation": mr._citation_impl()}
@@ -223,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         ns = parser.parse_args(rest)
         from .read import require, read_argument
         market = cli_value(require, read_argument(ns.market, "market", optional=True))
-        _dump(_rules_payload_impl(ns.scope, market, ns.intervals))
+        _dump(cli_value(_rules_payload_impl, ns.scope, market, ns.intervals))
         return 0
     if cmd == "fees":
         parser.add_argument("turnover")

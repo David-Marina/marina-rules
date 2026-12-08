@@ -162,8 +162,8 @@ def test_coverage_complete_partial_unsupported():
     c = mr.coverage("XSHE", "ipo_day1_main", ["price_limit_pct"], "2014-01-01", "2015-01-01")
     assert c["status"] == "complete" and len(c["records"]) == 2
     assert mr.rule_at("price_limit_pct", "2014-03-01", "ipo_day1_main", "XSHE") == "unlimited"
-    c = mr.coverage("XSHG", "lof_gold", ["price_limit_pct"], "2024-01-01", "2025-01-01")
-    assert c["status"] == "unsupported" and c["scope_known"] is False   # not a scope at all
+    with pytest.raises(ValueError, match="unknown scope 'lof_gold'"):
+        mr.coverage("XSHG", "lof_gold", ["price_limit_pct"], "2024-01-01", "2025-01-01")
     c = mr.coverage("XSHG", "etf", ["price_limit_pct"], "2024-01-01", "2025-01-01")
     assert c["status"] == "complete"
     c = mr.coverage("XSHG+XSHE", "stock", ["stamp_duty_sell"], "2005-01-01", "2010-01-01")
@@ -367,10 +367,9 @@ def test_known_gaps_are_well_formed_and_do_not_overlap_records():
 
 
 def test_coverage_distinguishes_known_unknown_from_blind_spot():
-    known = mr.coverage("XSHG+XSHE", "bse_st_unsourced", ["price_limit_pct"], "2024-01-01", "2025-01-01")
-    blind = mr.coverage("XSHG", "unicorn", ["price_limit_pct"], "2024-01-01", "2025-01-01")
-    assert known["status"] == blind["status"] == "unsupported"
-    assert known["known_gap_ids"] == [] and blind["known_gap_ids"] == []
+    for market, scope in (("XSHG+XSHE", "bse_st_unsourced"), ("XSHG", "unicorn")):
+        with pytest.raises(ValueError, match="unknown scope"):
+            mr.coverage(market, scope, ["price_limit_pct"], "2024-01-01", "2025-01-01")
     partial = mr.coverage("XSHG+XSHE", "convertible", ["price_limit_pct"], "2005-01-01", "2026-10-20")
     assert partial["status"] == "partial" and partial["gaps"][0]["known_gap_ids"] == ["G-0001"]
 

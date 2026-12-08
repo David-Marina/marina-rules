@@ -56,7 +56,7 @@ resumption or relisting itself, not a count since the original listing; give bot
 See [scope intervals and gaps](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#main-board-listing-events-and-unreformed-s-shares).
 
 ```
-rules: marina-rules@2026.12.07 sha256:345148f8c2073c7a code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.07 sha256:e1c70b4f53061940 code: marina-rules-core@1.2.0
 ```
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
@@ -94,7 +94,7 @@ usually weekly. **`marina-rules-core`** is the code that reads them (lookups, th
 command line): semantic versions from `1.0.0`, released only when a feature or a fix is ready. `marina-rules` depends
 on it, so `pip install marina-rules` installs both; `pip install -U marina-rules-core` takes a new code release
 without waiting for the next data release. You import `marina_rules` either way. At import the code checks that it can
-read the installed data and, if not, says which of the two packages to upgrade. Releases up to 2026.11.16 were one
+read the installed data and, if not, says which of the two packages to upgrade. This core requires datasets with schema 1.3 or later (currently supported: 1.3); older schemas fail at import with `IncompatibleData` and `pip install -U marina-rules`. Releases up to 2026.11.16 were one
 package holding both; `pip install -U marina-rules` upgrades from them like from any other version.
 
 ```python
@@ -145,7 +145,7 @@ Import-time version incompatibility exits 1 for console scripts and `python -m �
 Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
 `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
 `--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
-Unknown context keys retain existing behavior (ignored for rule resolution, echoed in the supplied context).
+Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
 
 
 ```bash
@@ -247,7 +247,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish. A result without it cannot be reproduced; a result with it can be re-run by anyone against the same bytes. For a reference list, [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project; the version and digest still come from `mr.citation()`.
 
 ```
-rules: marina-rules@2026.12.07 sha256:345148f8c2073c7a code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.07 sha256:e1c70b4f53061940 code: marina-rules-core@1.2.0
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`, the version of the `marina-rules` package) and `sha256:…` the
@@ -579,3 +579,10 @@ It is free for everyone, forever. No rights reserved.
 一张规则表是件很不起眼的东西：几百行日期、百分比和出处。但其中每一行，都是某个人在某个地方不必再犯的一个错误。如果这张表能让哪怕几个人少写错一个数字、少做错一笔交易、少白费一周时间，它就做到了命名那天我希望它做到的事——以她的名字，给这个世界多带来一点好。
 
 它对所有人免费，永远如此。不保留任何权利。
+
+
+The schema 1.3 knowledge registries keep exchange aliases, allocation conventions,
+scope lookups and rule context in data. See [the registry schema](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#knowledge-registries-schema-13).
+Unknown registry prefixes and context keys are errors. Inferred stock scopes with a
+known non-stock code allocation are refused as `SCOPE_CONTEXT_CONFLICT`; allocation
+conventions never upgrade a verification stamp.

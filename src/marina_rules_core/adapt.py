@@ -71,11 +71,11 @@ import re
 import sys
 
 from .equity import board_for_code, parse_context_value
+from . import registry
 
-EVENT_CONTEXT_FIELDS = ("listing_event", "event_day_index", "share_reform_completed")
+EVENT_CONTEXT_FIELDS = registry.EventFields()
 
-OUT_FIELDS = ("date", "code", "side", "price", "prev_close", "market", "board", "st", "list_date", "fee", "turnover",
-              "day_high", "day_low", "row_error")
+OUT_FIELDS = registry.AdapterFields("cn")
 # row_error: why the adapter could not turn the input into ONE statement about this fill — two columns, or the
 # fills and a joined table, that give different values; a turnover that is not price × quantity; a quantity it
 # needed and could not read. It never picks one of the two: the checker reports a non-empty row_error as
@@ -87,9 +87,7 @@ LOT_SIZES = (1, 10, 100)       # … with the quantity in units, in lots of 10 (
 
 # --- security codes ---------------------------------------------------------------------------------------------
 # Exchange spellings seen in engine and vendor tables → the dataset's market code (ISO 10383).
-EXCHANGES = {"SH": "XSHG", "SS": "XSHG", "SSE": "XSHG", "SHSE": "XSHG", "XSHG": "XSHG",
-             "SZ": "XSHE", "SZSE": "XSHE", "XSHE": "XSHE",
-             "BJ": "BJSE", "BSE": "BJSE", "BJSE": "BJSE"}
+EXCHANGES = registry.AliasMapping("adapter")
 _SUFFIXED = re.compile(r"^(\d{6})\.([A-Z]+)$")          # 000001.SZ  000001.XSHE  000001.SZSE
 _PREFIXED = re.compile(r"^([A-Z]+)\.?(\d{6})$")         # sz.000001  SHSE.600000  SZ000001
 _BARE = re.compile(r"^\d{6}$")

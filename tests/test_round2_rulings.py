@@ -141,8 +141,8 @@ def test_R3_injected_reader_bug_propagates(error, monkeypatch):
 def test_R6_registry_results_remain_empty(prefix):
     with pytest.raises(ValueError, match='unknown_registry'):
         mr.scopes(prefix)
-    assert mr.known_gaps(prefix) == ()
-    assert mr.tracking_registry(prefix) == []
+    for fn in (mr.known_gaps, mr.tracking_registry):
+        with pytest.raises(ValueError, match='registr'): fn(prefix)
     for fn in (scopes_payload, capabilities):
         with pytest.raises(ValueError, match='unknown_registry'):
             fn(prefix)

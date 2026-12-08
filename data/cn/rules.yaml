@@ -1,0 +1,208 @@
+schema: 1.3
+rules:
+  afrc_levy_each_side:
+    context: null
+    group: scope
+    context_by_registry: {}
+  cat_fee_per_share:
+    context: null
+    group: scope
+    context_by_registry: {}
+  cat_historical_assessment_per_share:
+    context: null
+    group: scope
+    context_by_registry: {}
+  close_today_fee_per_lot:
+    context: null
+    group: scope
+    context_by_registry: {}
+  close_today_fee_rate:
+    context: null
+    group: scope
+    context_by_registry: {}
+  closing_auction_limit_pct:
+    context: null
+    group: scope
+    context_by_registry: {}
+  commission_cap:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  commission_min_per_order_cny:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  delivery_fee_per_lot:
+    context: null
+    group: scope
+    context_by_registry: {}
+  delivery_fee_rate:
+    context: null
+    group: scope
+    context_by_registry: {}
+  extended_hours:
+    context: null
+    group: scope
+    context_by_registry: {}
+  finra_taf_sell:
+    context: null
+    group: scope
+    context_by_registry: {}
+  handling_fee_each_side:
+    context: null
+    group: trading_fee
+    context_by_registry:
+      cn: []
+  investor_compensation_levy_each_side:
+    context: null
+    group: scope
+    context_by_registry: {}
+  limit_price_min_tick:
+    context: null
+    group: scope
+    context_by_registry: {}
+  limit_price_rounding:
+    context: null
+    group: scope
+    context_by_registry: {}
+  luld_band:
+    context: null
+    group: scope
+    context_by_registry: {}
+  luld_band_overnight:
+    context: null
+    group: scope
+    context_by_registry: {}
+  margin_ratio:
+    context: null
+    group: scope
+    context_by_registry: {}
+  min_holding_days:
+    context:
+    - fund_type
+    - underlying_t0
+    group: family
+    context_by_registry: {}
+  min_quote_increment:
+    context: null
+    group: scope
+    context_by_registry: {}
+  mwcb_decline_levels:
+    context: null
+    group: scope
+    context_by_registry: {}
+  opening_auction_limit_pct:
+    context: null
+    group: scope
+    context_by_registry: {}
+  order_price_multiple_limit:
+    context: null
+    group: scope
+    context_by_registry: {}
+  order_spread_limit:
+    context: null
+    group: scope
+    context_by_registry: {}
+  pattern_day_trader_min_equity:
+    context: null
+    group: scope
+    context_by_registry: {}
+  price_limit_pct:
+    context: null
+    group: scope
+    context_by_registry: {}
+  price_limit_pct_of_issue_price:
+    context: null
+    group: scope
+    context_by_registry: {}
+  price_limit_pct_of_prev_settlement:
+    context: null
+    group: scope
+    context_by_registry: {}
+  regulatory_fee_each_side:
+    context: null
+    group: trading_fee
+    context_by_registry:
+      cn: []
+  retail_risk_disclosure_required:
+    context: null
+    group: scope
+    context_by_registry: {}
+  sec_fee_rate_sell:
+    context: null
+    group: scope
+    context_by_registry: {}
+  session_schedule:
+    context: []
+    group: family
+    context_by_registry: {}
+  settlement_cycle_days:
+    context: null
+    group: scope
+    context_by_registry: {}
+  settlement_fee_each_side:
+    context: null
+    group: scope
+    context_by_registry: {}
+  short_sale_price_test:
+    context: null
+    group: scope
+    context_by_registry: {}
+  single_stock_pause_pct:
+    context: null
+    group: scope
+    context_by_registry: {}
+  stamp_duty_buy:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  stamp_duty_sell:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  tick_size:
+    context: []
+    group: family
+    context_by_registry: {}
+  tick_size_table:
+    context: null
+    group: scope
+    context_by_registry: {}
+  trading_fee_each_side:
+    context: null
+    group: scope
+    context_by_registry: {}
+  trading_tariff_per_trade:
+    context: null
+    group: scope
+    context_by_registry: {}
+  trans_fee_per_lot:
+    context: null
+    group: scope
+    context_by_registry: {}
+  trans_fee_rate:
+    context: null
+    group: scope
+    context_by_registry: {}
+  transaction_levy_each_side:
+    context: null
+    group: scope
+    context_by_registry: {}
+  transfer_fee_each_side:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  transfer_fee_par_value:
+    context: null
+    group: fee
+    context_by_registry:
+      cn: []
+  vcm_trigger_pct:
+    context: null
+    group: scope
+    context_by_registry: {}

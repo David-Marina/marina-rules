@@ -163,7 +163,8 @@ def test_a_real_market_code_on_the_wrong_board_says_where_the_scope_is():
 
 def test_markets_recorded():
     assert mr.markets_recorded("chinext") == ["XSHE"]
-    assert mr.markets_recorded("no_such_scope") == []
+    with pytest.raises(ValueError, match="unknown scope"):
+        mr.markets_recorded("no_such_scope")
     assert "markets" not in resolve("price_limit_pct", "1990-01-01", "chinext", "XSHE", CTX)["alternatives"]
 
 

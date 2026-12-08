@@ -387,27 +387,10 @@ def read_market_text(x, column="market"):
 
 @lru_cache(maxsize=None)
 def _context_specs():
-    from .equity import all_context_keys, context_kind, scopes, _entries
-    specs = {}
-    for key in all_context_keys():
-        kind = context_kind(key)
-        values = set()
-        for scope in scopes().values():
-            assertions = scope.get("asserts")
-            if assertions is None or key not in assertions:
-                continue
-            for entry in _entries(assertions[key]):
-                if "eq" in entry:
-                    values.add(entry["eq"])
-                for op in ("in", "not_in"):
-                    if op in entry:
-                        values.update(entry[op])
-        if key == "fund_type":
-            # The documented ordinary-fund category is the complement of the same-day types.
-            values.add("other")
-        specs[key] = (kind, frozenset(values))
-    specs["st"] = specs["st_status"]
-    return specs
+    from . import registry
+    return {key: ("str" if registry.context_key(key).type == "enum" else registry.context_key(key).type,
+                  frozenset(registry.context_key(key).values))
+            for key in registry.context_names('cn') if key != 'contract'}
 
 
 def read_context(key, x):
@@ -415,7 +398,9 @@ def read_context(key, x):
     if kind == "bool":
         return read_bool(x, key)
     if kind == "int":
-        return read_int(x, 1, 99999, key)
+        from . import registry
+        info = registry.context_key(key)
+        return read_int(x, info.minimum, info.maximum, key)
     if kind == "str":
         return read_enum(x, values, key)
     raise AssertionError("unhandled context type: " + kind)
@@ -713,7 +698,8 @@ def read_argument_number(x, column):
 @lru_cache(maxsize=None)
 def _registry_prefixes(data_dir):
     # Like the loaded registries, inventory is cached per dataset; scopes.cache_clear resets both.
-    return tuple(sorted(p.parent.name for p in Path(data_dir).glob("*/scopes.yaml")))
+    from . import registry
+    return registry.prefixes(data_dir)
 
 
 def read_argument(x, column, *, optional=False):
@@ -774,6 +760,8 @@ def read_context_mapping(value, column="context"):
         key = str.__str__(key)
         if not key or any(c.isspace() for c in key):
             return Unread("context key", key, "bad_key")
+        from . import registry
+        registry.context_key(key)  # Unknown keys are parameter errors, including at CLI/MCP boundaries.
         result[key] = item
     return result
 

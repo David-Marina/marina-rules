@@ -132,7 +132,8 @@ def test_coverage_scopes_rules_and_citation_match_the_library():
     assert rl["rules"]["price_limit_pct_of_prev_settlement"]["from"] == "2010-04-16" and rl["citation"] == CITE
     assert ms.run_tool("list_rules", {"scope": "cffex_if", "market": "CCFX", "intervals": True})["rules"] == \
         mr.rules_for("cffex_if", "CCFX")
-    assert "chinext" in ms.run_tool("list_rules", {"scope": "chinex"})["similar_scopes"]
+    with pytest.raises(ms.ToolFailure, match="unknown scope.*chinext"):
+        ms.run_tool("list_rules", {"scope": "chinex"})
     c = ms.run_tool("citation", {})
     assert c["citation"] == CITE and c["version"] == mr.VERSION and c["dataset_sha256"] == mr.dataset_digest()
 

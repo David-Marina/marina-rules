@@ -1,0 +1,149 @@
+{
+  "added_records_limit_price": [
+    0.04,
+    0.04
+  ],
+  "unknown_scope": {
+    "rule_at": [
+      "error",
+      "KeyError"
+    ],
+    "record_at": [
+      "error",
+      "KeyError"
+    ],
+    "min_tick_band": [
+      "ok",
+      true
+    ],
+    "limit_price": [
+      "error",
+      "KeyError"
+    ],
+    "tick_size": [
+      "error",
+      "KeyError"
+    ],
+    "tick_family": [
+      "ok",
+      "foo"
+    ],
+    "lookup_scope": [
+      "ok",
+      "foo"
+    ],
+    "rules_for": [
+      "ok",
+      {}
+    ],
+    "markets_recorded": [
+      "ok",
+      []
+    ],
+    "gaps_for": [
+      "ok",
+      []
+    ],
+    "coverage": [
+      "ok",
+      "unsupported"
+    ],
+    "tracked_through": [
+      "ok",
+      "2026-12-04"
+    ],
+    "tracking_state": [
+      "ok",
+      {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      }
+    ],
+    "parse_contract": [
+      "error",
+      "ValueError"
+    ],
+    "contract_matches": [
+      "error",
+      "ValueError"
+    ],
+    "resolve": [
+      "ok",
+      "OUT_OF_COVERAGE"
+    ]
+  },
+  "bshare_named_findings": [
+    "ROW_INVALID"
+  ],
+  "named_group_neighbors": {
+    "f1_fund_derived.csv|10|etf|XSHG": [],
+    "f1_fund_derived.csv|20|etf|XSHG": [
+      {
+        "row": 2,
+        "code": "159919",
+        "date": "2024-06-03",
+        "check": "LIMIT_BUY_ABOVE_UP",
+        "detail": "price 20.0 > limit_up 11.0",
+        "limit_up": 11.0,
+        "limit_down": 9.0,
+        "violated_limit": "limit_up",
+        "excess": 9.0,
+        "excess_pct": 81.818182
+      },
+      {
+        "row": 2,
+        "code": "159919",
+        "date": "2024-06-03",
+        "check": "PRICE_OUTSIDE_BAND",
+        "detail": "20.0 not in [9.0, 11.0]",
+        "limit_up": 11.0,
+        "limit_down": 9.0,
+        "violated_limit": "limit_up",
+        "excess": 9.0,
+        "excess_pct": 81.818182
+      }
+    ],
+    "f1_fund_derived.csv|10|b_share|XSHE": [],
+    "f1_fund_derived.csv|10|etf|": [],
+    "f1_bshare_derived.csv|10|etf|XSHG": [
+      {
+        "row": 2,
+        "code": "900901",
+        "date": "2024-06-03",
+        "check": "SCOPE_CONTEXT_CONFLICT",
+        "detail": "scope 'etf' is not a B-share scope, but code '900901' is a XSHG B-share code"
+      }
+    ],
+    "f1_bshare_derived.csv|20|etf|XSHG": [
+      {
+        "row": 2,
+        "code": "900901",
+        "date": "2024-06-03",
+        "check": "SCOPE_CONTEXT_CONFLICT",
+        "detail": "scope 'etf' is not a B-share scope, but code '900901' is a XSHG B-share code"
+      }
+    ],
+    "f1_bshare_derived.csv|10|b_share|XSHE": [
+      {
+        "row": 2,
+        "code": "900901",
+        "date": "2024-06-03",
+        "check": "ROW_INVALID",
+        "detail": "need date, code, side (buy|sell), and finite numeric price and prev_close: market 'XSHE' contradicts code '900901', a XSHG B-share code"
+      }
+    ],
+    "f1_bshare_derived.csv|10|etf|": [
+      {
+        "row": 2,
+        "code": "900901",
+        "date": "2024-06-03",
+        "check": "SCOPE_CONTEXT_CONFLICT",
+        "detail": "scope 'etf' is not a B-share scope, but code '900901' is a XSHG B-share code"
+      }
+    ]
+  },
+  "legacy_context": [
+    "true",
+    "str"
+  ]
+}

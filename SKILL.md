@@ -156,7 +156,8 @@ shutdown, 2 for bad arguments or missing SDK. Console scripts and `python -m …
 Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
 `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
 `--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
-Unknown context keys retain existing behavior (ignored for rule resolution, echoed in the supplied context).
+Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
+This core requires datasets with schema 1.3 or later (currently supported: 1.3). Older schemas raise `IncompatibleData` at import and tell the caller to run `pip install -U marina-rules`.
 
 `data/MIN_CODE_VERSION` (strict ASCII `X.Y.Z` integers, no leading zeros, exactly one final newline) is shipped with the data and checked at import by both packages;
 it must equal the dependency and MCP-extra lower bounds. Upgrade the core when `IncompatibleData` asks for it.
@@ -421,3 +422,10 @@ context to check agreement with the scope.
 Generate signals, choose parameters, judge strategies, or touch market data. Those belong to the
 engine and the researcher. Marina only answers "what rule, since when, says who" — and declines
 when it cannot.
+
+
+Registry declarations live in `data/markets.yaml`, `data/cn/code_allocation.yaml`,
+`data/cn/rules.yaml`, and each registry's `scopes.yaml`. Unknown registry prefixes
+and context keys are errors; use the closest-name suggestions. Code allocations
+are conventions used only to refuse conflicting scopes, including inferred scopes;
+never cite a prefix convention as verified evidence.

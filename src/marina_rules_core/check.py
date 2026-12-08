@@ -249,8 +249,9 @@ TOP_CODES = 20                     # default length of summary.by_code
 TOLERANCE_BUCKETS = (0.1, 0.25, 0.5, 1.0)   # summary.within_tolerance_excess: |excess_pct| <= each, then above
 CONTEXT_ALIASES = {"st": "st_status"}
 MAX_DECIMALS = 8                   # a ``decimals`` cell must be an integer from 0 to this
-B_SHARE_MARKETS = {"900": "XSHG", "200": "XSHE"}   # B-share code prefix → exchange
-STOCK_FAMILIES = ("stock", "bse_stock")            # tick families of the A-share stock scopes
+from . import registry
+B_SHARE_MARKETS = registry.ClassPrefixes("b_share")
+STOCK_FAMILIES = registry.StockFamilies()
 ROW_INVALID_OPENING = "need date, code, side (buy|sell), and finite numeric price and prev_close: "
 
 
@@ -549,7 +550,7 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
     if home is not None:
         if market and market_prefix_for(market) == "cn" and home not in market.split("+"):
             return "ROW_INVALID", f"market {market!r} contradicts code {code!r}, a {home} B-share code"
-        if family != "b_share":
+        if registry.scope(scope).security_class != "b_share":
             return "SCOPE_CONTEXT_CONFLICT", (f"scope {scope!r} is not a B-share scope, but code {code!r} is a "
                                               f"{home} B-share code")
     if digits and board_for_code(digits) is not None and family not in STOCK_FAMILIES:
@@ -629,7 +630,7 @@ def fact_bases(r: dict, scope: str, date: str, code: str, *, assumed: bool = Fal
     ctx = {k: v for k, v in raw.items() if k in keys}
     bm = board_for_code(code)
     if bm is None and B_SHARE_MARKETS.get((code_digits(code) or "")[:3]):
-        bm = ("main_board", B_SHARE_MARKETS[code_digits(code)[:3]])   # a 900… / 200… code is a main-board B share
+        bm = (registry.code(code_digits(code)).board, B_SHARE_MARKETS[code_digits(code)[:3]])   # a 900… / 200… code is a main-board B share
     if bm is not None:
         ctx["board"] = bm[0]
     bounds = None
@@ -771,6 +772,18 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                 row_f.append(_finding(Finding(i, c["code"], c["date"], "SCOPE_UNDETERMINED", why)))
             else:
                 c["scope"] = sc
+                # Allocation conventions only reject; an unknown code retains the old outcome.
+                digits = code_digits(c["code"])
+                try:
+                    allocation = registry.code(digits, c["date"])
+                except registry.RegistryGap:
+                    allocation = None
+                if allocation is not None and allocation.security_class != registry.scope(sc).security_class:
+                    bad = scope_conflict(r, sc, c["date"], c["code"], c["market"])
+                    kind = bad[0] if bad else "SCOPE_CONTEXT_CONFLICT"
+                    detail = bad[1] if bad else (f"scope {sc!r} conflicts with allocation class {allocation.security_class}")
+                    row_f.append(_finding(Finding(i, c["code"], c["date"], kind,
+                        (ROW_INVALID_OPENING if kind == "ROW_INVALID" else "") + detail)))
         elif not row_f and _s(r.get("scope")):
             bad = scope_conflict(r, c["scope"], c["date"], c["code"], c["market"])
             if bad:

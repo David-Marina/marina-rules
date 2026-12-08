@@ -36,8 +36,8 @@ def _clear_after():
 
 
 def _snapshot():
-    return {"records": mr.records(), "scopes": {p: mr._scopes(p) for p in PREFIXES + ("samples", "nowhere")},
-            "known_gaps": {p: mr.known_gaps(p) for p in PREFIXES + ("samples", "nowhere")},
+    return {"records": mr.records(), "scopes": {p: mr._scopes(p) for p in PREFIXES},
+            "known_gaps": {p: mr.known_gaps(p) for p in PREFIXES},
             "tracking": mr._tracking_entries(), "registry": mr.tracking_registry(),
             "registry_by_prefix": {p: mr.tracking_registry(p) for p in PREFIXES}, "digest": mr.dataset_digest()}
 
@@ -264,10 +264,9 @@ def _rec(i, start, end=None, **kw):
 def test_build_writes_a_valid_small_dataset(tmp_path):
     d = str(tmp_path / "data")
     _write_dataset(d, [_rec(1, "2020-01-01", "2021-01-01"), _rec(2, "2021-01-01")])
-    raw = pc.build(d)
-    head = json.loads(raw.partition(b"\n")[0])
-    assert head["records"] == 2 and head["data_version"] == "2026.01.02"
-    assert head["loader_revision"] == pc.LOADER_REVISION and head["format_version"] == pc.FORMAT_VERSION
+    # Schema 1.3 requires a readable registry; a records-only directory is incomplete.
+    with pytest.raises(ValueError, match="known registries"):
+        pc.build(d)
 
 
 @pytest.mark.parametrize("version", [None, "2026-01-02", "v1"])
@@ -326,6 +325,8 @@ def test_packaging_ships_and_ignores_the_precompiled_file():
 # alter any output — a comment, a docstring — still changes the hash; bump anyway: the cost is one slow first load for
 # users whose data package was built by the other revision, never a wrong answer.)
 LOADER_SOURCE_SHA256 = {
+    4: "0f74e2e34450976f5276a46e466e2dc2cc77df5144930b7749a6b47e36c31802",
+    3: "7fd16d09b7e717113857409d9b6b564a6636a1e56cc3550e688d11ca6d89e352",
     2: "e9752afc7d0298497b2818ae171edf2a2122213d514f61485ee2b93e1bcfac2d",
     1: "b3a8f36eb397eea95b1d79eeb640c43b0b4d67beea2d8325e914f5741cdf32dc",
 }
@@ -388,6 +389,10 @@ def _loader_source_sha256() -> str:
                 seg = ast.get_source_segment(src, node).encode("utf-8")
                 h.update(b"%s.%s %d:" % (label.encode(), name.encode(), len(seg)))
                 h.update(seg)
+    from marina_rules_core import registry
+    registry_src = inspect.getsource(registry).encode("utf-8")
+    h.update(b"registry %d:" % len(registry_src))
+    h.update(registry_src)
     return h.hexdigest()
 
 

@@ -90,9 +90,8 @@ def test_N6_context_keys_same_gate(key, capsys):
 
 
 def test_N6_unknown_well_formed_context_unchanged():
-    a = contract.resolve('stamp_duty_sell', '2024-06-14', context={'bogus': 1})
-    b = contract.resolve('stamp_duty_sell', '2024-06-14')
-    assert a == b
+    with pytest.raises(ValueError, match='closest known names'):
+        contract.resolve('stamp_duty_sell', '2024-06-14', context={'bogus': 1})
 
 
 @pytest.mark.parametrize('options', [

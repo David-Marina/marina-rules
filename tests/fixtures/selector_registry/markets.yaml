@@ -1,0 +1,14 @@
+schema: 1.3
+markets:
+  XSGE:
+    record: t.fee.shfe_au.2024-01-01
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+selection:
+  unspecified_registry: cn
+  unknown_registry: cn
+  mixed_registry: cn
+  statutory_fee_market: XSGE
+  default_scope: shfe_au

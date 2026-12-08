@@ -38,7 +38,7 @@ import json
 import os
 
 # Bump by one whenever the output of the loaders or of this module could change (see the module docstring).
-LOADER_REVISION = 2
+LOADER_REVISION = 4
 
 FORMAT = "marina-rules-compiled"
 FORMAT_VERSION = 2   # 2: the header names loader_revision and data_version (1 named the package version and code hash)
@@ -152,6 +152,7 @@ def _data_version(data_dir: str) -> str:
 def _load_all_from_yaml(data_dir: str) -> dict:
     """Everything the loaders produce for ``data_dir``, through the YAML loaders (which validate)."""
     import marina_rules_core as mr
+    from . import registry
     recs = mr._records_from_yaml(data_dir)
     prefixes = sorted(d for d in os.listdir(data_dir) if os.path.isdir(os.path.join(data_dir, d)))
     scopes = {p: mr._scopes_from_yaml(data_dir, p) for p in prefixes
@@ -160,7 +161,8 @@ def _load_all_from_yaml(data_dir: str) -> dict:
             if os.path.exists(os.path.join(data_dir, p, "known_gaps.yaml"))}
     tracking = mr._tracking_from_yaml(data_dir, recs,
                                       lambda p: scopes[p] if p in scopes else mr._scopes_from_yaml(data_dir, p))
-    return {"records": recs, "scopes": scopes, "known_gaps": gaps, "tracking": tracking}
+    knowledge = registry._from_yaml(data_dir, recs)
+    return {"records": recs, "scopes": scopes, "known_gaps": gaps, "tracking": tracking, "registry": knowledge}
 
 
 def build(data_dir: str) -> bytes:
@@ -183,14 +185,14 @@ def build(data_dir: str) -> bytes:
     payload = {"records": {"fields": fields, "rows": rows},
                "scopes": {p: _enc(v) for p, v in loaded["scopes"].items()},
                "known_gaps": {p: _enc(v) for p, v in loaded["known_gaps"].items()},
-               "tracking": [_enc(e) for e in tracking]}
+               "tracking": [_enc(e) for e in tracking], "registry": _enc(loaded["registry"])}
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     header = {"format": FORMAT, "format_version": FORMAT_VERSION, "loader_revision": LOADER_REVISION,
               "data_version": data_version, "source_sha256": before, "records": len(rows),
               "payload_sha256": hashlib.sha256(body).hexdigest()}
     raw = json.dumps(header, sort_keys=True).encode("ascii") + b"\n" + body
     back = _decode(body, header)
-    for key in ("records", "scopes", "known_gaps", "tracking"):
+    for key in ("records", "scopes", "known_gaps", "tracking", "registry"):
         if not same(back[key], loaded[key]):
             raise RuntimeError(f"precompiled dataset: '{key}' does not round-trip exactly; not writing it")
     return raw
@@ -215,7 +217,7 @@ def _decode(body: bytes, header: dict) -> dict:
             raise Rejected("record count differs from the header")
         tracking = tuple(dict(e, file=_file_in(e["file"])) for e in p["tracking"])
         return {"records": tuple(recs), "scopes": dict(p["scopes"]), "known_gaps": dict(p["known_gaps"]),
-                "tracking": tracking}
+                "tracking": tracking, "registry": p["registry"]}
     except Rejected:
         raise
     except (ValueError, KeyError, TypeError, IndexError, AttributeError) as e:

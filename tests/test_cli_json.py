@@ -26,7 +26,7 @@ CASES = [
     (cli.main, ['fees', '10', 'short', '2024-06-14'], 2),
     (cli.main, ['rules', 'stock'], 0),
     (cli.main, ['rules', 'stock', '--intervals'], 0),
-    (cli.main, ['rules', 'no_such_scope'], 0),
+    (cli.main, ['rules', 'no_such_scope'], 2),
     (cli.main, ['rules', 'stock', '--intervals=true'], 2),
     (cli.main, ['scopes', 'cn'], 0),
     (cli.main, ['scopes', 'hk'], 0),

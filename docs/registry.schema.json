@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Marina registry documents, schema 1.3",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1.3
+        },
+        "markets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "registry": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "securities",
+                  "futures"
+                ]
+              },
+              "record": {
+                "type": "string",
+                "minLength": 1
+              },
+              "basis": {
+                "const": "convention"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "accepted_by": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "board_suffix",
+                          "board_prefix",
+                          "code_exchange",
+                          "adapter"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "accepted_by"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "registry",
+              "kind",
+              "record",
+              "basis",
+              "aliases"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "selection": {
+          "type": "object",
+          "properties": {
+            "unspecified_registry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unknown_registry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mixed_registry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "statutory_fee_market": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default_scope": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "unspecified_registry",
+            "unknown_registry",
+            "mixed_registry",
+            "statutory_fee_market",
+            "default_scope"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "markets",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1.3
+        },
+        "allocation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prefix": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[0-9]{1,6}$"
+              },
+              "exchange": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "security_class": {
+                "enum": [
+                  null,
+                  "stock",
+                  "b_share",
+                  "fund",
+                  "bond",
+                  "fund_or_bond",
+                  "convertible",
+                  "reits",
+                  "futures"
+                ]
+              },
+              "board": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "to": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "basis": {
+                "const": "convention"
+              }
+            },
+            "required": [
+              "prefix",
+              "exchange",
+              "security_class",
+              "board",
+              "from",
+              "to",
+              "basis"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "allocation"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1.3
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "context": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "group": {
+                "enum": [
+                  "fee",
+                  "trading_fee",
+                  "family",
+                  "scope"
+                ]
+              },
+              "context_by_registry": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "context",
+              "group",
+              "context_by_registry"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1.3
+        },
+        "market": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "excludes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "asserts": {
+                "type": "object",
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": [
+                        "string",
+                        "boolean",
+                        "integer"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "eq": {
+                          "type": [
+                            "string",
+                            "boolean",
+                            "integer"
+                          ]
+                        },
+                        "in": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          }
+                        },
+                        "not_in": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          }
+                        },
+                        "min": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "to": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "when": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          }
+                        },
+                        "unless": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          }
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "eq": {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          },
+                          "in": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "boolean",
+                                "integer"
+                              ]
+                            }
+                          },
+                          "not_in": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "boolean",
+                                "integer"
+                              ]
+                            }
+                          },
+                          "min": {
+                            "type": "integer"
+                          },
+                          "max": {
+                            "type": "integer"
+                          },
+                          "from": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "to": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "when": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": [
+                                "string",
+                                "boolean",
+                                "integer"
+                              ]
+                            }
+                          },
+                          "unless": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": [
+                                "string",
+                                "boolean",
+                                "integer"
+                              ]
+                            }
+                          },
+                          "required": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                }
+              },
+              "rule_asserts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "requires": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "asserts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "oneOf": [
+                          {
+                            "type": [
+                              "string",
+                              "boolean",
+                              "integer"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "eq": {
+                                "type": [
+                                  "string",
+                                  "boolean",
+                                  "integer"
+                                ]
+                              },
+                              "in": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "boolean",
+                                    "integer"
+                                  ]
+                                }
+                              },
+                              "not_in": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "boolean",
+                                    "integer"
+                                  ]
+                                }
+                              },
+                              "min": {
+                                "type": "integer"
+                              },
+                              "max": {
+                                "type": "integer"
+                              },
+                              "from": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "to": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "when": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": [
+                                    "string",
+                                    "boolean",
+                                    "integer"
+                                  ]
+                                }
+                              },
+                              "unless": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": [
+                                    "string",
+                                    "boolean",
+                                    "integer"
+                                  ]
+                                }
+                              },
+                              "required": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "eq": {
+                                  "type": [
+                                    "string",
+                                    "boolean",
+                                    "integer"
+                                  ]
+                                },
+                                "in": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "boolean",
+                                      "integer"
+                                    ]
+                                  }
+                                },
+                                "not_in": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "boolean",
+                                      "integer"
+                                    ]
+                                  }
+                                },
+                                "min": {
+                                  "type": "integer"
+                                },
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "format": "date"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "format": "date"
+                                },
+                                "when": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": [
+                                      "string",
+                                      "boolean",
+                                      "integer"
+                                    ]
+                                  }
+                                },
+                                "unless": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": [
+                                      "string",
+                                      "boolean",
+                                      "integer"
+                                    ]
+                                  }
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [],
+                              "additionalProperties": false
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "markets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "security_class": {
+                "enum": [
+                  null,
+                  "stock",
+                  "b_share",
+                  "fund",
+                  "bond",
+                  "fund_or_bond",
+                  "convertible",
+                  "reits",
+                  "futures"
+                ]
+              },
+              "lookup": {
+                "type": "object",
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "scope": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "by_market": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "by_registry": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "scope",
+                        "by_market",
+                        "by_registry"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "required": [
+                  "default"
+                ]
+              },
+              "price_lookup": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "by_market": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "order",
+                    "by_market"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "selected_by": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "integer"
+                  ]
+                }
+              },
+              "substitute": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "gap": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "boundary": {
+                      "const": "first_record"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "gap",
+                    "boundary"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "statutory_transfer_lookup": {
+                "type": "object",
+                "properties": {
+                  "order": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  },
+                  "by_market": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    }
+                  }
+                },
+                "required": [
+                  "order",
+                  "by_market"
+                ],
+                "additionalProperties": false
+              },
+              "expose_tick_family": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "description",
+              "requires",
+              "markets",
+              "security_class",
+              "lookup",
+              "price_lookup"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "context_keys": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "bool",
+                  "int",
+                  "enum",
+                  "str"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              },
+              "event": {
+                "type": "boolean"
+              },
+              "wanted": {
+                "type": "string",
+                "minLength": 1
+              },
+              "adapter_min": {
+                "type": "integer"
+              },
+              "adapter_validate": {
+                "type": "boolean"
+              },
+              "adapter_type": {
+                "enum": [
+                  "bool",
+                  "int",
+                  "str"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "adapter_output_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "market",
+        "scopes",
+        "context_keys"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

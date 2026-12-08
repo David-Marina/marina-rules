@@ -1,0 +1,129 @@
+schema: 1.3
+markets:
+  CCFX:
+    record: cn.futures.delivery_fee_per_lot.cffex_t.2015-03-20
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+  XZCE:
+    record: cn.futures.min_holding_days.czce_ap.2024-01-01
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+  XSHG:
+    record: cn.fee.stamp_duty_sell.2008-09-19
+    registry: cn
+    kind: securities
+    aliases:
+    - token: SH
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+      - board_prefix
+    - token: SS
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+    - token: SSE
+      accepted_by:
+      - code_exchange
+      - adapter
+    - token: SHSE
+      accepted_by:
+      - code_exchange
+      - adapter
+    - token: XSHG
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+    basis: convention
+  XSHE:
+    record: cn.fee.stamp_duty_sell.2008-09-19
+    registry: cn
+    kind: securities
+    aliases:
+    - token: SZ
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+      - board_prefix
+    - token: SZSE
+      accepted_by:
+      - code_exchange
+      - adapter
+    - token: XSHE
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+    basis: convention
+  BJSE:
+    record: cn.fee.stamp_duty_sell.2023-08-28
+    registry: cn
+    kind: securities
+    aliases:
+    - token: BJ
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+      - board_prefix
+    - token: BSE
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+    - token: BJSE
+      accepted_by:
+      - board_suffix
+      - code_exchange
+      - adapter
+    basis: convention
+  GFEX:
+    record: cn.futures.margin_ratio.gfex_lc.2024-02-07
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+  XINE:
+    record: cn.futures.margin_ratio.ine_sc.2023-12-28
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+  XSGE:
+    record: cn.futures.margin_ratio.shfe_cu.2023-10-09
+    registry: cn
+    kind: futures
+    aliases: []
+    basis: convention
+  XHKG:
+    record: hk.stamp_duty_buy.hk_stock.2001-09-01
+    registry: hk
+    kind: securities
+    aliases: []
+    basis: convention
+  XNYS:
+    record: us.sec_fee_rate_sell.us_stock.2010-01-01
+    registry: us
+    kind: securities
+    aliases: []
+    basis: convention
+  XNAS:
+    record: us.sec_fee_rate_sell.us_stock.2010-01-01
+    registry: us
+    kind: securities
+    aliases: []
+    basis: convention
+selection:
+  unspecified_registry: cn
+  unknown_registry: cn
+  mixed_registry: cn
+  statutory_fee_market: XSHG+XSHE
+  default_scope: stock

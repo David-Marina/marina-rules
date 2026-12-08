@@ -38,6 +38,8 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001：2023-08-28 �
 
 ## 安装和查询
 
+本版 core 需要 schema 1.3 或更高的数据集（datasets with schema 1.3 or later；当前支持 1.3）。旧 schema 在导入时抛出 `IncompatibleData`，提示 `pip install -U marina-rules`。未知 context 键会被 Python、CLI 和 MCP 拒绝，错误中列出最接近的已知键。
+
 ```bash
 pip install marina-rules       # 规则数据，读数据的代码（marina-rules-core）作为依赖一起装上；运行时不联网
 pip install -U marina-rules    # 以后每周升级这一个：规则更新；只有新数据需要时才会连带升级代码

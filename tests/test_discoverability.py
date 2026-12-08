@@ -28,7 +28,8 @@ def test_rules_for_lists_what_record_at_can_answer():
 def test_rules_for_adds_family_rules_and_filters_by_market():
     assert "tick_size" in mr.rules_for("chinext", "XSHE")          # recorded under the family scope 'stock'
     assert mr.rules_for("chinext", "XSHE")["tick_size"] == mr.rules_for("stock", "XSHE")["tick_size"]
-    assert mr.rules_for("no_such_scope") == {}
+    with pytest.raises(ValueError, match="unknown scope"):
+        mr.rules_for("no_such_scope")
     assert mr.rules_for("cffex_if", "XSHG") == {}
 
 
@@ -67,9 +68,8 @@ def test_miss_inside_an_interval_adds_nothing():
 
 
 def test_unknown_scope_says_so():
-    with pytest.raises(KeyError) as e:
+    with pytest.raises(ValueError, match="unknown scope 'unicorn'"):
         mr.rule_at("price_limit_pct", "2024-01-02", "unicorn")
-    assert "holds no rule at all for scope 'unicorn'" in e.value.args[0]
 
 
 # --- resolve: alternatives ---------------------------------------------------------------------------------------
@@ -182,8 +182,7 @@ def test_cli_rules_is_compact_by_default(capsys):
     code, out = _run(capsys, "rules", "cffex_if", "CCFX", "--intervals")
     assert json.loads(out)["rules"] == mr.rules_for("cffex_if", "CCFX")
     code, out = _run(capsys, "rules", "chinex")
-    d = json.loads(out)
-    assert d["rules"] == {} and "chinext" in d["similar_scopes"] and "not in any registry" in d["note"]
+    assert code == 2 and not out
 
 
 def test_cli_fees(capsys):
@@ -228,9 +227,12 @@ def test_packaging_declares_the_script_and_the_notes():
 # --- the stock tick must not answer for a scope that is not a mainland security -----------------------------------
 @pytest.mark.parametrize("scope", ["cffex_if", "shfe_au", "hk_stock", "us_stock", "unicorn"])
 def test_stock_tick_does_not_answer_for_other_instruments(scope):
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError if scope == "unicorn" else KeyError):
         mr.tick_size(scope, "2024-01-02")
-    assert mr.tick_family(scope) == scope
+    if scope == "unicorn":
+        with pytest.raises(ValueError, match="unknown scope"): mr.tick_family(scope)
+    else:
+        assert mr.tick_family(scope) == scope
 
 
 def test_futures_scope_without_market_is_refused_for_tick_size():

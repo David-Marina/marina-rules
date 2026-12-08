@@ -28,9 +28,11 @@ How to read an entry:
 **In three lines.** *Code:* every cell of a fill log and every argument of a query - from Python, the command line
 or the MCP tools - is read through one gate that returns either a definite value or "not read". *Behaviour:* a log
 with any cell the gate cannot read, or with no fills at all, gets no stamp of any kind; a call with an argument the
-gate cannot read is refused instead of answered. *Compatibility:* reads marina-rules 2026.11.23 or later (data schemas 1, 1.1 and 1.2); data,
-versions, the canonical fill log and the stamp hash formula are unchanged, and a log whose cells all follow the
-documented grammar keeps the stamp it had under 1.1.0.
+gate cannot read is refused instead of answered. What the code knew about exchanges, code prefixes and which scope
+answers which rule has moved into the dataset. *Compatibility:* **reads only datasets in data schema 1.3**, the
+first of which is marina-rules 2026.12.14; with an older dataset the import fails with `IncompatibleData` and says
+to upgrade `marina-rules`. Upgrade both packages together (`pip install -U marina-rules` does). The stamp hash
+formula is unchanged.
 
 ### Corrected (re-run needed)
 - **A cell is read whole or not at all.** Under 1.1.0 and earlier several cells were read by their first characters
@@ -48,6 +50,12 @@ documented grammar keeps the stamp it had under 1.1.0.
   took the date in the datetime's own zone); fill and join columns are discovered over all rows, not the first 50.
   Re-run adapted logs built from aware datetimes or from tables whose columns first appear after row 50.
 
+- **A scope taken from `board` is checked against what the code is.** A fill with no `scope`, whose scope Marina
+  infers from `board` and the other context columns, was checked under the stock rule whatever the security: an ETF
+  (159919) or a B share (900901) with `board: chinext` was checked against the 20% band and the log stamped. Such a
+  row now gets `SCOPE_CONTEXT_CONFLICT`, as it always did when the scope was named, and the log gets no stamp.
+  A refused row also leaves its same-day group, so other rows of that security on that day may show their own
+  finding in place of `ROWS_DISAGREE`. Re-run logs that leave `scope` empty and contain funds, bonds or B shares.
 - **Fee functions: a `side` that is not `buy` or `sell` is refused.** The Python fee functions treated every `side`
   other than lower-case `sell` as a buy: `statutory_fee_floor(100000, "Sell", ...)` returned the buy-side floor
   (1.0 instead of 51.0). `buy` / `sell` are now read without regard to ASCII case; anything else (`short`, `b`, an
@@ -74,7 +82,12 @@ status 2 on the command line, an error result from the MCP tools):
 - an empty or blank `market` (it is neither a market nor "no market given": pass `None` or leave it out), market
   text with an empty or repeated segment (`XSHG+`, `XSHG+XSHG`);
 - objects that only look like a date when printed (`numpy.datetime64`): convert them to `date` first;
-- `scopes()` / `capabilities()` for a registry that does not exist (an empty sheet was returned);
+- a registry that does not exist (`scopes('xx')`, `capabilities`, `known_gaps`, `tracking_registry`, `gaps_for`,
+  `coverage`, `resolve` with `market_prefix='xx'`): an empty result was returned;
+- a scope that does not exist, in the Python query functions (`min_tick_band('foo', ...)` answered `True`);
+  `resolve` and the command line still answer `OUT_OF_COVERAGE` for it;
+- a context key Marina does not know (`--context bogus=1`): it was ignored and the question answered without it.
+  The message names the closest known keys;
 - context keys with spaces; on the command line a repeated `--context` key, and in `marina-rules adapt` the same
   field mapped twice in `--map` or `--side-values` (the last one won);
 - `limit_price` with `decimals` outside 0 to 8; `round_half_up` with `decimals` that is not an integer from -12 to
@@ -91,6 +104,13 @@ and returned 0).
   know the file, so a direct `import marina_rules_core` there is not stopped.
 
 ### Changed
+- **One source of knowledge.** Exchange spellings, the allocation of code prefixes to exchanges, boards and
+  security classes, the scope whose records answer each rule, the context each rule needs and the selection of
+  event scopes are read from the dataset (`data/markets.yaml`, `data/cn/code_allocation.yaml`,
+  `data/cn/rules.yaml`, new fields of `scopes.yaml`; docs/SCHEMA.md) through `marina_rules_core.registry`; the
+  tables that repeated them in the code are gone. Checked against 1.1.0 over 4.2 million scope / rule / market /
+  date combinations: no answer changed. Code-prefix allocation is recorded as a convention, without a source; it
+  can refuse a fill, it is never the ground for a `rules-verified` stamp.
 - A file that cannot be read as CSV / UTF-8 exits with status 2 and a one-line message, without a traceback.
 - `check_rows` accepts any iterable of rows, including a generator. A six-digit integer code is accepted.
 - Checker arithmetic uses a fixed decimal context, independent of the caller's.
@@ -102,15 +122,12 @@ A stamp says that every row was read and that no row broke the rule Marina appli
 that the log itself is sound. Open in 1.2.0, to be closed by the later stages of the same restructuring:
 - **Same-day previous-close conflicts are missed when one security's rows spell the market differently** (`XSHG`
   on one row, `XSHG+XSHE` on another).
-- **A scope inferred from `board` is not checked against the security's class**: a fund or B-share code under
-  `board: chinext` is checked under the stock rule and stamped.
 - **`marina-rules adapt --format generic` drops `listing_day_index` and `issue_regime`**, and the adapters keep
   their lenient conventions (date spellings such as `2021/03/01`, side aliases, absolute fees, whitespace and
   line breaks trimmed from passed-through cells): a cell the checker refuses directly can be accepted, and
   stamped, after conversion.
 - **`limit_price` with market `XSHG+XSHE` applies the Shanghai rule**; **`resolve` without a market answers from
   one exchange** when the other has no record for the key.
-- **Context keys Marina does not know are ignored** (`--context bogus=1` is answered as if it were absent).
 - **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
   with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
 

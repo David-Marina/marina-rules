@@ -20,6 +20,7 @@ from __future__ import annotations
 import datetime as _dt
 import re
 from functools import lru_cache
+from . import registry
 
 from . import _check_date, records, _scopes_impl as _scopes, _tick_family_impl as tick_family
 from .contract import check_context, event_conflicts, special_scope_facts  # noqa: F401  (special_scope_facts re-exported)
@@ -55,7 +56,7 @@ def equity_scopes() -> tuple:
     have = _price_limit_scopes()
     return tuple(k for k, v in scopes("cn").items()
                  if k in have and "board" in (v.get("asserts") or {})
-                 and tick_family(k) in ("stock", "bse_stock"))
+                 and registry.scope(k).security_class == "stock")
 
 
 @lru_cache(maxsize=None)
@@ -88,18 +89,15 @@ def _entries(spec):
 @lru_cache(maxsize=None)
 def context_kind(key: str) -> str:
     """'bool', 'int' or 'str': the value type the registry's asserts use for ``key`` (for parsing CSV text)."""
-    reg = scopes("cn")
-    for s in list(equity_scopes()) + [x for x in reg if x not in equity_scopes()]:
-        spec = (reg[s].get("asserts") or {}).get(key)
-        if spec is None:
-            continue
-        for e in _entries(spec):
-            vals = [e[op] for op in ("eq",) if op in e] + list(e.get("in") or ()) + list(e.get("not_in") or ())
-            if any(isinstance(v, bool) for v in vals):
-                return "bool"
-            if "min" in e or "max" in e or any(isinstance(v, int) for v in vals):
-                return "int"
-    return "str"
+    if key not in registry.context_names():
+        return "str"  # Legacy adapter parser accepts unrecognized column names as text.
+    info = registry.context_key(key)
+    kind = info.spec["adapter_type"] if "adapter_type" in info.spec else info.type
+    if kind in ("enum", "str"):
+        return "str"
+    if kind in ("bool", "int"):
+        return kind
+    raise registry.RegistryGap(f"unknown context type {kind!r}")
 
 
 def parse_context_value(key: str, text):
@@ -119,11 +117,15 @@ def parse_context_value(key: str, text):
             value = int(t)
         except ValueError:
             raise ValueError(f"{key}={t!r} is not an integer") from None
-        if key == "event_day_index" and value < 1:
-            raise ValueError(f"{key}={t!r} must be >= 1")
+        spec = registry.context_key(key).spec
+        if "adapter_min" in spec and value < spec["adapter_min"]:
+            raise ValueError(f"{key}={t!r} must be >= {spec['adapter_min']}")
         return value
-    if key == "listing_event" and t not in ("resumed_listing", "relisting"):
-        raise ValueError(f"{key}={t!r} is not resumed_listing/relisting")
+    if key not in registry.context_names():
+        return t
+    info = registry.context_key(key)
+    if "adapter_validate" in info.spec and info.spec["adapter_validate"] and t not in info.values:
+        raise ValueError(f"{key}={t!r} is not {'/'.join(info.values)}")
     return t
 
 
@@ -270,44 +272,32 @@ def listing_index_bounds(trade_date: str, list_date) -> tuple:
 
 # --- board from code: a convenience, NOT a sourced record ---------------------------------------------------------
 
-_SUFFIX = {"SH": "XSHG", "SS": "XSHG", "XSHG": "XSHG", "SZ": "XSHE", "XSHE": "XSHE", "BJ": "BJSE", "BSE": "BJSE",
-           "BJSE": "BJSE"}
-_PREFIXES = (  # (code prefix, board, market) — A-share stocks only
-    (("600", "601", "603", "605"), "main_board", "XSHG"),
-    (("688", "689"), "star", "XSHG"),
-    (("000", "001", "002", "003"), "main_board", "XSHE"),
-    (("300", "301"), "chinext", "XSHE"),
-    (("920", "43", "83", "87"), "bse", "BJSE"),
-)
-_CODE = re.compile(r"^(?:(SH|SZ|BJ)\.?)?(\d{6})(?:\.([A-Z]+))?$")
+_EXCHANGE_TOKENS = registry.AliasMapping("code_exchange")
+SECURITIES_EXCHANGES = registry.SecuritiesSet("cn")
+_CODE = re.compile(r"^(?:([A-Z]+)\.?)?(\d{6})(?:\.([A-Z]+))?$")
+_ANY_CODE = re.compile(r"^(?:([A-Z]+)[.:]?)?(\d{6})(?:\.([A-Z]+))?$")
 
 
 def board_for_code(code) -> tuple | None:
-    """(board, market) of an A-share STOCK code, or None when the code is not recognised.
-
-    CONVENIENCE ONLY. It follows the exchanges' code-allocation conventions (SSE 600/601/603/605 main board,
-    688/689 STAR; SZSE 000/001/002/003 main board, 300/301 ChiNext; BSE 920 and the legacy 43/83/87 ranges).
-    It is not a sourced record, is not part of the dataset or its digest, and says nothing about ST status or
-    listing day. Funds, bonds, B shares, indices and any other prefix return None, as does a code whose exchange
-    suffix (``.SH`` / ``.SZ`` / ``.BJ`` / ``.XSHG`` …) contradicts its prefix. Accepts ``600000``, ``600000.SH``,
-    ``SH600000``."""
+    """Legacy convenience spelling, with allocation conventions used only to refuse conflicts."""
     m = _CODE.match(str(code or "").strip().upper())
     if not m:
         return None
     pre, digits, suf = m.groups()
-    stated = {_SUFFIX.get(x) for x in (pre, suf) if x}
-    if None in stated or len(stated) > 1:
+    if pre is not None and pre not in registry.aliases("board_prefix"):
         return None
-    want = stated.pop() if stated else None
-    for prefixes, board, market in _PREFIXES:
-        if digits.startswith(prefixes):
-            return None if want not in (None, market) else (board, market)
-    return None
-
-
-_ANY_CODE = re.compile(r"^(?:([A-Z]+)[.:]?)?(\d{6})(?:\.([A-Z]+))?$")
-_EXCHANGE_TOKENS = dict(_SUFFIX, SSE="XSHG", SHSE="XSHG", SZSE="XSHE")
-SECURITIES_EXCHANGES = frozenset({"XSHG", "XSHE", "BJSE"})
+    if suf is not None and suf not in registry.aliases("board_suffix"):
+        return None
+    stated = {registry.alias(t) for t in (pre, suf) if t}
+    if len(stated) > 1:
+        return None
+    try:
+        info = registry.code(digits)
+    except registry.RegistryGap:
+        return None
+    if info.security_class != "stock" or (stated and info.exchange not in stated):
+        return None
+    return info.board, info.exchange
 
 
 def code_digits(code) -> str | None:
@@ -332,4 +322,10 @@ def not_a_stock_code(code) -> bool:
     Shanghai; funds and bonds in Shenzhen). A convention of the exchanges' code allocation, like ``board_for_code``:
     not a sourced record, used only to refuse a stock scope on such a code."""
     digits = code_digits(code)
-    return bool(digits) and digits[0] in "15"
+    if not digits:
+        return False
+    try:
+        info = registry.code(digits)
+    except registry.RegistryGap:
+        return False
+    return info.security_class in ("fund", "fund_or_bond")

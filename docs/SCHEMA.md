@@ -1,4 +1,4 @@
-# Data schema (schema: 1)
+# Data schema (dataset schema: 1.3; record formats: 1 / 1.1 / 1.2)
 
 Each file under `data/<market>/` is a YAML document:
 
@@ -35,8 +35,10 @@ Two one-line text files describe the dataset as a whole. Neither is YAML, so nei
 - `data/VERSION` — the dataset version, `YYYY.MM.DD` (`YYYY.MM.DD.N` for a further release on the same day). It is
   the version of the `marina-rules` package (`marina_rules.VERSION`) and the version a citation names
   (`rules: marina-rules@<VERSION> sha256:… code: marina-rules-core@…`).
-- `data/SCHEMA` — the data format: the highest `schema:` of any data file (today `1.2`). The code (`marina-rules-core`)
-  declares the schemas it reads (`marina_rules.DATA_SCHEMAS`) and the oldest dataset it reads
+- `data/SCHEMA` — the data format: the highest `schema:` of any data file (today `1.3`). The code (`marina-rules-core`)
+  requires datasets with schema 1.3 or later (currently supported: 1.3); older schemas fail at import with
+  `IncompatibleData` and `pip install -U marina-rules`. It declares accepted manifest schemas
+  (`marina_rules.DATA_SCHEMAS`) separately from retained record-file formats 1 / 1.1 / 1.2, and the oldest dataset version it reads
   (`marina_rules.MIN_DATA_VERSION`); at import it refuses a dataset whose `SCHEMA` it does not read (upgrade the code)
   or whose `VERSION` is older than that minimum (upgrade the data), and the YAML loader refuses any single file with an
   unknown `schema:` the same way. A new schema value therefore ships together with a code release that reads it.
@@ -87,7 +89,7 @@ JSON output uses finite numbers only. Query dates and fill `date` cells share th
 Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
 `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
 `--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
-Unknown context keys retain existing behavior (ignored for rule resolution, echoed in the supplied context).
+Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
 
 ## Source policy: archived copies of official pages
 
@@ -1853,3 +1855,92 @@ to UTC+8, and fill/join column discovery covers all rows. Fee/turnover absolute-
 unchanged. Query argument admission is described above; market resolution and calculation arithmetic are unchanged. The stamp hash formula and canonical
 fill log remain unchanged: grammar-conforming previously stamped logs retain their stamp, and
 row order remains significant to the hash.
+
+
+## Knowledge registries (schema 1.3)
+
+`data/SCHEMA` is 1.3 and `data/MIN_CODE_VERSION` is 1.2.0. Existing record
+files retain their declared schema and every record value, date, ID and source.
+The new registry documents are covered by [`registry.schema.json`](registry.schema.json).
+Unknown keys at every structural level, invalid types and closed-domain values, dangling record/scope/gap references, and missing/unreadable registry files are errors. The runtime and JSON Schema share one grammar; validation requires no JSON-Schema dependency. A registry
+prefix must be one of the registries declared by the markets file; an unknown
+prefix is a Python `ValueError`, CLI exit 2, or MCP error.
+
+* `data/markets.yaml`: MIC → `registry`, `kind` (securities/futures), `record`
+  (an existing record naming that MIC), and `aliases`. Each alias has `token` and
+  `accepted_by` profiles: `board_prefix`, `board_suffix`, `code_exchange`, `adapter`.
+  Aliases are transcribed conventions, with `basis: convention`; no exchange source
+  is claimed for these spellings. The union is stored, while profiles preserve
+  historical entry-point differences. `selection` declares the existing unspecified,
+  unknown and mixed-market registry policy, statutory-fee default market and default
+  scope. These policies preserve current market-selection semantics.
+* `data/cn/code_allocation.yaml`: `allocation` entries contain a quoted digit
+  `prefix`, nullable `exchange` and `board`, `security_class`, nullable half-open
+  `from`/`to`, and `basis: convention`. No date condition existed in the old table,
+  so these bounds are null, including the legacy Beijing prefixes. The 1-prefix
+  remains the coarse `fund_or_bond` class; no convertible-specific allocation is
+  invented. Unrecognized codes raise `RegistryGap`. These conventions can refuse a
+  conflicting scope; they never establish a verified fact or upgrade a stamp.
+* Each `data/<registry>/scopes.yaml` adds `markets`, `security_class` and `lookup`
+  to each scope. A lookup is `self`, another scope, or an explicit `scope` plus
+  `by_market`/`by_registry` overrides. `default: self` is an explicit declaration,
+  not an implicit loader fallback. Existing requires/asserts/excludes/rule_asserts
+  are unchanged. `selected_by` declares event facts selecting a special scope.
+  `expose_tick_family` preserves the explicit-family capability map.
+* `price_lookup` declares a scope search order for each rounding/minimum-band rule:
+  `{order: [self, stock], by_market: {BJSE: [self, bse_stock, stock]}}` where that
+  matches the old algorithm. `self` means the requested scope. A scope whose tick
+  family is BSE also declares `[self, bse_stock, stock]` for rounding without a market.
+  Non-stock families do not acquire that rounding override just because BJSE is asked.
+  `statutory_transfer_lookup` on stock declares `{order: [stock], by_market:
+  {BJSE: [bse_stock, stock]}}`. These are declared search orders, not frozen results:
+  the registry walks the order once while indexing, choosing the first scope with
+  an applicable record on each date and market. Strict selection excludes unverified
+  records before choosing. Conflicts and publication restrictions on the chosen scope
+  propagate; they never cause a move to the next scope. Query-time lookup uses the
+  compiled intervals and binary search. No record ID or record boundary is duplicated
+  in these declarations, and new records take effect without editing scopes.yaml.
+  `substitute.tick_size` holds `{value: 0.01, gap: G-0005, boundary: first_record}`;
+  its exclusive date bound is the earliest stock tick record's `effective_from`,
+  recomputed from the records. The gap ID is validated against known_gaps.yaml.
+  This is a declared substitute, not a sourced tick record.
+* Top-level `context_keys` declares type (`bool`, `int`, `enum`, `str`), enum `values`,
+  integer `min`/`max`, and optional event metadata. Adapter-specific `adapter_min`
+  `adapter_type` (the legacy `st` parser returns text),
+  and `adapter_validate` preserve the old adapter's narrower validation. Unknown
+  context keys are refused by Python, CLI and MCP, with the closest known names.
+  Known keys keep existing value/constraint semantics. `adapter_output_fields`
+  transcribes the existing adapter column order; event columns come from event keys.
+* `data/cn/rules.yaml` is new: no rule-declaration file existed. It declares the
+  global rule vocabulary, `group` (fee/trading_fee/family/scope), `context` (null
+  means use the scope requirements; a list intersects those requirements), and
+  explicit `context_by_registry` overrides. Rule-specific scope requirements are
+  then added as before. Its location does not restrict its vocabulary to CN rules.
+
+`marina_rules_core.registry` is the only interpreter of these new fields. Its
+market/scope/code/context/rule values are immutable; lookups return a declared
+answer or raise `RegistryGap`. Unknown scope names are refused. The decision API `resolve` keeps its documented
+`OUT_OF_COVERAGE` envelope with no result at `_resolve` (conformance DSC-0007 and
+CTX-0006); other public scope queries raise `RegistryGap` (`ValueError`). Unknown
+rule names retain their established not-covered diagnostics. The registry is cached per dataset directory and
+included in the precompiled payload (loader revision 4). All new YAML files enter
+the dataset digest; tracking registries remain excluded as before.
+
+When a fill's scope is inferred from its context, a known code allocation class
+that differs from the scope's class produces `SCOPE_CONTEXT_CONFLICT` and withholds
+the stamp. An entirely unknown allocation retains the previous inferred outcome;
+this stage does not redefine stamps or market selection.
+
+A refused inferred-scope row leaves the same-code, same-day comparison group,
+just as a refused named-scope row does. Its neighbors can therefore lose
+`ROWS_DISAGREE` and show their own `PRICE_OUTSIDE_BAND`, `RULE_MISSING`,
+`MARKET_REQUIRED`, or no finding. The refused row still prevents every stamp.
+A B-share code paired with the other exchange is `ROW_INVALID` on either path;
+other allocation-class contradictions are `SCOPE_CONTEXT_CONFLICT`.
+
+Except for that explicit `resolve` envelope, public scope queries refuse unknown names with `RegistryGap` (`ValueError`) rather
+than returning a minimum-band boolean, empty collection or unchanged family name.
+For valid declared orders only, `RecordLookupGap` is translated at `_min_tick_value`
+to the documented absent floor (`None`, hence `min_tick_band=False`), at
+`_rounding_record` to its documented `KeyError`, and at `_transfer_fee_record`
+to the fee API's documented `KeyError`. Other registry errors propagate unchanged.
