@@ -212,6 +212,8 @@ dataset; it says nothing about look-ahead, survivorship, or overfitting.
 """
 from __future__ import annotations
 
+from .read import require, read_argument, read_rounding_decimals, argument_text
+
 import hashlib
 import json
 import math
@@ -222,15 +224,15 @@ from decimal import (Context, Decimal, DecimalException, DivisionByZero, Invalid
 from functools import wraps
 from functools import lru_cache
 
-from . import (RuleConflict, citation, dataset_digest, limit_price, market_prefix_for, record_at, scopes, tick_family,
-               tick_size, tracked_through, tracked_scopes, VERSION, __version__, _agreed_tick, _rounding_tick,
-               statutory_fee_floor)
+from . import (RuleConflict, _citation_impl as citation, dataset_digest, _limit_price_impl as limit_price, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, _scopes_impl as scopes, _tick_family_impl as tick_family,
+               _tick_size_impl as tick_size, _tracked_through_impl as tracked_through, _tracked_scopes_impl as tracked_scopes, VERSION, __version__, _agreed_tick, _rounding_tick,
+               _statutory_fee_floor_impl as statutory_fee_floor)
 from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
                      listing_index_from_list_date, not_a_stock_code, pick_scope,
                      seasoned_listing_day_index, special_scope_facts)
 
-from .read import ReadRow, read_records, read_csv_table
+from .read import ReadRow, read_records, read_csv_table, display_code, _safe_raw
 
 CANON_VERSION = 2
 CANON_FIELDS = ("date", "code", "side", "price", "prev_close", "scope", "market", "decimals", "fee", "turnover")
@@ -270,6 +272,7 @@ class Finding:
 
 def _finding(f: Finding, extra: dict | None = None) -> dict:
     d = asdict(f)
+    d["code"] = display_code(d["code"])
     if extra:
         d.update(extra)
     return d
@@ -286,6 +289,8 @@ def _f(value):
 
 def _s(value) -> str:
     """Display a canonical value; never parse or trim an external cell."""
+    if type(value) is int:
+        return _safe_raw(value)  # Includes display-only foreign integer codes of unbounded size.
     return "" if value is None else str(value)
 
 
@@ -435,13 +440,8 @@ def derive_scope(r: dict, date: str, assume_seasoned: bool = False) -> tuple:
 
 
 def _validate_tolerance(x) -> float:
-    try:
-        v = float(x)
-    except (TypeError, ValueError):
-        raise ValueError(f"band_tolerance_pct must be a number, got {x!r}") from None
-    if not math.isfinite(v) or v < 0:
-        raise ValueError(f"band_tolerance_pct must be finite and >= 0, got {x!r}")
-    return v
+    from .read import require, read_argument_number
+    return require(read_argument_number(x, "band_tolerance_pct"))
 
 
 def _median(xs: list):
@@ -681,7 +681,6 @@ def _fixed_decimal_context(fn):
     return run
 
 
-@_fixed_decimal_context
 def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
                per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
                assume_not_st: bool = False) -> dict:
@@ -691,7 +690,22 @@ def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_
     ``assume_not_st`` treats rows without an ST cell as not ST when the scope cannot be chosen otherwise.
     Any of these makes the run relaxed: no stamp. ``per_row=True`` adds ``row_status`` and full hint row lists;
     ``top_codes`` sets the length of ``summary.by_code``."""
-    tol = _validate_tolerance(band_tolerance_pct)
+    strict = require(read_argument(strict, 'strict', optional=False))
+    tick = require(read_argument(tick, 'tick', optional=False))
+    band_tolerance_pct = require(read_argument(band_tolerance_pct, 'band_tolerance_pct', optional=False))
+    per_row = require(read_argument(per_row, 'per_row', optional=False))
+    assume_seasoned = require(read_argument(assume_seasoned, 'assume_seasoned', optional=False))
+    assume_not_st = require(read_argument(assume_not_st, 'assume_not_st', optional=False))
+    top_codes = require(read_argument(top_codes, 'top_codes', optional=False))
+    return _check_rows_impl(rows, strict, tick=tick, band_tolerance_pct=band_tolerance_pct, per_row=per_row, assume_seasoned=assume_seasoned, top_codes=top_codes, assume_not_st=assume_not_st)
+
+
+@_fixed_decimal_context
+def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tolerance_pct: float = 0.0,
+               per_row: bool = False, assume_seasoned: bool = False, top_codes: int = TOP_CODES,
+               assume_not_st: bool = False) -> dict:
+    """Implementation of check_rows for already-read arguments."""
+    tol = band_tolerance_pct
     if isinstance(top_codes, bool) or not isinstance(top_codes, int) or top_codes < 0:
         raise ValueError(f"top_codes must be an integer >= 0, got {top_codes!r}")
     relaxed = (not tick) or tol > 0 or bool(assume_seasoned) or bool(assume_not_st)
@@ -767,7 +781,8 @@ def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_
             # code's digits on one exchange: a row that names no market is compared with the others of its digits,
             # rows that name different markets are different instruments.
             mine = (i, _f(r.get("prev_close")), c["scope"], c["market"])
-            key = (code_digits(c["code"]) or c["code"], c["date"])
+            identity = r["code"] if type(r.get("code")) is int else code_digits(c["code"]) or c["code"]
+            key = (identity, c["date"])
             first = next((x for x in same_day.setdefault(key, []) if not (x[3] and mine[3] and x[3] != mine[3])), None)
             if first is None:
                 same_day[key].append(mine)
@@ -1096,49 +1111,40 @@ USAGE = ("usage: marina-check FILLS.csv [--strict] [--no-tick] [--band-tolerance
          "exit: 0 = no findings under the options used, 1 = findings, 2 = usage error")
 
 
+from .cli import argument_parser, cli_errors, cli_value, CLIInputError
+
+
+@cli_errors
 def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if not argv or argv[0] in ("-h", "--help") or "--help" in argv or "-h" in argv:
-        print(USAGE + "\n\n" + __doc__ + "\n" + scope_help()); return 0
-    if "--list-scopes" in argv:
-        print(scope_help()); return 0
     from . import adapt
-    try:
-        adapter, argv = adapt.split_options(argv)
-    except ValueError as e:
-        print(f"marina-check: {e}\n{USAGE}", file=sys.stderr); return 2
+    from .read import read_int, require
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv in (["-h"], ["--help"]):
+        print(USAGE + "\n\n" + __doc__ + "\n" + scope_help())
+        return 0
+    adapter, argv = cli_value(adapt.split_options, argv)
+    parser = argument_parser("marina-check")
+    parser.description = USAGE
+    parser.add_argument("path", nargs="?")
+    for flag in ("strict", "no-tick", "rows", "assume-seasoned", "assume-not-st", "list-scopes"):
+        parser.add_argument("--" + flag, action="store_true")
+    parser.add_argument("--band-tolerance-pct", default=0.0)
+    parser.add_argument("--top-codes", default=TOP_CODES)
+    ns = parser.parse_args(argv)
+    if ns.list_scopes:
+        if ns.path is not None or adapter != {"map": {}}:
+            raise CLIInputError("--list-scopes takes no file or adapter options")
+        print(scope_help())
+        return 0
+    if ns.path is None:
+        raise CLIInputError("give exactly one fills file")
+    paths = [ns.path]
     use_adapter = any(v for v in adapter.values())
-    tick, strict, tol, per_row, seasoned, top, paths = True, False, 0.0, False, False, TOP_CODES, []
-    not_st = False
-    it = iter(argv)
-    for a in it:
-        if a == "--strict":
-            strict = True
-        elif a == "--no-tick":
-            tick = False
-        elif a == "--rows":
-            per_row = True
-        elif a == "--assume-seasoned":
-            seasoned = True
-        elif a == "--assume-not-st":
-            not_st = True
-        elif a in ("--band-tolerance-pct", "--top-codes") or a.startswith(("--band-tolerance-pct=", "--top-codes=")):
-            name, v = (a.split("=", 1) if "=" in a else (a, next(it, None)))
-            try:
-                if name == "--top-codes":
-                    if v is None or not str(v).isdigit():
-                        raise ValueError(f"--top-codes needs a non-negative integer, got {v!r}")
-                    top = int(v)
-                else:
-                    tol = _validate_tolerance(v)
-            except ValueError as e:
-                print(f"marina-check: {e}\n{USAGE}", file=sys.stderr); return 2
-        elif a.startswith("--"):
-            print(f"marina-check: unknown option {a}\n{USAGE}", file=sys.stderr); return 2
-        else:
-            paths.append(a)
-    if len(paths) != 1:
-        print(USAGE, file=sys.stderr); return 2
+    tick, strict, tol = not ns.no_tick, ns.strict, cli_value(_validate_tolerance, ns.band_tolerance_pct)
+    per_row, seasoned, not_st = ns.rows, ns.assume_seasoned, ns.assume_not_st
+    top = cli_value(require, read_int(ns.top_codes, 0, 99999, "top_codes"))
+    if top is None:      # an empty value is not a number; the default applies only when the option is absent
+        raise CLIInputError("--top-codes needs an integer from 0 to 99999")
     report = None
     try:
         if use_adapter:      # an engine's export: rewrite it into checker rows first (marina_rules.adapt)
@@ -1149,11 +1155,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"marina-check: cannot read {e.filename or paths[0]}: {e.strerror}", file=sys.stderr); return 2
     except (ValueError, adapt.csv.Error) as e:
         print(f"marina-check: {e}", file=sys.stderr); return 2
-    out = check_rows(rows, strict=strict, tick=tick, band_tolerance_pct=tol, per_row=per_row,
+    out = _check_rows_impl(rows, strict=strict, tick=tick, band_tolerance_pct=tol, per_row=per_row,
                      assume_seasoned=seasoned, top_codes=top, assume_not_st=not_st)
     if report is not None:
         out["adapter"] = report
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
     return 0 if out["clean"] else 1
 
 

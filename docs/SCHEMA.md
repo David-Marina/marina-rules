@@ -41,6 +41,54 @@ Two one-line text files describe the dataset as a whole. Neither is YAML, so nei
   or whose `VERSION` is older than that minimum (upgrade the data), and the YAML loader refuses any single file with an
   unknown `schema:` the same way. A new schema value therefore ships together with a code release that reads it.
 
+## Query argument boundary and minimum core version
+
+`data/MIN_CODE_VERSION` is ASCII `X.Y.Z` integers without leading zeros and with exactly one final newline (LF, not CRLF). It is shipped in the data wheel,
+and both the regular core dependency and the `mcp` extra dependency have this exact lower bound. Runtime guards
+in `marina_rules` (data-owned, also works with older cores) and `marina_rules_core` refuse lower or malformed core
+versions with `IncompatibleData` (`ImportError`). A missing file explicitly means legacy data declared no minimum.
+It is metadata outside the YAML rule digest. An already-published old core has no guard when imported directly;
+import `marina_rules` to use the data-owned guard. Imports always raise on incompatibility. Console scripts and `python -m …` exit 1 with Python's normal
+traceback ending in `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`.
+
+Public Python arguments, CLI values and MCP tools use `read.py`. Refused arguments raise `ValueError` naming the
+argument, reason code and raw value (bounded to 64 characters); MCP retains its existing tool-error envelope.
+Readers admit declared builtin types before conversion. Unsupported types produce `bad_type` and a qualified type
+name without invoking caller display/comparison methods. Text includes `str` subclasses (including `numpy.str_`), extracted with `str.__str__`;
+builtin numeric and date subclasses use base operations. Numeric values registered with `numbers.Integral`
+use `operator.index`, and those registered with `numbers.Real` use `float`; this is how numpy scalars declare
+their numeric protocol. A failed protocol conversion is `bad_number`. Boolean arguments require exact Python
+`bool`, so `numpy.bool_` is refused. Arbitrary date-like objects, including `numpy.datetime64`, remain `bad_type`. Datetime timezone objects must be stdlib `timezone` or `zoneinfo.ZoneInfo`; arbitrary tzinfo
+callbacks are refused. Internal reader AssertionError/RuntimeError exceptions propagate.
+
+| Argument | Grammar |
+|---|---|
+| `date`, `trade_date`, `as_of`, `start`, `end` | Same as `read_trade_date`: calendar `YYYY-MM-DD`, optionally `T` or one space plus valid `HH:MM[:SS[.f{1,6}]]`, optionally exactly `+08:00` / `+0800` / `+08`; trim outer ASCII spaces/tabs. Python date/datetime subclasses use base fields; naive datetime takes its date, aware query datetime requires an offset of exactly +08:00 and uses its own date. No junk tail, invalid time, foreign text offset (including Z), compact form or implicit string coercion. Optional `as_of=None` means no publication cutoff. |
+| `side` | ASCII case-insensitive `buy` / `sell`, canonical lower case; never `short`. |
+| `price`, `prev_close` | Finite `(0, 10000000]`. |
+| `turnover`, `amount` | Finite `[0, 1000000000000000]`, including zero. |
+| `par_value` | Finite `(0, 10000000000000]`. |
+| `round_half_up(x, decimals)` | Finite x with absolute value at most 1e15, negative allowed; integer decimals -12..12, excluding bool and 2.0. Historical arithmetic is unchanged. |
+| Numeric text | Plain unsigned decimal: at most 16 integer digits for amount/turnover/x, 12 for other quantities, and 8 fractional digits; no exponent, separators, signs or leading zeros. Python int/float/Decimal use the quantity's range; bool is refused. |
+| `decimals` | Integer 0..8; `None` only where the API explicitly defaults it. |
+| `band_tolerance_pct` | Finite 0..10000000000000; zero is the unchanged default. |
+| `top_codes` | Integer 0..99999. |
+| Boolean options | Actual Python bool; CLI switches take no value. Context boolean text is `true` / `false`. |
+| `market` | `read_market_text`: ASCII letter tokens joined by `+`, no empty or repeated token, canonical uppercase; no registry/market semantic change in this stage. Only None/null or omission is unspecified for optional/nullable parameters. Empty or whitespace-only strings are always refused; required markets also refuse None/null. Python coverage retains its published nullable-market behavior; MCP coverage requires a market. |
+| `market_prefix` | `scopes` and `capabilities` share a reader: ASCII case-insensitive, canonical lower case, must name a dataset registry (currently cn/hk/us). Unknown prefixes are refused. Other market_prefix APIs retain their existing lookup behavior. |
+| `scope`, `rule`, context | Existing lookup/refusal behavior retained; context mapping keys must be strings with no whitespace at Python, CLI and MCP entries. Unknown well-formed keys keep existing behavior. |
+
+Valued CLI options accept `--name value` and `--name=value`; unknown options, extra positional arguments,
+missing values, repeated non-repeatable options, malformed context assignments and values on boolean flags are input errors: exit 2, stderr only.
+Query / fees return 0 for structured decisions, including not-determined decisions (inspect `status`);
+rules / scopes / capabilities / schema / skill / version / adapt / diff return 0 on success.
+Check returns 0 clean, 1 findings, 2 input error. MCP returns 0 on normal shutdown, 2 for usage/missing SDK.
+JSON output uses finite numbers only. Query dates and fill `date` cells share the timestamp grammar; `list_date` additionally admits compact dates.
+Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
+`--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
+`--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
+Unknown context keys retain existing behavior (ignored for rule resolution, echoed in the supplied context).
+
 ## Source policy: archived copies of official pages
 
 An official page that no longer exists on the live site may be cited through a **web.archive.org capture of that exact official URL** (the `…/web/<timestamp>id_/<original-url>` form, which serves the original bytes). Conditions:
@@ -110,7 +158,7 @@ are not independent corroboration, and missing texts or the applicability bounda
 `resolve()` checks required context and contradictions as usual (`MISSING_CONTEXT` with `context_conflicts` on
 contradiction), and for price-limit rules it also refuses a scope that does not assert an event or reform fact the
 context itself states (event day 1, or `share_reform_completed: false`), a value of the wrong type (`"false"`, `"1"`:
-on the API a value is typed; numpy scalars are accepted) and one of `listing_event` / `event_day_index` without the
+on the API a value is typed; numeric scalars registered with numbers.Integral/Real are accepted, and boolean arguments require exact Python bool) and one of `listing_event` / `event_day_index` without the
 other. Fees, ticks and sessions do not depend on these facts and are answered as before. `rule_at()` and `limit_price()` retain their caller-selected-scope API. The checker and adapter read
 the three new context columns. A named scope without its cells is checked **as declared**; agreeing cells are
 `supplied` facts. If a row's own cells say event day 1 or `share_reform_completed: false`, a named scope that does
@@ -1757,7 +1805,7 @@ unbounded integers and values whose representation fails use a placeholder. Othe
 Only ASCII space and tab are stripped at the ends of parsed text cells. Non-ASCII text is
 `non_ascii`; this includes full-width digits and Unicode whitespace. Empty cells and Python
 `None` mean “not given”; required cells must still be supplied. Free text and ignored named
-columns are not parsed as rule values. The existing NaN sentinel for free-text `row_error`
+columns are never inspected, and their cells cannot make a row invalid regardless of type. The existing NaN sentinel for free-text `row_error`
 remains empty; a numeric NaN in any parsed cell is refused.
 
 | Cell | Accepted grammar / Python values |
@@ -1769,22 +1817,24 @@ remains empty; a numeric NaN in any parsed cell is refused.
 | `decimals`, day indexes | Text matches `(0\|[1-9][0-9]{0,4})` in full, or Python int excluding bool. `decimals`: 0–8; listing/event/delisting day indexes: 1–99999. |
 | Boolean context, including `st` / `st_status` | ASCII case-insensitive `true` / `false`, or Python bool. `1`, `0`, `yes`, `y`, `t`, `1.0` and integer 1 are refused. |
 | `side` | ASCII case-insensitive `buy` / `sell`, canonical lower-case. |
-| `code` | Six ASCII digits, optionally with the exchange prefixes/suffixes already recognized by the checker (e.g. `SH600001`, `sh.600001`, `600001.SH`, `XSHG:600001`). Python int (not bool) is accepted only from 100000 through 999999; no leading zeros are inferred. Codes in unsupported markets/scopes are display-only: those rows receive `MARKET_UNSUPPORTED`, not `bad_code`. |
+| `code` | Six ASCII digits, optionally with the exchange prefixes/suffixes already recognized by the checker (e.g. `SH600001`, `sh.600001`, `600001.SH`, `XSHG:600001`). Python int (not bool) is accepted only from 100000 through 999999; no leading zeros are inferred. For recorded-but-unchecked HK/US markets/scopes, any str (including subclasses) or non-bool int is display-only: Unicode, spaces, controls and long tickers retain `MARKET_UNSUPPORTED`. Findings escape controls and show at most 64 characters. Empty/missing codes still produce `ROW_INVALID` as missing; other types produce `bad_type`. |
 | `market` | One ASCII-letter MIC token, or tokens joined by `+`; no empty or duplicate segment, case-insensitive. Canonical upper-case retains segment order. This stage checks syntax only; market knowledge and joint-market rule selection are unchanged. |
 | Enum context | Existing registry values, ASCII case-insensitive, canonical lower-case (e.g. board, issue regime, listing event, fund constituents/type). |
 
 Cell refusals use `bad_date`, `bad_time`, `foreign_offset`, `trailing_text`, `bad_number`,
-`bad_integer`, `out_of_range`, `bad_bool`, `bad_side`, `bad_code`, `bad_market`, `bad_enum`, or
+`bad_integer`, `out_of_range`, `bad_bool`, `bad_side`, `bad_code`, `bad_market`, `bad_enum`, `bad_type`, or
 `non_ascii`. Numeric text `1e30` is `bad_number`; Python numeric `1e30` is `out_of_range`.
-Exceptions from Python cell objects also become refusals (`bad_text` for failed free-text
-conversion, `bad_cell` for a failed cell operation), never a traceback from those objects.
+Unsupported Python cell types produce `bad_type` with their qualified type name; no caller display or
+comparison methods are invoked. Accepted text/numeric/calendar subclasses use base operations; registered
+numeric scalars use the explicit Integral/Real conversion protocol described above. Input conversion errors
+become unread cells; internal reader errors, including TypeError, ValueError, AssertionError and RuntimeError, propagate.
 
 Direct CSV is comma-delimited UTF-8 (BOM allowed). Duplicate non-empty headers after whitespace trimming and
 lower-casing, invalid UTF-8 and malformed CSV are file errors (CLI exit 2, stderr, no traceback).
 Empty header names may repeat: columns under them are dropped when their cells are empty.
 A non-empty cell under any empty header is `unnamed_column` at `<unnamed>` on that row.
 Extra cells are row-level `overflow_cell` at `<overflow>`; missing cells are `short_row` at the
-first missing header. A cell longer than 4096 characters is row-level `cell_too_long`, including
+first missing header. An interpreted cell longer than 4096 characters is row-level `cell_too_long` (except display-only unsupported-market codes), including
 when a process previously set a smaller CSV field limit; the reader restores that global limit.
 `check_rows` accepts any iterable of mappings, including a generator or `csv.DictReader`, once.
 Pass a `DictReader` with the default `restkey=None` and `restval=None`; custom values are a
@@ -1800,6 +1850,6 @@ including line breaks and full-width spaces) and are otherwise handed to the gat
 cell that the direct path refuses only for such whitespace is accepted through an adapter. Only cells
 the adapter computes or formats use checker-compatible spelling. Aware adapter datetimes convert
 to UTC+8, and fill/join column discovery covers all rows. Fee/turnover absolute-value handling is
-unchanged. Query APIs and market resolution are unchanged. The stamp hash formula and canonical
+unchanged. Query argument admission is described above; market resolution and calculation arithmetic are unchanged. The stamp hash formula and canonical
 fill log remain unchanged: grammar-conforming previously stamped logs retain their stamp, and
 row order remains significant to the hash.

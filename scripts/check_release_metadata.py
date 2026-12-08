@@ -54,6 +54,21 @@ def _read(root: str, name: str) -> str:
         return fh.read()
 
 
+# Same canonical grammar as the two independently released runtime guards.
+_MIN_CODE_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\n"
+
+
+def _minimum(root):
+    try:
+        with open(os.path.join(root, "data/MIN_CODE_VERSION"), "rb") as fh:
+            content = fh.read().decode("ascii")
+    except (OSError, UnicodeError):
+        return None, "data/MIN_CODE_VERSION must contain X.Y.Z integers and one newline"
+    if re.fullmatch(_MIN_CODE_PATTERN, content) is None:
+        return None, "data/MIN_CODE_VERSION must contain X.Y.Z integers and one newline"
+    return content[:-1], None
+
+
 def check(root: str, data_version: str, code_version: str, digest: str) -> list[str]:
     """Return a list of human-readable problems; empty means consistent."""
     errors: list[str] = []
@@ -71,6 +86,14 @@ def check(root: str, data_version: str, code_version: str, digest: str) -> list[
     elif not _semver(req.group("lo")) <= _semver(code_version) < _semver(req.group("hi")):
         errors.append(f"{DATA_PYPROJECT} requires marina-rules-core>={req.group('lo')},<{req.group('hi')}, "
                       f"which excludes the code version {code_version!r}")
+
+    minimum, minimum_error = _minimum(root)
+    if minimum_error is not None:
+        errors.append(minimum_error)
+    requirements = re.findall(r'"marina-rules-core(?:\[mcp\])?>=([0-9.]+),<([0-9.]+)"',
+                              _read(root, DATA_PYPROJECT))
+    if len(requirements) != 2 or any(lo != minimum for lo, hi in requirements):
+        errors.append("dependencies and mcp extra lower bounds must equal data/MIN_CODE_VERSION")
 
     readme = _read(root, "README.md")
     statuses = [s.group("v") for s in STATUS.finditer(readme)]
@@ -139,6 +162,10 @@ def main(argv: list | None = None) -> int:
         if kind not in ("data", "code"):
             print("usage: check_release_metadata.py [--release data|code]")
             return 2
+    _, minimum_error = _minimum(ROOT)
+    if minimum_error is not None:
+        print(f"::error::{minimum_error}")
+        return 1
     sys.path.insert(0, os.path.join(ROOT, "src"))
     import marina_rules as mr
     errors = check(ROOT, mr.VERSION, mr.__version__, mr.dataset_digest())

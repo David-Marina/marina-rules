@@ -124,15 +124,45 @@ Markets are ISO 10383 codes (`XSHG`, `XSHE`, `BJSE`, `XHKG`, `XNYS`, `XNAS`, `CC
 not exchange abbreviations: `SZSE` or `SSE` is refused, and the refusal lists the codes the scope is recorded on
 (`alternatives.markets`).
 
-**Dates are `YYYY-MM-DD`.** A `date` / `datetime` object is accepted, and so is a timestamp string that starts with the
-ISO day. Everything else raises `ValueError` — `20200102`, `2020/1/2`, an integer, `None` — because intervals are
-compared as ISO text and another spelling would pick the wrong period. Convert before asking, never after a refusal
-by trial and error:
+Query dates (`date`, `trade_date`, `as_of`, `start`, `end`) use the complete fill-date grammar:
+`YYYY-MM-DD`, optionally followed by `T` or one space and valid `HH:MM[:SS[.f{1,6}]]`, then optionally
+exactly `+08:00`, `+0800` or `+08`. Outer ASCII spaces/tabs are trimmed. Python `date` and `datetime`
+(including subclasses) are accepted: naive datetimes use their date; aware query datetimes must already have an offset of exactly +08:00 and use their own date.
+Only stdlib `datetime.timezone` and `zoneinfo.ZoneInfo` tzinfo objects are read; other tzinfo types are refused.
+Fill-log datetimes still convert to UTC+8.
+Junk tails, invalid times, foreign text offsets (including `Z`), compact dates and arbitrary date-like objects
+are refused with `ValueError` naming the argument, reason and bounded raw value. No tail is ignored.
 
-```python
-day = f"{s[:4]}-{s[4:6]}-{s[6:]}"          # s = "20200102" (the usual A-share data-vendor format)
-day = ts.date()                            # a pandas Timestamp / datetime works as it is
-```
+Choose the intended calendar date explicitly before querying. Compact vendor dates and arbitrary date-like
+objects such as `numpy.datetime64` are refused; no string coercion supplies a query date.
+
+Python, CLI and MCP share argument readers. Side is ASCII case-insensitive `buy` / `sell` (never `short`).
+Price / previous close: finite `(0, 10000000]`; turnover: finite `[0, 1000000000000000]`. Numeric text is unsigned
+plain decimal, at most 16 integer digits for amount/turnover (12 for prices) and 8 fractional digits, without exponent, separators or leading zeros.
+Python boolean options must be `bool`; bool is not a number. Market syntax permits ASCII letters joined by `+`,
+without empty or repeated members; selection semantics are unchanged.
+
+String subclasses are accepted through base string methods. Numeric Integral/Real registrations are
+accepted through their conversion protocol; `numpy.bool_` is not a Python boolean argument.
+`round_half_up` accepts finite x in [-1e15, 1e15] and integer decimals in -12..12.
+`scopes` and `capabilities` accept case-insensitive dataset registry prefixes and refuse unknown ones.
+Empty or whitespace-only market strings are always refused. Only optional/nullable market arguments accept None/null or omission; required markets refuse them. Python coverage explicitly permits None (as before); MCP coverage requires a market.
+
+Valued CLI options accept space or `=` (`--as-of DATE`, `--as-of=DATE`); boolean switches take no value.
+Context boolean text is `true` / `false`. Unknown options, extra arguments and malformed/missing values exit 2,
+with stderr and no answer. Query / fees exit 0 for every structured decision: read `status`. Metadata/listing
+commands, adapt and diff exit 0 on success; check exits 0 clean, 1 findings, 2 input error. MCP exits 0 on normal
+shutdown, 2 for bad arguments or missing SDK. Console scripts and `python -m …` exit 1 with Python's normal traceback on incompatible data/core versions.
+Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
+`--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
+`--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
+Unknown context keys retain existing behavior (ignored for rule resolution, echoed in the supplied context).
+
+`data/MIN_CODE_VERSION` (strict ASCII `X.Y.Z` integers, no leading zeros, exactly one final newline) is shipped with the data and checked at import by both packages;
+it must equal the dependency and MCP-extra lower bounds. Upgrade the core when `IncompatibleData` asks for it.
+Malformed versions are refused; a missing file explicitly means no minimum declared by legacy data. Imports always raise `IncompatibleData` (`ImportError`) on incompatibility; console scripts and `python -m …` exit 1 with Python's normal traceback ending in `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`. This file is
+outside the rule digest. Use `import marina_rules` for protection even with an already-published older core;
+that older core cannot protect a direct `import marina_rules_core` retroactively.
 
 ## 1–2. Pre-flight the window, don't discover gaps mid-run
 

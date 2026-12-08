@@ -29,6 +29,8 @@ def repo(tmp_path):
         shutil.copy(os.path.join(ROOT, f), tmp_path / f)
     os.makedirs(tmp_path / "packages" / "marina-rules")
     shutil.copy(os.path.join(ROOT, "packages", "marina-rules", "pyproject.toml"), tmp_path / "packages" / "marina-rules")
+    (tmp_path / "data").mkdir()
+    shutil.copy(os.path.join(ROOT, "data", "MIN_CODE_VERSION"), tmp_path / "data" / "MIN_CODE_VERSION")
     return tmp_path
 
 

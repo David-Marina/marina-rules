@@ -25,9 +25,10 @@ How to read an entry:
 
 ## [marina-rules-core 1.2.0] - 2026-12-14
 
-**In three lines.** *Code:* the fill checker reads every cell of a fill log through one gate that returns either a
-definite value or "not read". *Behaviour:* a log with any cell the gate cannot read, or with no fills at all, gets no
-stamp of any kind. *Compatibility:* reads marina-rules 2026.11.23 or later (data schemas 1, 1.1 and 1.2); data,
+**In three lines.** *Code:* every cell of a fill log and every argument of a query - from Python, the command line
+or the MCP tools - is read through one gate that returns either a definite value or "not read". *Behaviour:* a log
+with any cell the gate cannot read, or with no fills at all, gets no stamp of any kind; a call with an argument the
+gate cannot read is refused instead of answered. *Compatibility:* reads marina-rules 2026.11.23 or later (data schemas 1, 1.1 and 1.2); data,
 versions, the canonical fill log and the stamp hash formula are unchanged, and a log whose cells all follow the
 documented grammar keeps the stamp it had under 1.1.0.
 
@@ -46,6 +47,48 @@ documented grammar keeps the stamp it had under 1.1.0.
 - **Adapter, Python entry point.** A timezone-aware datetime is converted to UTC+8 before its date is taken (1.1.0
   took the date in the datetime's own zone); fill and join columns are discovered over all rows, not the first 50.
   Re-run adapted logs built from aware datetimes or from tables whose columns first appear after row 50.
+
+- **Fee functions: a `side` that is not `buy` or `sell` is refused.** The Python fee functions treated every `side`
+  other than lower-case `sell` as a buy: `statutory_fee_floor(100000, "Sell", ...)` returned the buy-side floor
+  (1.0 instead of 51.0). `buy` / `sell` are now read without regard to ASCII case; anything else (`short`, `b`, an
+  empty string) raises `ValueError`. Re-run fee computations made through the Python functions with a `side` not
+  written in lower case.
+- **`marina-rules query` no longer ignores options it does not know.** `--as-of=DATE` (with the equals sign),
+  `--require-tracked=true` and any misspelt option were dropped and the query answered as if they were absent. An
+  unknown option, a value on a switch, an extra argument or the same option given twice now ends with a message on
+  stderr and exit status 2; `--as-of=DATE` is honoured. Re-run command-line queries that used `--as-of=`.
+- **Nothing after a date is ignored.** A query date is a date, or a date with a complete time (`2020-01-02T09:30:00`,
+  optionally `+08:00`), a `date`, or a `datetime`; text after it that is not such a time (`2020-01-02junk`, an hour
+  25, `Z` or another offset) is refused where it used to be cut off. A timezone-aware `datetime` is accepted only
+  with offset +08:00 - it was converted or read by its own calendar date before, which for a US or Hong Kong
+  question is a guess.
+
+### Changed (now refused)
+Arguments that were accepted, with whatever Python made of them, and are now refused (`ValueError` in Python, exit
+status 2 on the command line, an error result from the MCP tools):
+- numbers that are not finite, are negative, or lie outside the range of their quantity (prices and previous closes
+  up to 1e7; amounts and turnovers 0 to 1e15); on the command line also `.5`, `1e-3`, `03` and more than eight
+  decimal places. `bool` is not a number. numpy scalars and other types registered with `numbers.Integral` /
+  `numbers.Real` are accepted;
+- stand-ins for booleans (`strict=1`, `require_tracked=None`): a boolean argument is a `bool`;
+- an empty or blank `market` (it is neither a market nor "no market given": pass `None` or leave it out), market
+  text with an empty or repeated segment (`XSHG+`, `XSHG+XSHG`);
+- objects that only look like a date when printed (`numpy.datetime64`): convert them to `date` first;
+- `scopes()` / `capabilities()` for a registry that does not exist (an empty sheet was returned);
+- context keys with spaces; on the command line a repeated `--context` key, and in `marina-rules adapt` the same
+  field mapped twice in `--map` or `--side-values` (the last one won);
+- `limit_price` with `decimals` outside 0 to 8; `round_half_up` with `decimals` that is not an integer from -12 to
+  12; a `MIN_CODE_VERSION` file (below) that is not exactly `X.Y.Z` and a newline.
+Usage errors are written to stderr, not stdout. `marina-check` with no file is a usage error (it printed the help
+and returned 0).
+
+### Added
+- **`data/MIN_CODE_VERSION`: a dataset states the oldest code it may be read with.** `import marina_rules` and
+  `import marina_rules_core` raise `IncompatibleData` (an `ImportError`) when the installed `marina-rules-core` is
+  older; the message says `pip install -U marina-rules-core`. The dependency of `marina-rules` on
+  `marina-rules-core` carries the same lower bound. A dataset without the file (every one published so far) declares
+  no minimum. The file is not part of the dataset digest. Not covered: `marina-rules-core` 1.0.0 and 1.1.0 do not
+  know the file, so a direct `import marina_rules_core` there is not stopped.
 
 ### Changed
 - A file that cannot be read as CSV / UTF-8 exits with status 2 and a one-line message, without a traceback.
@@ -67,8 +110,7 @@ that the log itself is sound. Open in 1.2.0, to be closed by the later stages of
   stamped, after conversion.
 - **`limit_price` with market `XSHG+XSHE` applies the Shanghai rule**; **`resolve` without a market answers from
   one exchange** when the other has no record for the key.
-- **The Python fee functions treat any `side` other than lower-case `sell` as a buy**; **`marina-rules query`
-  ignores options it does not know.**
+- **Context keys Marina does not know are ignored** (`--context bogus=1` is answered as if it were absent).
 - **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
   with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
 

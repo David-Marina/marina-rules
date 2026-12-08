@@ -53,7 +53,7 @@ REFUSE = [
     (read_trade_date, '2024-06-03T09:30+09', 'foreign_offset'),
     (read_trade_date, '2024-06-03 9:30', 'bad_time'),
     (read_trade_date, '2024-06-03T09:30:60', 'bad_time'),
-    (read_trade_date, '2024-06-03T09:30:00.1234567', 'trailing_text'),
+    (read_trade_date, '2024-06-03T09:30:00.1234567', 'bad_time'),
     (read_trade_date, '2024-02-30', 'bad_date'),
     (read_trade_date, '２０２４-06-03', 'non_ascii'),
     (read_trade_date, '2024-06-03\n', 'trailing_text'),
@@ -63,20 +63,20 @@ REFUSE = [
     (read_plain_date, '２０２４０６０３', 'non_ascii'),
     (read_plain_date, '20010101junk', 'trailing_text'),
     (read_plain_date, 'not-a-date', 'bad_date'),
-    (DEC, '１0', 'non_ascii'), (DEC, True, 'bad_number'),
+    (DEC, '１0', 'non_ascii'), (DEC, True, 'bad_type'),
     (DEC, 1e30, 'out_of_range'), (DEC, Decimal('1e30'), 'out_of_range'),
     (DEC, -1, 'out_of_range'), (DEC, '0', 'out_of_range'),
     (DEC, '10000000.01', 'out_of_range'),
     (DEC, float('nan'), 'bad_number'), (DEC, Decimal('sNaN'), 'bad_number'),
     (DEC, float('inf'), 'bad_number'), (DEC, '1.000000001', 'bad_number'),
-    (INT, '２', 'non_ascii'), (INT, True, 'bad_integer'),
+    (INT, '２', 'non_ascii'), (INT, True, 'bad_type'),
     (INT, '09', 'bad_integer'), (INT, '+2', 'bad_integer'),
-    (INT, 2.0, 'bad_integer'), (INT, '1e1', 'bad_integer'),
+    (INT, 2.0, 'bad_type'), (INT, '1e1', 'bad_integer'),
     (INT, '100000', 'bad_integer'), (INT, -1, 'out_of_range'), (INT, 9, 'out_of_range'),
     (read_bool, '1', 'bad_bool'), (read_bool, '0', 'bad_bool'),
     (read_bool, 'yes', 'bad_bool'), (read_bool, 'y', 'bad_bool'),
     (read_bool, 't', 'bad_bool'), (read_bool, '1.0', 'bad_bool'),
-    (read_bool, 1, 'bad_bool'), (read_bool, 'ｔｒｕｅ', 'non_ascii'),
+    (read_bool, 1, 'bad_type'), (read_bool, 'ｔｒｕｅ', 'non_ascii'),
     (read_side, 'short', 'bad_side'), (read_side, 'b', 'bad_side'),
     (read_side, '买入', 'non_ascii'),
     (read_code, '６００００１', 'non_ascii'), (read_code, 'X1', 'bad_code'),
@@ -100,7 +100,10 @@ def test_accepted(reader, raw, want):
 def test_refused(reader, raw, reason):
     value = reader(raw)
     assert isinstance(value, Unread) and value.reason == reason
-    assert value.raw == repr(raw)[:64]
+    if reason == 'bad_type':
+        assert value.raw == type(raw).__module__ + '.' + type(raw).__qualname__
+    else:
+        assert value.raw == repr(raw)[:64]
 
 
 @pytest.mark.parametrize('reader', [read_trade_date, read_plain_date, DEC, INT, read_bool, read_side,

@@ -43,14 +43,16 @@ force differ by contract (a ``contracts`` selector, docs/SCHEMA.md); there, leav
 """
 from __future__ import annotations
 
+from .read import require, read_argument, read_rounding_decimals, argument_text
+
 import json
 import numbers
 from functools import lru_cache
 from typing import Any
 
-from . import (DATA_VERSION, rules_for, similar_names, markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
-               dataset_digest, gaps_for, lookup_scope, market_prefix_for, record_at, records, scopes, tracked_through,
-               tracking_registry, tracking_state, _CN_FEE_RULES)
+from . import (DATA_VERSION, _rules_for_impl as rules_for, similar_names, _markets_recorded_impl as markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
+               dataset_digest, _gaps_for_impl as gaps_for, _lookup_scope_impl as lookup_scope, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, records, _scopes_impl as scopes, _tracked_through_impl as tracked_through,
+               tracking_registry, _tracking_state_impl as tracking_state, _CN_FEE_RULES)
 
 VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an import) up to 2026.11.16
 
@@ -218,7 +220,7 @@ def event_conflicts(scope_asserts: dict, ctx: dict) -> list:
 
 
 def _base(rule, date, scope, market) -> dict:
-    return {"contract_version": CONTRACT_VERSION, "status": None, "rule": rule, "trade_date": _check_date(date, "trade_date"),
+    return {"contract_version": CONTRACT_VERSION, "status": None, "rule": rule, "trade_date": date,
             "market": market, "scope": scope, "result": None, "record_id": None,
             "required_context": [], "missing_context": [], "context_conflicts": [],
             "known_gap_ids": [], "evidence_refs": [], "verification": None,
@@ -249,6 +251,20 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: str | None
 
     ``tracking`` / ``warnings`` are always present (module docstring). ``require_tracked=True`` (keyword-only):
     a carry-forward answer is refused with status BEYOND_TRACKING (``record_id`` and evidence kept, ``result`` null)."""
+    trade_date = require(read_argument(trade_date, 'trade_date', optional=False))
+    market = require(read_argument(market, 'market', optional=True))
+    as_of = require(read_argument(as_of, 'as_of', optional=True))
+    require_tracked = require(read_argument(require_tracked, 'require_tracked', optional=False))
+    context = require(read_argument(context, 'context', optional=True))
+    rule = argument_text(rule)
+    scope = argument_text(scope)
+    return _resolve_impl(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of=as_of, require_tracked=require_tracked)
+
+
+def _resolve_impl(rule: str, trade_date: str, scope: str = "stock", market: str | None = None,
+            context: dict | None = None, min_verification: str = "single-source",
+            market_prefix: str | None = None, *, as_of: str | None = None, require_tracked: bool = False) -> dict:
+    """Implementation of resolve for already-read arguments."""
     out = _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of)
     rec = _by_id().get(out["record_id"]) if out["record_id"] else None
     trk = tracking_state(market or (rec.market if rec is not None else None), scope, out["trade_date"])
@@ -275,21 +291,19 @@ def _end_words(rec) -> str:
 def _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of) -> dict:
     if min_verification not in _LEVEL:
         raise ValueError(f"min_verification must be one of {sorted(_LEVEL)}")
-    as_of = _check_as_of(as_of)
-    trade_date = _check_date(trade_date, "trade_date")
     market_prefix = market_prefix or market_prefix_for(market)
     out = _base(rule, trade_date, scope, market)
     if as_of is not None:
         out["as_of"] = as_of
     ctx = dict(context or {})
-    reg = scopes(market_prefix).get(scope)
+    reg = _scopes(market_prefix).get(scope)
     if reg is None:
         out["status"] = "OUT_OF_COVERAGE"
         d = out["trade_date"]
-        kg = gaps_for(market, scope, rule, d, d + "\x00", market_prefix)  # point query: [d, d]
+        kg = _gaps_for(market, scope, rule, d, d + "\x00", market_prefix)  # point query: [d, d]
         out["known_gap_ids"] = sorted(g["gap_id"] for g in kg)
         out["reason"] = f"scope {scope!r} is not in the registry" + (f"; known gap(s) {out['known_gap_ids']}" if kg else "; no known gap matches — a blind spot")
-        close = similar_names(scope, scopes(market_prefix))
+        close = similar_names(scope, _scopes(market_prefix))
         if close:
             out["alternatives"] = {"similar_scopes": close}
             out["reason"] += f"; closest scope name(s): {', '.join(close)}"
@@ -361,7 +375,7 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
     except KeyError as e:
         out["status"] = "OUT_OF_COVERAGE"
         d = out["trade_date"]
-        kg = gaps_for(market, lscope, rule, d, d + "\x00", market_prefix, contract=contract)
+        kg = _gaps_for(market, lscope, rule, d, d + "\x00", market_prefix, contract=contract)
         out["known_gap_ids"] = sorted(g["gap_id"] for g in kg)
         msg = e.args[0] if e.args and isinstance(e.args[0], str) else str(e).strip("'")
         out["reason"] = msg + (f"; known gap(s) {out['known_gap_ids']}: " + " | ".join(g["reason"] for g in kg) if kg else "; no known gap matches — a blind spot")
@@ -459,6 +473,12 @@ def capabilities(market_prefix: str = "cn") -> dict:
     """Machine-readable capability sheet: what can be asked, for which markets/scopes/dates, what context
     each scope needs, what the answer looks like, and what is known to be missing. Generated from the
     data, never hand-maintained; publish it next to each release."""
+    market_prefix = require(read_argument(market_prefix, 'market_prefix', optional=False))
+    return _capabilities_impl(market_prefix)
+
+
+def _capabilities_impl(market_prefix: str = "cn") -> dict:
+    """Implementation of capabilities for already-read arguments."""
     from . import records as _records, known_gaps as _gaps
     recs = [r for r in _records() if r.file.startswith(market_prefix + "/")]
     rules: dict[str, dict] = {}
@@ -470,7 +490,7 @@ def capabilities(market_prefix: str = "cn") -> dict:
         e["verification"][r.verification] = e["verification"].get(r.verification, 0) + 1
         if r.contracts is not None:
             e.setdefault("contract_keyed", set()).add(r.scope)
-    reg = scopes(market_prefix)
+    reg = _scopes(market_prefix)
     return {
         "capabilities_version": CONTRACT_VERSION, "ruleset_version": DATA_VERSION, "ruleset_hash": dataset_digest(),
         "entrypoints": {
@@ -545,39 +565,40 @@ def capabilities(market_prefix: str = "cn") -> dict:
     }
 
 
+from . import _gaps_for, _scopes
+from .cli import argument_parser, cli_errors, cli_value, CLIInputError
+
+
+@cli_errors
 def main(argv=None) -> int:
     import sys
+    from .read import read_cli_context
     a = list(sys.argv[1:] if argv is None else argv)
-    if "--schema" in a:
-        print(json.dumps(contract_schema(), indent=1)); return 0
-    if "--capabilities" in a:   # optional market family after the flag: --capabilities hk | us
-        i = a.index("--capabilities")
-        pfx = a[i + 1] if i + 1 < len(a) and not a[i + 1].startswith("--") else "cn"
-        print(json.dumps(capabilities(pfx), ensure_ascii=False, indent=1)); return 0
-    if len(a) < 3:
-        print("usage: python -m marina_rules.contract <rule> <date> <scope> [market] [--context k=v,k=v] [--min verified]"
-              " [--as-of YYYY-MM-DD] [--require-tracked]\n"
-              "       python -m marina_rules.contract --schema\n"
-              "       python -m marina_rules.contract --capabilities [cn|hk|us]"); return 2
-    rule, date, scope = a[0], a[1], a[2]
-    market = a[3] if len(a) > 3 and not a[3].startswith("--") else None
-    ctx = {}
-    if "--context" in a:
-        for kv in a[a.index("--context") + 1].split(","):
-            k, v = kv.split("=", 1)
-            ctx[k] = {"true": True, "false": False}.get(v.lower(), int(v) if v.lstrip("-").isdigit() else v)
-    mv = a[a.index("--min") + 1] if "--min" in a else "single-source"
-    as_of = None
-    if "--as-of" in a:
-        i = a.index("--as-of")
-        if i + 1 >= len(a):
-            print("--as-of needs a date YYYY-MM-DD"); return 2
-        as_of = a[i + 1]
-    try:
-        d = resolve(rule, date, scope, market, ctx, mv, as_of=as_of, require_tracked="--require-tracked" in a)
-    except ValueError as e:
-        print(f"error: {e}"); return 2
-    print(json.dumps(d, ensure_ascii=False, indent=1))
+    parser = argument_parser("marina-rules query")
+    if a and a[0] == "--schema":
+        parser.add_argument("--schema", action="store_true")
+        parser.parse_args(a)
+        print(json.dumps(contract_schema(), indent=1, allow_nan=False))
+        return 0
+    if a and a[0].split("=", 1)[0] == "--capabilities":
+        parser.add_argument("--capabilities", nargs="?", const="cn")
+        ns = parser.parse_args(a)
+        from .read import require, read_argument
+        prefix = cli_value(require, read_argument(ns.capabilities, "market_prefix"))
+        print(json.dumps(_capabilities_impl(prefix), ensure_ascii=False, indent=1, allow_nan=False))
+        return 0
+    for name in ("rule", "date", "scope"):
+        parser.add_argument(name)
+    parser.add_argument("market", nargs="?")
+    parser.add_argument("--context", default=None)
+    parser.add_argument("--min", default="single-source", dest="minimum")
+    parser.add_argument("--as-of")
+    parser.add_argument("--require-tracked", action="store_true")
+    ns = parser.parse_args(a)
+    ctx = None if ns.context is None else cli_value(read_cli_context, ns.context)
+    d = cli_value(resolve, ns.rule, ns.date, ns.scope, ns.market, ctx, ns.minimum,
+                as_of=ns.as_of, require_tracked=ns.require_tracked)
+    print(json.dumps(d, ensure_ascii=False, indent=1, allow_nan=False))
     return 0
 
 

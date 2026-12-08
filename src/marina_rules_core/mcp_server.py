@@ -22,6 +22,7 @@ arguments)`` is the whole server minus the protocol, and is what the tests exerc
 imports the SDK; ``main`` prints what to install (exit code 2) when it is missing.
 """
 import math
+from .read import require, read_argument, read_argument_date, read_argument_number, read_argument_bool
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -77,8 +78,12 @@ class ToolFailure(Exception):
 
 # --------------------------------------------------------------------------------------------------- argument checks
 def _text(name: str, v, *, max_len: int = MAX_NAME_LEN, optional: bool = False) -> Optional[str]:
+    if name == "market":
+        return require(read_argument(v, name, optional=optional))
     if v is None and optional:
         return None
+    if isinstance(v, str):
+        v = str.__str__(v)
     if not isinstance(v, str) or not v.strip():
         raise ValueError(f"{name} must be a non-empty string" + (" or null" if optional else ""))
     if len(v) > max_len:
@@ -87,23 +92,15 @@ def _text(name: str, v, *, max_len: int = MAX_NAME_LEN, optional: bool = False) 
 
 
 def _date(name: str, v, *, optional: bool = False) -> Optional[str]:
-    # The spelling itself (YYYY-MM-DD, nothing else) is checked by the library, whose message names the ISO form.
-    return _text(name, v, max_len=MAX_DATE_LEN, optional=optional)
+    return require(read_argument_date(v, name, optional=optional))
 
 
 def _number(name: str, v, *, positive: bool = True) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)):
-        raise ValueError(f"{name} must be a number, got {type(v).__name__}")
-    x = float(v)
-    if not math.isfinite(x) or (positive and x <= 0) or abs(x) > 1e15:
-        raise ValueError(f"{name} must be a finite number greater than 0, got {v!r}")
-    return x
+    return float(require(read_argument_number(v, name)))  # Preserve the MCP envelope's historical float representation.
 
 
 def _flag(name: str, v) -> bool:
-    if not isinstance(v, bool):
-        raise ValueError(f"{name} must be true or false")
-    return v
+    return require(read_argument_bool(v, name))
 
 
 def _scalar(name: str, v) -> Scalar:
@@ -127,7 +124,9 @@ def _context(v) -> Optional[Dict[str, Scalar]]:
         raise ValueError("context must be an object of {key: value}, e.g. {\"board\": \"main_board\", \"st_status\": true}")
     if len(v) > MAX_CONTEXT_KEYS:
         raise ValueError(f"context has more than {MAX_CONTEXT_KEYS} keys")
-    return {_text("context key", k): _scalar(f"context[{k!r}]", x) for k, x in v.items()}
+    from .read import read_context_mapping
+    admitted = require(read_context_mapping(v))
+    return {k: _scalar(f"context[{k!r}]", x) for k, x in admitted.items()}
 
 
 def _rows(v):
@@ -135,7 +134,7 @@ def _rows(v):
     if not isinstance(v, list):
         raise ValueError("rows must be a JSON array of objects, one per fill")
     if len(v) > MAX_ROWS:
-        raise ValueError(f"rows has {len(v)} fills; at most {MAX_ROWS} are checked per call")
+        raise ValueError(f"rows has {len(v)} fills; at most {MAX_ROWS} are checked per call; check the file with marina-check instead")
     for i, row in enumerate(v, start=1):
         if not isinstance(row, dict):
             raise ValueError(f"row {i} is not an object")
@@ -151,13 +150,13 @@ def _rows(v):
 def resolve(rule: str, trade_date: str, scope: str = "stock", market: Optional[str] = None,
             context: Optional[dict] = None, min_verification: str = "single-source", as_of: Optional[str] = None,
             require_tracked: bool = False) -> dict:
-    from .contract import resolve as _resolve
+    from .contract import _resolve_impl as _resolve
     import marina_rules_core as mr
     d = _resolve(_text("rule", rule), _date("trade_date", trade_date), _text("scope", scope),
                  _text("market", market, optional=True), _context(context),
                  _text("min_verification", min_verification), as_of=_date("as_of", as_of, optional=True),
                  require_tracked=_flag("require_tracked", require_tracked))
-    d["citation"] = mr.citation()
+    d["citation"] = mr._citation_impl()
     return d
 
 
@@ -168,8 +167,8 @@ def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] 
     scope, date = _text("scope", scope), _date("date", date)
     market, as_of = _text("market", market, optional=True), _date("as_of", as_of, optional=True)
     strict = _flag("strict", strict)
-    band = mr.limit_price(prev_close, scope, date, market, strict=strict, as_of=as_of)
-    rec = mr.record_at("price_limit_pct", date, scope, market, strict, as_of=as_of)
+    band = mr._limit_price_impl(prev_close, scope, date, market, strict=strict, as_of=as_of)
+    rec = mr._record_at_impl("price_limit_pct", date, scope, market, strict, as_of=as_of)
     out = {"prev_close": prev_close, "scope": scope, "date": date, "market": market,
            "scope_basis": "declared",
            "scope_note": "The scope was chosen by the caller; Marina did not check that the security belonged "
@@ -190,15 +189,14 @@ def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] 
                             "security on that day (board, ST status, listing day), which this tool does not check: "
                             "use resolve with context for that"})
     out.update({"price_limit_pct": rec.value, "record_id": rec.id, "verification": rec.verification,
-                "tracking": mr.tracking_state(market or rec.market, scope, date), "citation": mr.citation()})
+                "tracking": mr._tracking_state_impl(market or rec.market, scope, date), "citation": mr._citation_impl()})
     return out
 
 
 def statutory_fees(turnover: float, side: str, date: str, market: Optional[str] = None) -> dict:
-    from .cli import fees_payload
+    from .cli import _fees_payload_impl as fees_payload
     turnover = _number("turnover", turnover)
-    if side not in ("buy", "sell"):
-        raise ValueError(f"side must be 'buy' or 'sell', got {side!r}")
+    side = require(read_argument(side, "side"))
     return fees_payload(turnover, side, _date("date", date), _text("market", market, optional=True))
 
 
@@ -210,7 +208,7 @@ def coverage(market: str, scope: str, rules: List[str], start: str, end: str, as
     if len(rules) > MAX_RULES:
         raise ValueError(f"rules has {len(rules)} names; at most {MAX_RULES} per call")
     names = [_text("rule", r) for r in rules]
-    return mr.coverage(_text("market", market), _text("scope", scope), names, _date("start", start),
+    return mr._coverage_impl(_text("market", market), _text("scope", scope), names, _date("start", start),
                        _date("end", end), as_of=_date("as_of", as_of, optional=True),
                        contract=_text("contract", contract, optional=True),
                        require_tracked=_flag("require_tracked", require_tracked))
@@ -218,33 +216,28 @@ def coverage(market: str, scope: str, rules: List[str], start: str, end: str, as
 
 def list_scopes(market_prefix: str = "cn") -> dict:
     import marina_rules_core as mr
-    from .cli import scopes_payload
-    if market_prefix not in MARKET_PREFIXES:
-        raise ValueError(f"market_prefix must be one of {', '.join(MARKET_PREFIXES)} (cn = mainland China: A-shares "
-                         f"and futures; hk = Hong Kong; us = United States), got {market_prefix!r}")
-    return {"market_prefix": market_prefix, "scopes": scopes_payload(market_prefix), "citation": mr.citation()}
+    from .cli import _scopes_payload_impl as scopes_payload
+    market_prefix = require(read_argument(market_prefix, "market_prefix"))
+    return {"market_prefix": market_prefix, "scopes": scopes_payload(market_prefix), "citation": mr._citation_impl()}
 
 
 def list_rules(scope: str, market: Optional[str] = None, intervals: bool = False) -> dict:
-    from .cli import rules_payload
+    from .cli import _rules_payload_impl as rules_payload
     return rules_payload(_text("scope", scope), _text("market", market, optional=True), _flag("intervals", intervals))
 
 
 def check_fills(rows: List[dict], strict: bool = False, tick: bool = True, band_tolerance_pct: float = 0.0,
                 per_row: bool = False, assume_seasoned: bool = False, assume_not_st: bool = False) -> dict:
     from .check import check_rows
-    if isinstance(band_tolerance_pct, bool) or not isinstance(band_tolerance_pct, (int, float)):
-        raise ValueError("band_tolerance_pct must be a number")
-    return check_rows(_rows(rows), _flag("strict", strict), tick=_flag("tick", tick),
-                      band_tolerance_pct=float(band_tolerance_pct), per_row=_flag("per_row", per_row),
-                      assume_seasoned=_flag("assume_seasoned", assume_seasoned),
-                      assume_not_st=_flag("assume_not_st", assume_not_st))
+    return check_rows(_rows(rows), strict, tick=tick,
+                      band_tolerance_pct=band_tolerance_pct, per_row=per_row,
+                      assume_seasoned=assume_seasoned, assume_not_st=assume_not_st)
 
 
 def citation() -> dict:
     import marina_rules_core as mr
     from .contract import CONTRACT_VERSION
-    return {"citation": mr.citation(), "version": mr.VERSION, "code_version": mr.__version__,
+    return {"citation": mr._citation_impl(), "version": mr.VERSION, "code_version": mr.__version__,
             "dataset_sha256": mr.dataset_digest(), "contract_version": CONTRACT_VERSION,
             "note": "put the citation line in every result: it names the marina-rules version (the dataset), the "
                     "first 16 hex of the dataset digest and the marina-rules-core version (the code), so the answer "
@@ -335,7 +328,7 @@ TITLES = {
 def _citation_line() -> str:
     try:
         import marina_rules_core as mr
-        return mr.citation()
+        return mr._citation_impl()
     except Exception:   # the dataset itself failed to load: report the original error, not this one
         return "rules: marina-rules (dataset not loaded)"
 
@@ -348,7 +341,13 @@ def run_tool(name: str, arguments: Optional[dict] = None) -> dict:
     if name not in TOOLS:
         raise ToolFailure(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}. {_citation_line()}")
     try:
-        return TOOLS[name](**(arguments or {}))
+        if arguments is None:
+            supplied = {}
+        elif isinstance(arguments, dict):
+            supplied = arguments
+        else:
+            raise ValueError("arguments must be an object")
+        return TOOLS[name](**supplied)
     except RuleConflict as e:
         raise ToolFailure(f"conflict: {e} — a dataset error; do not pick one of the values. {_citation_line()}") from e
     except KeyError as e:   # includes NotYetPublished, PublicationUnknown, BeyondTracking, ContractRequired
@@ -509,7 +508,7 @@ Client configuration: {"mcpServers": {"marina-rules": {"command": "marina-rules-
 
 def main(argv: Optional[List[str]] = None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
-    if a and a[0] in ("-h", "--help", "help"):
+    if a in (["-h"], ["--help"], ["help"]):
         print(USAGE)
         return 0
     if a:

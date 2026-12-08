@@ -36,7 +36,7 @@ def _clear_after():
 
 
 def _snapshot():
-    return {"records": mr.records(), "scopes": {p: mr.scopes(p) for p in PREFIXES + ("samples", "nowhere")},
+    return {"records": mr.records(), "scopes": {p: mr._scopes(p) for p in PREFIXES + ("samples", "nowhere")},
             "known_gaps": {p: mr.known_gaps(p) for p in PREFIXES + ("samples", "nowhere")},
             "tracking": mr._tracking_entries(), "registry": mr.tracking_registry(),
             "registry_by_prefix": {p: mr.tracking_registry(p) for p in PREFIXES}, "digest": mr.dataset_digest()}
@@ -326,6 +326,7 @@ def test_packaging_ships_and_ignores_the_precompiled_file():
 # alter any output — a comment, a docstring — still changes the hash; bump anyway: the cost is one slow first load for
 # users whose data package was built by the other revision, never a wrong answer.)
 LOADER_SOURCE_SHA256 = {
+    2: "e9752afc7d0298497b2818ae171edf2a2122213d514f61485ee2b93e1bcfac2d",
     1: "b3a8f36eb397eea95b1d79eeb640c43b0b4d67beea2d8325e914f5741cdf32dc",
 }
 
@@ -414,5 +415,5 @@ def test_loader_source_hash_covers_the_loaders():
         for node in defs[n]:
             todo += sorted(_referenced(node) & set(defs))
     assert {"_check_band_table", "_check_contracts", "_reject_overlaps", "_load_tracking", "_iso_dates",
-            "_norm_date", "_iter_files", "DATA_SCHEMAS", "_SCHEMA_SELECTORS", "contract_matches"} <= seen
+            "_norm_date", "_iter_files", "DATA_SCHEMAS", "_SCHEMA_SELECTORS", "_contract_matches_impl"} <= seen
     assert not {"rule_at", "record_at", "limit_price", "citation", "coverage", "DATA_DIR"} & seen

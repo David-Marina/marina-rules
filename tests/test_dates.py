@@ -1,4 +1,4 @@
-"""A query date is ISO ``YYYY-MM-DD`` (or a date object) or the call is refused.
+"""Query dates use the complete trade-date grammar, including validated timestamps.
 
 Dates are compared as ISO text. Before this check ``"20200102"`` sorted after ``"2020-08-24"`` and a ChiNext question
 about 2 January 2020 was answered with the 20% band that began on 24 August 2020 — a wrong value, silently. The
@@ -15,8 +15,8 @@ from marina_rules.equity import pick_scope
 
 CTX = {"board": "chinext", "st_status": False, "listing_day_index": 100}
 BAD = ["20200102", "2020/01/02", "2020-1-2", "2020.01.02", 20200102, 20200102.0, None, "", "abc", "2020-02-31",
-       "2020-13-01", "2020-01-021", " 2020-01-02", "02/01/2020", True]
-GOOD = ["2020-01-02", dt.date(2020, 1, 2), dt.datetime(2020, 1, 2, 9, 30), "2020-01-02 09:30:00",
+       "2020-13-01", "2020-01-021", "02/01/2020", True]
+GOOD = ["2020-01-02", " 2020-01-02", dt.date(2020, 1, 2), dt.datetime(2020, 1, 2, 9, 30), "2020-01-02 09:30:00",
         "2020-01-02T09:30:00", "2020-01-02T09:30:00+08:00"]
 
 
@@ -50,6 +50,13 @@ def test_every_lookup_refuses_a_non_iso_date(d):
 
 @pytest.mark.parametrize("d", GOOD + [_Stamp()], ids=repr)
 def test_iso_dates_and_date_objects_answer_alike(d):
+    if isinstance(d, _Stamp):
+        for call in (lambda: mr.rule_at("price_limit_pct", d, "chinext", "XSHE"),
+                     lambda: mr.limit_price(10.0, "chinext", d, "XSHE"),
+                     lambda: resolve("price_limit_pct", d, "chinext", "XSHE", CTX)):
+            with pytest.raises(ValueError, match="bad_type"):
+                call()
+        return
     assert mr.rule_at("price_limit_pct", d, "chinext", "XSHE") == 0.1      # 10% until 2020-08-24
     assert mr.limit_price(10.0, "chinext", d, "XSHE") == (11.0, 9.0)
     dec = resolve("price_limit_pct", d, "chinext", "XSHE", CTX)
@@ -62,7 +69,10 @@ def test_iso_dates_and_date_objects_answer_alike(d):
 def test_the_refusal_says_how_to_write_the_date(d, want):
     with pytest.raises(ValueError) as e:
         mr.rule_at("price_limit_pct", d, "chinext", "XSHE")
-    assert f"did you mean '{want}'?" in str(e.value)
+    if type(d) is int:
+        assert "bad_type" in str(e.value) and "raw=builtins.int" in str(e.value)
+    else:
+        assert f"did you mean '{want}'?" in str(e.value)
 
 
 @pytest.mark.parametrize("d", ["abc", "", None, "2020-02-31", "202001021", "2020010"])
@@ -78,9 +88,11 @@ def test_the_two_regimes_are_still_told_apart():
 
 
 def test_gaps_for_keeps_its_half_open_point_query():
-    # resolve() asks for the single day d as [d, d + "\x00"): the upper bound is not a date and must stay accepted
-    assert mr.gaps_for("XSHG", "stock", "tick_size", "2020-01-02", "2020-01-02\x00") == \
-        mr.gaps_for("XSHG", "stock", "tick_size", "2020-01-02", "2020-01-03")
+    # The internal point-query sentinel is not part of the public date grammar.
+    with pytest.raises(ValueError, match="end.*trailing_text"):
+        mr.gaps_for("XSHG", "stock", "tick_size", "2020-01-02", "2020-01-02\x00")
+    assert mr.gaps_for("XSHG", "stock", "tick_size", "2020-01-02", "2020-01-03") == []
+
 
 
 # --- the checker -------------------------------------------------------------------------------------------------
@@ -114,9 +126,9 @@ def test_checker_missing_date_is_reported_as_before():
 # --- the command line --------------------------------------------------------------------------------------------
 def test_cli_query_and_fees_exit_2_on_a_non_iso_date(capsys):
     assert cli(["query", "price_limit_pct", "20200102", "chinext", "XSHE"]) == 2
-    assert "did you mean '2020-01-02'?" in capsys.readouterr().out
+    assert "did you mean '2020-01-02'?" in capsys.readouterr().err
     assert cli(["fees", "10000", "sell", "20200102", "XSHG"]) == 2
-    assert "did you mean '2020-01-02'?" in capsys.readouterr().out
+    assert "did you mean '2020-01-02'?" in capsys.readouterr().err
 
 
 # --- a wrong name is told apart from "not covered" -----------------------------------------------------------------

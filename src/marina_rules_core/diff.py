@@ -266,21 +266,27 @@ def _reason(o, n, vdiff):
 
 
 # ----------------------------------------------------------------------------------------------- cli
+from .cli import argument_parser, cli_errors
+
+
+@cli_errors
 def main(argv=None) -> int:
-    a = list(sys.argv[1:] if argv is None else argv)
-    if len(a) < 2:
-        print(__doc__); return 2
-    as_json = "--json" in a
-    rule = a[a.index("--rule") + 1] if "--rule" in a else None
-    scope = a[a.index("--scope") + 1] if "--scope" in a else None
+    parser = argument_parser("python -m marina_rules.diff")
+    parser.add_argument("old")
+    parser.add_argument("new")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--rule")
+    parser.add_argument("--scope")
+    ns = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    as_json, rule, scope = ns.json, ns.rule, ns.scope
     try:
-        d = diff_rules(a[0], a[1], rule=rule, scope=scope)
+        d = diff_rules(ns.old, ns.new, rule=rule, scope=scope)
     except ValueError as e:
         print(f"marina_rules.diff: {e}\nGive two git tags (run it in a clone of the repository; an installed package has "
               "no history) or two data directories.", file=sys.stderr)
         return 2
     if as_json:
-        print(json.dumps(d, ensure_ascii=False, indent=1)); return 0
+        print(json.dumps(d, ensure_ascii=False, indent=1, allow_nan=False)); return 0
     print(f"marina-rules {d['from']['version']} ({d['from']['records']} records, sha256:{d['from']['dataset_sha256'][:16]})")
     print(f"        →    {d['to']['version']} ({d['to']['records']} records, sha256:{d['to']['dataset_sha256'][:16]})")
     print("summary:", "  ".join(f"{k}={v}" for k, v in d["summary"].items() if v))

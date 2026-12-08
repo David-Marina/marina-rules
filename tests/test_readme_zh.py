@@ -117,7 +117,7 @@ def test_rule_at_answers_a_family_rule_the_way_rules_for_lists_it():
 def test_cli_scopes_refuses_an_unknown_registry_and_rules_point_to_stock(capsys):
     import json
     from marina_rules.cli import main as cli
-    assert cli(["scopes", "cnx"]) == 2 and "unknown registry" in capsys.readouterr().out
+    assert cli(["scopes", "cnx"]) == 2 and "unknown registry" in capsys.readouterr().err
     assert cli(["rules", "chinext", "XSHE"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["see_also"]["scopes"] == ["stock"] and "stamp duty" in out["see_also"]["note"]

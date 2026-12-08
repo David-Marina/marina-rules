@@ -112,13 +112,19 @@ CELL_READERS = [read_trade_date, read_plain_date, read_code, read_bool, read_sid
 def test_m2_o1_hostile_values_never_raise_from_any_reader(value):
     for reader in CELL_READERS:
         result = reader(value)
-        assert isinstance(result, Unread), reader
-        assert isinstance(result.raw, str) and len(result.raw) <= 64
+        if isinstance(value, str):
+            assert result == reader(str.__str__(value))
+        else:
+            assert isinstance(result, Unread), reader
+            assert isinstance(result.raw, str) and len(result.raw) <= 64
     for column in ('date', 'list_date', 'code', 'side', 'market', 'price', 'prev_close', 'fee', 'turnover',
                    'day_high', 'day_low', 'decimals', 'scope', 'st', 'listing_day_index', 'issue_regime'):
         result = check_rows([dict(GOOD, **{column: value})])
-        assert result['counts'] == {'ROW_INVALID': 1}, column
-        assert result['stamp'] is None
+        if isinstance(value, str):
+            assert result == check_rows([dict(GOOD, **{column: str.__str__(value)})])
+        else:
+            assert result['counts'] == {'ROW_INVALID': 1}, column
+            assert result['stamp'] is None
 
 
 @pytest.mark.parametrize('column', ['note', 'row_error', 'price', 'listing_day_index'])
@@ -126,7 +132,10 @@ def test_m2_o1_hostile_values_never_raise_from_any_reader(value):
                          ids=['huge-int', 'broken-display', 'nested', 'snan'])
 def test_m2_free_text_and_numeric_diagnostics_never_raise(column, value):
     report = check_rows([dict(GOOD, **{column: value})])
-    assert report['counts'] == {'ROW_INVALID': 1} and report['stamp'] is None
+    if column == 'note':
+        assert report == check_rows([dict(GOOD, note=None)])
+    else:
+        assert report['counts'] == {'ROW_INVALID': 1} and report['stamp'] is None
     json.dumps(report)
 
 
@@ -169,7 +178,8 @@ def test_s1_six_digit_integer_codes(value):
 
 @pytest.mark.parametrize('value', [1, 99999, 1000000, -600000, True, 600000.0])
 def test_s1_integer_codes_do_not_invent_leading_zeros(value):
-    assert read_code(value).reason == 'bad_code'
+    expected = 'bad_type' if type(value) in (bool, float) else 'bad_code'
+    assert read_code(value).reason == expected
 
 
 @pytest.mark.parametrize('market,scope,code', [('XHKG', 'hk_stock', '0700'), ('', 'hk_etf', '2800'),

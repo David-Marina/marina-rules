@@ -109,7 +109,9 @@ def test_schema_declares_alternatives():
 
 # --- statutory fees ----------------------------------------------------------------------------------------------
 def test_fee_floor_is_public_and_is_the_checkers():
-    assert mr.statutory_fee_floor is check_floor
+    # N2: the checker calls the same arithmetic implementation after its own admission.
+    assert mr._statutory_fee_floor_impl is check_floor
+    assert mr.statutory_fee_floor(86420.00, "sell", "2023-08-28", "XSHG") == check_floor(86420.00, "sell", "2023-08-28", "XSHG")
     assert mr.statutory_fee_floor(86420.00, "sell", "2023-08-28", "XSHG") == pytest.approx(44.0742, abs=1e-9)
 
 
@@ -159,8 +161,9 @@ def test_cli_help_and_unknown(capsys):
     code, out = _run(capsys)
     assert code == 2 and "query <rule> <date> <scope>" in out
     assert _run(capsys, "--help")[0] == 0
-    code, out = _run(capsys, "nonsense")
-    assert code == 2 and "unknown command" in out
+    assert cli(["nonsense"]) == 2
+    output = capsys.readouterr()
+    assert output.out == "" and "unknown command" in output.err
 
 
 def test_cli_query_matches_resolve(capsys):

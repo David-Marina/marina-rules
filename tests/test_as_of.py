@@ -157,13 +157,17 @@ def test_coverage_as_of():
 
 @pytest.mark.parametrize("bad", ["2026/04/24", "2026-4-24", "2026-13-01", "20260424", 20260424, "2026-04-24T00:00", ""])
 def test_bad_as_of_is_value_error(bad):
-    for fn in (lambda: mr.record_at("stamp_duty_sell", "2024-01-02", as_of=bad),
-               lambda: mr.rule_at("stamp_duty_sell", "2024-01-02", as_of=bad),
-               lambda: mr.coverage("XSHG", "stock", ["stamp_duty_sell"], "2024-01-01", "2024-02-01", as_of=bad),
-               lambda: resolve("stamp_duty_sell", "2024-01-02", "stock", "XSHG", {}, as_of=bad),
-               lambda: mr.limit_price(10, "main_board", "2024-01-02", "XSHE", as_of=bad)):
-        with pytest.raises(ValueError):
-            fn()
+    for fn in (lambda value: mr.record_at("stamp_duty_sell", "2024-01-02", as_of=value),
+               lambda value: mr.rule_at("stamp_duty_sell", "2024-01-02", as_of=value),
+               lambda value: mr.coverage("XSHG", "stock", ["stamp_duty_sell"], "2024-01-01", "2024-02-01", as_of=value),
+               lambda value: resolve("stamp_duty_sell", "2024-01-02", "stock", "XSHG", {}, as_of=value),
+               lambda value: mr.limit_price(10, "main_board", "2024-01-02", "XSHE", as_of=value)):
+        if bad == "2026-04-24T00:00":
+            # R1: as_of shares the fully read timestamp grammar with every query date.
+            assert fn(bad) == fn("2026-04-24")
+        else:
+            with pytest.raises(ValueError):
+                fn(bad)
 
 
 # --- contract / JSON ----------------------------------------------------------------------------------------------

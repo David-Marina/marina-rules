@@ -802,15 +802,19 @@ def split_options(argv: list) -> tuple:
     """(adapter options as a dict, the remaining arguments). Raises ValueError on a malformed adapter option."""
     opts: dict = {"map": {}}
     rest = []
+    seen = set()
     it = iter(argv)
     for a in it:
         name, eq, v = a.partition("=")
         if name not in OPTIONS:
             rest.append(a)
             continue
+        if name != "--map" and name in seen:
+            raise ValueError(f"option given more than once: {name}")
+        seen.add(name)
         if not eq:
             v = next(it, None)
-        if v is None or v == "":
+        if v is None or v == "" or v.startswith("--"):
             raise ValueError(f"{name} needs a value")
         if name == "--map":
             field, eq2, col = v.partition("=")
@@ -818,6 +822,9 @@ def split_options(argv: list) -> tuple:
                 raise ValueError(f"--map needs FIELD=COLUMN, got {v!r}")
             if field not in FILL_FORMATS["generic"]["columns"]:
                 raise ValueError(f"--map: unknown field {field!r}; fields are {', '.join(FILL_FORMATS['generic']['columns'])}")
+            assigned = [part.partition("=")[0] for part in v.split(",") if "=" in part]
+            if field in opts["map"] or len(assigned) != len(set(assigned)):
+                raise ValueError("--map: duplicate field; use one FIELD=COLUMN per option")
             opts["map"][field] = col
         elif name == "--side-values":
             sv: dict = {}
@@ -825,6 +832,8 @@ def split_options(argv: list) -> tuple:
                 side, eq2, names = part.partition("=")
                 if not eq2 or side not in ("buy", "sell") or not names:
                     raise ValueError(f"--side-values needs buy=A|B,sell=C, got {v!r}")
+                if side in sv:
+                    raise ValueError(f"--side-values: duplicate field {side!r}")
                 sv[side] = tuple(names.split("|"))
             opts["side_values"] = sv
         else:
@@ -844,30 +853,32 @@ def adapt_files(fills_path: str, opts: dict) -> tuple:
     return adapt_rows(read_table(fills_path), opts.get("format", "generic"), **kw)
 
 
+from .cli import argument_parser, cli_errors, cli_value, CLIInputError
+
+
+@cli_errors
 def main(argv: list | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if not argv or argv[0] in ("-h", "--help"):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv in (["-h"], ["--help"]):
         print(USAGE + "\n\n" + __doc__)
-        return 0 if argv else 2
-    if "--list-formats" in argv:
+        return 0
+    opts, rest = cli_value(split_options, argv)
+    parser = argument_parser("marina-rules adapt")
+    parser.description = USAGE
+    parser.add_argument("path", nargs="?")
+    parser.add_argument("--list-formats", action="store_true")
+    parser.add_argument("-o", "--output")
+    parser.add_argument("--report")
+    ns = parser.parse_args(rest)
+    if ns.list_formats:
+        if ns.path is not None or opts != {"map": {}}:
+            raise CLIInputError("--list-formats takes no file or adapter options")
         print(formats_help())
         return 0
+    if ns.path is None:
+        raise CLIInputError("give exactly one fills file")
+    out_path, report_path, paths = ns.output, ns.report, [ns.path]
     try:
-        opts, rest = split_options(argv)
-        out_path = report_path = None
-        paths = []
-        it = iter(rest)
-        for a in it:
-            if a in ("-o", "--output"):
-                out_path = next(it, None)
-            elif a == "--report":
-                report_path = next(it, None)
-            elif a.startswith("-"):
-                raise ValueError(f"unknown option {a}")
-            else:
-                paths.append(a)
-        if len(paths) != 1:
-            raise ValueError("give exactly one fills file")
         rows, report = adapt_files(paths[0], opts)
     except (ValueError, OSError) as e:
         print(f"marina-rules adapt: {e}\n{USAGE}", file=sys.stderr)

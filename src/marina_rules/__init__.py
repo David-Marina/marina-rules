@@ -19,6 +19,41 @@
 import sys as _sys
 import types as _types
 
+class IncompatibleData(ImportError):
+    """The dataset and code cannot safely be used together."""
+
+
+# Keep this small parser identical in the independently released data and core packages.
+_VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+_MIN_CODE_PATTERN = _VERSION_PATTERN + r"\n"
+
+
+def _parse_code_version(text, name="version", *, file=False):
+    import re
+    pattern = _MIN_CODE_PATTERN if file else _VERSION_PATTERN
+    if not isinstance(text, str) or re.fullmatch(pattern, str.__str__(text)) is None:
+        raise IncompatibleData(f"{name}: expected X.Y.Z integers" + (" and one newline" if file else ""))
+    return tuple(int(part) for part in str.__str__(text).rstrip("\n").split("."))
+
+
+def _check_code_version(data_dir, installed):
+    from pathlib import Path
+    path = Path(data_dir) / "MIN_CODE_VERSION"
+    try:
+        # Read bytes so universal-newline translation cannot admit CRLF.
+        content = path.read_bytes().decode("ascii")
+    except FileNotFoundError:
+        return  # Explicit legacy case: absence means no minimum was declared.
+    except (OSError, UnicodeError) as exc:
+        raise IncompatibleData(f"unreadable MIN_CODE_VERSION: {exc}") from None
+    minimum = _parse_code_version(content, "MIN_CODE_VERSION", file=True)
+    if _parse_code_version(installed, "installed core version") < minimum:
+        data_version = (Path(data_dir) / "VERSION").read_text(encoding="ascii").strip()
+        raise IncompatibleData(
+            f"marina-rules {data_version} needs marina-rules-core >= {content[:-1]}; installed {installed}. "
+            "Run: pip install -U marina-rules-core")
+
+
 try:
     import marina_rules_core as _core
 except ModuleNotFoundError as _e:
@@ -28,10 +63,15 @@ except ModuleNotFoundError as _e:
         "marina_rules: the code is not installed. It is the package marina-rules-core, which `pip install marina-rules` "
         "installs with the data (an install with --no-deps does not): pip install marina-rules-core") from None
 
+if hasattr(_core, "IncompatibleData"):
+    IncompatibleData = _core.IncompatibleData
+# Independently protect data-package imports even with an older core.
+_check_code_version(_core.DATA_DIR, _core.__version__)
+
 # Names that belong to this module object itself (the import system's bookkeeping); everything else is the code's.
 _OWN = frozenset({"__name__", "__qualname__", "__doc__", "__file__", "__path__", "__spec__", "__loader__",
                   "__package__", "__cached__", "__builtins__", "__class__", "__dict__", "_core", "_OWN", "_sys",
-                  "_types", "_Forward", "_forward"})
+                  "_parse_code_version", "_VERSION_PATTERN", "_MIN_CODE_PATTERN", "_types", "_Forward", "_forward", "IncompatibleData", "_check_code_version"})
 
 
 def _forward(name):

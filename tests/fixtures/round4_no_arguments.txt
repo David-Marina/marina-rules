@@ -1,0 +1,24 @@
+One command line for the package: ``marina-rules <command> …`` or ``python -m marina_rules <command> …``.
+
+  query <rule> <date> <scope> [market] [--context k=v,k=v] [--min verified] [--as-of D] [--require-tracked]
+                              one decision as JSON (marina_rules.contract.resolve); anything but DETERMINED is a stop.
+                              The exit code is 0 for every decision: read status, not the exit code
+  rules <scope> [market] [--intervals]
+                              rule names the dataset holds for a scope: first date, last date, number of intervals
+                              (--intervals lists every interval)
+  scopes [cn|hk|us]           scope names, what each means and which context it requires
+  fees <turnover> <buy|sell> <date> [market]
+                              statutory fees of one A-share stock fill: components, records, and their sum
+  check <fills.csv> […]       check a fill log against the rules (same as marina-check; --help for its options)
+  adapt <trades.csv> […]      rewrite an engine's trade export (RQAlpha, vn.py, backtrader, 掘金, any table) into the
+                              rows check reads, joining previous close / ST / listing dates from a data vendor's
+                              tables (--help; --list-formats)
+  capabilities [cn|hk|us]     everything that can be asked, as JSON
+  schema                      JSON Schema of the decision returned by query
+  skill                       the usage notes shipped with the package (SKILL.md)
+  version                     the citation line: data version, dataset digest, code version
+  mcp                         run the MCP server on stdio, for AI assistants (needs: pip install "marina-rules[mcp]";
+                              same as marina-rules-mcp)
+
+Exit codes: 0 answered, 1 findings (check only), 2 usage error. Output is JSON except for adapt (CSV rows; its report is
+JSON on stderr), skill, version and this help.
