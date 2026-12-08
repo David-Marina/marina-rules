@@ -38,7 +38,7 @@ import json
 import os
 
 # Bump by one whenever the output of the loaders or of this module could change (see the module docstring).
-LOADER_REVISION = 4
+LOADER_REVISION = 8
 
 FORMAT = "marina-rules-compiled"
 FORMAT_VERSION = 2   # 2: the header names loader_revision and data_version (1 named the package version and code hash)
@@ -175,7 +175,7 @@ def build(data_dir: str) -> bytes:
     loaded = _load_all_from_yaml(data_dir)
     if source_digest(data_dir) != before:
         raise RuntimeError(f"{data_dir}: YAML changed while the precompiled dataset was being built")
-    fields = [f.name for f in dataclasses.fields(mr.Record)]
+    fields = [f.name for f in dataclasses.fields(mr.Record) if f.name != "record_ids"]
     rows = []
     for r in loaded["records"]:
         row = [_enc(getattr(r, f)) for f in fields]
@@ -204,7 +204,7 @@ def _decode(body: bytes, header: dict) -> dict:
     import marina_rules_core as mr
     try:
         p = json.loads(body.decode("utf-8"), object_hook=_hook)
-        fields = [f.name for f in dataclasses.fields(mr.Record)]
+        fields = [f.name for f in dataclasses.fields(mr.Record) if f.name != "record_ids"]
         if p["records"]["fields"] != fields:
             raise Rejected("record fields differ from this version's Record")
         fi = fields.index("file")

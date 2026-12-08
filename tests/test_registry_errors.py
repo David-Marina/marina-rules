@@ -20,8 +20,9 @@ def test_unknown_allocation_does_not_upgrade_or_refuse_inference():
     result = check.check_rows([row])
     assert not result['findings']
     assert result['stamp'] is not None  # Existing inferred-scope behaviour, deliberately unchanged in P2.
-    with pytest.raises(registry.RegistryGap):
-        registry.code('999999')
+    info = registry.code('999999')
+    assert (info.exchange, info.security_class, info.board) == (None, None, None)
+    assert info.basis == 'convention'
 
 
 @pytest.mark.parametrize('call', [

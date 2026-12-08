@@ -163,7 +163,9 @@ def test_member_mapping_equals_coverage_targets():
                     "handling_fee_each_side", "regulatory_fee_each_side") else scope
                 assert mr.lookup_scope(rule, scope, 'XSHG') == expected
     assert mr.lookup_scope("handling_fee_each_side", "stock", "BJSE") == "bse_stock"
-    assert mr.lookup_scope("regulatory_fee_each_side", "stock", "BJSE") == "bse_stock"
+    # With no record in either candidate there is no unique storage target for this undated inventory.
+    with pytest.raises(mr.registry.RecordLookupGap, match="supply a date"):
+        mr.lookup_scope("regulatory_fee_each_side", "stock", "BJSE")
     assert mr.lookup_scope("stamp_duty_sell", "stock", "BJSE") == "stock"
     assert mr.lookup_scope("handling_fee_each_side", "stock", "XSHG+XSHE+BJSE") == "stock"
     assert mr.lookup_scope("handling_fee_each_side", "stock", "XSHG") == "stock"

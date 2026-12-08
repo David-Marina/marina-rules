@@ -29,10 +29,11 @@ How to read an entry:
 or the MCP tools - is read through one gate that returns either a definite value or "not read". *Behaviour:* a log
 with any cell the gate cannot read, or with no fills at all, gets no stamp of any kind; a call with an argument the
 gate cannot read is refused instead of answered. What the code knew about exchanges, code prefixes and which scope
-answers which rule has moved into the dataset. *Compatibility:* **reads only datasets in data schema 1.3**, the
-first of which is marina-rules 2026.12.14; with an older dataset the import fails with `IncompatibleData` and says
-to upgrade `marina-rules`. Upgrade both packages together (`pip install -U marina-rules` does). The stamp hash
-formula is unchanged.
+answers which rule has moved into the dataset. A query that names several exchanges, or none, is answered only
+with what all of them share, and otherwise refused with each exchange's value. *Compatibility:* **reads only
+datasets in data schema 1.3**, the first of which is marina-rules 2026.12.14; with an older dataset the import
+fails with `IncompatibleData` and says to upgrade `marina-rules`. Upgrade both packages together
+(`pip install -U marina-rules` does). The stamp hash formula is unchanged.
 
 ### Corrected (re-run needed)
 - **A cell is read whole or not at all.** Under 1.1.0 and earlier several cells were read by their first characters
@@ -70,6 +71,50 @@ formula is unchanged.
   25, `Z` or another offset) is refused where it used to be cut off. A timezone-aware `datetime` is accepted only
   with offset +08:00 - it was converted or read by its own calendar date before, which for a US or Hong Kong
   question is a guess.
+
+### Changed (which exchange answers; re-run needed)
+A query names one exchange (`XSHG`), several (`XSHG+XSHE`), or none. Under 1.1.0 several and none were answered
+from whichever exchange's record came first. From 1.2.0 the three mean three things, in every query function, in
+`resolve`, on the command line and in the MCP tools:
+- **one exchange**: that exchange's answer, as before;
+- **several**: the answer all of them share. If their answers differ, the query is refused with the value of each
+  (`MarketRequired` in Python, status `MARKET_REQUIRED` with `market_values` in `resolve`); if one of them has no
+  record, it is refused with `reason_code: MISSING_EXCHANGE` and the lists `missing_markets` / `answered_markets`;
+- **none**: every exchange the scope trades on, by the same rule.
+A shared answer built from more than one record has `record_id: null` and the sorted list `record_ids`; its
+tracking is that of the least-tracked exchange. `contract_version` is now `"2"`.
+
+What this changes in practice:
+- **`limit_price` with `XSHG+XSHE` no longer applies the Shanghai rule.**
+  `limit_price(0.04, 'main_board', '2020-06-01', 'XSHG+XSHE')` returned `(0.04, 0.04)`, Shanghai's; Shenzhen's is
+  `(0.05, 0.03)`. It now raises `MarketRequired` with both. Where the two agree it answers, including with no
+  market: `limit_price(0.04, 'main_board', '2024-06-14')` raised `ValueError` and now returns `(0.05, 0.03)`.
+  Re-run limit prices computed with a joint market for low-priced securities between 2011-02-28 and 2023-04-09.
+- **`stock` with no market includes the Beijing exchange from 2021-11-15.** `resolve('handling_fee_each_side',
+  '2024-06-03', 'stock')` answered 3.41e-05 (Shanghai and Shenzhen); Beijing charges 0.000125, so it is now
+  `MARKET_REQUIRED`. `commission_cap` and `regulatory_fee_each_side` have no Beijing record and are refused with
+  `MISSING_EXCHANGE`. `min_holding_days`, `session_schedule`, `tick_size` and the stamp duties, which agree, are
+  answered. Name the exchange to get the old answer. Re-run `stock` queries made without a market for dates from
+  2021-11-15.
+- **`stock` on `BJSE` finds the Beijing records**: `min_holding_days` and `session_schedule` were `OUT_OF_COVERAGE`
+  and are answered.
+- **A B share's tick with no market** was `CONFLICT` (two records in force); it is `MARKET_REQUIRED` with both
+  values (0.001 USD in Shanghai, 0.01 HKD in Shenzhen).
+- **Refusals say why.** `OUT_OF_COVERAGE` carries `reason_code`: `NOT_FOR_SCOPE` (the scope is not traded on that
+  exchange), `EXCHANGE_NOT_OPEN` (the date is before the exchange opened; Beijing opened 2021-11-15) or
+  `MISSING_EXCHANGE`. In Python these are `KeyError`s with the same fields.
+- **The lowest price band before 2006-07-01.** Whether a band narrower than one tick was widened to one tick is
+  not recorded before the first rule Marina holds. `min_tick_band` answered `False` for such a date and is now
+  refused; `limit_price` is refused only where the answer depends on it (prices of a few cents) and the checker
+  reports those rows `RULE_MISSING`. Other prices are unaffected.
+- **`coverage` gaps name the exchange and the reason** (`market`, `reason_code`); the days before a named exchange
+  opened are a gap with `EXCHANGE_NOT_OPEN`.
+- **Checker: one security on one day is one group, however the rows spell the market.** Rows of `600000` with
+  `XSHG` on one and `XSHG+XSHE` on another and different previous closes were stamped; they now get
+  `ROWS_DISAGREE`. A row whose code does not tell the exchange, with several exchanges or none named, gets
+  `MARKET_REQUIRED` where the exchanges' rules differ, and the log gets no stamp; name the exchange on the row.
+- `lookup_scope` and `tick_family` without a date are refused where the answer depends on the date.
+- The text of refusal messages changed throughout; match on the exception type and `reason_code`, not on the text.
 
 ### Changed (now refused)
 Arguments that were accepted, with whatever Python made of them, and are now refused (`ValueError` in Python, exit
@@ -115,19 +160,20 @@ and returned 0).
 - `check_rows` accepts any iterable of rows, including a generator. A six-digit integer code is accepted.
 - Checker arithmetic uses a fixed decimal context, independent of the caller's.
 - Python, the command line and the MCP tool pass the same rows through the same gate and return the same report.
-- Query functions, market resolution, the data and its formats are unchanged.
+- The data formats are unchanged apart from the files named above. Two registry declarations changed and the
+  dataset digest with them: `BJSE` has `opened: 2021-11-15`, and `stock` on `BJSE` looks up the Beijing scope for
+  the rules it holds. No rule record changed.
+- A registry file that declares a lookup the code cannot follow (an unknown scope, a candidate list that names the
+  same scope twice) is refused when the dataset is loaded, by every loader.
+- `BeyondTracking` names the exchange the answer was for (`market`), not every exchange the record covers.
 
 ### Known issues
 A stamp says that every row was read and that no row broke the rule Marina applied to it. It is not yet evidence
 that the log itself is sound. Open in 1.2.0, to be closed by the later stages of the same restructuring:
-- **Same-day previous-close conflicts are missed when one security's rows spell the market differently** (`XSHG`
-  on one row, `XSHG+XSHE` on another).
 - **`marina-rules adapt --format generic` drops `listing_day_index` and `issue_regime`**, and the adapters keep
   their lenient conventions (date spellings such as `2021/03/01`, side aliases, absolute fees, whitespace and
   line breaks trimmed from passed-through cells): a cell the checker refuses directly can be accepted, and
   stamped, after conversion.
-- **`limit_price` with market `XSHG+XSHE` applies the Shanghai rule**; **`resolve` without a market answers from
-  one exchange** when the other has no record for the key.
 - **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
   with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
 

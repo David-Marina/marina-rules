@@ -1,7 +1,7 @@
 {
- "capabilities_version": "1",
+ "capabilities_version": "2",
  "ruleset_version": "2026.12.07",
- "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+ "ruleset_hash": "e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -20,12 +20,19 @@
    "DETERMINED",
    "MISSING_CONTEXT",
    "OUT_OF_COVERAGE",
+   "MARKET_REQUIRED",
    "CONFLICT",
    "UNVERIFIED",
    "NOT_YET_PUBLISHED",
    "UNKNOWN_PUBLICATION",
    "BEYOND_TRACKING"
   ],
+  "market_reason_codes": [
+   "NOT_FOR_SCOPE",
+   "EXCHANGE_NOT_OPEN",
+   "MISSING_EXCHANGE"
+  ],
+  "missing_exchange": "missing_markets and answered_markets are sorted exchange lists; no answered values are exposed",
   "as_of": "optional ISO date on record_at/rule_at/coverage/resolve/limit_price/tick_size: answer only from rules with published_at <= as_of; published later → NOT_YET_PUBLISHED, published_at null → UNKNOWN_PUBLICATION; never falls back to an older record",
   "decision_schema": "python -m marina_rules.contract --schema",
   "tracking": "every decision carries tracking {tracked_through, beyond}; a DETERMINED answer for a date after tracked_through warns CARRY_FORWARD_BEYOND_TRACKED (open-ended record of an untracked market: CARRY_FORWARD_UNTRACKED) — a carry-forward, not a finding; require_tracked=True refuses it as BEYOND_TRACKING (record_at / rule_at raise BeyondTracking)"

@@ -23,4 +23,21 @@ def test_all_existing_stamped_grammar_conforming_fixtures(monkeypatch):
         monkeypatch.setattr(check, 'dataset_digest', lambda: case['digest'])
         rows = read_csv_table(case['csv_text'].encode()) if 'csv_text' in case else case['rows']
         out = check.check_rows(rows, *case['args'], **case['kwargs'])
-        assert out['stamp'] == case['stamp'], (i, out['findings'])
+        if any(f['check'] in ('MARKET_REQUIRED', 'ROWS_DISAGREE') for f in out['findings']):
+            assert out['stamp'] is None, (i, out['findings'])
+        elif any(f['check'] == 'RULE_MISSING' and 'limit_price_min_tick' in f['detail'] for f in out['findings']):
+            # Row 3: pre-2006 computations previously guessed that no floor applied.
+            # Prove the absent component from the declared lookup, independently.
+            from marina_rules_core import registry
+            for finding in out['findings']:
+                if finding['check'] == 'RULE_MISSING' and 'limit_price_min_tick' in finding['detail']:
+                    row = rows[finding['row'] - 1]
+                    try:
+                        registry.price_scope('limit_price_min_tick', row['scope'], row.get('market'), row['date'])
+                    except registry.RecordLookupGap:
+                        pass
+                    else:
+                        raise AssertionError('floor record exists; refusal is not table row 3')
+            assert out['stamp'] is None
+        else:
+            assert out['stamp'] == case['stamp'], (i, out['findings'])

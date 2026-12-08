@@ -64,6 +64,8 @@ markets:
       - adapter
     basis: convention
   BJSE:
+    opened: '2021-11-15'
+    opened_record: cn.tick.bse.2021-11-15
     record: cn.fee.stamp_duty_sell.2023-08-28
     registry: cn
     kind: securities

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "P3R2-0001",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2021-11-12",
+   "scope": "stock",
+   "market": null
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.001,
+   "record_id": "cn.fee.stamp_duty_sell.2008-09-19"
+  },
+  "oracle": "BJSE opened 2021-11-15; before opening unspecified stock spans XSHE and XSHG, both answered by the 2008 record.",
+  "tags": [
+   "market-semantics",
+   "registry-rulings"
+  ],
+  "ruleset_version_min": "2026.12.07",
+  "code_version_min": "1.2.0"
+ },
+ {
+  "id": "P3R2-0002",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2021-11-15",
+   "scope": "stock",
+   "market": null
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 0.001,
+   "record_id": "cn.fee.stamp_duty_sell.2021-11-15"
+  },
+  "oracle": "At BJSE opening all three exchanges share the stamp duty record effective 2021-11-15.",
+  "tags": [
+   "market-semantics",
+   "registry-rulings"
+  ],
+  "ruleset_version_min": "2026.12.07",
+  "code_version_min": "1.2.0"
+ },
+ {
+  "id": "P3R2-0003",
+  "query": {
+   "rule": "stamp_duty_sell",
+   "trade_date": "2021-11-12",
+   "scope": "stock",
+   "market": "BJSE"
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "reason_code": "EXCHANGE_NOT_OPEN"
+  },
+  "oracle": "Explicit BJSE before its registry opening date 2021-11-15 is refused; no silent removal.",
+  "tags": [
+   "market-semantics",
+   "registry-rulings"
+  ],
+  "ruleset_version_min": "2026.12.07",
+  "code_version_min": "1.2.0"
+ },
+ {
+  "id": "P3R2-0004",
+  "query": {
+   "rule": "min_holding_days",
+   "trade_date": "2024-06-14",
+   "scope": "stock",
+   "market": "BJSE"
+  },
+  "expect": {
+   "status": "DETERMINED",
+   "value": 1,
+   "record_id": "cn.settle.bse.2021-11-15"
+  },
+  "oracle": "The unordered stock/BJSE candidates select the sole in-force bse_stock holding-period record.",
+  "tags": [
+   "market-semantics",
+   "registry-rulings"
+  ],
+  "ruleset_version_min": "2026.12.07",
+  "code_version_min": "1.2.0"
+ },
+ {
+  "id": "P3R2-0005",
+  "query": {
+   "rule": "commission_cap",
+   "trade_date": "2024-06-14",
+   "scope": "stock",
+   "market": null
+  },
+  "expect": {
+   "status": "OUT_OF_COVERAGE",
+   "reason_code": "MISSING_EXCHANGE",
+   "missing_markets": [
+    "BJSE"
+   ],
+   "answered_markets": [
+    "XSHE",
+    "XSHG"
+   ]
+  },
+  "oracle": "No Beijing commission cap record exists in either stock or bse_stock; Shanghai and Shenzhen answer but their values are not exposed.",
+  "tags": [
+   "market-semantics",
+   "registry-rulings"
+  ],
+  "ruleset_version_min": "2026.12.07",
+  "code_version_min": "1.2.0"
+ }
+]

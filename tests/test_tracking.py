@@ -214,7 +214,7 @@ def test_require_tracked_refuses_only_carry_forwards(frozen):
     assert d["record_id"] == "cn.futures.session_schedule.shfe_cu.2024-01-01" and d["evidence_refs"]
     assert "2026-11-02" in d["reason"] and d["warnings"] == [WARNING_BEYOND]
     d = _schema_ok(resolve("stamp_duty_sell", "2026-11-10", "stock", "BJSE", require_tracked=True))
-    assert d["status"] == "BEYOND_TRACKING" and "not tracked" in d["reason"]
+    assert d["status"] == "BEYOND_TRACKING" and "exchange BJSE is not tracked" in d["reason"]
     for q in (("session_schedule", "2026-11-02", "shfe_cu", "XSGE"), ("finra_taf_sell", "2026-10-15", "us_stock", "XNYS+XNAS"),
               ("stamp_duty_sell", "2022-01-04", "stock", "BJSE")):
         assert resolve(*q, require_tracked=True) == resolve(*q)
@@ -226,12 +226,18 @@ def test_require_tracked_refuses_only_carry_forwards(frozen):
 
 def test_default_resolve_answers_are_unchanged_except_additive_keys():
     """Without require_tracked the status, result and every pre-existing key are exactly as before."""
-    from marina_rules.contract import _resolve
+    from marina_rules.contract import _resolve, _answer_status, _ANSWER_STATUSES
+    from marina_rules_core import markets, read
     n = 0
     for r in mr.records()[::7]:
         for d in (r.effective_from, "2026-11-03", "2026-12-15"):
             a = resolve(r.rule, d, r.scope, r.market)
-            b = _resolve(r.rule, d, r.scope, r.market, None, "single-source", None, None)
+            try:
+                answer = markets.answer_for(r.rule, r.scope, d, read.market_selection(r.market))
+            except tuple(_ANSWER_STATUSES) as exc:
+                answer = exc
+            b = _resolve(r.rule, d, r.scope, r.market, None, "single-source", None, None,
+                         answer, _answer_status(answer))
             assert {k: v for k, v in a.items() if k not in ("tracking", "warnings")} == \
                    {k: v for k, v in b.items() if k not in ("tracking", "warnings")}
             assert a["status"] != "BEYOND_TRACKING"

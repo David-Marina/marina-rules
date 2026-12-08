@@ -11,7 +11,13 @@ def _valid(d):
     """Minimal structural validation without a jsonschema dependency."""
     sch = contract_schema()
     want = set(sch["required"]) | {"market"} | ADDITIVE
-    assert set(d) == want, set(d) ^ want
+    optional = {'record_ids', 'market_values', 'reason_code', 'missing_markets', 'answered_markets'}
+    assert want <= set(d) <= want | optional, set(d) ^ want
+    if d.get('reason_code') == 'MISSING_EXCHANGE':
+        assert d['missing_markets'] == sorted(set(d['missing_markets']))
+        assert d['answered_markets'] == sorted(set(d['answered_markets']))
+        assert not set(d['missing_markets']) & set(d['answered_markets'])
+        assert d['status'] == 'OUT_OF_COVERAGE' and d['result'] is None
     assert not ADDITIVE & set(sch["required"]), "additive keys must stay optional in the v1 schema"
     assert d["status"] in STATUSES and d["contract_version"] == CONTRACT_VERSION
     assert (d["result"] is not None) == (d["status"] == "DETERMINED")

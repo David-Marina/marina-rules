@@ -32,10 +32,12 @@ def test_modified_runtime_modules_parse_as_python_39():
 # functions only; it cannot infer runtime string types or interprocedural flows.
 ARGUMENT_PARSER_ALLOW = {
     ('__init__.py', '_parse_contract_impl'): 'Contract regex admission and already-read query date; contract grammar unchanged.',
-    ('__init__.py', '_coverage_impl'): 'Calendar arithmetic on admitted dates / tracking data; cuts is a list.',
+    ('__init__.py', '_coverage_impl'): 'Slice generated gap lists, not external text.',
+    ('markets.py', 'exchange_ranges'): 'Calendar subtraction on already-admitted half-open interval end.',
+    ('markets.py', 'merge_tracking'): 'Calendar arithmetic on registry tracking dates.',
+    ('__init__.py', '_coverage_one_impl'): 'Calendar arithmetic on admitted dates / tracking data; cuts is a list.',
     ('__init__.py', 'similar_names'): 'Slice a list of suggestions, not external text.',
     ('__init__.py', '_round_half_up_impl'): 'Historical arithmetic on a reader-admitted number.',
-    ('__init__.py', '_limit_price_impl'): 'Historical tick and band arithmetic on admitted numbers / loaded records.',
     ('equity.py', 'parse_context_value'): 'Existing query context conventions belong to the later registry stage.',
     ('equity.py', 'listing_index_from_list_date'): 'Calendar arithmetic after shared date readers.',
     ('equity.py', 'listing_index_bounds'): 'Calendar arithmetic after shared date readers.',

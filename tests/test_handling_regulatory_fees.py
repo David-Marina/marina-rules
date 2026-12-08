@@ -94,19 +94,27 @@ def test_every_record_boundaries_and_verified_filter(suffix, market, scope, rule
                                     ('2015-08-01', .0000487), ('2023-08-28', .0000341),
                                     ('2026-11-27', .0000341)])
 def test_marketless_handling_shared_series(day, rate):
-    assert mr.rule_at(HANDLING, day, 'stock') == rate
+    if day < '2021-11-15':
+        assert mr.rule_at(HANDLING, day, 'stock') == rate
+    else:
+        with pytest.raises(mr.MarketRequired): mr.rule_at(HANDLING, day, 'stock')
+    assert mr.rule_at(HANDLING, day, 'stock', 'XSHG+XSHE') == rate
 
 
 @pytest.mark.parametrize('day', ['2006-07-01', '2010-06-01', '2012-05-31'])
 def test_marketless_handling_before_shared_series_refuses(day):
-    with pytest.raises(mr.RuleConflict):
+    with pytest.raises(mr.MarketRequired):
         mr.rule_at(HANDLING, day, 'stock')
 
 
 @pytest.mark.parametrize('day,rate', [('2006-07-01', .00004), ('2011-12-31', .00004),
                                     ('2012-01-01', .00002), ('2012-03-01', .00002), ('2026-11-27', .00002)])
 def test_marketless_regulatory(day, rate):
-    assert mr.rule_at(REGULATORY, day, 'stock') == rate
+    if day < '2021-11-15':
+        assert mr.rule_at(REGULATORY, day, 'stock') == rate
+    else:
+        with pytest.raises(KeyError): mr.rule_at(REGULATORY, day, 'stock')
+    assert mr.rule_at(REGULATORY, day, 'stock', 'XSHG+XSHE') == rate
 
 
 @pytest.mark.parametrize('rule', RULES)
@@ -196,10 +204,10 @@ def test_bjse_series_that_are_not_recorded(rule, scope):
 
 def test_bse_handling_fee_starts_with_the_exchange():
     assert resolve(HANDLING, '2021-11-14', 'bse_stock', 'BJSE')['status'] == 'OUT_OF_COVERAGE'
-    assert mr.rule_at(HANDLING, '2026-11-27', 'stock') == .0000341      # a market-less stock query never meets BJSE
+    with pytest.raises(mr.MarketRequired): mr.rule_at(HANDLING, '2026-11-27', 'stock')
     # three exchanges in one question: no record covers them all, and the BSE rate is not substituted
     answer = resolve(HANDLING, '2026-11-27', 'stock', 'XSHG+XSHE+BJSE')
-    assert answer['status'] == 'OUT_OF_COVERAGE' and answer['result'] is None
+    assert answer['status'] == 'MARKET_REQUIRED' and answer['result'] is None
 
 
 @pytest.mark.parametrize('scope', ['stock', 'bse_stock'])
@@ -218,9 +226,9 @@ def test_waived_etf_without_a_market(scope):
     # one record per exchange (different texts and dates): without a market the question is refused, never answered
     # with the fund rate; the regulatory fee and the fund handling fee have one record for both exchanges
     answer = resolve(HANDLING, '2026-11-27', scope)
-    assert answer['status'] == 'CONFLICT' and answer['result'] is None
-    with pytest.raises(mr.RuleConflict):
-        mr.rule_at(HANDLING, '2026-11-27', scope)
+    assert answer['status'] == 'DETERMINED' and answer['result']['value'] == 0
+    assert answer['record_id'] is None and len(answer['record_ids']) == 2
+    assert mr.rule_at(HANDLING, '2026-11-27', scope) == 0
     assert mr.rule_at(REGULATORY, '2026-11-27', scope) == 0
     assert mr.rule_at(HANDLING, '2026-11-27', 'etf') == .00004
 

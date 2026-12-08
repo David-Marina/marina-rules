@@ -781,3 +781,23 @@ def read_cli_context(text):
         else:
             out[key] = value  # Context enum/string; resolve retains its existing unknown-key handling.
     return out
+
+
+@lru_cache(maxsize=256)
+def market_selection(admitted):
+    """Turn an already-admitted market spelling into its semantic value.
+
+    This reader-owned conversion is also used for MICs supplied by the registry;
+    no implementation parses market-selection text.
+    """
+    from .markets import Unspecified, One, Joint
+    if isinstance(admitted, (Unspecified, One, Joint)):
+        return admitted
+    if admitted is None or admitted == "":
+        return Unspecified()
+    parts = admitted.split('+')
+    if len(parts) == 1:
+        return One(parts[0])
+    if len(parts) > 1:
+        return Joint(frozenset(parts))
+    raise AssertionError('empty admitted market')

@@ -9,21 +9,8 @@ scopes:
     security_class: stock
     lookup:
       default: self
-      handling_fee_each_side:
-        scope: self
-        by_market:
-          BJSE: bse_stock
-        by_registry: {}
-      regulatory_fee_each_side:
-        scope: self
-        by_market:
-          BJSE: bse_stock
-        by_registry: {}
-      tick_size:
-        scope: self
-        by_market:
-          BJSE: bse_stock
-        by_registry: {}
+    lookup_candidates:
+      BJSE: [self, bse_stock]
     price_lookup:
       limit_price_rounding:
         order:

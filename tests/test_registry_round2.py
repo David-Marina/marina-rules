@@ -199,7 +199,11 @@ def test_refused_inferred_row_matches_named_group(name, price, scope, market):
     inferred = check.check_rows([row, neighbor])
     named = check.check_rows([dict(row, scope='main_board'), neighbor])
     assert [f for f in inferred['findings'] if f['row'] != 1] == [f for f in named['findings'] if f['row'] != 1]
-    assert [f for f in inferred['findings'] if f['row'] != 1] == BASE['named_group_neighbors']['|'.join((name,price,scope,market))]
+    neighbors = [f for f in inferred['findings'] if f['row'] != 1]
+    if any(f['check'] == 'MARKET_REQUIRED' for f in neighbors):
+        assert market == '' and inferred['stamp'] is None
+    else:
+        assert neighbors == BASE['named_group_neighbors']['|'.join((name,price,scope,market))]
     assert inferred['stamp'] is None and named['stamp'] is None
     if name == 'f1_bshare_derived.csv':
         assert [f['check'] for f in inferred['findings'] if f['row'] == 1] == BASE['bshare_named_findings'] == ['ROW_INVALID']

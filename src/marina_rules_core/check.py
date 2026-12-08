@@ -225,7 +225,7 @@ from functools import wraps
 from functools import lru_cache
 
 from . import (RuleConflict, _citation_impl as citation, dataset_digest, _limit_price_impl as limit_price, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, _scopes_impl as scopes, _tick_family_impl as tick_family,
-               _tick_size_impl as tick_size, _tracked_through_impl as tracked_through, _tracked_scopes_impl as tracked_scopes, VERSION, __version__, _agreed_tick, _rounding_tick,
+               _tick_size_impl as tick_size, _tracked_through_impl as tracked_through, _tracked_scopes_impl as tracked_scopes, VERSION, __version__, MarketRequired, _rounding_tick,
                _statutory_fee_floor_impl as statutory_fee_floor)
 from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
@@ -249,7 +249,7 @@ TOP_CODES = 20                     # default length of summary.by_code
 TOLERANCE_BUCKETS = (0.1, 0.25, 0.5, 1.0)   # summary.within_tolerance_excess: |excess_pct| <= each, then above
 CONTEXT_ALIASES = {"st": "st_status"}
 MAX_DECIMALS = 8                   # a ``decimals`` cell must be an integer from 0 to this
-from . import registry
+from . import registry, markets, read
 B_SHARE_MARKETS = registry.ClassPrefixes("b_share")
 STOCK_FAMILIES = registry.StockFamilies()
 ROW_INVALID_OPENING = "need date, code, side (buy|sell), and finite numeric price and prev_close: "
@@ -545,7 +545,7 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
     if reg is None:
         return None
     digits = code_digits(code)
-    family = tick_family(scope, market or None)
+    security_class = registry.scope(scope).security_class
     home = B_SHARE_MARKETS.get(digits[:3]) if digits else None
     if home is not None:
         if market and market_prefix_for(market) == "cn" and home not in market.split("+"):
@@ -553,10 +553,10 @@ def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str =
         if registry.scope(scope).security_class != "b_share":
             return "SCOPE_CONTEXT_CONFLICT", (f"scope {scope!r} is not a B-share scope, but code {code!r} is a "
                                               f"{home} B-share code")
-    if digits and board_for_code(digits) is not None and family not in STOCK_FAMILIES:
+    if digits and board_for_code(digits) is not None and security_class != "stock":
         return "SCOPE_CONTEXT_CONFLICT", (f"scope {scope!r} is not a stock scope, but code {code!r} is an A-share "
                                           "stock code")
-    if not_a_stock_code(code) and family in STOCK_FAMILIES:
+    if not_a_stock_code(code) and security_class == "stock":
         return "SCOPE_CONTEXT_CONFLICT", (f"scope {scope!r} is a stock scope, but code {code!r} is not a stock code "
                                           "(5xxxxx and 1xxxxx are funds and bonds)")
     raw = _row_context(r, all_context_keys())
@@ -774,11 +774,8 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
                 c["scope"] = sc
                 # Allocation conventions only reject; an unknown code retains the old outcome.
                 digits = code_digits(c["code"])
-                try:
-                    allocation = registry.code(digits, c["date"])
-                except registry.RegistryGap:
-                    allocation = None
-                if allocation is not None and allocation.security_class != registry.scope(sc).security_class:
+                allocation = registry.code(digits, c["date"])
+                if allocation.security_class is not None and allocation.security_class != registry.scope(sc).security_class:
                     bad = scope_conflict(r, sc, c["date"], c["code"], c["market"])
                     kind = bad[0] if bad else "SCOPE_CONTEXT_CONFLICT"
                     detail = bad[1] if bad else (f"scope {sc!r} conflicts with allocation class {allocation.security_class}")
@@ -789,14 +786,29 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
             if bad:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], bad[0],
                                               (ROW_INVALID_OPENING if bad[0] == "ROW_INVALID" else "") + bad[1])))
+        effective = c["market"] or None
+        if not row_f and market_prefix_for(c["market"] or None) == "cn" and c["scope"] not in foreign:
+            try:
+                effective = markets.effective_exchange(code_digits(c["code"]),
+                                                       read.market_selection(c["market"]), c["date"])
+            except MarketRequired as exc:
+                # not a disagreement between exchanges: the row's code does not tell which exchange it traded on
+                asked = exc.values.get("requested")
+                row_f.append(_finding(Finding(i, c["code"], c["date"], "MARKET_REQUIRED",
+                    "the code does not say which exchange this row traded on"
+                    + (f" (market names {asked})" if asked else " and the row names no market")
+                    + "; name one exchange")))
+            except ValueError as exc:
+                row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
+                                              ROW_INVALID_OPENING + str(exc))))
         if not row_f and _f(r.get("prev_close")) is not None:
             # Fills of one instrument on one day share one previous close and one scope. The instrument is the
             # code's digits on one exchange: a row that names no market is compared with the others of its digits,
             # rows that name different markets are different instruments.
-            mine = (i, _f(r.get("prev_close")), c["scope"], c["market"])
+            mine = (i, _f(r.get("prev_close")), c["scope"], effective)
             identity = r["code"] if type(r.get("code")) is int else code_digits(c["code"]) or c["code"]
-            key = (identity, c["date"])
-            first = next((x for x in same_day.setdefault(key, []) if not (x[3] and mine[3] and x[3] != mine[3])), None)
+            key = (identity, effective, c["date"])
+            first = next(iter(same_day.setdefault(key, [])), None)
             if first is None:
                 same_day[key].append(mine)
                 first = mine
@@ -816,7 +828,7 @@ def _check_rows_impl(rows, strict: bool = False, *, tick: bool = True, band_tole
         facts: dict = {}
         if not row_f:
             try:
-                flags = _check_one(i, c, r, strict, tick, tol, row_f, within, foreign, out_of_range, excesses) or {}
+                flags = _check_one(i, c, r, strict, tick, tol, row_f, within, foreign, out_of_range, excesses, effective) or {}
             except DecimalException as exc:
                 row_f[:] = [_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
                                              "decimal arithmetic failed: " + type(exc).__name__))]
@@ -977,7 +989,7 @@ def _excess(price: float, hi: float, lo: float) -> tuple:
 
 
 def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: float, row_f: list, within: list, foreign: set,
-               out_of_range: dict, excesses: list) -> dict:
+               out_of_range: dict, excesses: list, effective: str) -> dict:
     """Run the checks on one canonical row, appending finding dicts to ``row_f`` and tolerated excesses to
     ``within``. Returns ``decimals_override`` (the row's ``decimals`` cell is not the recorded tick, so the row was
     checked on the caller's grid) and, when the row got as far as the fee check, ``fee_checked``."""
@@ -988,10 +1000,10 @@ def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: fl
         # A-share tick, band and fee composition must never be applied to another market's fill.
         add("MARKET_UNSUPPORTED", f"marina-check covers China A-share fills only (market {market}, scope {scope})")
         return {}
-    bm = board_for_code(code)
-    home = bm[1] if bm is not None else B_SHARE_MARKETS.get((code_digits(code) or "")[:3])
-    if home is not None and market is not None and "+" in market and home in market.split("+"):
-        market = home             # "XSHG+XSHE" on a recognised code: the rules of the code's own exchange apply
+    if scope not in registry.scope_names():
+        add("RULE_MISSING", f"unknown scope {scope!r}; no rule can be selected")
+        return {"fee_checked":False, "tick_checked":False, "decimals_override":False}
+    market = markets.checking_market(read.market_selection(c["market"]), effective)
     price, pc = _f(r.get("price")), _f(r.get("prev_close"))
     fee, turnover = _f(r.get("fee")), _f(r.get("turnover"))
     dec = None                                                # None → tick from the dataset
@@ -1023,8 +1035,11 @@ def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: fl
     # relaxed and gets no stamp.
     recorded = conflict = None
     try:
-        recorded = _agreed_tick(scope, date, market, strict)
-    except RuleConflict as e:
+        # The checker reports a family-grid check separately from board coverage.
+        # Preserve that report even when the subsequent band refuses the board.
+        tick_scope = markets.checking_tick_scope(scope, read.market_selection(market), date)
+        recorded = tick_size(tick_scope, date, market, strict)
+    except (RuleConflict, MarketRequired) as e:
         conflict = e
     except KeyError:
         recorded = None   # no tick recorded for this date (e.g. before 2006-07-01): cannot judge, not a finding
@@ -1037,22 +1052,33 @@ def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: fl
             except LookupError:
                 basis = None
         override = basis is None or not math.isclose(10.0 ** -dec, basis, rel_tol=1e-9)
+    if dec is None and conflict is not None:
+        if isinstance(conflict, MarketRequired) and conflict.records:
+            ids = sorted(r.id for r in conflict.records)
+            detail = (f"{len(ids)} records of tick_size/{tick_scope} in force on {date}: " + ", ".join(ids))
+        else:
+            detail = str(conflict)
+        add("MARKET_REQUIRED", f"tick differs by exchange: {detail}")
     if tick_on:
         # tick: the instrument family's tick_size in force (or 10^-decimals when the row overrides rounding)
         tick = 10.0 ** -dec if dec is not None else recorded
-        if dec is None and conflict is not None:
-            add("MARKET_REQUIRED", f"tick differs by exchange: {conflict}")
         if tick is not None and _off_tick(r["price"], tick):
             add("PRICE_OFF_TICK", f"price {c['price']} is not a multiple of tick {tick}")
         tick_checked = recorded is not None and not override     # the grid checked is the recorded one
     try:
         band = limit_price(pc, scope, date, market=market, decimals=dec, strict=strict)
-    except RuleConflict as e:   # the band or its rounding differs by exchange and the row names none
+    except (RuleConflict, MarketRequired) as e:   # the band or its rounding differs by exchange and the row names none
         if not any(f["check"] == "MARKET_REQUIRED" for f in row_f):
             add("MARKET_REQUIRED", str(e))
         band = None
     except KeyError as e:
-        add("RULE_MISSING", str(e))
+        if isinstance(e.__cause__, markets.NotForScope):
+            from . import _miss_hint
+            message = (f"no price_limit_pct/{scope} rule in force on {date}" + (" (strict)" if strict else "")
+                       + _miss_hint("price_limit_pct", scope, market, date))
+            add("RULE_MISSING", str(KeyError(message)))
+        else:
+            add("RULE_MISSING", str(e))
         band = None
     except ValueError as e:   # band rounds below one tick and the row carries no market: cannot judge
         add("MARKET_REQUIRED", str(e))
@@ -1093,12 +1119,14 @@ def _check_one(i: int, c: dict, r: ReadRow, strict: bool, tick_on: bool, tol: fl
     fee_checked = False
     # The statutory components Marina records (stamp duty, transfer fee) are those of A-share stocks: a fund, a
     # convertible bond or a B share pays other charges, so its fee is not checked (and is counted as not checked).
-    if fee is not None and turnover is not None and tick_family(scope, market) in STOCK_FAMILIES:
+    if fee is not None and turnover is not None and scope in registry.scope_names() and registry.scope(scope).security_class == "stock":
         try:
             stat = statutory_fee_floor(turnover, side, date, market, strict=strict)
             fee_checked = True
             if fee + 1e-6 < stat:
                 add("FEE_BELOW_STATUTORY", f"fee {fee:.2f} < statutory minimum {stat:.2f}")
+        except MarketRequired as e:
+            add("MARKET_REQUIRED", str(e))
         except KeyError as e:
             add("RULE_MISSING", str(e))
     return {"decimals_override": override, "fee_checked": fee_checked, "tick_checked": tick_checked}

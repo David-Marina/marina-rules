@@ -291,10 +291,7 @@ def board_for_code(code) -> tuple | None:
     stated = {registry.alias(t) for t in (pre, suf) if t}
     if len(stated) > 1:
         return None
-    try:
-        info = registry.code(digits)
-    except registry.RegistryGap:
-        return None
+    info = registry.code(digits)
     if info.security_class != "stock" or (stated and info.exchange not in stated):
         return None
     return info.board, info.exchange
@@ -324,8 +321,5 @@ def not_a_stock_code(code) -> bool:
     digits = code_digits(code)
     if not digits:
         return False
-    try:
-        info = registry.code(digits)
-    except registry.RegistryGap:
-        return False
+    info = registry.code(digits)
     return info.security_class in ("fund", "fund_or_bond")

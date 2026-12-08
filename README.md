@@ -56,7 +56,7 @@ resumption or relisting itself, not a count since the original listing; give bot
 See [scope intervals and gaps](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#main-board-listing-events-and-unreformed-s-shares).
 
 ```
-rules: marina-rules@2026.12.07 sha256:e1c70b4f53061940 code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c code: marina-rules-core@1.2.0
 ```
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
@@ -127,7 +127,7 @@ to lower case; `short` is refused. Prices / previous close must be finite and in
 `[0, 1000000000000000]`. Numeric text is plain unsigned decimal (up to 16 integer digits for amount/turnover, 12 for prices, and 8 fractional digits), with no
 exponent, separators or leading zeros. Python finite int/float/Decimal values use the same ranges; bool is not a
 number. Python boolean arguments require actual `bool`. Market syntax is ASCII letters joined with `+`, without
-empty or repeated members; ASCII case is normalized, while market selection semantics stay unchanged.
+empty or repeated members; ASCII case is normalized; None and joint selection follow decision contract v2.
 
 String subclasses are accepted through base string methods. Numeric Integral/Real registrations are
 accepted through their conversion protocol; `numpy.bool_` is not a Python boolean argument.
@@ -247,7 +247,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish. A result without it cannot be reproduced; a result with it can be re-run by anyone against the same bytes. For a reference list, [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project; the version and digest still come from `mr.citation()`.
 
 ```
-rules: marina-rules@2026.12.07 sha256:e1c70b4f53061940 code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c code: marina-rules-core@1.2.0
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`, the version of the `marina-rules` package) and `sha256:…` the
@@ -480,7 +480,7 @@ python -m marina_rules.contract --schema          # JSON Schema of the answer
 python -m marina_rules.contract --capabilities    # what can be asked, generated from the data (add `hk` for Hong Kong, `us` for US equities)
 ```
 
-`resolve()` returns one dict with `status ∈ {DETERMINED, MISSING_CONTEXT, OUT_OF_COVERAGE, CONFLICT,
+`resolve()` returns one dict with `status ∈ {DETERMINED, MISSING_CONTEXT, OUT_OF_COVERAGE, MARKET_REQUIRED, CONFLICT,
 UNVERIFIED, NOT_YET_PUBLISHED, UNKNOWN_PUBLICATION, BEYOND_TRACKING}` (`NOT_YET_PUBLISHED` / `UNKNOWN_PUBLICATION` only with `as_of`, `BEYOND_TRACKING` only with `require_tracked=True`), a `result` only when determined, the record and evidence refs, `known_gap_ids`, `tracking` and `warnings`, `alternatives` (what exists instead, on `OUT_OF_COVERAGE` only), the
 ruleset version and hash, and a `reason` in plain words. It is the boundary other languages, agents
 and logs should see; the Python exceptions remain for in-process use.
@@ -586,3 +586,18 @@ scope lookups and rule context in data. See [the registry schema](https://github
 Unknown registry prefixes and context keys are errors. Inferred stock scopes with a
 known non-stock code allocation are refused as `SCOPE_CONTEXT_CONFLICT`; allocation
 conventions never upgrade a verification stamp.
+
+
+### Market selection (decision contract 2)
+
+One MIC asks about that exchange. A joint market asserts a common answer across
+its exchanges; no market asserts it across the scope’s exchanges open on the query date.
+An explicitly named unopened exchange gives OUT_OF_COVERAGE / EXCHANGE_NOT_OPEN.
+A missing record gives OUT_OF_COVERAGE / MISSING_EXCHANGE, with sorted
+missing_markets and answered_markets lists (no partial values). Different values give
+MARKET_REQUIRED: specify one exchange to continue. CONFLICT is reserved for
+multiple simultaneous records within one exchange. Agreeing separate records
+return record_id null and sorted record_ids. Tracking follows the records'
+storage scopes. Limits compare complete per-exchange calculations; fees compare
+component rates and bases. The complete status list and fields are in
+[SCHEMA](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#market-selection-and-decision-contract-v2).

@@ -22,6 +22,7 @@ arguments)`` is the whole server minus the protocol, and is what the tests exerc
 imports the SDK; ``main`` prints what to install (exit code 2) when it is missing.
 """
 import math
+import json
 from .read import require, read_argument, read_argument_date, read_argument_number, read_argument_bool
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
@@ -37,7 +38,8 @@ MAX_CONTEXT_KEYS = 32
 MAX_ROW_KEYS = 40
 MAX_NAME_LEN = 64         # rule / scope / market / context key / cell text
 MAX_DATE_LEN = 32
-MARKET_PREFIXES = ("cn", "hk", "us")
+from . import registry
+MARKET_PREFIXES = registry.RegistryPrefixes()
 
 Scalar = Union[str, int, float, bool, None]
 
@@ -62,7 +64,9 @@ security (board, ST status, listing day) come from the caller and are never gues
 How to ask:
 1. Names first: list_scopes, then list_rules for the scope. Ask only for rule names listed there.
 2. For a whole backtest window, coverage first.
-3. resolve for one rule on one day: act on status DETERMINED only. MISSING_CONTEXT, OUT_OF_COVERAGE, CONFLICT,
+3. None means every scope exchange open on the query date; A+B requires agreement on both. MARKET_REQUIRED means name one exchange.
+   Agreeing separate records have record_id null and sorted record_ids.
+   resolve for one rule on one day: act on status DETERMINED only. MISSING_CONTEXT, OUT_OF_COVERAGE, MARKET_REQUIRED, CONFLICT,
    UNVERIFIED, NOT_YET_PUBLISHED, UNKNOWN_PUBLICATION and BEYOND_TRACKING mean stop and report; never substitute a
    value of your own. limit_price and statutory_fees compute prices and fees; check_fills checks a small fill log.
 4. Dates are YYYY-MM-DD. Markets are ISO 10383 codes: XSHG (Shanghai), XSHE (Shenzhen), BJSE, XHKG, XNYS, XNAS,
@@ -160,6 +164,35 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: Optional[s
     return d
 
 
+
+def _calculation_record(rule, scope, date, market, strict, as_of, *, rounding=False):
+    """Describe component evidence after complete prices have already agreed.
+
+    Component values need not agree when their rounded price pairs do. Preserve
+    all source IDs and expose per-exchange values rather than refusing that pair.
+    """
+    from dataclasses import replace
+    import marina_rules_core as mr
+    from . import markets, read
+    exchanges = markets.exchanges_for(scope, read.market_selection(market), date)
+    rows = {}
+    for mic in exchanges:
+        if rounding is True:
+            rows[mic] = mr._rounding_record(scope, date, mic, strict, as_of)
+        elif rounding is False:
+            rows[mic] = mr._record_one_impl(rule, date, scope, mic, strict, as_of=as_of)
+        else:
+            raise TypeError('internal: expected boolean rounding flag')
+    answer = markets.RuleAnswer(rows, scope)
+    record = answer.record
+    first = next(iter(rows.values()))
+    if all((r.value, r.unit) == (first.value, first.unit) for r in rows.values()):
+        return record, {}
+    if any((r.value, r.unit) != (first.value, first.unit) for r in rows.values()):
+        common = replace(record, value=None, unit=None, record_ids=tuple(r.id for r in answer.records))
+        return common, {mic:{'value':r.value, 'unit':r.unit} for mic,r in rows.items()}
+    raise AssertionError('unclassified component evidence')
+
 def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] = None, as_of: Optional[str] = None,
                 strict: bool = False) -> dict:
     import marina_rules_core as mr
@@ -168,7 +201,7 @@ def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] 
     market, as_of = _text("market", market, optional=True), _date("as_of", as_of, optional=True)
     strict = _flag("strict", strict)
     band = mr._limit_price_impl(prev_close, scope, date, market, strict=strict, as_of=as_of)
-    rec = mr._record_at_impl("price_limit_pct", date, scope, market, strict, as_of=as_of)
+    rec, band_values = _calculation_record("price_limit_pct", scope, date, market, strict, as_of)
     out = {"prev_close": prev_close, "scope": scope, "date": date, "market": market,
            "scope_basis": "declared",
            "scope_note": "The scope was chosen by the caller; Marina did not check that the security belonged "
@@ -180,16 +213,26 @@ def limit_price(prev_close: float, scope: str, date: str, market: Optional[str] 
                     "note": "unlimited: no daily price limit applied to this scope on this date (record "
                             f"{rec.id}); this is a finding, not a missing value"})
     else:
-        rnd = mr._rounding_record(scope, date, market, strict, None)   # the record limit_price rounded with
-        how = {"half_up_2dp": "half away from zero",
-               "toward_prev_close": "toward the previous close (limit-up down, limit-down up)"}[rnd.value]
+        rnd, rounding_values = _calculation_record("limit_price_rounding", scope, date, market, strict, None, rounding=True)
+        if rounding_values:
+            how = "with each exchange's recorded rounding mode"
+            out["rounding_by_exchange"] = rounding_values
+        else:
+            how = {"half_up_2dp": "half away from zero",
+                   "toward_prev_close": "toward the previous close (limit-up down, limit-down up)"}[rnd.value]
+        if getattr(rnd, "record_ids", ()):
+            out["rounding_record_ids"] = list(rnd.record_ids)
         out.update({"unlimited": False, "limit_up": band[0], "limit_down": band[1],
                     "rounding": rnd.value, "rounding_record_id": rnd.id, "rounding_verification": rnd.verification,
                     "note": f"rounded {how} on the tick in force (record {rnd.id}); the scope must match the "
                             "security on that day (board, ST status, listing day), which this tool does not check: "
                             "use resolve with context for that"})
+    if band_values:
+        out["price_limit_pct_by_exchange"] = band_values
+    if getattr(rec, "record_ids", ()):
+        out["record_ids"] = list(rec.record_ids)
     out.update({"price_limit_pct": rec.value, "record_id": rec.id, "verification": rec.verification,
-                "tracking": mr._tracking_state_impl(market or rec.market, scope, date), "citation": mr._citation_impl()})
+                "tracking": mr.markets.merge_tracking(mr.markets.tracking_dates("price_limit_pct", scope, date, mr.read.market_selection(market)), date=date), "citation": mr._citation_impl()})
     return out
 
 
@@ -259,7 +302,7 @@ DESCRIPTIONS = {
         "handling fee of BSE shares; the BSE regulatory fee, BSE convertibles, block trades and "
         "fixed-income-platform terms are not recorded. "
         "Any other status — MISSING_CONTEXT (supply the keys in missing_context via context), "
-        "OUT_OF_COVERAGE, CONFLICT, UNVERIFIED, NOT_YET_PUBLISHED, UNKNOWN_PUBLICATION, BEYOND_TRACKING — means stop "
+        "OUT_OF_COVERAGE, MARKET_REQUIRED, CONFLICT, UNVERIFIED, NOT_YET_PUBLISHED, UNKNOWN_PUBLICATION, BEYOND_TRACKING — means stop "
         "and report it: do not fill in a value yourself. alternatives lists rule or scope names that do exist. "
         "trade_date must be YYYY-MM-DD; market is an ISO 10383 code (XSHG, XSHE, BJSE, XHKG, XNYS, XNAS, CCFX, XSGE, "
         "XINE, XZCE, GFEX). Facts about the security (board, st_status, listing_day_index …) are the caller's: the "
@@ -268,7 +311,9 @@ DESCRIPTIONS = {
         "Limit-up / limit-down price (涨停价 / 跌停价) of a China A-share or other price-limited scope on a date, from "
         "the previous close (or the exchange's ex-rights reference price), with exchange rounding and the one-tick "
         "floor. When no daily limit applied (e.g. the first five trading days of a main-board IPO since 2023-04-10), "
-        "returns unlimited: true with null prices — a finding, not a gap. date must be YYYY-MM-DD; pass market (XSHG / XSHE / "
+        "returns unlimited: true with null prices — a finding, not a gap. Common final prices are returned even when component "
+        "parameters differ; price_limit_pct_by_exchange / rounding_by_exchange then preserve those parameters. "
+        "date must be YYYY-MM-DD; pass market (XSHG / XSHE / "
         "BJSE) for exact rounding rules. The scope must be the security's scope on that day (list_scopes; ST and "
         "IPO scopes differ); scope_basis is declared: the caller chose the scope and Marina did not check the "
         "security's membership on that date. Use resolve to check supplied context for agreement."),
@@ -279,7 +324,7 @@ DESCRIPTIONS = {
         "the BSE regulatory fee, block trades and fixed-income-platform terms are not recorded. They are normally inside the "
         "contractual commission and are not part of this floor. Broker commission is not "
         "included, so a real fee is at least this. turnover is the fill's value in CNY; side is buy or sell; date "
-        "YYYY-MM-DD; market XSHG / XSHE / BJSE (omit only when the rate is the same on both exchanges). A day with no "
+        "YYYY-MM-DD; market XSHG / XSHE / BJSE (omit only when every component is recorded and equal on all stock-scope exchanges open on that date). A day with no "
         "rule in force is an error, never a guessed rate."),
     "coverage": (
         "Pre-flight for a backtest window (backtest validation): can every (rule, day) in [start, end) be answered "
@@ -337,7 +382,7 @@ def run_tool(name: str, arguments: Optional[dict] = None) -> dict:
     """Call one tool as the server does, without the protocol: the JSON result, or ``ToolFailure`` with the text the
     assistant reads. ``ValueError`` / ``TypeError`` (an argument to change) and ``KeyError`` / ``LookupError`` (no
     answer in the dataset) become ``ToolFailure``; nothing becomes a successful result it is not."""
-    from . import RuleConflict
+    from . import markets, RuleConflict, MarketRequired
     if name not in TOOLS:
         raise ToolFailure(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}. {_citation_line()}")
     try:
@@ -348,12 +393,14 @@ def run_tool(name: str, arguments: Optional[dict] = None) -> dict:
         else:
             raise ValueError("arguments must be an object")
         return TOOLS[name](**supplied)
+    except MarketRequired as e:
+        raise ToolFailure(f"MARKET_REQUIRED: {e}. {json.dumps(markets.exception_fields(e), sort_keys=True)} {_citation_line()}") from e
     except RuleConflict as e:
         raise ToolFailure(f"conflict: {e} — a dataset error; do not pick one of the values. {_citation_line()}") from e
     except KeyError as e:   # includes NotYetPublished, PublicationUnknown, BeyondTracking, ContractRequired
         msg = e.args[0] if e.args else str(e)
         raise ToolFailure(f"not answered: {msg} — there is no value to use here; do not substitute one. "
-                          f"{_citation_line()}") from e
+                          f"{json.dumps(markets.exception_fields(e), sort_keys=True)} {_citation_line()}") from e
     except (ValueError, TypeError) as e:
         msg = str(e)
         raise ToolFailure(f"invalid argument: {msg}{'' if msg.endswith(('.', '?', '!')) else '.'} "

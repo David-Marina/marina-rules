@@ -318,16 +318,30 @@
    "context": {}
   },
   "expect": {
-   "status": "DETERMINED",
-   "value": 2e-05
+   "status": "MARKET_REQUIRED",
+   "market_values": {
+    "BJSE": {
+     "value": 2.5e-05,
+     "unit": null
+    },
+    "XSHE": {
+     "value": 2e-05,
+     "unit": null
+    },
+    "XSHG": {
+     "value": 2e-05,
+     "unit": null
+    }
+   }
   },
-  "oracle": "北京市场 0.025‰ 记录在 bse_stock 范围下；stock 范围仅剩沪深 0.02‰ 一条（中国结算 2022-04-28：现行沪深市场 A 股按照成交金额 0.02‰）→ 不指定市场也唯一 = 0.00002",
+  "oracle": "中国结算 2022-04-28：此前沪深 A 股过户费为成交额 0.02‰（0.00002），北京为 0.025‰（0.000025）。stock 的 BJSE 候选 bse_stock 记录生效；三所值不同，须指定市场。",
   "tags": [
    "fees",
    "no-market",
    "bse_stock-split"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.13",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "FEE-0025",
@@ -691,16 +705,30 @@
    "context": {}
   },
   "expect": {
-   "status": "DETERMINED",
-   "value": 2e-05
+   "status": "MARKET_REQUIRED",
+   "market_values": {
+    "BJSE": {
+     "value": 2.5e-05,
+     "unit": null
+    },
+    "XSHE": {
+     "value": 2e-05,
+     "unit": null
+    },
+    "XSHG": {
+     "value": 2e-05,
+     "unit": null
+    }
+   }
   },
-  "oracle": "中国结算 2022-04-28：股票交易过户费由现行沪深市场 A 股按照成交金额 0.02‰ 、北京市场 A 股和挂牌公司股份按照成交金额 0.025‰ 双向收取 → stock 范围（沪深）0.02‰ = 0.00002；北京市场值在 bse_stock 下，不与之冲突",
+  "oracle": "中国结算 2022-04-28：此前沪深 A 股过户费为成交额 0.02‰（0.00002），北京为 0.025‰（0.000025）。stock 的 BJSE 候选 bse_stock 记录生效；三所值不同，须指定市场。",
   "tags": [
    "fees",
    "no-market",
    "bse_stock-split"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.13",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "FEE-0042",
@@ -732,14 +760,17 @@
    "context": {}
   },
   "expect": {
-   "status": "OUT_OF_COVERAGE"
+   "status": "DETERMINED",
+   "value": 2.5e-05,
+   "record_id": "cn.fee.transfer_fee_each_side.bjse.2021-11-15"
   },
-  "oracle": "2022-04-29 前北京市场过户费只记录在 bse_stock 范围下；stock 范围的沪深记录（0.02‰）不覆盖北京市场 → 无记录",
+  "oracle": "2022-04-29 前北京市场过户费为成交金额 0.025‰（中国结算 2022-04-28）。stock 对 BJSE 的通用候选声明选中生效中的 bse_stock 记录。",
   "tags": [
    "fees",
    "bse_stock-split"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.13",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "FEE-0044",

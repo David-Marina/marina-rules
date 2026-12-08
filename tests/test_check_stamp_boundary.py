@@ -663,9 +663,13 @@ def test_both_exchanges_on_a_code_that_does_not_say_which_is_market_required_whe
     assert checks(check_rows([dict(row, code="X1")], strict=True)) == ["ROW_INVALID"]
     assert checks(check_rows([dict(row, scope="etf", code="X2", price="10.901")], strict=True)) == ["ROW_INVALID"]
     out = check_rows([row], strict=True)
-    assert checks(out) == ["MARKET_REQUIRED"] and "differs by exchange" in out["findings"][0]["detail"]
-    # where both exchanges record the same tick the row is checked: funds, and convertible bonds from 2022-08-01
-    assert as_declared(check_rows([dict(row, scope="etf", code="999998", price="10.901")], strict=True))
+    assert checks(out) == ["MARKET_REQUIRED"]
+    assert "does not say which exchange" in out["findings"][0]["detail"] and "name one exchange" in out["findings"][0]["detail"]
+    assert "differ by exchange" not in out["findings"][0]["detail"]
+    # from core 1.2.0 the row must be one instrument on one exchange even where both exchanges record the same tick
+    assert checks(check_rows([dict(row, scope="etf", code="999998", price="10.901")], strict=True)) == ["MARKET_REQUIRED"]
+    none = check_rows([dict(row, market="")], strict=True)
+    assert checks(none) == ["MARKET_REQUIRED"] and "names no market" in none["findings"][0]["detail"]
 
 
 # --- round 5: the third review — what the adapter, the vendor tables and the MCP tool still settled --------------------

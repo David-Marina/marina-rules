@@ -1279,14 +1279,22 @@
    "context": {}
   },
   "expect": {
-   "status": "DETERMINED",
-   "value": 5
+   "status": "OUT_OF_COVERAGE",
+   "reason_code": "MISSING_EXCHANGE",
+   "missing_markets": [
+    "BJSE"
+   ],
+   "answered_markets": [
+    "XSHE",
+    "XSHG"
+   ]
   },
-  "oracle": "证监发〔2002〕21号：A股、证券投资基金每笔交易佣金不足5元的按5元收取",
+  "oracle": "证监发〔2002〕21号的每笔最低5元记录覆盖沪深；stock 未指定市场的查询也包括已开市的北京。北京没有相应记录，因此拒绝并列出 missing_markets=[BJSE] 与 answered_markets=[XSHE,XSHG]。",
   "tags": [
    "fees"
   ],
-  "ruleset_version_min": "2026.10.26"
+  "ruleset_version_min": "2026.10.26",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "TCK-0001",
@@ -3151,14 +3159,40 @@
    "context": {}
   },
   "expect": {
-   "status": "OUT_OF_COVERAGE"
+   "status": "DETERMINED",
+   "value": {
+    "open_call": [
+     "09:15",
+     "09:25"
+    ],
+    "continuous": [
+     [
+      "09:30",
+      "11:30"
+     ],
+     [
+      "13:00",
+      "14:57"
+     ]
+    ],
+    "close_call": [
+     "14:57",
+     "15:00"
+    ]
+   },
+   "record_id": null,
+   "record_ids": [
+    "cn.session.stock.sse.2018-08-20",
+    "cn.session.stock.szse.2006-07-01"
+   ]
   },
-  "oracle": "沪深两所不同时期收盘机制不同，只有分所记录；XSHG+XSHE 联合查询不得由单所记录回答（子集匹配）",
+  "oracle": "沪深交易时段逐所记录。2024-06-14 两所记录均有效且时段相同，因此 XSHG+XSHE 返回共同答案，record_id 为 null，record_ids 列出两条记录。",
   "tags": [
    "session",
    "market-subset"
   ],
-  "ruleset_version_min": "2026.10.26.5"
+  "ruleset_version_min": "2026.10.26.5",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "CNV-0010",
@@ -3231,16 +3265,17 @@
    "context": {}
   },
   "expect": {
-   "status": "OUT_OF_COVERAGE",
+   "status": "MARKET_REQUIRED",
    "known_gap_ids": []
   },
-  "oracle": "2022 细则前两所「债券」价位不同（沪 3.4.11：0.01元；深 2011 版 3.3.13：0.001元）→ 按交易所分别记录，XSHG+XSHE 合并查询无共同答案（不猜）；G-0025 已关闭",
+  "oracle": "2022 细则前两所「债券」价位不同（沪 3.4.11：0.01元；深 2011 版 3.3.13：0.001元）→ 按交易所分别记录，XSHG+XSHE 合并查询无共同答案（不猜）；G-0025 已关闭 P3: each exchange must answer; missing exchange → OUT_OF_COVERAGE, common values → DETERMINED, differing values → MARKET_REQUIRED.",
   "tags": [
    "convertible",
    "tick",
    "gap"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.13",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "CTX-0010",
@@ -6182,16 +6217,34 @@
    "context": {}
   },
   "expect": {
-   "status": "OUT_OF_COVERAGE",
-   "known_gap_ids": []
+   "status": "DETERMINED",
+   "value": {
+    "open_call": null,
+    "continuous": [
+     [
+      "09:30",
+      "16:00"
+     ]
+    ],
+    "close_call": null,
+    "open_cross": "09:30",
+    "close_cross": "16:00"
+   },
+   "known_gap_ids": [],
+   "record_id": null,
+   "record_ids": [
+    "us.session_schedule.us_stock.xnas.2010-01-01",
+    "us.session_schedule.us_stock.xnys.2010-01-01"
+   ]
   },
-  "oracle": "时段按主上市交易所逐所记录（XNYS 或 XNAS）；同时问两所 → 子集匹配不到任何记录，无缺口：调用方须给出主上市交易所",
+  "oracle": "XNYS 与 XNAS 的交易时段分别有有效记录；2024-06-14 两所时段相同，因此联合查询返回共同答案，record_id 为 null，record_ids 列出两条记录。",
   "tags": [
    "us",
    "sessions",
    "per-exchange"
   ],
-  "ruleset_version_min": "2026.11.13"
+  "ruleset_version_min": "2026.11.13",
+  "code_version_min": "1.2.0"
  },
  {
   "id": "SES-0015",

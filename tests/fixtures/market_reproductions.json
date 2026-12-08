@@ -1,0 +1,727 @@
+{
+  "B-H1 None": [
+    "error",
+    "ValueError"
+  ],
+  "B-H2 price_limit_pct None": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "price_limit_pct",
+      "trade_date": "2024-06-14",
+      "market": null,
+      "scope": "relisted_day1_main",
+      "result": {
+        "value": "unlimited",
+        "effective_from": "2013-01-01",
+        "effective_to": null,
+        "published_at": "2012-12-14",
+        "unit": null
+      },
+      "record_id": "cn.limit.relisted_day1_main.sse.2013-01-01",
+      "required_context": [
+        "board",
+        "listing_event",
+        "event_day_index"
+      ],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml",
+          "publisher": "上海证券交易所",
+          "date": "2012-12-14",
+          "kind": "official",
+          "content_sha256": "29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml",
+          "publisher": "上海证券交易所",
+          "date": "2012-12-14",
+          "kind": "official",
+          "content_sha256": "29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx",
+          "publisher": "上海证券交易所",
+          "date": "2023-02-17",
+          "kind": "official",
+          "content_sha256": "7aa2319f6dcf597be1e86b3b69d7c2ad0e6acb2a5d0cc6be48a01af602fded40"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/trade/universal/c/10816492/files/58bd5ce4dfc94b57a5391f60eb2719ab.docx",
+          "publisher": "上海证券交易所",
+          "date": "2026-04-24",
+          "kind": "official",
+          "content_sha256": "fc922c433438b2636cb631eab25cca405209712acbb6aaded768c45456ff8888"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.limit.relisted_day1_main.sse.2013-01-01 in force [2013-01-01, ∞), single-source, 4 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-H2 transfer_fee_each_side None": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "transfer_fee_each_side",
+      "trade_date": "2010-01-04",
+      "market": null,
+      "scope": "stock",
+      "result": {
+        "value": 2.55e-05,
+        "effective_from": "2006-07-01",
+        "effective_to": "2015-08-01",
+        "published_at": null,
+        "unit": null
+      },
+      "record_id": "cn.fee.transfer_fee_each_side.szse.2006-07-01",
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "http://www.chinaclear.cn/old_files/1335773025208.pdf",
+          "publisher": "中国结算",
+          "date": "2012-04-30",
+          "kind": "official",
+          "content_sha256": "c569a05620befe5bd008d3bb9aed07c883d2e30b82fbb6b88ba46e626e4aab60"
+        },
+        {
+          "url": "http://www.chinaclear.cn/old_files/1343899420865.pdf",
+          "publisher": "中国结算",
+          "date": "2012-08-02",
+          "kind": "official",
+          "content_sha256": "755ec86ff5974f62c9b001f5a5a7f4fa46e91ff8b2181ebadbfe8abb45657e6e"
+        },
+        {
+          "url": "https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml",
+          "publisher": "中国结算",
+          "date": "2015-07-09",
+          "kind": "official",
+          "content_sha256": "957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee"
+        },
+        {
+          "url": "https://wuhan.pbc.gov.cn/wuhan/2929354/123527/2764733/index.html",
+          "publisher": "中国人民银行武汉分行（湖北省分行）",
+          "date": "2013-12-25",
+          "kind": "official",
+          "content_sha256": "ee09e103b9fa0025d3bb834e1d859d0b92309a9cdd02102d3ed9eb8c8c7d56fc"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.fee.transfer_fee_each_side.szse.2006-07-01 in force [2006-07-01, 2015-08-01), single-source, 4 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-H1 XSHG": [
+    "ok",
+    [
+      0.04,
+      0.04
+    ]
+  ],
+  "B-H2 price_limit_pct XSHG": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "price_limit_pct",
+      "trade_date": "2024-06-14",
+      "market": "XSHG",
+      "scope": "relisted_day1_main",
+      "result": {
+        "value": "unlimited",
+        "effective_from": "2013-01-01",
+        "effective_to": null,
+        "published_at": "2012-12-14",
+        "unit": null
+      },
+      "record_id": "cn.limit.relisted_day1_main.sse.2013-01-01",
+      "required_context": [
+        "board",
+        "listing_event",
+        "event_day_index"
+      ],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml",
+          "publisher": "上海证券交易所",
+          "date": "2012-12-14",
+          "kind": "official",
+          "content_sha256": "29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20121217_10785167.shtml",
+          "publisher": "上海证券交易所",
+          "date": "2012-12-14",
+          "kind": "official",
+          "content_sha256": "29ad52de1131999e43769be3402ba5d8dfb4566046123f6489fda97fcb2080e8"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx",
+          "publisher": "上海证券交易所",
+          "date": "2023-02-17",
+          "kind": "official",
+          "content_sha256": "7aa2319f6dcf597be1e86b3b69d7c2ad0e6acb2a5d0cc6be48a01af602fded40"
+        },
+        {
+          "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/trade/universal/c/10816492/files/58bd5ce4dfc94b57a5391f60eb2719ab.docx",
+          "publisher": "上海证券交易所",
+          "date": "2026-04-24",
+          "kind": "official",
+          "content_sha256": "fc922c433438b2636cb631eab25cca405209712acbb6aaded768c45456ff8888"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.limit.relisted_day1_main.sse.2013-01-01 in force [2013-01-01, ∞), single-source, 4 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-H2 transfer_fee_each_side XSHG": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "transfer_fee_each_side",
+      "trade_date": "2010-01-04",
+      "market": "XSHG",
+      "scope": "stock",
+      "result": null,
+      "record_id": null,
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "no transfer_fee_each_side/stock rule in force on 2010-01-04; records of this rule exist for [2015-08-01, 2022-04-29), [2022-04-29, ∞); no known gap matches — a blind spot",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {
+        "scope_rules": [
+          "commission_cap",
+          "commission_min_per_order_cny",
+          "handling_fee_each_side",
+          "limit_price_min_tick",
+          "limit_price_rounding",
+          "min_holding_days",
+          "regulatory_fee_each_side",
+          "session_schedule",
+          "stamp_duty_buy",
+          "stamp_duty_sell",
+          "tick_size",
+          "transfer_fee_each_side",
+          "transfer_fee_par_value"
+        ],
+        "rule_intervals": [
+          [
+            "2015-08-01",
+            "2022-04-29"
+          ],
+          [
+            "2022-04-29",
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "B-H1 XSHE": [
+    "ok",
+    [
+      0.05,
+      0.03
+    ]
+  ],
+  "B-H2 price_limit_pct XSHE": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "price_limit_pct",
+      "trade_date": "2024-06-14",
+      "market": "XSHE",
+      "scope": "relisted_day1_main",
+      "result": null,
+      "record_id": null,
+      "required_context": [
+        "board",
+        "listing_event",
+        "event_day_index"
+      ],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [
+        "G-0521"
+      ],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "no price_limit_pct/relisted_day1_main rule in force on 2024-06-14; records of this rule exist for [2026-07-06, ∞); known gap(s) ['G-0521']: No Trading Rules text read lists relisting before 2026. The exchange 2021 spokesperson statement relies on 退市公司重新上市实施办法, which was not retrieved. The 2023 revision was not obtained.",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {
+        "scope_rules": [
+          "price_limit_pct",
+          "tick_size"
+        ],
+        "rule_intervals": [
+          [
+            "2026-07-06",
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "B-H2 transfer_fee_each_side XSHE": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "transfer_fee_each_side",
+      "trade_date": "2010-01-04",
+      "market": "XSHE",
+      "scope": "stock",
+      "result": {
+        "value": 2.55e-05,
+        "effective_from": "2006-07-01",
+        "effective_to": "2015-08-01",
+        "published_at": null,
+        "unit": null
+      },
+      "record_id": "cn.fee.transfer_fee_each_side.szse.2006-07-01",
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "http://www.chinaclear.cn/old_files/1335773025208.pdf",
+          "publisher": "中国结算",
+          "date": "2012-04-30",
+          "kind": "official",
+          "content_sha256": "c569a05620befe5bd008d3bb9aed07c883d2e30b82fbb6b88ba46e626e4aab60"
+        },
+        {
+          "url": "http://www.chinaclear.cn/old_files/1343899420865.pdf",
+          "publisher": "中国结算",
+          "date": "2012-08-02",
+          "kind": "official",
+          "content_sha256": "755ec86ff5974f62c9b001f5a5a7f4fa46e91ff8b2181ebadbfe8abb45657e6e"
+        },
+        {
+          "url": "https://www.chinaclear.cn/zdjs/gszb/201507/59ccd4176d2645f8b60b2d30fc3631bf.shtml",
+          "publisher": "中国结算",
+          "date": "2015-07-09",
+          "kind": "official",
+          "content_sha256": "957ae21a54fa26cec0a7d0cd655baae43ae5318f9f6dd53c315e4fd9fb0f65ee"
+        },
+        {
+          "url": "https://wuhan.pbc.gov.cn/wuhan/2929354/123527/2764733/index.html",
+          "publisher": "中国人民银行武汉分行（湖北省分行）",
+          "date": "2013-12-25",
+          "kind": "official",
+          "content_sha256": "ee09e103b9fa0025d3bb834e1d859d0b92309a9cdd02102d3ed9eb8c8c7d56fc"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.fee.transfer_fee_each_side.szse.2006-07-01 in force [2006-07-01, 2015-08-01), single-source, 4 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-H1 XSHG+XSHE": [
+    "ok",
+    [
+      0.04,
+      0.04
+    ]
+  ],
+  "B-H2 price_limit_pct XSHG+XSHE": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "price_limit_pct",
+      "trade_date": "2024-06-14",
+      "market": "XSHG+XSHE",
+      "scope": "relisted_day1_main",
+      "result": null,
+      "record_id": null,
+      "required_context": [
+        "board",
+        "listing_event",
+        "event_day_index"
+      ],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [
+        "G-0521"
+      ],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "no price_limit_pct/relisted_day1_main rule in force on 2024-06-14; scope 'relisted_day1_main' is recorded on market(s) XSHE, XSHG, not on 'XSHG+XSHE' — 'XSHG+XSHE' is not a market code used in the dataset (codes are ISO 10383 MICs: BJSE, CCFX, GFEX, XHKG, XINE, XNAS, XNYS, XSGE, XSHE, XSHG, XZCE); known gap(s) ['G-0521']: No Trading Rules text read lists relisting before 2026. The exchange 2021 spokesperson statement relies on 退市公司重新上市实施办法, which was not retrieved. The 2023 revision was not obtained.",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {
+        "scope_rules": [
+          "tick_size"
+        ],
+        "similar_rules": []
+      }
+    }
+  ],
+  "B-H2 transfer_fee_each_side XSHG+XSHE": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "transfer_fee_each_side",
+      "trade_date": "2010-01-04",
+      "market": "XSHG+XSHE",
+      "scope": "stock",
+      "result": null,
+      "record_id": null,
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "no transfer_fee_each_side/stock rule in force on 2010-01-04; records of this rule exist for [2015-08-01, 2022-04-29), [2022-04-29, ∞); no known gap matches — a blind spot",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {
+        "scope_rules": [
+          "commission_cap",
+          "commission_min_per_order_cny",
+          "handling_fee_each_side",
+          "limit_price_rounding",
+          "min_holding_days",
+          "regulatory_fee_each_side",
+          "stamp_duty_buy",
+          "stamp_duty_sell",
+          "tick_size",
+          "transfer_fee_each_side"
+        ],
+        "rule_intervals": [
+          [
+            "2015-08-01",
+            "2022-04-29"
+          ],
+          [
+            "2022-04-29",
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "B-M2": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "tick_size",
+      "trade_date": "2024-06-14",
+      "market": "XSHG",
+      "scope": "chinext",
+      "result": {
+        "value": 0.01,
+        "effective_from": "2011-02-28",
+        "effective_to": null,
+        "published_at": "2011-01-17",
+        "unit": "CNY"
+      },
+      "record_id": "cn.tick.a_share.2011-02-28",
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "http://docs.static.szse.cn/www/disclosure/notice/general/W020180328432046636464.pdf",
+          "publisher": "深交所",
+          "date": "2011-01-17",
+          "kind": "official",
+          "content_sha256": "854bf2946edb14c8c73b2d5116ea2c29ae1c44ac51502519971a15e6edc8678f"
+        },
+        {
+          "url": "http://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10824490/files/dcbe58edb194451d93f19b1f7dd8fb4c.docx",
+          "publisher": "上交所",
+          "date": "2023-02-17",
+          "kind": "official",
+          "content_sha256": "7aa2319f6dcf597be1e86b3b69d7c2ad0e6acb2a5d0cc6be48a01af602fded40"
+        }
+      ],
+      "verification": "verified",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.tick.a_share.2011-02-28 in force [2011-02-28, ∞), verified, 2 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-M3 stock": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "BEYOND_TRACKING",
+      "rule": "handling_fee_each_side",
+      "trade_date": "2024-06-14",
+      "market": "BJSE",
+      "scope": "stock",
+      "result": null,
+      "record_id": "cn.fee.handling_fee_each_side.bjse.2023-08-28",
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "https://www.csrc.gov.cn/csrc/c100028/c7426794/content.shtml",
+          "publisher": "中国证监会",
+          "date": "2023-08-18",
+          "kind": "official",
+          "content_sha256": "3bc35c9ccba5b2941ae1643b159b3b2524e0107ac4c6007de19776a5517addb2"
+        },
+        {
+          "url": "https://www.csrc.gov.cn/csrc/c100028/c7426794/content.shtml",
+          "publisher": "中国证监会",
+          "date": "2023-08-18",
+          "kind": "official",
+          "content_sha256": "3bc35c9ccba5b2941ae1643b159b3b2524e0107ac4c6007de19776a5517addb2"
+        },
+        {
+          "url": "https://web.archive.org/web/20250226133409id_/http://www.chinaclear.cn/zdjs/fbzyls/202412/0cb639c63f4f48b1a79c6512a4b1e075/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算（chinaclear.cn 页面，web.archive.org 存档）",
+          "date": "2025-01-01",
+          "kind": "official",
+          "content_sha256": "d93f2bf4e7b97b3d64ae4373e137fae891a10808e17674158343b95a1bd0c85b"
+        },
+        {
+          "url": "https://web.archive.org/web/20250226133409id_/http://www.chinaclear.cn/zdjs/fbzyls/202412/0cb639c63f4f48b1a79c6512a4b1e075/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算（chinaclear.cn 页面，web.archive.org 存档）",
+          "date": "2025-01-01",
+          "kind": "official",
+          "content_sha256": "d93f2bf4e7b97b3d64ae4373e137fae891a10808e17674158343b95a1bd0c85b"
+        },
+        {
+          "url": "http://www.chinaclear.cn/zdjs/fbzyls/202611/1a3c3d7374c1480a94944d62baaf8799/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算",
+          "date": "2026-12-01",
+          "kind": "official",
+          "content_sha256": "a7f2e8b141993199abca6e148d5561a4dac69610da9b88db69e61f8b0edbe446"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.fee.handling_fee_each_side.bjse.2023-08-28 is open-ended and 2024-06-14 is beyond what was checked: market BJSE is not tracked; the value would be a carry-forward, not a finding (require_tracked)",
+      "tracking": {
+        "tracked_through": null,
+        "beyond": null
+      },
+      "warnings": [
+        "CARRY_FORWARD_UNTRACKED"
+      ],
+      "alternatives": {}
+    }
+  ],
+  "B-M3 bse_stock": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "DETERMINED",
+      "rule": "handling_fee_each_side",
+      "trade_date": "2024-06-14",
+      "market": "BJSE",
+      "scope": "bse_stock",
+      "result": {
+        "value": 0.000125,
+        "effective_from": "2023-08-28",
+        "effective_to": null,
+        "published_at": "2023-08-18",
+        "unit": null
+      },
+      "record_id": "cn.fee.handling_fee_each_side.bjse.2023-08-28",
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [
+        {
+          "url": "https://www.csrc.gov.cn/csrc/c100028/c7426794/content.shtml",
+          "publisher": "中国证监会",
+          "date": "2023-08-18",
+          "kind": "official",
+          "content_sha256": "3bc35c9ccba5b2941ae1643b159b3b2524e0107ac4c6007de19776a5517addb2"
+        },
+        {
+          "url": "https://www.csrc.gov.cn/csrc/c100028/c7426794/content.shtml",
+          "publisher": "中国证监会",
+          "date": "2023-08-18",
+          "kind": "official",
+          "content_sha256": "3bc35c9ccba5b2941ae1643b159b3b2524e0107ac4c6007de19776a5517addb2"
+        },
+        {
+          "url": "https://web.archive.org/web/20250226133409id_/http://www.chinaclear.cn/zdjs/fbzyls/202412/0cb639c63f4f48b1a79c6512a4b1e075/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算（chinaclear.cn 页面，web.archive.org 存档）",
+          "date": "2025-01-01",
+          "kind": "official",
+          "content_sha256": "d93f2bf4e7b97b3d64ae4373e137fae891a10808e17674158343b95a1bd0c85b"
+        },
+        {
+          "url": "https://web.archive.org/web/20250226133409id_/http://www.chinaclear.cn/zdjs/fbzyls/202412/0cb639c63f4f48b1a79c6512a4b1e075/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算（chinaclear.cn 页面，web.archive.org 存档）",
+          "date": "2025-01-01",
+          "kind": "official",
+          "content_sha256": "d93f2bf4e7b97b3d64ae4373e137fae891a10808e17674158343b95a1bd0c85b"
+        },
+        {
+          "url": "http://www.chinaclear.cn/zdjs/fbzyls/202611/1a3c3d7374c1480a94944d62baaf8799/files/%E5%8C%97%E4%BA%AC%E5%B8%82%E5%9C%BA%E8%AF%81%E5%88%B8%E7%99%BB%E8%AE%B0%E7%BB%93%E7%AE%97%E4%B8%9A%E5%8A%A1%E6%94%B6%E8%B4%B9%E5%8F%8A%E4%BB%A3%E6%94%B6%E7%A8%8E%E8%B4%B9%E4%B8%80%E8%A7%88%E8%A1%A8.pdf",
+          "publisher": "中国结算",
+          "date": "2026-12-01",
+          "kind": "official",
+          "content_sha256": "a7f2e8b141993199abca6e148d5561a4dac69610da9b88db69e61f8b0edbe446"
+        }
+      ],
+      "verification": "single-source",
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "cn.fee.handling_fee_each_side.bjse.2023-08-28 in force [2023-08-28, ∞), single-source, 5 source(s)",
+      "tracking": {
+        "tracked_through": "2026-12-04",
+        "beyond": false
+      },
+      "warnings": [],
+      "alternatives": {}
+    }
+  ],
+  "B-M4 hk_stock": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "min_holding_days",
+      "trade_date": "2024-06-14",
+      "market": null,
+      "scope": "hk_stock",
+      "result": null,
+      "record_id": null,
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "scope 'hk_stock' is not in the registry; no known gap matches — a blind spot; closest scope name(s): stock, bse_stock",
+      "tracking": {
+        "tracked_through": null,
+        "beyond": null
+      },
+      "warnings": [],
+      "alternatives": {
+        "similar_scopes": [
+          "stock",
+          "bse_stock"
+        ]
+      }
+    }
+  ],
+  "B-M4 us_stock": [
+    "ok",
+    {
+      "contract_version": "1",
+      "status": "OUT_OF_COVERAGE",
+      "rule": "min_holding_days",
+      "trade_date": "2024-06-14",
+      "market": null,
+      "scope": "us_stock",
+      "result": null,
+      "record_id": null,
+      "required_context": [],
+      "missing_context": [],
+      "context_conflicts": [],
+      "known_gap_ids": [],
+      "evidence_refs": [],
+      "verification": null,
+      "ruleset_version": "2026.12.07",
+      "ruleset_hash": "e1c70b4f530619402d94c4eb910e762c55f0fa6b4e0542fccb756a4f8394f2df",
+      "reason": "scope 'us_stock' is not in the registry; no known gap matches — a blind spot; closest scope name(s): stock, bse_stock",
+      "tracking": {
+        "tracked_through": null,
+        "beyond": null
+      },
+      "warnings": [],
+      "alternatives": {
+        "similar_scopes": [
+          "stock",
+          "bse_stock"
+        ]
+      }
+    }
+  ]
+}

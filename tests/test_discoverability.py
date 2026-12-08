@@ -45,7 +45,8 @@ def test_wrong_rule_name_names_the_rules_the_scope_has():
     with pytest.raises(KeyError) as e:
         mr.rule_at("price_limit_pct", "2024-06-03", "cffex_if", "CCFX")
     msg = e.value.args[0]
-    assert msg.startswith("no price_limit_pct/cffex_if rule in force on 2024-06-03")
+    assert msg.startswith("no record of price_limit_pct for cffex_if on 2024-06-03")
+    assert e.value.__cause__.missing_markets == ("CCFX",)
     assert "price_limit_pct_of_prev_settlement" in msg and "margin_ratio" in msg
 
 
@@ -119,6 +120,10 @@ def test_fee_floor_is_public_and_is_the_checkers():
                                   (100000, "buy", "2007-06-01", "XSHG"), (100000, "sell", "2021-12-01", "BJSE"),
                                   (100000, "sell", "2021-12-01"), (86420.0, "buy", "2024-03-01", "XSHE")])
 def test_components_sum_to_the_floor(args):
+    if len(args) == 3:  # Row 4: BJSE and SSE/SZSE transfer components differ.
+        with pytest.raises(mr.MarketRequired): mr.statutory_fee_components(*args)
+        with pytest.raises(mr.MarketRequired): mr.statutory_fee_floor(*args)
+        return
     comps = mr.statutory_fee_components(*args)
     total = sum(c["amount"] for c in comps if c["amount"] is not None)
     assert mr.statutory_fee_floor(*args) == pytest.approx(total, abs=1e-12)

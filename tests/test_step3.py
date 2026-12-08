@@ -11,7 +11,11 @@ from marina_rules.contract import resolve
 def test_false_floor_records_exist(mk, day):
     fam = "bse_stock" if mk == "BJSE" else "stock"   # BSE-only records live under family scope bse_stock
     assert mr.rule_at("limit_price_min_tick", day, fam, mk) is False
-    assert mr.min_tick_band("main_board", day, mk) is False
+    if mk == "BJSE":
+        with pytest.raises(KeyError, match="NOT_FOR_SCOPE"):
+            mr.min_tick_band("main_board", day, mk)
+    else:
+        assert mr.min_tick_band("main_board", day, mk) is False
 
 
 def test_limit_price_with_false_floor_is_rounding_only():
@@ -25,14 +29,14 @@ def test_limit_price_with_false_floor_is_rounding_only():
     assert mr.limit_price(0.04, "main_board", "2023-04-10", "XSHG") == (0.05, 0.03)
     # board-specific SSE delisting cent band still wins over the stock-level false
     assert mr.limit_price(0.04, "delisting", "2015-06-01", "XSHG") == (0.05, 0.03)
-    with pytest.raises(ValueError):   # floor matters and exchanges differ: market still required
+    with pytest.raises(mr.MarketRequired):   # floor matters and exchanges differ: market still required
         mr.limit_price(0.04, "main_board", "2015-06-01")
 
 
 def test_limit_price_without_market_uses_agreed_tick_only():
     # XSHG+XSHE and BJSE stock ticks are all 0.01: an ordinary price needs no market
     assert mr.limit_price(10.0, "main_board", "2024-06-14") == (11.0, 9.0)
-    with pytest.raises(mr.RuleConflict):   # convertible ticks differed by exchange before 2022-08-01
+    with pytest.raises(mr.MarketRequired):   # convertible ticks differed by exchange before 2022-08-01
         mr.tick_size("convertible", "2015-06-01")
 
 
@@ -57,20 +61,17 @@ BSE_FOUR = {"tick_size": 0.01, "min_holding_days": 1, "limit_price_min_tick": Fa
 
 @pytest.mark.parametrize("rule,value", [("tick_size", 0.01), ("min_holding_days", 1)])
 def test_marketless_stock_tick_and_holding_answer(rule, value):
-    # only the XSHG+XSHE record is under stock now: no RuleConflict without a market
-    assert mr.rule_at(rule, D, "stock") == value
-    assert mr.record_at(rule, D, "stock").market == "XSHG+XSHE"
-    assert mr.tick_size("stock", D) == 0.01 and mr.tick_size("main_board", D) == 0.01
+    assert mr.rule_at(rule, D, 'stock') == value
+    with pytest.raises(KeyError): mr.record_at(rule, D, 'stock')
+    assert mr.tick_size('stock', D) == 0.01 and mr.tick_size('main_board', D) == 0.01
 
 
 def test_marketless_session_and_floor_still_conflict_where_sse_szse_differ():
-    with pytest.raises(mr.RuleConflict):
-        mr.rule_at("session_schedule", D, "stock")
-    with pytest.raises(mr.RuleConflict):
+    assert mr.rule_at("session_schedule", D, "stock") == mr.rule_at("session_schedule", D, "bse_stock")
+    with pytest.raises(mr.MarketRequired):
         mr.rule_at("limit_price_min_tick", "2023-04-07", "stock")
-    # from 2023-04-10 SSE and SZSE floors are both true but are two records: rule_at has no agreement logic for
-    # this rule, so a market-less lookup still conflicts (min_tick_band() requires a market anyway)
-    with pytest.raises(mr.RuleConflict):
+    # BJSE has a false minimum-band record, whereas SSE/SZSE are now true.
+    with pytest.raises(mr.MarketRequired):
         mr.rule_at("limit_price_min_tick", D, "stock")
 
 
@@ -86,8 +87,7 @@ def test_bse_stock_answers_and_stock_bjse_is_keyerror(rule):
     if rule == "tick_size":   # recorded per instrument family: rule_at follows the family, as tick_size() does
         assert mr.rule_at(rule, D, "stock", "BJSE") == rec.value == mr.tick_size("stock", D, "BJSE")
     else:
-        with pytest.raises(KeyError):
-            mr.rule_at(rule, D, "stock", "BJSE")
+        assert mr.rule_at(rule, D, "stock", "BJSE") == rec.value
 
 
 @pytest.mark.parametrize("scope", ["bse", "st_bse", "ipo_day1_bse", "delisting_bse", "delisting_day1_bse", "bse_stock"])

@@ -76,7 +76,7 @@ callbacks are refused. Internal reader AssertionError/RuntimeError exceptions pr
 | `band_tolerance_pct` | Finite 0..10000000000000; zero is the unchanged default. |
 | `top_codes` | Integer 0..99999. |
 | Boolean options | Actual Python bool; CLI switches take no value. Context boolean text is `true` / `false`. |
-| `market` | `read_market_text`: ASCII letter tokens joined by `+`, no empty or repeated token, canonical uppercase; no registry/market semantic change in this stage. Only None/null or omission is unspecified for optional/nullable parameters. Empty or whitespace-only strings are always refused; required markets also refuse None/null. Python coverage retains its published nullable-market behavior; MCP coverage requires a market. |
+| `market` | `read_market_text`: ASCII letter tokens joined by `+`, no empty or repeated token, canonical uppercase; selection semantics are defined by Market selection and decision contract v2 below. Only None/null or omission is unspecified for optional/nullable parameters. Empty or whitespace-only strings are always refused; required markets also refuse None/null. Python coverage accepts None and checks every exchange declared by its scope; MCP coverage requires a market. |
 | `market_prefix` | `scopes` and `capabilities` share a reader: ASCII case-insensitive, canonical lower case, must name a dataset registry (currently cn/hk/us). Unknown prefixes are refused. Other market_prefix APIs retain their existing lookup behavior. |
 | `scope`, `rule`, context | Existing lookup/refusal behavior retained; context mapping keys must be strings with no whitespace at Python, CLI and MCP entries. Unknown well-formed keys keep existing behavior. |
 
@@ -255,11 +255,11 @@ must be of that product.
 | `price_limit_pct_of_issue_price` | `{up, down}` or `unlimited` | **issue price** (convertible-bond listing day). Distinct name on purpose: `limit_price(prev_close, …)` must not be used with it. |
 | `min_holding_days` | integer | trading days a bought security must be held before it can be sold (A shares 1 = T+1 since 1995; B shares 1 since ≤2006-07-01; ordinary funds `etf`/`etf_20pct` 1 since 2006-07-01; same-day-rotation fund types 0 — see 2026.10.26.5). |
 | `tick_size` | number + `unit` (CNY/USD/HKD) | minimum price increment per instrument family (`stock` / `bse_stock` / `etf` / `b_share` / `convertible`; `marina_rules.tick_family(scope, market)`). The fallback to family `stock` applies to mainland securities scopes only (scopes whose records are on XSHG / XSHE / BJSE): a futures, Hong Kong or US scope is its own family and has no `tick_size`, so the question is refused. `limit_price()` rounds at this tick; with none usable it raises `KeyError`, except for family `stock` on a date with no stock tick record at all (before 2006-07-01), which it rounds at 0.01 — known gap G-0005, the one value Marina substitutes |
-| `limit_price_min_tick` | `true` \| `false` | exchange floors the band at ±1 tick when it would round to zero. **Per exchange**: XSHE `true` from 2011-02-28 (rules 3.3.16), XSHG `true` from 2023-04-10 (rules 3.3.17); `false` (rounding only — sourced from the complete rule text) XSHE 2006-07-01..2011-02-28, XSHG 2006-07-01..2023-04-10, BJSE from 2021-11-15 (2026.10.26.7). `false` and absent behave identically in `limit_price()`. |
+| `limit_price_min_tick` | `true` \| `false` | exchange floors the band at ±1 tick when it would round to zero. **Per exchange**: XSHE `true` from 2011-02-28 (rules 3.3.16), XSHG `true` from 2023-04-10 (rules 3.3.17); `false` (rounding only — sourced from the complete rule text) XSHE 2006-07-01..2011-02-28, XSHG 2006-07-01..2023-04-10, BJSE from 2021-11-15 (2026.10.26.7). `false` explicitly means no floor; an absent record makes the calculation out of coverage. |
 | `limit_price_min_tick` (scope-specific) | `{prev_close_lt \| prev_close_lte: x, band: b}` + `unit` | board-specific absolute band: when the previous close is below / at-or-below `x`, the limits are prev_close ± `b` regardless of rounding. Only the SSE delisting board uses it (scopes `delisting`, `delisting_day1`; 2013-01-01 `<0.05`, 2020-12-31 `≤0.05`, both ±¥0.01; repealed 2023-04-10). `limit_price()` looks up the requested scope first and falls back to scope `stock`. (2026.10.26.4) |
 | `stamp_duty_sell` / `transfer_fee_each_side` / `commission_cap` / `commission_min_per_order_cny` | fraction / CNY | turnover / per order |
 
-`limit_price()` composes the three: band → round to tick → apply the floor if (and only if) a `limit_price_min_tick` record is in force for that market and date (requested scope first, then `stock`). When the floor would matter and no market was given it raises `ValueError` rather than guess.
+`limit_price()` composes the band, tick, rounding mode and minimum-band record separately on each selected exchange. An explicit `false` minimum-band record means rounding only. Without a record, `limit_price` answers only when applying the one-tick floor cannot change either rounded endpoint; otherwise it raises `KeyError` naming the rule and exchange. The standalone `min_tick_band` descriptor always needs a record. Equal complete `(up, down)` pairs give a common answer, while unequal pairs raise `MarketRequired`, including for an omitted market.
 
 ## 2026.10.26.5 — sessions, same-day fund types, pre-2022 convertibles
 
@@ -1522,18 +1522,20 @@ commission texts name A股、B股 together; the handling-fee and regulatory-fee 
 their own handling fee until 2015-08-01 and are not recorded). BJSE (from 2021-11-15) shares the XSHG+XSHE records wherever one official text
 covers all three (records with `market: XSHG+XSHE+BJSE`); where its rate differed it has its own record under the
 family scope `bse_stock` (Beijing Stock Exchange shares, no context required — like `stock`):
-`cn.fee.transfer_fee_each_side.bjse.2021-11-15`, 0.025‰, 2021-11-15..2022-04-29. So on those dates a `stock` lookup
-without a market answers the SSE/SZSE 0.02‰ record, `stock` + `BJSE` is `KeyError` (no record), and the BSE value is
-`rule_at("transfer_fee_each_side", d, "bse_stock", "BJSE")`. `marina-check` looks up BJSE fills under `bse_stock`
-first, then `stock`. From 2022-04-29 the national `stock` record (XSHG+XSHE+BJSE) answers BJSE.
+`cn.fee.transfer_fee_each_side.bjse.2021-11-15`, 0.025‰, 2021-11-15..2022-04-29.
+For those dates, `resolve` / `rule_at` with `stock` + `BJSE` select that record through the all-rule
+`lookup_candidates` declaration. Without a market the 0.000025 Beijing rate differs from the
+0.00002 Shanghai/Shenzhen rate: `MARKET_REQUIRED`. From 2022-04-29 the national `stock` record
+(XSHG+XSHE+BJSE) answers all three. The fee calculator retains its separate declared transfer selector.
 
-`bse_stock` also holds the other BSE-only stock records (from 2021-11-15): `tick_size` 0.01, `min_holding_days` 1,
-`session_schedule` and `limit_price_min_tick` false. The tick family of the BSE board scopes (`bse`, `st_bse`,
-`ipo_day1_bse`, `delisting_bse`, `delisting_day1_bse`) is `bse_stock`, and family `stock` asked with market `BJSE` maps
-to it too; `limit_price()` / `min_tick_band()` with market BJSE look up the scope, then `bse_stock`, then `stock`.
-Rule: with market BJSE look under `bse_stock` first, then `stock` (records such as the 2022-04-29 transfer fee and the
-stamp duty legitimately cover XSHG+XSHE+BJSE under `stock`). A `stock` lookup without a market therefore never meets
-a BSE-only record; `stock` + `BJSE` for these rules is `KeyError`.
+`bse_stock` also holds the BSE-only `tick_size` 0.01, `min_holding_days` 1,
+`session_schedule` and `limit_price_min_tick` false records from 2021-11-15.
+The `stock` + `BJSE` candidates are unordered: the record intervals determine whether storage is
+`stock` or `bse_stock`, with overlapping candidates rejected at load. Stock queries without a market
+now combine Beijing's holding/session records with the Shanghai/Shenzhen records; matching values
+return all source IDs. The explicit `price_lookup` orders for rounding and minimum bands remain separate.
+Raw `record_at(..., "stock")` still reads that storage scope and is out of coverage where BJSE has
+no record stored there. Missing exchanges are never filled with a different exchange's value.
 
 Funds, REITs and convertible bonds have nine explicit `0.0` records for `stamp_duty_sell`, `stamp_duty_buy`
 and `transfer_fee_each_side`, on XSHG+XSHE: `convertible` and `etf` from 2006-07-01, `reits` from 2021-01-29.
@@ -1609,7 +1611,7 @@ Scope lookup for these two rules differs from the other fee rules in three place
 `etf` (their fee is waived by separate provisions; where no waiver is sourced the answer is `OUT_OF_COVERAGE`, not
 the fund rate); `st_b_share` reads the `b_share` records; `stock` with market `BJSE` alone reads `bse_stock`. The
 regulatory fee of every fund category is read under `etf`. `etf_bond` and `etf_money` have one handling-fee record
-per exchange: ask with a market (a market-less question is refused as `CONFLICT`, although both say `0`).
+per exchange: agreeing values and units now produce a common answer with `record_ids`.
 
 `published_at` in these series: the publication date of the notice where one was read; the table's own date where
 a record starts on the date of the earliest fee table read (SZSE 2006-12-30, or a table's 更新日期); `null` where a
@@ -1768,8 +1770,7 @@ that directory's `scopes.yaml`; no two entries cover the same (market, scope).
 
 **Lookup.** `tracked_through(market, scope=None)` → ISO date or `None`. A '+' market takes the earliest of its members
 and is `None` if any member is untracked; `scope=None` takes the earliest entry of the market, or `None` if some scope with
-records has no entry; `market=None` → `None`. In `resolve()` without a market the answering record's market is used, so
-an `XSHG+XSHE+BJSE` record is untracked there (BJSE has no entry for scope `stock`) but tracked for a query with market `XSHG` or `XSHE`.
+records has no entry; `market=None` → `None`. In `resolve()`, each selected exchange is tracked under its answering record's storage scope. Unspecified ranges over the scope's exchanges open on the query date; any member beyond its date makes the answer beyond tracking.
 
 **Entries (2026-12-07).** `XSHG+XSHE` 2026-12-04 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
 rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-07; `XINE` 2026-12-07 (daily files; notices from
@@ -1784,7 +1785,7 @@ Untracked: `BJSE` under scope `stock` (stamp duty, transfer fee) and `CCFX`.
 | API | without opt-in | `require_tracked=True` |
 |---|---|---|
 | `contract.resolve()` | `tracking: {tracked_through, beyond}` on every decision (`beyond` = `trade_date` > `tracked_through`; both `null` when untracked; the market is the query's, else the answering record's). `warnings`: `CARRY_FORWARD_BEYOND_TRACKED` / `CARRY_FORWARD_UNTRACKED` on a DETERMINED answer for a date beyond tracking / from an open-ended record on an untracked market | that answer becomes status `BEYOND_TRACKING`: `result` null, `record_id` / evidence kept |
-| `record_at()` / `rule_at()` | unchanged | `BeyondTracking` (subclass of `KeyError`; `record`, `date`, `tracked_through`) in the same case |
+| `record_at()` / `rule_at()` | unchanged | `BeyondTracking` (subclass of `KeyError`; `record`, `date`, `tracked_through`, `market` - the exchange the answer was for) in the same case |
 | `coverage()` | `tracking: {tracked_through, beyond: {from, to} \| null}` and `beyond_tracking` [{rule, from, to, record_ids}]: ranges answered after `tracked_through` (by an open-ended record anywhere when untracked); `status` unchanged | non-empty `beyond_tracking` → `partial` |
 | `marina-check` | `tracking`: `rows_beyond_tracked_through`, `rows_untracked` (a row without a market counts as untracked), `tracked_through` per market; not findings, no effect on the stamp or exit code | — |
 | capabilities | `tracking`: `entries`, `untracked_markets` | — |
@@ -1944,3 +1945,104 @@ For valid declared orders only, `RecordLookupGap` is translated at `_min_tick_va
 to the documented absent floor (`None`, hence `min_tick_band=False`), at
 `_rounding_record` to its documented `KeyError`, and at `_transfer_fee_record`
 to the fee API's documented `KeyError`. Other registry errors propagate unchanged.
+
+
+## Market selection and decision contract v2
+
+<!-- decision-statuses -->
+`DETERMINED`, `MISSING_CONTEXT`, `OUT_OF_COVERAGE`, `MARKET_REQUIRED`, `CONFLICT`, `UNVERIFIED`, `NOT_YET_PUBLISHED`, `UNKNOWN_PUBLICATION`, `BEYOND_TRACKING`
+<!-- /decision-statuses -->
+
+This is the complete decision-status list, also returned by capabilities and the
+JSON Schema. `contract_version` is `"2"`.
+
+A single MIC asks about that exchange. `A+B` asserts a common answer on every
+named exchange. `None` / omitted market asserts a common answer on every
+exchange in the scope registry's `markets` that is open on the query date,
+including open exchanges for which no rule record exists. The scope determines the registry; omitting a market for an
+HK or US scope never selects the China registry.
+
+Each exchange uses its declared lookup scope and its own record. A joint record
+can answer either of its single exchanges. Values **and units** must agree.
+An exchange outside the scope gives `OUT_OF_COVERAGE` with
+`reason_code: "NOT_FOR_SCOPE"` and the allowed markets. Missing exchanges give
+`OUT_OF_COVERAGE` with `reason_code: "MISSING_EXCHANGE"`, sorted `missing_markets`
+and `answered_markets`, and known gaps (no partial values). Naming an unopened exchange gives
+`EXCHANGE_NOT_OPEN`, after the scope-membership check. Different values
+give `MARKET_REQUIRED`, with `market_values` keyed by exchange: name one exchange
+to continue. Two records in force on the same exchange remain `CONFLICT`.
+Publication checks apply separately to each exchange.
+
+When one record covers the entire range, `record_id` is that record's ID. When
+several records agree, `record_id` is null and `record_ids` is a sorted list of
+all contributing IDs; evidence is their union, the effective interval is their
+intersection and verification is their weakest level. A common publication
+date is the latest contributing publication date, or null if any is unknown.
+`record_at` returns a common Record with the same null `id` and `record_ids`.
+
+`record_at`, `rule_at` and `tick_size` raise `MarketRequired(LookupError)` for
+differing values. Missing/out-of-scope answers raise `KeyError` subclasses;
+`RuleConflict`, `NotYetPublished` and `PublicationUnknown` retain their meanings.
+`limit_price` computes the entire old calculation separately on each exchange,
+then compares the final up/down pair. Statutory fees compare component
+(rule, rate, basis) lists; no market is silently substituted.
+
+Tracking uses each answering record's storage scope. Any member beyond its
+tracked-through date makes the answer beyond tracking. Coverage is complete
+only when all exchanges in range are complete.
+
+Registry code allocations use **longest active prefix wins**. Duplicate prefixes
+and duplicate YAML mapping keys are load errors. No matching prefix returns
+CodeInfo with null exchange, class and board. An invalid registry is never
+converted into an unknown code. Scope markets must include every market named
+by their records; a market provenance reference must refer to its own exchange.
+`records.cache_clear()` invalidates registry derivations after records change.
+
+The checker resolves an effective exchange before its checks. A single MIC
+must agree with a known code allocation (`ROW_INVALID` on contradiction). A
+joint or missing market needs a known code exchange, belonging to the joint set
+when supplied; otherwise `MARKET_REQUIRED` prevents a stamp. Same-day consistency
+uses code digits, effective exchange and trading day. Allocation remains a
+convention; it does not add a sourced fact or change stamp kinds or hashing.
+
+The MCP limit-price result follows the same complete-pair comparison. If band or rounding parameters differ but the final prices agree, it returns the common prices, sets the non-common parameter to null, and supplies `price_limit_pct_by_exchange` or `rounding_by_exchange`, with the contributing record IDs.
+
+
+### Exchange opening dates and storage candidates
+
+A `markets.yaml` entry may declare `opened: 'YYYY-MM-DD'` and `opened_record` together; the cited record must name exactly that exchange and start on that date, and no record including the exchange may start earlier. Without these fields the exchange is always in range; an omitted market includes only exchanges open on the query date, while explicitly naming an unopened exchange refuses with `EXCHANGE_NOT_OPEN` (scope membership is checked first). Coverage uses `[start, end)`: it includes exchanges open before `end`, clips each exchange's start to its opening date, and refuses if none is in range.
+
+A scope's optional `lookup_candidates` maps an exchange to unordered storage scopes (`self` means the asked scope), for all rules. The loader derives the storage scope from record intervals; candidates overlapping for the same rule/exchange refuse the dataset. No active candidate is a missing exchange under the asked scope; `price_lookup` remains a separate declaration.
+
+Market-related `OUT_OF_COVERAGE` decisions carry `reason_code` from the closed set `NOT_FOR_SCOPE`, `EXCHANGE_NOT_OPEN`, `MISSING_EXCHANGE`. The last carries sorted `missing_markets` and `answered_markets` lists, without answered values; callers may name one exchange or a joint market of the answered ones. `markets.Missing` carries the corresponding tuples (also available as the cause of public Python `KeyError` wrappers); its reason and the decision's reason end with that action. `Record.record_ids` is an empty tuple on stored records and is omitted from stored-record wire serialization; a derived common answer carries its sorted source IDs.
+
+### Date-dependent storage and opening ranges
+
+`lookup_scope(rule, scope, market, date=...)` selects a dated storage scope. Without a date, multiple possible storage scopes (or no candidate record) refuse with a request for a date. Inventory APIs enumerate the declared candidates without selecting a winner.
+
+Coverage of a named exchange (including a joint market) includes its pre-opening interval as an `EXCHANGE_NOT_OPEN` gap and reports `partial`. An omitted market includes each exchange only from its opening date, with no pre-opening gap.
+
+Equal multi-exchange calculator components carry a null `record_id` and sorted `record_ids` when their source records differ. Refusal exceptions expose `reason_code`, `missing_markets` and `answered_markets`; CLI and MCP errors retain these fields.
+
+
+Common-record fields are defined as follows: one contributing stored record is
+returned unchanged, including its original market and scope. For several records,
+`rule`, `value` and `unit` are the agreed fields; `id` is null, `record_ids` contains
+all distinct IDs in sorted order, `market` joins the selected exchanges in sorted
+order and `scope` is the scope asked. `effective_from` is the latest start;
+`effective_to` is the earliest finite end (null if all are open-ended).
+`published_at` is the latest publication date, or null if any is unknown;
+`verification` is the weakest level (verified, single-source, unverified).
+`sources` is the distinct union in record-ID order, preserving each record's source
+order; decision `evidence_refs` projects url/publisher/date/kind/content_sha256
+and de-duplicates those projections for a merged answer. `notes` is empty,
+`file` and `recorded_at` are null, and `contracts` is retained only if all agree.
+A decision exposes the corresponding complete result, provenance, tracking and
+warnings; a refusal exposes no record or value except where its status specifies it.
+When scope membership or an opening date prevents an exchange range from being
+evaluated, the per-exchange tracking range is empty; the decision's tracking is
+`{tracked_through: null, beyond: null}` and warnings are empty.
+
+A `lookup_candidates` list need not include `self` and may be declared for any
+exchange in the scope: only the listed scopes participate, and exactly one must
+have a record in force for the rule, exchange and date.

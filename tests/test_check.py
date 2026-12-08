@@ -1,4 +1,5 @@
 """``marina-check`` behaviour."""
+import pytest
 import csv, io
 from marina_rules.check import check_rows
 
@@ -64,8 +65,10 @@ def test_bse_transfer_fee_component_2021_12_01():
     assert abs(statutory_fee_floor(100000, "sell", "2021-12-01", "BJSE") - 102.5) < 1e-9
     # XSHE: + 0.02‰ × 100000 = 2.00 → 102.00
     assert abs(statutory_fee_floor(100000, "sell", "2021-12-01", "XSHE") - 102.0) < 1e-9
-    # no market: the XSHG+XSHE record answers (no RuleConflict) → 102.00
-    assert abs(statutory_fee_floor(100000, "sell", "2021-12-01") - 102.0) < 1e-9
+    # No market includes BJSE too, whose transfer component differs (table row 4).
+    from marina_rules_core import MarketRequired
+    with pytest.raises(MarketRequired):
+        statutory_fee_floor(100000, "sell", "2021-12-01")
     # from 2022-04-29 BJSE uses the national stock record: 100.00 + 0.01‰ × 100000 = 1.00 → 101.00
     assert abs(statutory_fee_floor(100000, "sell", "2022-04-29", "BJSE") - 101.0) < 1e-9
 

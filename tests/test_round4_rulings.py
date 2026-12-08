@@ -39,7 +39,10 @@ def test_N1_every_python_market_rejects_blank(module, name, market):
 def test_N1_python_nullable_market(module, name):
     fn = getattr(module, name)
     # tracked_scopes requires an actual market; historical nullable coverage stays nullable.
-    if name in ('tracked_scopes', 'min_tick_band'):
+    if name == 'min_tick_band':
+        with pytest.raises(module.MarketRequired):
+            fn(**dict(required(fn), market=None))
+    elif name == 'tracked_scopes':
         with pytest.raises(ValueError, match='market'):
             fn(**dict(required(fn), market=None))
     else:
@@ -105,8 +108,11 @@ def test_N4_duplicate_adapter_fields_are_usage_errors(options, entry, capsys):
     assert not out.out and out.err
 
 
-def test_N3_whole_report_matches_base_option_types(capsys):
+def test_N3_whole_report_matches_base_option_types(capsys, monkeypatch):
     fixture = json.loads((ROOT/'tests/fixtures/round4_base_reports.json').read_text())
+    digest = json.loads(fixture['reports']['int'])['dataset_sha256']
+    monkeypatch.setattr(mr, 'dataset_digest', lambda: digest)
+    monkeypatch.setattr(check, 'dataset_digest', lambda: digest)
     for tag, value in [('int',1),('float',1.0),('decimal',Decimal('1'))]:
         out = check.check_rows(fixture['rows'], band_tolerance_pct=value)
         assert json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False) == fixture['reports'][tag]

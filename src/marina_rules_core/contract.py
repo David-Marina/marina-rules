@@ -4,10 +4,11 @@
 
 Returns a plain dict (JSON-serialisable, schema in ``contract_schema()``) whose ``status`` is one of
 
-  DETERMINED        a single record is in force, required context was supplied, evidence meets the bar
+  DETERMINED        every selected exchange agrees; context was supplied and evidence meets the bar
   MISSING_CONTEXT   the scope requires context the caller did not supply (st_status, listing_day_index…)
   OUT_OF_COVERAGE   no record in force for (market, scope, rule, date); known_gap_ids says whether we knew
-  CONFLICT          more than one record in force — a dataset error, never resolved by guessing
+  MARKET_REQUIRED   exchanges disagree; name one exchange
+  CONFLICT          more than one record in force within one exchange — a dataset error, never resolved by guessing
   UNVERIFIED        a record exists but its verification level is below ``min_verification``
   NOT_YET_PUBLISHED ``as_of`` given: the record in force on trade_date was published after ``as_of``
                     (record_id names it; never answered with the predecessor)
@@ -20,7 +21,7 @@ marina-rules version, i.e. the dataset version, and the dataset digest) and a ``
 
 Every decision also carries ``tracking`` = ``{tracked_through, beyond}`` (docs/SCHEMA.md "Tracking registry"):
 the last date up to which the official sources for the market were checked for rule changes, and whether
-``trade_date`` lies after it (both null when the market is untracked), and ``warnings``, a list of codes. A DETERMINED
+``trade_date`` lies after any selected exchange's date (both null when all are untracked), and ``warnings``, a list of codes. A DETERMINED
 answer for a date after ``tracked_through`` carries ``CARRY_FORWARD_BEYOND_TRACKED`` - from an open-ended record
 (``effective_to`` null) and, since marina-rules-core 1.1.0, from a record with an end date too: an end announced for a
 date nobody has checked yet is an announcement, not a finding (a closed record answering a date on or before
@@ -28,7 +29,7 @@ date nobody has checked yet is an announcement, not a finding (a closed record a
 ``CARRY_FORWARD_UNTRACKED``. The value is then the last checked rule carried forward, not a finding.
 ``require_tracked=True`` turns both into status BEYOND_TRACKING.
 
-The Python exceptions (KeyError, RuleConflict, ValueError) remain for the in-process API; this module is the boundary
+The Python exceptions (KeyError, MarketRequired, RuleConflict, ValueError) remain for the in-process API; this module is the boundary
 other languages, agents and logs should see.
 
 ``context`` is the caller's knowledge about the security on that date, keyed by the names in
@@ -53,12 +54,12 @@ from typing import Any
 from . import (DATA_VERSION, _rules_for_impl as rules_for, similar_names, _markets_recorded_impl as markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
                dataset_digest, _gaps_for_impl as gaps_for, _lookup_scope_impl as lookup_scope, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, records, _scopes_impl as scopes, _tracked_through_impl as tracked_through,
                tracking_registry, _tracking_state_impl as tracking_state)
-from . import registry
+from . import registry, markets, read
 
 VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an import) up to 2026.11.16
 
-CONTRACT_VERSION = "1"
-STATUSES = ["DETERMINED", "MISSING_CONTEXT", "OUT_OF_COVERAGE", "CONFLICT", "UNVERIFIED", "NOT_YET_PUBLISHED",
+CONTRACT_VERSION = "2"
+STATUSES = ["DETERMINED", "MISSING_CONTEXT", "OUT_OF_COVERAGE", "MARKET_REQUIRED", "CONFLICT", "UNVERIFIED", "NOT_YET_PUBLISHED",
             "UNKNOWN_PUBLICATION", "BEYOND_TRACKING"]
 # Warning codes in ``warnings`` (additive; a DETERMINED answer that is a carry-forward: a date after tracked_through,
 # or an open-ended record of an untracked market).
@@ -216,8 +217,12 @@ def _base(rule, date, scope, market) -> dict:
 
 
 def _evidence(rec: Record) -> list[dict]:
-    return [{"url": s.get("url"), "publisher": s.get("publisher"), "date": s.get("date"), "kind": s.get("kind"),
-             "content_sha256": s.get("content_sha256")} for s in rec.sources]
+    refs = []
+    for source in rec.sources:
+        ref = {key: source.get(key) for key in ('url','publisher','date','kind','content_sha256')}
+        if not rec.record_ids or ref not in refs:
+            refs.append(ref)
+    return refs
 
 
 @lru_cache(maxsize=None)
@@ -230,8 +235,8 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: str | None
             market_prefix: str | None = None, *, as_of: str | None = None, require_tracked: bool = False) -> dict:
     """See module docstring. Never raises for data reasons; raises only on programmer error (bad args).
 
-    ``market_prefix`` (the data/<prefix>/ scope registry and known gaps) defaults to ``market_prefix_for(market)``:
-    'hk' for XHKG, 'us' for XNYS / XNAS, 'cn' otherwise.
+    The scope's registry supplies its scope metadata and known gaps. An omitted market
+    ranges over the exchanges declared by that scope, including HK and US scopes.
 
     ``as_of`` (ISO date): answer only from rules officially published on or before it. The output then carries
     an ``as_of`` key; without it there is no ``as_of`` key and the answer is the same.
@@ -249,37 +254,83 @@ def resolve(rule: str, trade_date: str, scope: str = "stock", market: str | None
     return _resolve_impl(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of=as_of, require_tracked=require_tracked)
 
 
+_ANSWER_STATUSES = {
+    markets.NotForScope: 'OUT_OF_COVERAGE', markets.ExchangeNotOpen: 'OUT_OF_COVERAGE',
+    markets.Missing: 'OUT_OF_COVERAGE', registry.RegistryGap: 'OUT_OF_COVERAGE',
+    registry.RecordLookupGap: 'OUT_OF_COVERAGE',
+    markets.MarketRequired: 'MARKET_REQUIRED', RuleConflict: 'CONFLICT',
+    ContractRequired: 'MISSING_CONTEXT', NotYetPublished: 'NOT_YET_PUBLISHED',
+    PublicationUnknown: 'UNKNOWN_PUBLICATION', KeyError: 'OUT_OF_COVERAGE',
+}
+
+
+def _answer_status(answer):
+    if isinstance(answer, markets.RuleAnswer):
+        return 'DETERMINED'
+    if type(answer) in _ANSWER_STATUSES:
+        return _ANSWER_STATUSES[type(answer)]
+    raise TypeError(f'unclassified market answer: {type(answer).__name__}')
+
+
 def _resolve_impl(rule: str, trade_date: str, scope: str = "stock", market: str | None = None,
             context: dict | None = None, min_verification: str = "single-source",
             market_prefix: str | None = None, *, as_of: str | None = None, require_tracked: bool = False) -> dict:
     """Implementation of resolve for already-read arguments."""
-    out = _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of)
-    rec = _by_id().get(out["record_id"]) if out["record_id"] else None
-    trk = tracking_state(market or (rec.market if rec is not None else None), scope, out["trade_date"])
+    answer = None
+    answer_status = None
+    if scope in registry.scope_names():
+        try:
+            answer = markets.answer_for(rule, scope, trade_date, read.market_selection(market),
+                                       as_of=as_of, contract=(context or {}).get('contract'))
+        except tuple(_ANSWER_STATUSES) as exc:
+            answer = exc
+        answer_status = _answer_status(answer)
+    out = _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of,
+                   answer, answer_status)
+    ids = [out["record_id"]] if out["record_id"] else out.get("record_ids", [])
+    recs = [_by_id()[rid] for rid in ids]
+    rec = recs[0] if recs else None
+    if isinstance(answer, registry.RegistryGap) and rule not in registry.rule_names():
+        # An unknown rule is already refused by the decision boundary. It has
+        # no tracking declaration; do not query its nonexistent storage scope.
+        dates = (None,)
+        trk = markets.merge_tracking(dates, date=trade_date)
+    elif scope in registry.scope_names():
+        dates = markets.tracking_dates(rule, scope, trade_date, read.market_selection(market))
+        trk = markets.merge_tracking(dates, date=trade_date)
+    else:
+        dates = ()
+        trk = markets.merge_tracking((tracked_through(market, scope),), date=trade_date)
     out["tracking"] = trk
     # a carry-forward: any record answering a date after tracked_through (an end date announced for later is still an
     # announcement nobody has checked since), and an open-ended record on an untracked market
-    if out["status"] == "DETERMINED" and rec is not None and (
-            trk["beyond"] is True or (trk["beyond"] is None and rec.effective_to is None)):
+    untracked_open = markets.has_untracked_open(answer)
+    if out["status"] == "DETERMINED" and rec is not None and (trk["beyond"] is True or untracked_open):
         untracked = trk["tracked_through"] is None
-        out["warnings"] = [WARNING_UNTRACKED if untracked else WARNING_BEYOND]
+        out["warnings"] = ([WARNING_BEYOND] if trk["beyond"] is True else []) + ([WARNING_UNTRACKED] if untracked_open else [])
         if require_tracked:
             out["status"] = "BEYOND_TRACKING"; out["result"] = None
             out["reason"] = (f"{rec.id} {_end_words(rec)} and {out['trade_date']} is beyond what was checked: "
-                             + (f"market {market or rec.market} is not tracked" if untracked else
+                             + (_untracked_words(sorted(answer.by_exchange)) if untracked else
                                 f"the sources were checked only through {trk['tracked_through']}")
                              + "; the value would be a carry-forward, not a finding (require_tracked)")
     return out
+
+
+def _untracked_words(mics: list[str]) -> str:
+    if len(mics) == 1:
+        return f"exchange {mics[0]} is not tracked"
+    return f"exchanges {', '.join(mics)} are not all tracked"
 
 
 def _end_words(rec) -> str:
     return "is open-ended" if rec.effective_to is None else f"ends on {rec.effective_to}, a date not yet checked,"
 
 
-def _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of) -> dict:
+def _resolve(rule, trade_date, scope, market, context, min_verification, market_prefix, as_of, answer, answer_status) -> dict:
     if min_verification not in _LEVEL:
         raise ValueError(f"min_verification must be one of {sorted(_LEVEL)}")
-    market_prefix = market_prefix or market_prefix_for(market)
+    market_prefix = registry.scope(scope).registry if scope in registry.scope_names() else (market_prefix or registry.selection("unspecified_registry"))
     out = _base(rule, trade_date, scope, market)
     if as_of is not None:
         out["as_of"] = as_of
@@ -291,7 +342,7 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         out["status"] = "OUT_OF_COVERAGE"
         d = out["trade_date"]
         kg = _gaps_for(market, scope, rule, d, d + "\x00", market_prefix)  # point query: [d, d]
-        out["known_gap_ids"] = sorted(g["gap_id"] for g in kg)
+        out["known_gap_ids"] = sorted({g["gap_id"] for g in kg})
         out["reason"] = f"scope {scope!r} is not in the registry" + (f"; known gap(s) {out['known_gap_ids']}" if kg else "; no known gap matches — a blind spot")
         close = similar_names(scope, _scopes(market_prefix))
         if close:
@@ -309,6 +360,18 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         required = list(reg["requires"])  # Unknown rule retains its historical diagnostic.
     rule_spec = (reg.get("rule_asserts") or {}).get(rule) or {}
     out["required_context"] = required
+    contract = ctx.get("contract")
+    # Table row 1 is independent of whether the caller also supplied context.
+    if isinstance(answer, (markets.NotForScope, markets.ExchangeNotOpen)):
+        e = answer
+        out["status"] = answer_status
+        out["reason_code"] = e.reason_code
+        out["reason"] = e.args[0]
+        if isinstance(e, markets.NotForScope):
+            out["alternatives"] = {"markets": list(e.scope_markets)}
+        kg = _gaps_for(market, scope, rule, trade_date, trade_date + "\x00", market_prefix, contract=contract)
+        out["known_gap_ids"] = sorted({g["gap_id"] for g in kg})
+        return out
     d = out["trade_date"]
     missing = [k for k in required if not _supplied(ctx, k)]
     m1, conflicts = check_context(reg.get("asserts") or {}, ctx, d)
@@ -331,12 +394,12 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
 
     # 2) lookup. Use the shared family mapping for ticks and China member fees/holding/sessions.
     #    Context above is always checked against the asked scope, not the family record's scope.
-    lscope = lookup_scope(rule, scope, market)
-    contract = ctx.get("contract")
     try:
-        rec = record_at(rule, trade_date, lscope, market, as_of=as_of, contract=contract)
+        if isinstance(answer, Exception):
+            raise answer
+        rec = answer.record
     except ContractRequired as e:
-        out["status"] = "MISSING_CONTEXT"; out["missing_context"] = ["contract"]
+        out["status"] = answer_status; out["missing_context"] = ["contract"]
         out["required_context"] = required + ["contract"]
         out["reason"] = (f"{rule} under {scope!r} differs by futures contract on {out['trade_date']} "
                          f"({', '.join(r.id for r in e.records if r.contracts is not None)}); supply context.contract, "
@@ -344,28 +407,42 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         return out
     except NotYetPublished as e:
         r = e.record
-        out["status"] = "NOT_YET_PUBLISHED"; out["record_id"] = r.id; out["verification"] = r.verification
+        out["status"] = answer_status; out["record_id"] = r.id; out["verification"] = r.verification
         out["evidence_refs"] = _evidence(r)
         out["reason"] = (f"{r.id} is in force on {out['trade_date']} but was published {r.published_at}, after as_of "
                          f"{as_of}: the answer was not knowable at as_of (Marina does not substitute the predecessor rule)")
         return out
     except PublicationUnknown as e:
         r = e.record
-        out["status"] = "UNKNOWN_PUBLICATION"; out["record_id"] = r.id; out["verification"] = r.verification
+        out["status"] = answer_status; out["record_id"] = r.id; out["verification"] = r.verification
         out["evidence_refs"] = _evidence(r)
         out["reason"] = (f"{r.id} is in force on {out['trade_date']} but its publication date was not located "
                          f"(published_at: null): whether it was public on as_of {as_of} is unknown")
         return out
-    except RuleConflict as e:
-        out["status"] = "CONFLICT"; out["reason"] = f"{e} — dataset error; open an issue, do not pick one"
+    except markets.MarketRequired as e:
+        out["status"] = answer_status
+        out["market_values"] = e.values
+        out["reason"] = str(e)
         return out
-    except KeyError as e:
-        out["status"] = "OUT_OF_COVERAGE"
+    except RuleConflict as e:
+        out["status"] = answer_status; out["reason"] = f"{e} — dataset error; open an issue, do not pick one"
+        return out
+    except (KeyError, registry.RegistryGap) as e:
+        out["status"] = answer_status
         d = out["trade_date"]
-        kg = _gaps_for(market, lscope, rule, d, d + "\x00", market_prefix, contract=contract)
-        out["known_gap_ids"] = sorted(g["gap_id"] for g in kg)
+        kg = list(e.gaps) if isinstance(e, markets.Missing) else _gaps_for(market, scope, rule, d, d + "\x00", market_prefix, contract=contract)
+        out["known_gap_ids"] = sorted({g["gap_id"] for g in kg})
         msg = e.args[0] if e.args and isinstance(e.args[0], str) else str(e).strip("'")
+        if isinstance(e, registry.RegistryGap):
+            from . import _miss_hint
+            msg += _miss_hint(rule, scope, market, trade_date)
         out["reason"] = msg + (f"; known gap(s) {out['known_gap_ids']}: " + " | ".join(g["reason"] for g in kg) if kg else "; no known gap matches — a blind spot")
+        if isinstance(e, markets.Missing):
+            out["reason"] = out["reason"].replace("; " + e.action, "")
+            out["reason_code"] = e.reason_code
+            out["missing_markets"] = list(e.missing_markets)
+            out["answered_markets"] = list(e.answered_markets)
+            out["reason"] += "; " + e.action
         have = rules_for(scope, market)
         alt = {"scope_rules": sorted(have)}
         if rule in have:
@@ -379,6 +456,8 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
         return out
 
     # 3) evidence bar
+    if len(answer.records) > 1:
+        out["record_ids"] = [r.id for r in answer.records]
     out["record_id"] = rec.id; out["verification"] = rec.verification; out["evidence_refs"] = _evidence(rec)
     if rec.contracts is not None and "contract" not in out["required_context"]:
         out["required_context"] = required + ["contract"]
@@ -391,7 +470,7 @@ def _resolve(rule, trade_date, scope, market, context, min_verification, market_
                      "published_at": rec.published_at, "unit": getattr(rec, "unit", None)}
     if rec.contracts is not None:
         out["result"]["contracts"] = rec.contracts
-    out["reason"] = f"{rec.id} in force [{rec.effective_from}, {rec.effective_to or '∞'}), {rec.verification}, {len(rec.sources)} source(s)"
+    out["reason"] = f"{rec.id or out['record_ids']} in force [{rec.effective_from}, {rec.effective_to or '∞'}), {rec.verification}, {len(rec.sources)} source(s)"
     return out
 
 
@@ -401,7 +480,7 @@ def contract_schema() -> dict:
     nullable = lambda t: {"type": [t, "null"]}
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://github.com/David-Marina/marina-rules/contract/v1",
+        "$id": "https://github.com/David-Marina/marina-rules/contract/v2",
         "title": "Marina Rule Decision",
         "type": "object", "additionalProperties": False,
         "required": ["contract_version", "status", "rule", "trade_date", "scope", "result", "record_id",
@@ -419,8 +498,9 @@ def contract_schema() -> dict:
                 "contracts": {"type": "object", "description": "present only when the record covers part of the "
                               "product's contracts (docs/SCHEMA.md, Contract selectors)"}}},
             "tracking": {"type": "object", "additionalProperties": False, "required": ["tracked_through", "beyond"],
-                         "description": "how far the official sources for the market were checked for rule changes "
-                                        "(docs/SCHEMA.md, Tracking registry); both null when the market is untracked",
+                         "description": "Per-exchange storage-scope tracking: the earliest date when all exchanges "
+                                        "are tracked; beyond is true if any known date is exceeded, and null when "
+                                        "otherwise not wholly tracked (docs/SCHEMA.md, Tracking registry).",
                          "properties": {"tracked_through": {"type": ["string", "null"], "pattern": r"^\d{4}-\d{2}-\d{2}$"},
                                         "beyond": {"type": ["boolean", "null"]}}},
             "warnings": {"type": "array", "items": {"enum": list(WARNINGS)},
@@ -437,6 +517,11 @@ def contract_schema() -> dict:
                                             "similar_scopes": {"type": "array", "items": {"type": "string"}},
                                             "markets": {"type": "array", "items": {"type": "string"}}}},
             "record_id": nullable("string"),
+            "record_ids": {"type":"array", "items":{"type":"string"}, "uniqueItems":True},
+            "reason_code": {"enum":["NOT_FOR_SCOPE", "EXCHANGE_NOT_OPEN", "MISSING_EXCHANGE"]},
+            "missing_markets": {"type":"array", "items":{"type":"string"}, "uniqueItems":True},
+            "answered_markets": {"type":"array", "items":{"type":"string"}, "uniqueItems":True},
+            "market_values": {"type":"object", "additionalProperties":{"type":"object"}},
             "required_context": {"type": "array", "items": {"type": "string"}},
             "missing_context": {"type": "array", "items": {"type": "string"}},
             "context_conflicts": {"type": "array", "items": {"type": "object"}},
@@ -497,6 +582,9 @@ def _capabilities_impl(market_prefix: str = "cn") -> dict:
                        "adapt": "marina-rules adapt trades.csv --format NAME [--bars FILE --bars-format NAME] — an "
                                 "engine's trade export as checker rows; marina_rules.adapt.adapt_rows(...) in process"},
             "statuses": list(STATUSES),
+            "market_reason_codes": ["NOT_FOR_SCOPE", "EXCHANGE_NOT_OPEN", "MISSING_EXCHANGE"],
+            "missing_exchange": "missing_markets and answered_markets are sorted exchange lists; no answered values are exposed",
+
             "as_of": "optional ISO date on record_at/rule_at/coverage/resolve/limit_price/tick_size: answer only from "
                      "rules with published_at <= as_of; published later → NOT_YET_PUBLISHED, published_at null → "
                      "UNKNOWN_PUBLICATION; never falls back to an older record",

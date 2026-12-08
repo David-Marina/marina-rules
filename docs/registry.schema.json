@@ -30,6 +30,14 @@
               "basis": {
                 "const": "convention"
               },
+              "opened": {
+                "type": "string",
+                "format": "date"
+              },
+              "opened_record": {
+                "type": "string",
+                "minLength": 1
+              },
               "aliases": {
                 "type": "array",
                 "items": {
@@ -685,6 +693,17 @@
                 "required": [
                   "default"
                 ]
+              },
+              "lookup_candidates": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
               },
               "price_lookup": {
                 "type": "object",

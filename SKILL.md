@@ -27,7 +27,7 @@ The path and the stopping rules here apply unchanged.
 3. Supply the context the scope requires       ST status? listing-day index? issue regime?
 4. rule_at / limit_price per fill              never a default, never "today's" value
 5. citation() into the result                  so anyone can re-run against the same bytes
-6. On KeyError / RuleConflict / partial: STOP   report what is missing; do not substitute
+6. On KeyError / MarketRequired / RuleConflict / partial: STOP   report what is missing; do not substitute
 ```
 
 Cost an A-share trade as stamp duty + transfer fee (statutory, on the investor) + commission (the brokerage
@@ -140,7 +140,7 @@ Python, CLI and MCP share argument readers. Side is ASCII case-insensitive `buy`
 Price / previous close: finite `(0, 10000000]`; turnover: finite `[0, 1000000000000000]`. Numeric text is unsigned
 plain decimal, at most 16 integer digits for amount/turnover (12 for prices) and 8 fractional digits, without exponent, separators or leading zeros.
 Python boolean options must be `bool`; bool is not a number. Market syntax permits ASCII letters joined by `+`,
-without empty or repeated members; selection semantics are unchanged.
+without empty or repeated members; selection follows decision contract v2.
 
 String subclasses are accepted through base string methods. Numeric Integral/Real registrations are
 accepted through their conversion protocol; `numpy.bool_` is not a Python boolean argument.
@@ -203,7 +203,7 @@ Scopes that must not both be selected for one security/day are listed in `cov["e
 from marina_rules.contract import resolve
 d = resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE",
             context={"board": "main_board", "st_status": True}, min_verification="single-source")
-d["status"]   # DETERMINED | MISSING_CONTEXT | OUT_OF_COVERAGE | CONFLICT | UNVERIFIED (more opt-in ones: 4c, 4e)
+d["status"]   # DETERMINED | MISSING_CONTEXT | OUT_OF_COVERAGE | MARKET_REQUIRED | CONFLICT | UNVERIFIED | NOT_YET_PUBLISHED | UNKNOWN_PUBLICATION | BEYOND_TRACKING
 d["result"]   # only on DETERMINED: {value, effective_from, effective_to, published_at, unit}
 d["reason"]   # one sentence you can put in a log verbatim
 ```
@@ -258,9 +258,9 @@ stamp = mr.rule_at("stamp_duty_sell", date)                 # fraction of sell t
   before 2006-07-01); only an A-share stock before 2006-07-01 is rounded at 0.01 (known gap G-0005).
 - `RuleConflict`: two records in force → dataset error; report the record ids, do not pick one.
 - `limit_price(...) is None`: band is *unlimited* — this is an answer, distinct from "unknown".
-- `ValueError` from `limit_price`: prev_close is so low the band rounds below one tick, and whether the
-  exchange floors it at ±1 tick depends on the market (SZSE since 2011, SSE only since 2023-04-10).
-  Pass `market=`. This only triggers below ≈¥0.10; ordinary prices never need it.
+- `MarketRequired`: the selected exchanges give different values or complete limit-price pairs. Name one
+  exchange with `market=`. None asks every scope exchange open on the date; a joint market asks its members.
+- A missing minimum-band record raises `KeyError` when the floor could change the rounded result. If floor on and floor off give the same endpoints, `limit_price` returns that result. The descriptor `min_tick_band` always needs a record.
 - `strict=True` excludes `unverified` records. It still admits `single-source`; decide your own bar.
 
 Statutory fees of an A-share stock fill: `mr.statutory_fee_floor(turnover, side, date, market)` returns stamp duty of
@@ -429,3 +429,18 @@ Registry declarations live in `data/markets.yaml`, `data/cn/code_allocation.yaml
 and context keys are errors; use the closest-name suggestions. Code allocations
 are conventions used only to refuse conflicting scopes, including inferred scopes;
 never cite a prefix convention as verified evidence.
+
+
+### Market selection (decision contract 2)
+
+One MIC asks about that exchange. A joint market asserts a common answer across
+its exchanges; no market asserts it across the scope’s exchanges open on the query date.
+An explicitly named unopened exchange gives OUT_OF_COVERAGE / EXCHANGE_NOT_OPEN.
+A missing record gives OUT_OF_COVERAGE / MISSING_EXCHANGE, with sorted
+missing_markets and answered_markets lists (no partial values). Different values give
+MARKET_REQUIRED: specify one exchange to continue. CONFLICT is reserved for
+multiple simultaneous records within one exchange. Agreeing separate records
+return record_id null and sorted record_ids. Tracking follows the records'
+storage scopes. Limits compare complete per-exchange calculations; fees compare
+component rates and bases. The complete status list and fields are in
+[SCHEMA](docs/SCHEMA.md#market-selection-and-decision-contract-v2).

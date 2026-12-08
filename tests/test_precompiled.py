@@ -299,8 +299,11 @@ def test_build_refuses_invalid_records(tmp_path, records, match):
 
 def test_build_refuses_an_invalid_tracking_registry(tmp_path):
     d = str(tmp_path / "data")
-    _write_dataset(d, [_rec(1, "2020-01-01")], tracking=[
-        {"market": "XNYS+XNAS", "tracked_through": "2026-11-10", "basis": "x", "updated": "2026-11-01"}])
+    import shutil, yaml
+    shutil.copytree(mr.DATA_DIR, d)
+    with open(os.path.join(d, "us", "tracking.yaml"), "w") as fh:
+        yaml.safe_dump({"schema":1, "tracking":[{"market":"XNYS+XNAS", "tracked_through":"2026-11-10",
+                                              "basis":"x", "updated":"2026-11-01"}]}, fh)
     with pytest.raises(ValueError, match="after updated"):
         pc.build(d)
 
@@ -325,6 +328,10 @@ def test_packaging_ships_and_ignores_the_precompiled_file():
 # alter any output — a comment, a docstring — still changes the hash; bump anyway: the cost is one slow first load for
 # users whose data package was built by the other revision, never a wrong answer.)
 LOADER_SOURCE_SHA256 = {
+    8: '2f4b2324b8d3fb96aefb5ce31af02e1dad123c1f01c3b4b25d6cb7b853f7c6cc',
+    7: 'df3296fa75030e19905f244e4a1c44b2b78143c006e1bf79929eb738761c1ad2',
+    6: '021dbb675160e2cb5abfdc23b681851a6d32ae3a8cc3c520bee6a8a14e604158',
+    5: '4cc98cc4fc57d2406133c260030d0095e4c4cd2db8faf666cec0867857a6b58b',
     4: "0f74e2e34450976f5276a46e466e2dc2cc77df5144930b7749a6b47e36c31802",
     3: "7fd16d09b7e717113857409d9b6b564a6636a1e56cc3550e688d11ca6d89e352",
     2: "e9752afc7d0298497b2818ae171edf2a2122213d514f61485ee2b93e1bcfac2d",

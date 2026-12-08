@@ -76,8 +76,8 @@ def _rules_payload_impl(scope: str, market: str | None = None, intervals: bool =
             out["similar_scopes"] = close
     from .equity import equity_scopes
     if have and scope in equity_scopes():
-        fam = mr._lookup_scope_impl("tick_size", scope, market)
-        out["see_also"] = {"scopes": sorted({"stock", fam}),
+        families = mr.registry.storage_scopes("tick_size", scope, market)
+        out["see_also"] = {"scopes": sorted({"stock", *families}),
                            "note": "an A-share board scope carries the price limit only; stamp duty, transfer fee, "
                                    "commission cap, sessions and holding period of the stock are recorded under these "
                                    "scopes — marina-rules rules stock"}
@@ -234,8 +234,11 @@ def main(argv: list[str] | None = None) -> int:
         ns = parser.parse_args(rest)
         try:
             payload = cli_value(fees_payload, ns.turnover, ns.side, ns.date, ns.market)
+        except mr.MarketRequired as exc:
+            _dump({"status":"MARKET_REQUIRED", **{k:v for k,v in mr.markets.exception_fields(exc).items() if k != "values"}, "market_values":exc.values, "reason":str(exc), "citation":mr._citation_impl()})
+            return 0
         except KeyError as exc:
-            _dump({"status": "OUT_OF_COVERAGE", "reason": exc.args[0] if exc.args else str(exc), "citation": mr._citation_impl()})
+            _dump({"status": "OUT_OF_COVERAGE", **mr.markets.exception_fields(exc), "reason": exc.args[0] if exc.args else str(exc), "citation": mr._citation_impl()})
             return 0  # A structured decision, as documented (inspect status).
         _dump(payload)
         return 0

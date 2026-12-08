@@ -1,0 +1,670 @@
+{
+  "changed": [
+    {
+      "id": "FEE-0024",
+      "file": "conformance/vectors/fees.json",
+      "old": {
+        "status": "DETERMINED",
+        "value": 2e-05
+      },
+      "new": {
+        "status": "MARKET_REQUIRED",
+        "market_values": {
+          "BJSE": {
+            "value": 2.5e-05,
+            "unit": null
+          },
+          "XSHE": {
+            "value": 2e-05,
+            "unit": null
+          },
+          "XSHG": {
+            "value": 2e-05,
+            "unit": null
+          }
+        }
+      },
+      "row": "registry: stock on BJSE finds bse_stock / 4 differing values"
+    },
+    {
+      "id": "FEE-0041",
+      "file": "conformance/vectors/fees.json",
+      "old": {
+        "status": "DETERMINED",
+        "value": 2e-05
+      },
+      "new": {
+        "status": "MARKET_REQUIRED",
+        "market_values": {
+          "BJSE": {
+            "value": 2.5e-05,
+            "unit": null
+          },
+          "XSHE": {
+            "value": 2e-05,
+            "unit": null
+          },
+          "XSHG": {
+            "value": 2e-05,
+            "unit": null
+          }
+        }
+      },
+      "row": "registry: stock on BJSE finds bse_stock / 4 differing values"
+    },
+    {
+      "id": "FEE-0043",
+      "file": "conformance/vectors/fees.json",
+      "old": {
+        "status": "OUT_OF_COVERAGE"
+      },
+      "new": {
+        "status": "DETERMINED",
+        "value": 2.5e-05,
+        "record_id": "cn.fee.transfer_fee_each_side.bjse.2021-11-15"
+      },
+      "row": "registry: stock on BJSE finds bse_stock"
+    },
+    {
+      "id": "FEE-0008",
+      "file": "conformance/vectors/resolve.json",
+      "old": {
+        "status": "DETERMINED",
+        "value": 5
+      },
+      "new": {
+        "status": "OUT_OF_COVERAGE",
+        "reason_code": "MISSING_EXCHANGE",
+        "missing_markets": [
+          "BJSE"
+        ],
+        "answered_markets": [
+          "XSHE",
+          "XSHG"
+        ]
+      },
+      "row": "3 missing exchange"
+    },
+    {
+      "id": "SES-0008",
+      "file": "conformance/vectors/resolve.json",
+      "old": {
+        "status": "OUT_OF_COVERAGE"
+      },
+      "new": {
+        "status": "DETERMINED",
+        "value": {
+          "open_call": [
+            "09:15",
+            "09:25"
+          ],
+          "continuous": [
+            [
+              "09:30",
+              "11:30"
+            ],
+            [
+              "13:00",
+              "14:57"
+            ]
+          ],
+          "close_call": [
+            "14:57",
+            "15:00"
+          ]
+        }
+      },
+      "row": "2 agreeing records"
+    },
+    {
+      "id": "CNV-0013",
+      "file": "conformance/vectors/resolve.json",
+      "old": {
+        "status": "OUT_OF_COVERAGE",
+        "known_gap_ids": []
+      },
+      "new": {
+        "status": "MARKET_REQUIRED",
+        "known_gap_ids": []
+      },
+      "row": "4 differing values"
+    },
+    {
+      "id": "SES-0014",
+      "file": "conformance/vectors/resolve.json",
+      "old": {
+        "status": "OUT_OF_COVERAGE",
+        "known_gap_ids": []
+      },
+      "new": {
+        "status": "DETERMINED",
+        "value": {
+          "open_call": null,
+          "continuous": [
+            [
+              "09:30",
+              "16:00"
+            ]
+          ],
+          "close_call": null,
+          "open_cross": "09:30",
+          "close_cross": "16:00"
+        },
+        "known_gap_ids": []
+      },
+      "row": "2 agreeing records"
+    }
+  ],
+  "added": [
+    {
+      "id": "P3R2-0001",
+      "query": {
+        "rule": "stamp_duty_sell",
+        "trade_date": "2021-11-12",
+        "scope": "stock",
+        "market": null
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0.001,
+        "record_id": "cn.fee.stamp_duty_sell.2008-09-19"
+      },
+      "oracle": "BJSE opened 2021-11-15; before opening unspecified stock spans XSHE and XSHG, both answered by the 2008 record.",
+      "tags": [
+        "market-semantics",
+        "registry-rulings"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3R2-0002",
+      "query": {
+        "rule": "stamp_duty_sell",
+        "trade_date": "2021-11-15",
+        "scope": "stock",
+        "market": null
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0.001,
+        "record_id": "cn.fee.stamp_duty_sell.2021-11-15"
+      },
+      "oracle": "At BJSE opening all three exchanges share the stamp duty record effective 2021-11-15.",
+      "tags": [
+        "market-semantics",
+        "registry-rulings"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3R2-0003",
+      "query": {
+        "rule": "stamp_duty_sell",
+        "trade_date": "2021-11-12",
+        "scope": "stock",
+        "market": "BJSE"
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "reason_code": "EXCHANGE_NOT_OPEN"
+      },
+      "oracle": "Explicit BJSE before its registry opening date 2021-11-15 is refused; no silent removal.",
+      "tags": [
+        "market-semantics",
+        "registry-rulings"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3R2-0004",
+      "query": {
+        "rule": "min_holding_days",
+        "trade_date": "2024-06-14",
+        "scope": "stock",
+        "market": "BJSE"
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 1,
+        "record_id": "cn.settle.bse.2021-11-15"
+      },
+      "oracle": "The unordered stock/BJSE candidates select the sole in-force bse_stock holding-period record.",
+      "tags": [
+        "market-semantics",
+        "registry-rulings"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3R2-0005",
+      "query": {
+        "rule": "commission_cap",
+        "trade_date": "2024-06-14",
+        "scope": "stock",
+        "market": null
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "reason_code": "MISSING_EXCHANGE",
+        "missing_markets": [
+          "BJSE"
+        ],
+        "answered_markets": [
+          "XSHE",
+          "XSHG"
+        ]
+      },
+      "oracle": "No Beijing commission cap record exists in either stock or bse_stock; Shanghai and Shenzhen answer but their values are not exposed.",
+      "tags": [
+        "market-semantics",
+        "registry-rulings"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0001",
+      "query": {
+        "prev_close": 0.04,
+        "scope": "main_board",
+        "trade_date": "2020-01-02",
+        "market": "XSHG"
+      },
+      "expect": {
+        "limit_up": 0.04,
+        "limit_down": 0.04
+      },
+      "oracle": "B-H1: complete calculation per exchange; SSE has an explicit false minimum-band record, SZSE true since 2011-02-28.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0002",
+      "query": {
+        "prev_close": 0.04,
+        "scope": "main_board",
+        "trade_date": "2020-01-02",
+        "market": "XSHE"
+      },
+      "expect": {
+        "limit_up": 0.05,
+        "limit_down": 0.03
+      },
+      "oracle": "B-H1: complete calculation per exchange; SSE has an explicit false minimum-band record, SZSE true since 2011-02-28.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0003",
+      "query": {
+        "prev_close": 0.04,
+        "scope": "main_board",
+        "trade_date": "2020-01-02",
+        "market": "XSHG+XSHE"
+      },
+      "expect": {
+        "error": "MarketRequired"
+      },
+      "oracle": "B-H1: complete calculation per exchange; SSE has an explicit false minimum-band record, SZSE true since 2011-02-28.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0004",
+      "query": {
+        "prev_close": 0.04,
+        "scope": "main_board",
+        "trade_date": "2020-01-02",
+        "market": null
+      },
+      "expect": {
+        "error": "MarketRequired"
+      },
+      "oracle": "B-H1: complete calculation per exchange; SSE has an explicit false minimum-band record, SZSE true since 2011-02-28.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0005",
+      "query": {
+        "rule": "price_limit_pct",
+        "trade_date": "2024-06-14",
+        "scope": "relisted_day1_main",
+        "market": null,
+        "context": {
+          "board": "main_board",
+          "listing_event": "relisting",
+          "event_day_index": 1
+        }
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "known_gap_ids": [
+          "G-0521"
+        ]
+      },
+      "oracle": "B-H2: G-0521 is the Shenzhen relisting-day gap; Shanghai cannot answer for it.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0006",
+      "query": {
+        "rule": "price_limit_pct",
+        "trade_date": "2024-06-14",
+        "scope": "relisted_day1_main",
+        "market": "XSHG+XSHE",
+        "context": {
+          "board": "main_board",
+          "listing_event": "relisting",
+          "event_day_index": 1
+        }
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "known_gap_ids": [
+          "G-0521"
+        ]
+      },
+      "oracle": "B-H2: G-0521 is the Shenzhen relisting-day gap; Shanghai cannot answer for it.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0007",
+      "query": {
+        "rule": "price_limit_pct",
+        "trade_date": "2024-06-14",
+        "scope": "relisted_day1_main",
+        "market": "XSHG",
+        "context": {
+          "board": "main_board",
+          "listing_event": "relisting",
+          "event_day_index": 1
+        }
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "known_gap_ids": [],
+        "value": "unlimited"
+      },
+      "oracle": "B-H2: G-0521 is the Shenzhen relisting-day gap; Shanghai cannot answer for it.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0008",
+      "query": {
+        "rule": "price_limit_pct",
+        "trade_date": "2024-06-14",
+        "scope": "relisted_day1_main",
+        "market": "XSHE",
+        "context": {
+          "board": "main_board",
+          "listing_event": "relisting",
+          "event_day_index": 1
+        }
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "known_gap_ids": [
+          "G-0521"
+        ]
+      },
+      "oracle": "B-H2: G-0521 is the Shenzhen relisting-day gap; Shanghai cannot answer for it.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0009",
+      "query": {
+        "rule": "transfer_fee_each_side",
+        "trade_date": "2010-01-04",
+        "scope": "stock",
+        "market": null
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE"
+      },
+      "oracle": "B-H2: Shenzhen turnover-based transfer fee cannot answer Shanghai (par-value basis) or unrecorded BJSE.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0010",
+      "query": {
+        "rule": "transfer_fee_each_side",
+        "trade_date": "2010-01-04",
+        "scope": "stock",
+        "market": "XSHG+XSHE"
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE"
+      },
+      "oracle": "B-H2: Shenzhen turnover-based transfer fee cannot answer Shanghai (par-value basis) or unrecorded BJSE.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0011",
+      "query": {
+        "rule": "transfer_fee_each_side",
+        "trade_date": "2010-01-04",
+        "scope": "stock",
+        "market": "XSHG"
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE"
+      },
+      "oracle": "B-H2: Shenzhen turnover-based transfer fee cannot answer Shanghai (par-value basis) or unrecorded BJSE.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0012",
+      "query": {
+        "rule": "transfer_fee_each_side",
+        "trade_date": "2010-01-04",
+        "scope": "stock",
+        "market": "XSHE"
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 2.55e-05
+      },
+      "oracle": "B-H2: Shenzhen turnover-based transfer fee cannot answer Shanghai (par-value basis) or unrecorded BJSE.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0013",
+      "query": {
+        "rule": "tick_size",
+        "trade_date": "2024-06-14",
+        "scope": "chinext",
+        "market": "XSHG"
+      },
+      "expect": {
+        "status": "OUT_OF_COVERAGE",
+        "reason_code": "NOT_FOR_SCOPE"
+      },
+      "oracle": "B-M2: ChiNext scope lists XSHE only, before family lookup.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0014",
+      "query": {
+        "rule": "handling_fee_each_side",
+        "trade_date": "2024-06-14",
+        "scope": "stock",
+        "market": "BJSE",
+        "require_tracked": true
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0.000125,
+        "warnings": []
+      },
+      "oracle": "B-M3: tracking is keyed by storage scope bse_stock.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0015",
+      "query": {
+        "rule": "handling_fee_each_side",
+        "trade_date": "2024-06-14",
+        "scope": "bse_stock",
+        "market": "BJSE",
+        "require_tracked": true
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0.000125,
+        "warnings": []
+      },
+      "oracle": "B-M3: tracking is keyed by storage scope bse_stock.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0016",
+      "query": {
+        "rule": "min_holding_days",
+        "trade_date": "2024-06-14",
+        "scope": "hk_stock",
+        "market": null
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0
+      },
+      "oracle": "B-M4: unspecified market ranges over this scope registry.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0017",
+      "query": {
+        "rule": "min_holding_days",
+        "trade_date": "2024-06-14",
+        "scope": "us_stock",
+        "market": null
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "value": 0
+      },
+      "oracle": "B-M4: unspecified market ranges over this scope registry.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0018",
+      "query": {
+        "rule": "tick_size",
+        "trade_date": "2022-07-29",
+        "scope": "convertible",
+        "market": "XSHG+XSHE"
+      },
+      "expect": {
+        "status": "MARKET_REQUIRED",
+        "market_values": {
+          "XSHG": {
+            "value": 0.01,
+            "unit": "CNY"
+          },
+          "XSHE": {
+            "value": 0.001,
+            "unit": "CNY"
+          }
+        }
+      },
+      "oracle": "Convertible ticks differ before SSE 2022-08-01 change; this is not a dataset conflict.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    },
+    {
+      "id": "P3-0019",
+      "query": {
+        "rule": "session_schedule",
+        "trade_date": "2024-06-14",
+        "scope": "stock",
+        "market": "XSHG+XSHE"
+      },
+      "expect": {
+        "status": "DETERMINED",
+        "record_id": null,
+        "record_ids": [
+          "cn.session.stock.sse.2018-08-20",
+          "cn.session.stock.szse.2006-07-01"
+        ]
+      },
+      "oracle": "Both sessions agree; retain both source records rather than choosing one.",
+      "tags": [
+        "market-semantics"
+      ],
+      "ruleset_version_min": "2026.12.07",
+      "code_version_min": "1.2.0"
+    }
+  ]
+}

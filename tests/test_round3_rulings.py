@@ -272,6 +272,12 @@ def test_S7_O14_arithmetic_and_fee_grid_identical_to_base():
         assert mr.round_half_up(x, decimals) == expected
     for args in fixture['fee_args']:
         turnover, side, date, market = args
+        if market is None and date < '2015-08-01':
+            with pytest.raises(mr.MarketRequired): mr.statutory_fee_components(*args)
+            continue  # Open Shanghai/Shenzhen exchanges have par-value versus turnover bases.
+        if market is None and '2021-11-15' <= date < '2022-04-29':
+            with pytest.raises(mr.MarketRequired): mr.statutory_fee_components(*args)
+            continue  # Row 4: distinct exchange transfer rates.
         components = mr.statutory_fee_components(*args)
         expected = []
         for component in components:

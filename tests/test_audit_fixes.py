@@ -119,7 +119,7 @@ def test_disjoint_market_sets_do_not_conflict_for_a_one_market_query(monkeypatch
     a = dataclasses.replace(r, id="t.g", market="XSHG"); b = dataclasses.replace(r, id="t.e", market="XSHE", value=0.2)
     _with_records(monkeypatch, [a, b])
     assert mr.record_at("price_limit_pct", "2024-06-14", "main_board", "XSHE").id == "t.e"
-    with pytest.raises(mr.RuleConflict):
+    with pytest.raises(mr.MarketRequired):
         mr.record_at("price_limit_pct", "2024-06-14", "main_board", None)
 
 
@@ -139,7 +139,7 @@ def test_convertible_tick_and_rounding(mk):
     # before the 2022 rules: the exchange's 债券 tick (SSE 0.01 throughout; SZSE 0.01 → 0.001 from 2011-02-28)
     assert mr.tick_size("convertible", "2022-07-29", mk) == (0.01 if mk == "XSHG" else 0.001)
     assert mr.gaps_for(mk, "convertible", "tick_size", "2006-07-01", "2022-08-01") == []   # G-0025 closed
-    with pytest.raises(mr.RuleConflict):   # the two exchanges differed: no single answer without a market
+    with pytest.raises(mr.MarketRequired):   # the two exchanges differed: no single answer without a market
         mr.tick_size("convertible", "2022-07-29")
 
 

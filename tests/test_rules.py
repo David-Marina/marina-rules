@@ -75,21 +75,20 @@ def test_known_points():
     assert mr.rule_at("stamp_duty_sell", "2023-08-27") == 0.001
     assert mr.rule_at("stamp_duty_sell", "2023-08-28") == 0.0005
     # BSE charged 0.025‰ until 2022-04-29 while SSE/SZSE charged 0.02‰: the BSE rate lives under family scope
-    # bse_stock, so a market-less `stock` query is answered by the single SSE/SZSE record.
+    # bse_stock; the general stock/BJSE candidates now expose that differing rate.
     assert mr.rule_at("transfer_fee_each_side", "2022-04-28", market="XSHG+XSHE") == 0.00002
     assert mr.rule_at("transfer_fee_each_side", "2022-04-29") == 0.00001
     for d in ("2021-11-15", "2021-12-01", "2022-04-28"):
-        assert mr.rule_at("transfer_fee_each_side", d, "stock") == 0.00002
+        with pytest.raises(mr.MarketRequired): mr.rule_at("transfer_fee_each_side", d, "stock")
         for m in ("XSHG", "XSHE", "XSHG+XSHE"):
             assert mr.rule_at("transfer_fee_each_side", d, "stock", m) == 0.00002
         assert mr.rule_at("transfer_fee_each_side", d, "bse_stock", "BJSE") == 0.000025
-        with pytest.raises(KeyError):
-            mr.rule_at("transfer_fee_each_side", d, "stock", "BJSE")
+        assert mr.rule_at("transfer_fee_each_side", d, "stock", "BJSE") == 0.000025
     assert mr.rule_at("transfer_fee_each_side", "2022-04-29", "stock", "BJSE") == 0.00001
     c = mr.coverage(None, "stock", ["transfer_fee_each_side"], "2021-11-15", "2022-04-29")
     assert c["status"] == "complete", c
-    assert mr.rule_at("stamp_duty_buy", "2008-09-18") == 0.001 and mr.rule_at("stamp_duty_buy", "2008-09-19") == 0
-    assert mr.rule_at("stamp_duty_sell", "2007-05-30") == 0.003
+    assert mr.rule_at("stamp_duty_buy", "2008-09-18", market="XSHG") == 0.001 and mr.rule_at("stamp_duty_buy", "2008-09-19", market="XSHG") == 0
+    assert mr.rule_at("stamp_duty_sell", "2007-05-30", market="XSHG") == 0.003
     assert mr.rule_at("price_limit_pct", "2020-08-23", "chinext", "XSHE") == 0.10
     assert mr.rule_at("price_limit_pct", "2020-08-24", "chinext", "XSHE") == 0.20
     assert mr.rule_at("price_limit_pct", "2018-06-14", "ipo_day1_main", "XSHG") == {"up": 0.44, "down": 0.36}
@@ -240,11 +239,9 @@ def test_one_tick_floor_is_exchange_and_date_specific():
 
 
 def test_one_tick_boundary_refuses_without_market():
-    with pytest.raises(ValueError):
-        mr.limit_price(0.04, "main_board", "2024-06-14")
-    # a single-exchange scope (only XSHG records) whose band rounds below a tick: the market must still be explicit
-    with pytest.raises(ValueError):
-        mr.limit_price(0.02, "delisting_day1_star", "2020-06-01")
+    # Row 2: compare final prices; agreeing floors and single-exchange scopes answer.
+    assert mr.limit_price(0.04, "main_board", "2024-06-14") == (0.05, 0.03)
+    assert mr.limit_price(0.02, "delisting_day1_star", "2020-06-01") == (0.02, 0.02)
 
 
 def test_sse_delisting_board_cent_band_is_scope_specific():
@@ -270,7 +267,7 @@ def test_min_tick_lookup_prefers_scope_then_stock():
     assert mr.min_tick_band("main_board", "2015-06-01", "XSHG") is False   # no stock-level SSE floor yet
     assert mr.min_tick_band("delisting", "2024-06-14", "XSHG") is True     # falls back to scope 'stock'
     assert mr.min_tick_band("delisting", "2015-06-01", "XSHE") is True     # SZSE stock-level floor since 2011
-    with pytest.raises(ValueError):
+    with pytest.raises(mr.MarketRequired):
         mr.min_tick_band("delisting", "2015-06-01")
 
 
@@ -314,7 +311,7 @@ def test_tick_size_by_instrument_family():
 def test_limit_price_substitutes_a_tick_for_a_share_stocks_before_2006_only():
     # G-0005: the A-share tick before 2006-07-01 is not sourced; 0.01 is the only value it ever had
     assert mr.limit_price(1.234, "main_board", "2005-01-05", "XSHG") == (1.36, 1.11)
-    assert mr.limit_price(1.234, "st_main", "2005-01-05") == (1.3, 1.17)
+    assert mr.limit_price(1.234, "st_main", "2005-01-05") == (1.30, 1.17)
     assert mr.limit_price(1.234, "main_board", "2005-01-05", "XSHG", strict=True) == (1.36, 1.11)
     # a fund or a B share has a band from 1996 / 1998 but no tick before 2006-07-01: nothing to round at, no guess
     for scope, market in (("etf", "XSHG"), ("etf", None), ("b_share", "XSHG"), ("b_share", "XSHE"),
@@ -337,10 +334,10 @@ def test_limit_price_does_not_substitute_where_a_stock_tick_record_exists_but_is
     # the substitution is for dates with no stock tick record at all; a record that may not be used is a refusal
     def refused(scope, date, market=None, strict=False, as_of=None):
         raise KeyError(f"no tick_size/stock rule in force on {date} (strict)")
-    monkeypatch.setattr(mr, "_agreed_tick", refused)
+    monkeypatch.setattr(mr, "_tick_size_impl", refused)
     with pytest.raises(KeyError, match="tick_size"):
         mr.limit_price(10.0, "main_board", "2020-01-02", "XSHG", strict=True)
-    assert mr.limit_price(10.0, "main_board", "2005-01-05", "XSHG") == (11.0, 9.0)
+    assert mr.limit_price(10.0, "main_board", "2005-01-05", "XSHG") == (11, 9)
 
 
 def test_known_gaps_are_well_formed_and_do_not_overlap_records():
@@ -1775,11 +1772,13 @@ def test_us_records_and_gaps_cover_the_window(scope, rule, market):
 
 @pytest.mark.parametrize("scope,rule", [(s, r) for s in US_SCOPES for r in US_EXCHANGE_RULES])
 def test_us_exchange_rules_are_not_answered_for_both_exchanges(scope, rule):
-    """A per-exchange rule is never answered for market XNYS+XNAS (subset matching): pick the listing exchange."""
     c = mr.coverage("XNYS+XNAS", scope, [rule], US_FLOOR, US_END)
-    assert c["status"] == "unsupported" and c["records"] == []
-    with pytest.raises(KeyError):
-        mr.rule_at(rule, "2024-06-14", scope, "XNYS+XNAS")
+    if scope == 'us_stock' and rule == 'session_schedule':
+        assert c['status'] == 'complete' and c['records']
+        assert mr.rule_at(rule, '2024-06-14', scope, 'XNYS+XNAS') == mr.rule_at(rule, '2024-06-14', scope, 'XNAS')
+    else:
+        assert c['status'] == 'partial' and c['records']
+        with pytest.raises(KeyError): mr.rule_at(rule, '2024-06-14', scope, 'XNYS+XNAS')
 
 
 def test_us_equity_rules():
@@ -1915,9 +1914,12 @@ def test_us_second_batch_mwcb_sessions_section31():
         assert (s["continuous"], s["open_cross"], s["close_cross"], s["open_call"], s["close_call"]) == (
             [["09:30", "16:00"]], "09:30", "16:00", None, None)
         # per-exchange rule: market XNYS+XNAS (both exchanges) is never answered
-        with pytest.raises(KeyError):
-            mr.rule_at("session_schedule", "2024-06-14", scope, "XNYS+XNAS")
-        assert resolve("session_schedule", "2024-06-14", scope, "XNYS+XNAS")["status"] == "OUT_OF_COVERAGE"
+        if scope == 'us_stock':
+            assert mr.rule_at("session_schedule", "2024-06-14", scope, "XNYS+XNAS") == s
+            assert resolve("session_schedule", "2024-06-14", scope, "XNYS+XNAS")["status"] == "DETERMINED"
+        else:
+            with pytest.raises(KeyError): mr.rule_at("session_schedule", "2024-06-14", scope, "XNYS+XNAS")
+            assert resolve("session_schedule", "2024-06-14", scope, "XNYS+XNAS")["status"] == "OUT_OF_COVERAGE"
         # Section 31 2010-01-15 upgraded to verified (FINRA notice + SEC mid-year order appendix); value unchanged
         rec = mr.record_at("sec_fee_rate_sell", "2010-01-15", scope, "XNYS")
         assert (rec.value, rec.verification, rec.effective_to, len(rec.sources)) == (1.27e-05, "verified", "2010-04-01", 3)
@@ -2329,7 +2331,7 @@ def test_limit_price_with_a_market_naming_several_exchanges():
     assert mr.limit_price(1.234, "etf", "2024-06-14", "XSHG+XSHE") == (1.357, 1.111)
     assert mr.limit_price(1.234, "main_board", "2024-06-14", "XSHG+XSHE") == (1.36, 1.11)
     # the exchanges' records differ: the caller must name one (it used to round at 0.01, right for Shenzhen only)
-    with pytest.raises(mr.RuleConflict, match="differs by exchange"):
+    with pytest.raises(mr.MarketRequired, match="differ by exchange"):
         mr.limit_price(1.234, "b_share", "2024-06-14", "XSHG+XSHE")
     assert mr.limit_price(1.234, "b_share", "2024-06-14", "XSHG") == (1.357, 1.111)
     assert mr.limit_price(1.234, "b_share", "2024-06-14", "XSHE") == (1.36, 1.11)
@@ -2377,7 +2379,7 @@ def test_limit_price_rounding_is_a_record_per_exchange():
     rec = mr.record_at("limit_price_rounding", "2024-06-14", "bse_stock", "BJSE")
     assert rec.value == "toward_prev_close" and rec.verification == "single-source"
     assert mr.record_at("limit_price_rounding", "2024-06-14", "stock", "XSHG").value == "half_up_2dp"
-    with pytest.raises(KeyError, match="limit_price_rounding"):
+    with pytest.raises(KeyError, match="EXCHANGE_NOT_OPEN"):
         mr._rounding_mode("bse", "2021-11-12", "BJSE", False, None)                     # before the BSE opened
 
 

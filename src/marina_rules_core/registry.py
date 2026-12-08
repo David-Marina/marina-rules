@@ -36,6 +36,8 @@ class MarketInfo:
     registry: str
     kind: str
     aliases: tuple
+    opened: str = None
+    opened_record: str = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +117,7 @@ _SCOPE = _object({
     'rule_asserts': _map(_object({'requires': _STRINGS, 'asserts': _map(_ASSERTION)}, [])),
     'markets': _STRINGS, 'security_class': _CLASS,
     'lookup': dict(_map(_LOOKUP), required=['default']),
+    'lookup_candidates': _map(dict(_STRINGS, minItems=1)),
     'price_lookup': _map(_ORDER), 'selected_by': _map(_SCALAR),
     'substitute': _map(_object({'value': {'type': 'number'}, 'gap': _STRING,
                                'boundary': {'const': 'first_record'}})),
@@ -125,8 +128,10 @@ DOCUMENT_SCHEMAS = {
     'markets.yaml': _object({'schema': {'const': 1.3},
         'markets': _map(_object({'registry': _STRING, 'kind': {'enum': ['securities', 'futures']},
             'record': _STRING, 'basis': {'const': 'convention'},
+            'opened': _DATE, 'opened_record': _STRING,
             'aliases': _array(_object({'token': _STRING,
-                'accepted_by': _array({'enum': ['board_suffix', 'board_prefix', 'code_exchange', 'adapter']})}))})),
+                'accepted_by': _array({'enum': ['board_suffix', 'board_prefix', 'code_exchange', 'adapter']})}))},
+            ['registry', 'kind', 'record', 'basis', 'aliases'])),
         'selection': _object({k: _STRING for k in ('unspecified_registry', 'unknown_registry', 'mixed_registry',
                                                   'statutory_fee_market', 'default_scope')})}),
     'code_allocation.yaml': _object({'schema': {'const': 1.3}, 'allocation': _array(_object({
@@ -200,13 +205,30 @@ def _known_directories(path):
     return ', '.join(sorted(p.name for p in root.iterdir() if p.is_dir() and any(p.glob('*.yaml'))))
 
 
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Registry mappings must not silently replace a declaration."""
+
+
+def _unique_mapping(loader, node, deep=False):
+    out = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in out:
+            raise ValueError(f'duplicate YAML key {key!r} at {key_node.start_mark}')
+        out[key] = loader.construct_object(value_node, deep=deep)
+    return out
+
+
+UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _unique_mapping)
+
+
 def document(path):
     """Read and strictly validate a registry document; absence is never an empty registry."""
     path = Path(path)
     known = _known_directories(path)
     try:
         with path.open(encoding='utf-8') as fh:
-            doc = yaml.safe_load(fh)
+            doc = yaml.load(fh, Loader=UniqueKeyLoader)
     except (OSError, UnicodeError, yaml.YAMLError) as exc:
         raise ValueError(f'{path}: unreadable registry ({exc}); known registries: {known}') from None
     if not isinstance(doc, dict):
@@ -355,7 +377,11 @@ def _validate(data):
                 known((m for selector in spec['statutory_transfer_lookup']['by_market'] for m in selector.split('+')),
                       data['markets'], where + '.statutory_transfer_lookup.by_market')
             if 'substitute' in spec: known(spec['substitute'], data['rules'], where + '.substitute')
+    seen_prefixes = set()
     for i, entry in enumerate(data['allocation']):
+        if entry['prefix'] in seen_prefixes:
+            raise ValueError(f"duplicate code allocation prefix {entry['prefix']!r}")
+        seen_prefixes.add(entry['prefix'])
         where = f"{FILES['allocation']}: allocation[{i}]"
         if entry['exchange'] is not None: known([entry['exchange']], data['markets'], where + '.exchange')
         if entry['board'] is not None:
@@ -370,21 +396,63 @@ def _validate(data):
 def record_references(path, doc):
     """Only the registry interpreter knows which fields carry record provenance."""
     if Path(path).name == 'markets.yaml':
-        return tuple((f'{path}: markets.{mic}.record', spec['record']) for mic, spec in doc['markets'].items())
+        refs = []
+        for mic, spec in doc['markets'].items():
+            refs.append((f'{path}: markets.{mic}.record', spec['record'], mic, None))
+            if ('opened' in spec) != ('opened_record' in spec):
+                raise ValueError(f'{path}: {mic}: opened and opened_record must occur together')
+            if 'opened' in spec:
+                refs.append((f'{path}: markets.{mic}.opened_record', spec['opened_record'], mic, spec['opened']))
+        return tuple(refs)
     return ()
 
 
-def check_record_references(references, ids):
-    for where, record_id in references:
+def check_record_references(references, ids, records=None):
+    by_id = {} if records is None else {r.id:r for r in records}
+    for where, record_id, mic, opened in references:
         if record_id not in ids:
             raise ValueError(f'{where}: unknown record id {record_id!r}')
+        if record_id in by_id and mic not in by_id[record_id].market.split('+'):
+            raise ValueError(f'{where}: record {record_id!r} is not of that market')
+        if opened is not None and record_id in by_id:
+            if by_id[record_id].market != mic:
+                raise ValueError(f'{where}: market must be exactly {mic}')
+            if by_id[record_id].effective_from != opened:
+                raise ValueError(f'{where}: effective_from must equal opened')
+            if any(mic in r.market.split('+') and r.effective_from < opened for r in records):
+                raise ValueError(f'{where}: record effective_from earlier than opened')
+
+def validate_candidates(declared, records):
+    """Shared by the record loader, registry loader and precompiler."""
+    for name, spec in declared.items():
+        for mic, candidates in spec.get('lookup_candidates', {}).items():
+            if mic not in spec['markets']:
+                raise ValueError(f'{name}.lookup_candidates: exchange outside scope markets: {mic}')
+            targets = [name if t == 'self' else t for t in candidates]
+            if not targets or len(set(targets)) != len(targets) or any(t not in declared for t in targets):
+                raise ValueError(f'{name}.lookup_candidates: duplicate, empty or unknown target')
+            if any(mic not in declared[t]['markets'] for t in targets):
+                raise ValueError(f'{name}.lookup_candidates: target does not include {mic}')
+            if any(isinstance(entry, dict) and any(mic in key.split('+') for key in entry['by_market'])
+                   for entry in spec['lookup'].values()):
+                raise ValueError(f'{name}.lookup_candidates: contradictory by_market declaration for {mic}')
+    return _derive_candidates(declared, records)
+
 
 def _validate_references(data, data_dir, records=None):
     from . import _records_from_yaml, _gaps_from_yaml
     if records is None:
         records = _records_from_yaml(str(data_dir))
     ids = {r.id for r in records}
-    check_record_references(record_references(FILES['markets'], data), ids)
+    by_id = {r.id: r for r in records}
+    declared = {name: spec for scopes in data['scopes'].values() for name, spec in scopes.items()}
+    for rec in records:
+        if rec.scope not in declared:
+            raise ValueError(f'{rec.id}: undeclared scope {rec.scope!r}')
+        if set(rec.market.split('+')) - set(declared[rec.scope]['markets']):
+            raise ValueError(f'{rec.id}: market {rec.market} outside scope {rec.scope}.markets')
+    check_record_references(record_references(FILES['markets'], data), ids, records)
+    validate_candidates(declared, records)
     for prefix, scopes in data['scopes'].items():
         gap_ids = {g['gap_id'] for g in _gaps_from_yaml(str(data_dir), prefix)}
         for name, spec in scopes.items():
@@ -413,7 +481,8 @@ def _load(data_dir):
 def _index(data, records):
     markets, scopes, keys, rules, aliases = {}, {}, {}, {}, {}
     for mic, s in data['markets'].items():
-        markets[mic] = MarketInfo(mic, s['registry'], s['kind'], tuple(a['token'] for a in s['aliases']))
+        markets[mic] = MarketInfo(mic, s['registry'], s['kind'], tuple(a['token'] for a in s['aliases']),
+                                  s.get('opened'), s.get('opened_record'))
         for a in s['aliases']:
             token = a['token']
             if token in aliases:
@@ -452,12 +521,13 @@ def _index(data, records):
     classes = {c: {p: r['exchange'] for rows in allocations.values() for p, r in rows.items() if r['security_class'] == c}
                for c in {r['security_class'] for r in data['allocation']}}
     price_selectors = _derive_orders(scopes, records)
+    storage_selectors = _derive_candidates({n: s.spec for n, s in scopes.items()}, records)
     first_records = {}
     for r in records:
         key = (r.scope, r.rule)
         if key not in first_records or r.effective_from < first_records[key]:
             first_records[key] = r.effective_from
-    return dict(markets=markets, price_selectors=price_selectors, first_records=first_records, scopes=scopes, keys=keys, rules=rules, aliases=aliases,
+    return dict(markets=markets, price_selectors=price_selectors, storage_selectors=storage_selectors, first_records=first_records, scopes=scopes, keys=keys, rules=rules, aliases=aliases,
                 allocations=allocations, contexts=data['contexts'], selection=_freeze(data['selection']), outputs=_freeze(data['outputs']), profiles=profiles, groups=groups,
                 stock_families=frozenset(families), members=members, classes=classes,
                 events=tuple(s for s in scopes.values() if s.selected_by),
@@ -489,8 +559,10 @@ def context_names(prefix=None):
     return tuple(_data()['contexts'][prefix])
 def rule_names(): return tuple(_data()['rules'])
 def prefixes(data_dir=None):
-    data = _data() if data_dir is None else _load(data_dir)
-    return tuple(sorted({m.registry for m in data['markets'].values()}))
+    if data_dir is None:
+        return tuple(sorted({m.registry for m in _data()['markets'].values()}))
+    doc = document(Path(data_dir) / FILES['markets'])
+    return tuple(sorted({m['registry'] for m in doc['markets'].values()}))
 
 
 def require_prefix(prefix):
@@ -516,9 +588,52 @@ def rules_in_groups(*groups):
     return frozenset().union(*(_data()['groups'][g] for g in groups))
 
 
+def require_open(mic, date):
+    if mic is None or date is None:
+        return
+    closed = {m: market(m).opened for m in mic.split('+')
+              if market(m).opened is not None and date < market(m).opened}
+    if closed:
+        from .markets import ExchangeNotOpen
+        raise ExchangeNotOpen(closed)
+
+
+def _candidate_target(scope_name, rule_name, mic, date):
+    boundaries, winners = _data()['storage_selectors'].get((scope_name, rule_name, mic), ((), ()))
+    position = bisect_right(boundaries, date) - 1
+    return winners[position] if position >= 0 else None
+
+
+def tracking_scope(rule_name, scope_name, mic, date):
+    """Return a declared record-bearing scope, or explicitly None when absent.
+
+    Unknown scopes/rules and invalid declarations remain errors. A missing
+    interval in a declared candidate selector is an untracked outcome.
+    """
+    s = scope(scope_name)
+    rule(rule_name)
+    require_open(mic, date)
+    if mic in s.spec.get('lookup_candidates', {}):
+        return _candidate_target(scope_name, rule_name, mic, date)
+    return lookup_scope(rule_name, scope_name, mic, date)
+
+
 def lookup_scope(rule_name, scope_name, mic=None, date=None):
     s = scope(scope_name)
     rule(rule_name)
+    require_open(mic, date)
+    if mic in s.spec.get('lookup_candidates', {}):
+        boundaries, winners = _data()['storage_selectors'].get((scope_name, rule_name, mic), ((), ()))
+        if date is None:
+            targets = set(winners) - {None}
+            # Undated inventory can name a storage scope only when it is unique.
+            if len(targets) == 1:
+                return next(iter(targets))
+            raise RecordLookupGap(f'{rule_name} for {scope_name} on {mic}: supply a date to identify the applicable record')
+        target = _candidate_target(scope_name, rule_name, mic, date)
+        if target is not None:
+            return target
+        raise RecordLookupGap(f'no record of {rule_name} for {scope_name} on {mic} on {date}')
     entry = s.lookup[rule_name] if rule_name in s.lookup else s.lookup['default']
     if isinstance(entry, str):
         target = entry
@@ -542,6 +657,21 @@ def lookup_scope(rule_name, scope_name, mic=None, date=None):
     return scope_name if target == 'self' else target
 
 
+def lookup_candidates(scope_name, mic):
+    """Declared storage scopes for gap diagnostics, never an ordered lookup."""
+    candidates = scope(scope_name).spec.get('lookup_candidates', {})
+    return tuple(scope_name if t == 'self' else t for t in candidates[mic]) if mic in candidates else (scope_name,)
+
+
+def storage_scopes(rule_name, scope_name, mic):
+    """Undated inventory, not a record selection or fallback."""
+    s = scope(scope_name)
+    rule(rule_name)
+    if mic in s.spec.get('lookup_candidates', {}):
+        return lookup_candidates(scope_name, mic)
+    return (lookup_scope(rule_name, scope_name, mic),)
+
+
 def required_context(rule_name, scope_name, prefix):
     s, r = scope(scope_name), rule(rule_name)
     context = r.context_by_registry[prefix] if prefix in r.context_by_registry else r.context
@@ -561,17 +691,15 @@ def _code_info(digits, date):
     if not isinstance(digits, str) or len(digits) != 6 or not digits.isascii() or not digits.isdigit():
         raise RegistryGap(f'not a six-digit code: {digits!r}')
     found = []
-    for length, rows in _data()['allocations'].items():
+    for length in sorted(_data()['allocations'], reverse=True):
+        rows = _data()['allocations'][length]
         prefix = digits[:length]
         if prefix in rows:
             s = rows[prefix]
             if date is not None and ((s['from'] is not None and date < str(s['from'])) or (s['to'] is not None and date >= str(s['to']))):
                 continue
-            found.append(s)
-    if len(found) != 1:
-        raise RegistryGap(f'no unique code allocation for {digits!r} on {date}')
-    s = found[0]
-    return CodeInfo(s['exchange'], s['security_class'], s['board'], s['basis'])
+            return CodeInfo(s['exchange'], s['security_class'], s['board'], s['basis'])
+    return CodeInfo(None, None, None, 'convention')
 
 
 def selected_facts(ctx):
@@ -584,6 +712,26 @@ def selected_facts(ctx):
 
 class RecordLookupGap(RegistryGap):
     """A valid declared lookup order has no applicable record (not an invalid scope)."""
+
+
+def _derive_candidates(scopes, records):
+    """Unordered storage candidates: overlapping scopes are a dataset error."""
+    result = {}
+    for name, spec in scopes.items():
+        for mic, candidates in spec.get('lookup_candidates', {}).items():
+            targets = {name if t == 'self' else t for t in candidates}
+            rules = {r.rule for r in records if r.scope in targets and mic in r.market.split('+')}
+            for rule in rules:
+                rows = [r for r in records if r.rule == rule and r.scope in targets and mic in r.market.split('+')]
+                boundaries = sorted({d for r in rows for d in (r.effective_from, r.effective_to) if d is not None})
+                winners = []
+                for day in boundaries:
+                    active = {r.scope for r in rows if r.active_on(day)}
+                    if len(active) > 1:
+                        raise ValueError(f'{name}.lookup_candidates: overlapping scopes for {rule}/{mic} on {day}: {sorted(active)}')
+                    winners.append(next(iter(active)) if active else None)
+                result[(name, rule, mic)] = (tuple(boundaries), tuple(winners))
+    return result
 
 
 def _derive_orders(scopes, records):
@@ -636,7 +784,7 @@ def price_scope(rule_name, scope_name, mic, date, strict=False):
         position = bisect_right(boundaries, date) - 1
         if position >= 0 and winners[position] is not None:
             return winners[position]
-    raise RecordLookupGap(f'no record in declared lookup order for {scope_name}/{rule_name} on {date} ({mic!r})')
+    raise RecordLookupGap(f'no record of {rule_name} for {scope_name} on {mic} on {date}')
 
 
 def substitute(rule_name, scope_name, date):
@@ -762,3 +910,10 @@ def rounding_tick_basis(scope_name, mic, date):
         if date < _data()['first_records'][(family, 'tick_size')]:
             return 'substitute', entry['value']
     return 'record', family
+
+
+class RegistryPrefixes:
+    """Lazy compatibility inventory, always derived from markets.yaml."""
+    def __iter__(self): return iter(prefixes())
+    def __len__(self): return len(prefixes())
+    def __getitem__(self, index): return prefixes()[index]

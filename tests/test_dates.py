@@ -148,7 +148,7 @@ def test_a_market_code_the_dataset_does_not_use_is_named_as_such():
     with pytest.raises(KeyError) as e:
         mr.rule_at("price_limit_pct", "2020-01-02", "chinext", "SZSE")
     msg = e.value.args[0]
-    assert "recorded on market(s) XSHE, not on 'SZSE'" in msg and "not a market code used in the dataset" in msg
+    assert "NOT_FOR_SCOPE" in msg and "XSHE" in msg and "SZSE" in msg
     d = resolve("price_limit_pct", "2020-01-02", "chinext", "SZSE", CTX)
     assert d["status"] == "OUT_OF_COVERAGE" and d["alternatives"]["markets"] == ["XSHE"]
 
@@ -157,7 +157,7 @@ def test_a_real_market_code_on_the_wrong_board_says_where_the_scope_is():
     with pytest.raises(KeyError) as e:
         mr.rule_at("price_limit_pct", "2020-01-02", "chinext", "XSHG")
     msg = e.value.args[0]
-    assert "recorded on market(s) XSHE, not on 'XSHG'" in msg and "not a market code used" not in msg
+    assert "NOT_FOR_SCOPE" in msg and "XSHE" in msg and "XSHG" in msg
     assert resolve("price_limit_pct", "2020-01-02", "chinext", "XSHG", CTX)["alternatives"]["markets"] == ["XSHE"]
 
 

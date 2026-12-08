@@ -8,14 +8,38 @@ from marina_rules_core import registry, equity, contract
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures/registry_equivalence.json').read_text())
 
 
+def _candidate_expected(rule, scope, mic, day, previous):
+    candidates = registry.scope(scope).spec.get('lookup_candidates', {})
+    if mic not in candidates:
+        return previous
+    targets = {scope if t == 'self' else t for t in candidates[mic]}
+    active = {r.scope for r in mr.records() if r.rule == rule and r.scope in targets
+              and mic in r.market.split('+') and (day is None or r.active_on(day))}
+    return next(iter(active)) if len(active) == 1 else None
+
+
 def test_lookup_cartesian_grid():
     count = 0
     for prefix, scope, rule, outcomes, required in FIXTURE['grid']:
         assert registry.required_context(rule, scope, prefix) == required, (scope, rule)
         for mic, expected in zip(FIXTURE['markets'], outcomes):
-            assert mr._lookup_scope_impl(rule, scope, mic) == expected, (scope, rule, mic)
+            undated = _candidate_expected(rule, scope, mic, None, expected)
+            if undated is None:
+                with pytest.raises(registry.RecordLookupGap, match='supply a date'): mr._lookup_scope_impl(rule, scope, mic)
+            else:
+                assert mr._lookup_scope_impl(rule, scope, mic) == undated, (scope, rule, mic)
             for date in FIXTURE['dates'][rule]:
-                assert registry.lookup_scope(rule, scope, mic, date) == expected, (scope, rule, mic, date)
+                target = _candidate_expected(rule, scope, mic, date, expected)
+                closed={m:registry.market(m).opened for m in mic.split('+')
+                        if registry.market(m).opened and date<registry.market(m).opened} if mic else {}
+                if closed:
+                    from marina_rules_core.markets import ExchangeNotOpen
+                    with pytest.raises(ExchangeNotOpen) as caught: registry.lookup_scope(rule,scope,mic,date)
+                    assert caught.value.openings==closed
+                elif target is None:
+                    with pytest.raises(registry.RecordLookupGap): registry.lookup_scope(rule, scope, mic, date)
+                else:
+                    assert registry.lookup_scope(rule, scope, mic, date) == target, (scope, rule, mic, date)
                 count += 1
     assert count == FIXTURE['case_count'] == 4203840
 
@@ -23,7 +47,7 @@ def test_lookup_cartesian_grid():
 def test_tick_families():
     for scope, outcomes in FIXTURE['tick']:
         for mic, expected in zip(FIXTURE['markets'], outcomes):
-            assert mr._tick_family_impl(scope, mic) == expected
+            assert mr._tick_family_impl(scope, mic) == _candidate_expected('tick_size', scope, mic, None, expected)
 
 
 def test_code_and_alias_conventions():
@@ -58,11 +82,46 @@ def _outcome(fn, *args):
         return ['error', type(exc).__name__]
 
 
+
+def _price_expected(rule, scope, mic, day, previous):
+    allowed = registry.scope(scope).markets
+    members = mic.split('+') if mic else allowed
+    if set(members) - set(allowed): return ['error', 'KeyError']
+    closed = {m for m in members if registry.market(m).opened and day < registry.market(m).opened}
+    if mic is not None and closed: return ['error', 'ExchangeNotOpen']
+    members = [m for m in members if m not in closed]
+    if not members: return ['error', 'ExchangeNotOpen']
+    rows = []
+    for member in members:
+        try: target = registry.price_scope(rule, scope, member, day)
+        except registry.RecordLookupGap: return ['error', 'KeyError']
+        active = [r for r in mr.records() if r.rule == rule and r.scope == target
+                  and member in r.market.split('+') and r.active_on(day)]
+        if not active: return ['error', 'KeyError']
+        if len(active) > 1: return ['error', 'RuleConflict']
+        rows.append(active[0])
+    if any((r.value,r.unit) != (rows[0].value,rows[0].unit) for r in rows):
+        return ['error', 'MarketRequired']
+    if rule == 'limit_price_min_tick': return ['ok', rows[0].value]
+    ids = {r.id for r in rows}
+    return ['ok', rows[0].id if len(ids) == 1 else None]
+
 def test_date_dependent_arithmetic_lookups():
     for scope, mic, day, rounding, minimum in FIXTURE['price_helpers']:
-        assert _outcome(mr._rounding_record, scope, day, mic, False, None) == rounding, (scope, mic, day)
-        assert _outcome(mr._min_tick_value, scope, day, mic, None) == minimum, (scope, mic, day)
+        assert _outcome(mr._rounding_record, scope, day, mic, False, None) == _price_expected('limit_price_rounding', scope, mic, day, rounding), (scope, mic, day)
+        assert _outcome(mr._min_tick_value, scope, day, mic, None) == _price_expected('limit_price_min_tick', scope, mic, day, minimum), (scope, mic, day)
     for mic, day, expected in FIXTURE['transfer_helpers']:
+        if mic is None or '+' in mic:
+            members = mic.split('+') if mic else [m for m in registry.scope('stock').markets
+                if registry.market(m).opened is None or day >= registry.market(m).opened]
+            per_exchange = []
+            for member in members:
+                rows = [r for r in mr.records() if r.rule == 'transfer_fee_each_side' and r.scope == 'stock'
+                        and member in r.market.split('+') and r.active_on(day)]
+                per_exchange.append(rows)
+            if any(not rows for rows in per_exchange): expected = ['error', 'KeyError']
+            elif any((rows[0].value,rows[0].unit) != (per_exchange[0][0].value,per_exchange[0][0].unit) for rows in per_exchange):
+                expected = ['error', 'MarketRequired']
         assert _outcome(mr._transfer_fee_record, day, mic, False) == expected, (mic, day)
 
 
@@ -80,15 +139,15 @@ def test_joint_market_spelling_does_not_change_lookup():
         if mic is None or '+' not in mic:
             continue
         reverse = '+'.join(reversed(mic.split('+')))
-        assert _outcome(mr._rounding_record, scope, day, reverse, False, None) == rounding
-        assert _outcome(mr._min_tick_value, scope, day, reverse, None) == minimum
+        assert _outcome(mr._rounding_record, scope, day, reverse, False, None) == _price_expected('limit_price_rounding', scope, mic, day, rounding)
+        assert _outcome(mr._min_tick_value, scope, day, reverse, None) == _price_expected('limit_price_min_tick', scope, mic, day, minimum)
 
 
 def test_allocation_classes_and_declared_tick_map():
     for digits, expected in FIXTURE['allocation_classes']:
         if expected is None:
-            with pytest.raises(registry.RegistryGap):
-                registry.code(digits)
+            info = registry.code(digits)
+            assert (info.exchange, info.security_class, info.board) == (None, None, None)
         else:
             info = registry.code(digits)
             assert [info.exchange, info.security_class, info.board] == expected
@@ -101,7 +160,7 @@ def test_record_values_and_original_scope_constraints_are_unchanged():
     import hashlib
     def digest(value):
         return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
-    assert digest([dataclasses.asdict(r) for r in mr.records()]) == FIXTURE['records_sha256']
+    assert digest([{k:v for k,v in dataclasses.asdict(r).items() if k != 'record_ids'} for r in mr.records()]) == FIXTURE['records_sha256']
     assert digest({p: mr.scopes(p) for p in ('cn', 'hk', 'us')}) == FIXTURE['legacy_scopes_sha256']
     from marina_rules_core import read
     assert set(read._context_specs()) == set(FIXTURE['context_specs'])
