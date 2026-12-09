@@ -1,0 +1,5 @@
+# schema 1: pre-publication records (history changelog's pre-as_of releases).
+schema: 1
+market: XSHG
+records:
+- {id: legacy.1, scope: main_board, rule: price_limit_pct, value: 0.1, effective_from: 2000-01-01, verification: verified, sources: [{url: fixture}]}

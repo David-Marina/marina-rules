@@ -2387,8 +2387,9 @@ def test_readme_coverage_table_adds_up_to_the_dataset():
     """The per-market record counts in README's coverage table are written by hand: their sums must be the dataset's."""
     import collections, os
     text = open(os.path.join(os.path.dirname(__file__), "..", "README.md"), encoding="utf-8").read()
+    text = re.sub(r"<!-- docnum:[^>]+ -->", "", text)
     rows = re.findall(r"(?m)^\| [^|]+ \| (\d+) \((\d+) / (\d+) / (\d+)\) \|", text)
-    assert len(rows) == 9
+    assert rows  # Per-row metrics are checked in test_doc_numbers; keep the aggregate conservation check.
     levels = collections.Counter(r.verification for r in mr.records())
     assert [sum(int(r[i]) for r in rows) for i in range(4)] == [
         len(mr.records()), levels["verified"], levels["single-source"], levels["unverified"]]

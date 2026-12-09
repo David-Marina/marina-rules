@@ -38,7 +38,7 @@ import json
 import os
 
 # Bump by one whenever the output of the loaders or of this module could change (see the module docstring).
-LOADER_REVISION = 8
+LOADER_REVISION = 9
 
 FORMAT = "marina-rules-compiled"
 FORMAT_VERSION = 2   # 2: the header names loader_revision and data_version (1 named the package version and code hash)

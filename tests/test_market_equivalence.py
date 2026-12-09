@@ -191,7 +191,11 @@ def _derive_expected(case):
         expected['warnings'] = []
         if expected['kind']=='DETERMINED':
             if tracking['beyond'] is True: expected['warnings'].append('CARRY_FORWARD_BEYOND_TRACKED')
-            if any(r.effective_to is None and mr._tracked_one(mic,r.scope) is None for mic,r in records.items()):
+            # Independently derive the release day from the package
+            # version; do not call the production carry-forward predicate.
+            release_day = '-'.join(mr.DATA_VERSION.split('.')[:3])
+            if any((r.effective_to is None or day > release_day) and _tracked_from_file(mic,r.scope) is None
+                   for mic,r in records.items()):
                 expected['warnings'].append('CARRY_FORWARD_UNTRACKED')
     if fn=='resolve' and market is None and registry.scope(scope).registry!='cn':
         row='7 own registry'

@@ -154,7 +154,7 @@ SZSE's S-share band is 5% in `[2007-01-08, 2022-03-25)`, from 深证会〔2007�
 catalogue's publication, the latest date by which the notice no longer applied, not a proven first date of loss of
 applicability. G-0525 explicitly covers later queries; the ordinary band is not substituted. SSE has only a press
 report and no retrieved rule text (G-0522); pre-2007-01-08 S-share rules are missing on both exchanges (G-0523,
-G-0524). All five records are conservatively `single-source`; later versions/repeal notices from the same exchange
+G-0524). All 5<!-- docnum:records.events --> records are conservatively `single-source`; later versions/repeal notices from the same exchange
 are not independent corroboration, and missing texts or the applicability boundary remain qualified.
 
 `resolve()` checks required context and contradictions as usual (`MISSING_CONTEXT` with `context_conflicts` on
@@ -187,7 +187,7 @@ Additions, all backward compatible (loader accepts `schema: 1` and `1.1`):
 
 Semantics tightened in the same release:
 
-- **Non-overlap is enforced at load.** Two records of one `(market, scope, rule)` in force on the same day make the dataset refuse to load. A superseded record must be closed with `effective_to`.
+- **Non-overlap is enforced at load.** Multiple records of one `(market, scope, rule)` in force on the same day make the dataset refuse to load. A superseded record must be closed with `effective_to`.
 - **Market matching is subset-based.** A query for `XSHG+XSHE` is satisfied only by records covering both; an `XSHE`-only record never answers a both-boards question.
 - **`record_at` raises `RuleConflict`** instead of silently preferring the newest record when more than one is in force.
 - **Listing-window scopes are per board**: `ipo_day1_main`, `ipo_day1_bse`, `ipo_first5_main`, `ipo_first5_chinext`, `ipo_first5_star` (were `ipo_day1` / `ipo_first5`). Record ids changed accordingly; see the 2026.10.25 release notes.
@@ -223,7 +223,7 @@ Every feature is arithmetic on the code and the trade date, so Marina needs no c
 only the code. The scope must name one product (`<exchange>_<product>`, e.g. `shfe_au`) and every code in a selector
 must be of that product.
 
-- **Non-overlap still holds, per contract.** Two records of one `(market, scope, rule)` may share days only if both
+- **Non-overlap still holds, per contract.** Multiple records of one `(market, scope, rule)` may share days only if both
   carry selectors and no contract is covered by both; loading checks this exactly (selector features change only at
   month boundaries, so one probe per month over every code with `months_to_delivery` 0–60, plus every named code). A
   record without a selector covers every contract and so cannot share a day with any other record of its key. A gap
@@ -412,7 +412,7 @@ Data file: `data/cn/index_futures_trading.yaml`. Market `CCFX`; product scopes
 |---|---|---|
 | `price_limit_pct_of_prev_settlement` | fraction, e.g. `0.1` | ordinary-day symmetric maximum price band relative to the **previous trading day's settlement price**. Like `price_limit_pct_of_issue_price`, its basis differs from previous close, so `limit_price(prev_close, …)` must not be used with it. |
 | `session_schedule` | `{open_call, continuous, close_call}` | regular planned auction and continuous-trading windows in Beijing time, using the existing schedule shape; `close_call: null` means no closing call auction. Actual circuit-breaker halts and reopening auctions are not encoded. |
-| `min_holding_days` | integer | in futures scopes, `0` means a position opened today may be closed today, not zero fees or unlimited opening. All four records are `single-source` inferences; their listing-day starts are not directly verified and `published_at` is null. |
+| `min_holding_days` | integer | in futures scopes, `0` means a position opened today may be closed today, not zero fees or unlimited opening. All 4<!-- docnum:records.index_holding --> records are `single-source` inferences; their listing-day starts are not directly verified and `published_at` is null. |
 
 Special-day price bands and early closes are described in notes, not encoded in separate scopes;
 ordinary-day values must not be applied to listing-day or last-trading-day exceptions.
@@ -449,14 +449,14 @@ omissions, and queries within the interval raise `KeyError` (`OUT_OF_COVERAGE` i
 ## Rule names · SHFE commodity futures (2026.11.02)
 
 Data file: `data/cn/shfe_futures.yaml`. Market `XSGE` (ISO 10383 MIC of the Shanghai Futures Exchange), asset class
-`commodity_futures`; one scope per product (21), read from the contract code. Non-ferrous metals: `shfe_cu` (copper),
+`commodity_futures`; one scope per product (21<!-- docnum:products.XSGE -->), read from the contract code. Non-ferrous metals: `shfe_cu` (copper),
 `shfe_al` (aluminium), `shfe_zn` (zinc), `shfe_pb` (lead), `shfe_ni` (nickel), `shfe_sn` (tin), `shfe_ao` (alumina),
 `shfe_ad` (cast aluminium alloy). Precious metals: `shfe_au` (gold), `shfe_ag` (silver). Ferrous metals: `shfe_rb` (rebar),
 `shfe_wr` (wire rod), `shfe_hc` (hot-rolled coil), `shfe_ss` (stainless steel). Energy and chemicals: `shfe_fu` (fuel oil),
 `shfe_bu` (bitumen), `shfe_ru` (natural rubber), `shfe_sp` (pulp), `shfe_br` (butadiene rubber), `shfe_op` (offset printing
 paper), `shfe_cm` (corrugated base paper). **Coverage starts 2024-01-01**: earlier queries find no record (`KeyError`, `OUT_OF_COVERAGE`). Products listed
 later are covered from their listing day — cast aluminium alloy **2025-06-10**, offset printing paper **2025-09-10**, corrugated base paper **2026-12-18**
-(six records written on 2026-12-01 from the listing notice alone, before the listing: `single-source`, notes beginning
+(6<!-- docnum:records.cm --> records written on 2026-12-01 from the listing notice alone, before the listing: `single-source`, notes beginning
 "ANNOUNCED, NOT OBSERVED") — and
 queries before it also find no record. The margin and band records in force on 2024-01-01 start at the real change dates
 (margin 2023-10-09 / band 2023-10-10, also natural rubber and pulp; alumina, fuel oil, bitumen and butadiene rubber
@@ -536,7 +536,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
 Scopes `shfe_cu` `shfe_al` `shfe_zn` `shfe_pb` `shfe_ni` `shfe_sn` `shfe_ao` `shfe_ad` `shfe_au` `shfe_ag`, from
 2024-01-01 (cast aluminium alloy from its listing day 2025-06-10). Only the exchange fee for **speculative / general
 positions** is recorded: hedge-position fees, declaration fees (申报费) and broker commissions are not included. An open
-end (`effective_to: null`) means no later change was found up to 2026-11-18, not a forecast.
+end (`effective_to: null`) means no later change was found by the market’s `tracked_through` date, not a forecast.
 
 | rule | value | meaning |
 |---|---|---|
@@ -599,14 +599,14 @@ gap. Loading refuses a `trans_fee_rate` or `close_today_fee_rate` outside [0, 0.
   contract and later listings).
 - **Gaps** (30: G-0352..G-0355 and G-0364..G-0389). Close-today fee: CU, AL, ZN, PB from 2024-01-01 (open) — no dated product-wide history
   was located; NI, AU, AG, SN and AO over the windows not priced by a notice, split around the named-contract records
-  (14 of them carry a `none` selector: "every contract except the named ones"). No trading-fee gap remains for these ten
+  (14 of them carry a `none` selector: "every contract except the named ones"). No trading-fee gap remains for these ten<!-- docnum:products.shfe_fee1 -->
   products: every contract-day 2024-01-02 → 2026-11-18 has a record.
 
 ### SHFE exchange fees, second batch (2026.11.05): ferrous metals, energy and chemicals
 
 Scopes `shfe_rb` `shfe_wr` `shfe_hc` `shfe_ss` `shfe_fu` `shfe_bu` `shfe_ru` `shfe_sp` `shfe_br` `shfe_op` (OP from its
 listing day 2025-09-10), same rules, units and method as the first batch, with contract selectors from the start
-(112 records, 18 `verified`, 88 with a selector). Form: per lot for SS (CNY 2) and RU (CNY 3), turnover rate for the
+(112<!-- docnum:records.shfe_fee2 --> records, 18<!-- docnum:records.shfe_fee2.verified --> `verified`, 88<!-- docnum:records.shfe_fee2.selector --> with a selector). Form: per lot for SS (CNY 2) and RU (CNY 3), turnover rate for the
 others; no product changed form.
 
 | product | days with one value across contracts | trading-fee structure |
@@ -635,7 +635,7 @@ from 2024-05-31 and the March / June 2026 notices; RB, WR, HC and RU for named c
 ## Rule names · INE commodity futures (2026.11.02)
 
 Data file: `data/cn/ine_futures.yaml`. Market `XINE` (ISO 10383 MIC of the Shanghai International Energy Exchange, a
-subsidiary of SHFE), asset class `commodity_futures`; one scope per product (5), read from the contract code: `ine_sc`
+subsidiary of SHFE), asset class `commodity_futures`; one scope per product (5<!-- docnum:products.XINE -->), read from the contract code: `ine_sc`
 (crude oil), `ine_lu` (low sulphur fuel oil), `ine_nr` (TSR 20 rubber), `ine_bc` (bonded copper), `ine_ec` (container
 freight index, Europe line). **Coverage starts 2024-01-01**: earlier queries find no record (`KeyError`,
 `OUT_OF_COVERAGE`). The margin and band records in force on 2024-01-01 start at the real change dates (crude oil and low
@@ -689,8 +689,8 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
     contracts kept the listing-day double band; the Labour Day and National Day windows were uniform.
   - Container freight index (G-0148..G-0157): margin [2023-12-27, 2024-01-04), [2024-02-27, 2024-04-29), [2024-05-06,
     2024-06-24), [2026-03-04, 2026-03-09) and [2026-05-26, open); band one trading day later in each case.
-- **Exchange fees (2026.11.05)**, from 2024-01-01, same rules, units and method as the SHFE fee subsections (40 records,
-  8 `verified`, 31 with a contract selector). The INE daily file uses the SHFE fields: `TRADEFEERATIO` per mille and
+- **Exchange fees (2026.11.05)**, from 2024-01-01, same rules, units and method as the SHFE fee subsections (40<!-- docnum:records.XINE_fees --> records,
+  8<!-- docnum:records.XINE_fees.verified --> `verified`, 31<!-- docnum:records.XINE_fees.selector --> with a contract selector). The INE daily file uses the SHFE fields: `TRADEFEERATIO` per mille and
   `TRADEFEEUNIT` CNY per lot (the 2026-03-09 notice and its attachment, "一般交易手续费率（‰）" / "一般交易手续费额（元/手）",
   against 40 and 0.1 in the 2026-03-11 file; CNY from the SC listing notice); `TTRADEFEE*` is the hedge fee (the same
   attachment lists general / hedge / close-today separately). SC is charged per lot (CNY 20), LU, NR, BC and EC on
@@ -710,7 +710,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
 ## Rule names · CZCE commodity futures (2026.11.02; SO added 2026.11.23)
 
 Data file: `data/cn/czce_futures.yaml`. Market `XZCE` (ISO 10383 MIC of the Zhengzhou Commodity Exchange), asset class
-`commodity_futures`; one scope per product (28), read from the contract code (CZCE codes carry a three-digit year-month,
+`commodity_futures`; one scope per product (28<!-- docnum:products.XZCE -->), read from the contract code (CZCE codes carry a three-digit year-month,
 `AP505` → AP). Agricultural: `czce_ap` (apple), `czce_cf` (cotton), `czce_cj` (dried jujube), `czce_cy` (cotton yarn),
 `czce_pk` (peanut kernel), `czce_sr` (white sugar), `czce_oi` (rapeseed oil), `czce_rm` (rapeseed meal), `czce_so` (sunflower seed oil, first in the daily file 2026-11-12). Chemicals and
 building materials: `czce_ta` (PTA), `czce_ma` (methanol), `czce_sa` (soda ash), `czce_fg` (flat glass), `czce_ur` (urea),
@@ -767,14 +767,14 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
   cancelling unfilled night-session orders, so `day_call` is `null`. No closing call. **Most CZCE `session_schedule`
   records are not yet present**: only polyester staple fiber and PET bottle chip have one (night 21:00–23:00 from their
   listing notices, `open_call` 20:55–21:00, `single-source`; PET bottle chip's listing day had a day session only, the night
-  session belonging to the next trading day); for the other 26 products no dated source giving the night-session product list and
+  session belonging to the next trading day); for the other 26<!-- docnum:products.XZCE.no_sessions --> products no dated source giving the night-session product list and
   closing time for the coverage window was located, and each is a known gap rather than hours carried over from another
   exchange or product.
 - **Sources.** The daily files (2023-01-03 onward), the official attachment to the 2024 National Day notice (`.docx`,
   `hash_kind: bytes`, no publication stamp, so `published_at` is null), the 2018 risk-control rules and 2023 trading rules
   (web.archive.org copies of czce.com.cn, `hash_kind: text`), and product materials from czce.com.cn. CZCE's notice pages
   block automated retrieval, so **most values are `single-source`** (value and date from the daily file only); the method
-  articles support the sample selection, not an independent check of the numeric rate. The 27 `verified` records are the
+  articles support the sample selection, not an independent check of the numeric rate. The 27<!-- docnum:records.XZCE.verified --> `verified` records are the
   2024 National Day raises, where the attachment and the daily file agree.
 - **Gaps.** `known_gaps.yaml` declares 130 (G-0158..G-0284 plus G-NEW-1..G-NEW-3; final IDs assigned on integration); queries inside them raise `KeyError` (`OUT_OF_COVERAGE` in
   `resolve()`). The band gap usually starts one trading day after the margin gap.
@@ -807,7 +807,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
     2026-01-19), when only the contract entering delivery remained; sessions for strong wheat, rapeseed, common wheat, early
     indica rice, japonica rice and thermal coal [2024-01-01, open) and late indica rice [2024-01-01, 2026-01-19). After
     2026-01-19 late indica rice has neither records nor gaps.
-- **Exchange fees (2026.11.05; SO added 2026.11.23)**, 184 records (all `single-source`, 90 with a contract selector), from 2024-01-01 (PR
+- **Exchange fees (2026.11.05; SO added 2026.11.23)**, 184<!-- docnum:records.XZCE_fees --> records (all `single-source`, 90<!-- docnum:records.XZCE_fees.selector --> with a contract selector), from 2024-01-01 (PR
   from 2024-08-30, PL from 2025-07-22, SO from 2026-11-12, LR until 2026-01-19). The daily file carries both fees per contract —
   `交易手续费` (opening and closing earlier positions) and `日内平今仓交易手续费` (close-today) — with `手续费收取方式`:
   `绝对值` = CNY per lot (`trans_fee_per_lot` / `close_today_fee_per_lot`), `比例值` = **1/10000 of turnover**
@@ -826,7 +826,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 一般持�
 ## Rule names · GFEX commodity futures (2026.11.02; LI added 2026.12.07)
 
 Data file: `data/cn/gfex_futures.yaml`. Market `GFEX` (ISO 10383 MIC of the Guangzhou Futures Exchange; MIC and
-operating MIC are both `GFEX`), asset class `commodity_futures`; one scope per product (6), read from the contract code
+operating MIC are both `GFEX`), asset class `commodity_futures`; one scope per product (6<!-- docnum:products.GFEX -->), read from the contract code
 (`SI2501` → SI): `gfex_si` (industrial silicon), `gfex_lc` (lithium carbonate), `gfex_ps` (polysilicon, listed
 2024-12-26), `gfex_pt` (platinum) and `gfex_pd` (palladium), both listed 2025-11-27, and `gfex_li` (lithium hydroxide, listed
 2026-11-26). **Coverage starts 2024-01-01**
@@ -873,7 +873,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 投机 pos
   gaps rather than the lowest contract-level value.
 - **Sessions are gaps.** The 2024 trading management rules give the three day-session segments and the call-auction
   rules for products with and without a night session, but leave the night-session product list to separate notices.
-  No dated chain giving each product's night-session status and hours over the window was located, so all five products
+  No dated chain giving each product's night-session status and hours over the window was located, so all six<!-- docnum:products.GFEX.no_sessions --> products
   have a session gap and neither a night session nor its absence is asserted.
 - **Sources.** 28 web.archive.org `id_` copies of gfex.com.cn pages: notices (`hash_kind: text`), the product rules
   (current and earlier versions), the risk-management rules and the settlement rules, and three PDF / DOCX rule
@@ -895,7 +895,7 @@ Existing definitions apply: `margin_ratio` (here the **speculative**, 投机 pos
   - Industrial silicon (G-0335..G-0344): margin [2024-01-01, 2024-02-07), [2024-04-29, 2024-06-06), [2025-09-29,
     2025-12-30) and [2026-02-12, 2026-09-29), bands one trading day later; one non-uniform margin day 2025-07-22; session
     [2024-01-01, open).
-- **Exchange fees (2026.11.07)**, 99 records (all `single-source`, 80 with a contract selector) and 67 gaps (G-0446..G-0512,
+- **Exchange fees (2026.11.07)**, 101<!-- docnum:records.GFEX_fees --> records (all `single-source`, 80<!-- docnum:records.GFEX_fees.selector --> with a contract selector) and 67 gaps (G-0446..G-0512,
   49 with a contract selector), from 2024-01-01 (polysilicon from 2024-12-26, platinum and palladium from 2025-11-27).
   Same rules as the SHFE fee subsections, speculative only: `trans_fee_rate` (opening and closing earlier positions) and
   `close_today_fee_rate` (日内平今仓); every GFEX fee in the window is a share of turnover. **Values and dates come from
@@ -991,7 +991,7 @@ contract note), `price_limit_pct`, `session_schedule`, `min_holding_days`.
 **Verification.** `verified` only where two independent publishers support value and date (Inland Revenue Department /
 GovHK / the Government's press release on one side, HKEX on the other). HKEX and HKSCC are one group and count as one
 publisher; a fee resting on HKEX / HKSCC texts alone is `single-source`; SFC texts available only as archived copies do
-not count as a second publisher. 6 records are `verified` (stamp duty), 69 `single-source` (the spread table,
+not count as a second publisher. 6<!-- docnum:records.XHKG.verified --> records are `verified` (stamp duty), 69<!-- docnum:records.XHKG.single-source --> `single-source` (the spread table,
 closing-auction, VCM, pre-opening, short-selling, quotation-spread and multiple-check records rest on HKEX texts alone;
 an HKEX circular stating that the SFC approved a rule change is not a second publisher's text; the Investor Compensation levy
 records add a Government announcement, but the SFC's original 2005 exemption notice was not obtained). Many records have `published_at: null` (fee pages and FAQs carry no publication stamp), so `as_of`
@@ -1279,9 +1279,9 @@ regular-way settlement; T+1 = `1`), `min_holding_days`, `price_limit_pct`. `sess
 rules reproduced by the Federal Register / GPO (govinfo) are one publisher; FINRA, NYSE and Nasdaq are others. An
 exchange's own rule filing (even as printed in the Federal Register) and its own notice count as one publisher; CAT
 LLC is another publisher, but its fee alerts are cited from archived copies, which keeps a record `single-source`; the
-SEC's approval of a FINRA filing and FINRA's own notice count as one publisher. 14 records are `verified` (the T+2 and
+SEC's approval of a FINRA filing and FINRA's own notice count as one publisher. 14<!-- docnum:records.us.verified --> records are `verified` (the T+2 and
 T+1 switches, the Section 31 rates from 2010-01-15 and from 2026-04-04, the market-wide circuit-breaker levels from
-2013-04-08, the trading-pause thresholds from 2011-08-08 and the Rule 201 short-sale price test from 2011-02-28), 97
+2013-04-08, the trading-pause thresholds from 2011-08-08 and the Rule 201 short-sale price test from 2011-02-28), 97<!-- docnum:records.us.single-source -->
 `single-source`.
 
 Timelines (`us_stock` and `us_etf` share every record's value and sources unless stated):
@@ -1336,6 +1336,11 @@ Timelines (`us_stock` and `us_etf` share every record's value and sources unless
   automatically pause trading. This is an overlay, never a substitute for daytime `luld_band`, including for
   XNYS-listed securities trading at centers that operate overnight. The SEC temporary order expires on
   2027-02-10; its intraday cutoff is unspecified, so that date and later dates are gaps G-US-0016 / G-US-0017.
+  <!-- overnight-date-convention -->
+  Queries for `luld_band_overnight` use the **trading date**, not the calendar date on which the session starts.
+  The last covered trading date is **2027-02-09**: the session starts on **2027-02-08 at 21:00 ET**
+  and ends on **2027-02-09 at 04:00 ET**. Trading date **2027-02-10** is outside coverage.
+  <!-- /overnight-date-convention -->
 - **Market-wide circuit breakers** (`mwcb_decline_levels`): `{reference: djia_quarterly_points, levels: [0.1, 0.2,
   0.3]}` from the coverage floor (the old regime's start was not located; `single-source`; Level 1 halts one hour before
   14:00, 30 minutes 14:00–14:30, none after; Level 2 two hours before 13:00, one hour 13:00–14:00, the rest of the day
@@ -1503,7 +1508,7 @@ decision 2026-10-25; CFFEX is not part of it). Not records — `records()` skips
 `python scripts/coverage_report.py [--markdown|--json] [--brute] [--until D]` evaluates every target for every day
 and exits 1 on any gap not listed in `unresolved`.
 
-Current coverage: 145 targets, 97.39% of target-days (748,972 / 769,057 target-days to 2026-12-02; 136 targets complete).
+Current coverage: 162<!-- docnum:coverage.targets.2026-12-07 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-07 --> of target-days (837,564<!-- docnum:coverage.covered_days.2026-12-07 --> / 859,243<!-- docnum:coverage.target_days.2026-12-07 --> target-days to 2026-12-07; 149<!-- docnum:coverage.targets_complete.2026-12-07 --> targets complete).
 
 ## Fee rules (coverage step 2, 2026.10.26.7)
 
@@ -1537,7 +1542,7 @@ return all source IDs. The explicit `price_lookup` orders for rounding and minim
 Raw `record_at(..., "stock")` still reads that storage scope and is out of coverage where BJSE has
 no record stored there. Missing exchanges are never filled with a different exchange's value.
 
-Funds, REITs and convertible bonds have nine explicit `0.0` records for `stamp_duty_sell`, `stamp_duty_buy`
+Funds, REITs and convertible bonds have nine<!-- docnum:records.fee_zero --> explicit `0.0` records for `stamp_duty_sell`, `stamp_duty_buy`
 and `transfer_fee_each_side`, on XSHG+XSHE: `convertible` and `etf` from 2006-07-01, `reits` from 2021-01-29.
 Zero means **not levied / not charged on this instrument**, not missing data and not zero total trading cost:
 brokers' commissions are another rule (recorded only where an official text states a cap), and the exchanges'
@@ -1553,7 +1558,7 @@ coverage declarations without changing the coverage denominator or covered days.
 over their whole intervals: the CSDC tables of 2026 and the Stamp Duty Law (effective 2022-07-01) do not
 establish the exclusion at its start. Transfer-fee history is explicitly an inference: no
 official text found that ever introduced a trading transfer fee for this product. `published_at` is null (no document that announced the exclusion for the whole interval was located), so a
-query with `as_of` answers `UNKNOWN_PUBLICATION` for these nine records, and `min_verification="verified"` answers
+query with `as_of` answers `UNKNOWN_PUBLICATION` for these nine<!-- docnum:records.fee_zero --> records, and `min_verification="verified"` answers
 `UNVERIFIED`: a caller guarding against look-ahead gets no value from them.
 The CSDC tables of December 2025 first read are no longer retrievable; the tables cited are their replacements,
 dated 2026-12-01, in which the rows relied on read as they did when the earlier tables were read.
@@ -1600,7 +1605,7 @@ and B shares (`b_share`, also queried under `st_b_share`). On the BSE (`BJSE`): 
 (`bse_stock`; `stock` asked with market `BJSE` reads the same records). **Not recorded:** the regulatory fee on BSE
 trades — known gap **G-0532**, open-ended: no text read says whether, or at what rate, it is collected from
 investors, and the SSE / SZSE rate is not carried over — and BSE convertible bonds, block-trade and
-fixed-income-platform terms (no records, no targets). All thirty-nine records are `single-source` (one publisher per
+fixed-income-platform terms (no records, no targets). All thirty-nine<!-- docnum:records.handling_regulatory --> records are `single-source` (one publisher per
 market, or archived copies) and answer `UNVERIFIED` when the caller requires `verified`. A record that starts on the
 coverage floor 2006-07-01 is not a claim about when the fee was introduced. Stock board scopes do not inherit fee
 lookups; ask under `stock`. A market-less stock handling-fee query refuses before 2012-06-01 because the exchanges
@@ -1739,13 +1744,39 @@ rules repealed or superseded after `as_of`). It is a different question with a d
 what to do with `NOT_YET_PUBLISHED`. Also out of scope: consultations / drafts (e.g. a public consultation before the
 final notice) are not publication; `published_at` is the final notice's date. `recorded_at` plays no role in `as_of`.
 
-**Data.** 6 of 184 records have `published_at: null` (2026.10.26.7, after the publication-date research) — the original notice was not located; under `as_of` these always yield `UNKNOWN_PUBLICATION`: the 1998 ST 5% (`st_main`, `st_b_share`), the rounding rule (`limit_price_rounding`) and the SZSE / SSE-par-value / BJSE transfer fees. Where a publication date comes from an official register or chronicle rather than the notice text itself (the 1996 band: 1996-12-13; A-share T+1: 1994-12-08), the record's notes say `published_at basis: official-register`.
+**Data.** A record with `published_at: null` always yields `UNKNOWN_PUBLICATION` under `as_of`; the original notice was not located. Where a publication date comes from an official register or chronicle rather than the notice text itself (the 1996 band: 1996-12-13; A-share T+1: 1994-12-08), the record's notes say `published_at basis: official-register`.
 
 ## Tracking registry (`data/<prefix>/tracking.yaml`)
 
-Not rules, and **not part of the dataset digest**: `_iter_files()` (and `marina_rules.diff`) skip files named
+Not rules, and **not part of the dataset digest**: `_iter_files()` skips files named
 `tracking.yaml`, so moving a tracking date forward with no rule change leaves `dataset_digest()` and every citation
-unchanged. Loaded by `tracking_registry()`; one file per market directory (`cn`, `hk`, `us`).
+unchanged. The diff tool reports tracking entries separately in `tracking_changes`, with their own hash and no rule-value re-run.
+A moved date affects `(min(old,new), max(old,new)]`; entry arrival/removal follows the warning/refusal predicate
+on answering records. Entry changes carry `cause: "tracking_entry"`; release-day changes affecting
+untracked closed records carry `cause: "release_date"`, even with identical tracking files.
+Release-date attribution holds tracking fixed to the new version on both sides and changes only
+the release day, retaining only dates where the two actual versions also differ. This excludes
+release effects canceled by tracking edits. Tracking-entry attribution is the actual changed-date set minus those release-date
+dates. The two causes have disjoint intervals whose union is the actual changed-date set; empty
+causes are omitted.
+`intervals` contains the exact half-open runs, and `from`/`to` their envelope. `intervals: null` with null endpoints and a `note`
+means a required release date is unknown, so affected dates of closed records cannot be bounded.
+Git inputs without `data/VERSION` use the root `pyproject.toml` version only when `[project].name`
+is `marina-rules` (the published pre-split layout); directory inputs without VERSION have an unknown
+release day. The top-level `release_date: {from, to}` exposes unknown dates as null; text prints unknown.
+The first introduction or complete removal of tracking files is reported once in `schema_migration`
+(`files_added` or `files_removed`), without entry-level `tracking_changes`.
+Upgrading an existing scope file does not itself create a schema migration: shared legacy
+constraints are still compared, while fields introduced by the new schema start with that version.
+`--scope X` follows each rule's declared lookup, price, candidate and statutory-transfer routes in
+both versions, only within X's own markets. Routes select stored scopes in one hop, as product queries
+do. `scope_filter.expanded` is `{rule: [storage scopes]}`; it lists only targets different from X and
+omits rules with no such targets. With `--rule`, it lists only that rule. Global registry changes are
+retained only for rules queried in X's markets; each market gets one requested-scope target in
+`rerun_all_dates`, rather than one target per storage route. `scope_filter.notes` identifies versions
+with no routing declaration, which contribute only the literal requested scope.
+Adding or deleting a routing scope that stores no records appears only in `changes` and produces no re-run item.
+Loaded by `tracking_registry()`; one file per market directory (`cn`, `hk`, `us`).
 
 ```yaml
 schema: 1
@@ -1762,7 +1793,9 @@ later date its value is a **carry-forward** of the last checked rule, not a find
 (`effective_to: null`) and, since `marina-rules-core` 1.1.0, for a record whose `effective_to` lies after
 `tracked_through` as well: that end is announced, and nobody has checked since whether the announcement still stands
 (1.0.0 flagged open-ended records only). A market or scope with no entry is **untracked** — no date is defaulted, and
-every open-ended answer on it is a carry-forward; a closed record of an untracked market is not flagged.
+every open-ended answer on it is a carry-forward. A closed record on an untracked market or scope is also flagged
+when its answering trade date is later than the release day in `data/VERSION`; `coverage()` splits at release day + 1.
+Closed answers on or before that release day and all tracked-market boundaries are unchanged.
 
 **Validated at load** (a bad file refuses to load): exactly the keys above; both dates valid ISO dates;
 `tracked_through` ≤ `updated`; every market has records under `data/<prefix>/`; every scope (or pattern) names a scope in
@@ -1778,7 +1811,7 @@ rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-07; `XIN
 the text of HKEX circulars not read); `XNYS+XNAS` 2026-12-04 (whether the overnight session opened on
 2026-12-06 was not observed); `BJSE` 2026-12-04 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
 `ipo_day1_bse`, `delisting_day1_bse`, `bse_stock`: the rules in force in BSE's trading-management column read in full).
-Untracked: `BJSE` under scope `stock` (stamp duty, transfer fee) and `CCFX`.
+Tracking uses the answering storage scope for each selected exchange. `CCFX` has no tracking entry; BJSE queries must inspect the selected storage scope rather than infer tracking from the requested scope name.
 
 **Where it shows** (all additive; default return values and exceptions are unchanged):
 
@@ -1969,7 +2002,7 @@ An exchange outside the scope gives `OUT_OF_COVERAGE` with
 and `answered_markets`, and known gaps (no partial values). Naming an unopened exchange gives
 `EXCHANGE_NOT_OPEN`, after the scope-membership check. Different values
 give `MARKET_REQUIRED`, with `market_values` keyed by exchange: name one exchange
-to continue. Two records in force on the same exchange remain `CONFLICT`.
+to continue. Multiple records in force on the same exchange remain `CONFLICT`.
 Publication checks apply separately to each exchange.
 
 When one record covers the entire range, `record_id` is that record's ID. When
@@ -2218,3 +2251,7 @@ Full SHA-256: `5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02`
 <!-- stamp-v4-sha256: 5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02 -->
 
 Stamp: `rules-verified@2026.12.07+core1.2.0:5442b6906d907b99a1dcfe440a903d9c`.
+
+<!-- tracking-meaning -->
+After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
+<!-- /tracking-meaning -->

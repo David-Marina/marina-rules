@@ -1,0 +1,111 @@
+# External report item 8, reconstructed from CHANGELOG Nasdaq session history.
+schema: 1.1
+records:
+- id: us.extended_hours.us_stock.xnas.2013-03-18
+  market: XNAS
+  scope: us_stock
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+  effective_from: '2013-03-18'
+  effective_to: null
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2013-21
+    publisher: Nasdaq
+    title: 'Equity Trader Alert 2013-21: Pre-market trading begins at 04:00 on March
+      18'
+    date: '2013-03-07'
+    kind: official
+    quote: "Effective Monday, March 18, 2013, the NASDAQ Stock Market \xAE (NASDAQ\
+      \ \xAE ) will begin pre-market trading in all NMS securities at 4:00 A.M. Eastern\
+      \ Time (ET) . The change in system hours will take place at the start of the\
+      \ day on March 18 th , 2013. \u2026 All functionality currently available from\
+      \ 7:00 A.M., ET, to 9:30 A.M. will be available from 4:00 A.M., ET, until 9:30\
+      \ A.M. All order types available for submission from 7:00 A.M., ET, will now\
+      \ be available from 4:00 A.M., ET. All orders eligible for execution during\
+      \ systems hours (currently 7:00 A.M., ET, until 8:00 P.M., ET) will be eligible\
+      \ for execution from 4:00 A.M., ET."
+    content_sha256: 5c2c24d7f07cdd22b139f6fb9459f939f97533359b08203c7fdff909b778035a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2013-03-21/html/2013-06479.htm
+    publisher: Nasdaq (rule filing, Federal Register / GPO)
+    title: 'SR-NASDAQ-2013-033: pre-market hours'
+    date: '2013-03-21'
+    kind: official
+    quote: 'NASDAQ''s equities trading day is divided into three sessions: (1) The
+      pre-market session which runs from 7:00 a.m. to 9:29:59 a.m.; (2) the regular
+      session which runs from 9:30 a.m. to 4:00 p.m.; and (3) the post-market session
+      which runs from 4:00:00:01 p.m. to 8:00 p.m.'
+    content_sha256: 67598dfc0783fefeddca3cf66fe70ef3d08dd359933e9dd6eee6fde337fa63ab
+    hash_kind: text
+  notes: 'All times Eastern (including daylight saving time), ordinary full trading
+    days, for all NMS securities. Intervals are half-open at minute resolution: the
+    filing states the old pre-market ended at 09:29:59 and post-market began at 16:00:00:01.
+    The production notice explicitly implements the new 04:00 start on 2013-03-18
+    while retaining the end of system hours at 20:00. The 2013-03-05 filing and waiver
+    of the operative delay are not used as the go-live date. The exchange filing and
+    exchange notice count as one publisher.'
+  published_at: '2013-03-07'
+  recorded_at: '2026-11-04'
+  unit: null
+  contracts: null
+- id: us.extended_hours.us_etf.xnas.2013-03-18
+  market: XNAS
+  scope: us_etf
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+  effective_from: '2013-03-18'
+  effective_to: null
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2013-21
+    publisher: Nasdaq
+    title: 'Equity Trader Alert 2013-21: Pre-market trading begins at 04:00 on March
+      18'
+    date: '2013-03-07'
+    kind: official
+    quote: "Effective Monday, March 18, 2013, the NASDAQ Stock Market \xAE (NASDAQ\
+      \ \xAE ) will begin pre-market trading in all NMS securities at 4:00 A.M. Eastern\
+      \ Time (ET) . The change in system hours will take place at the start of the\
+      \ day on March 18 th , 2013. \u2026 All functionality currently available from\
+      \ 7:00 A.M., ET, to 9:30 A.M. will be available from 4:00 A.M., ET, until 9:30\
+      \ A.M. All order types available for submission from 7:00 A.M., ET, will now\
+      \ be available from 4:00 A.M., ET. All orders eligible for execution during\
+      \ systems hours (currently 7:00 A.M., ET, until 8:00 P.M., ET) will be eligible\
+      \ for execution from 4:00 A.M., ET."
+    content_sha256: 5c2c24d7f07cdd22b139f6fb9459f939f97533359b08203c7fdff909b778035a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2013-03-21/html/2013-06479.htm
+    publisher: Nasdaq (rule filing, Federal Register / GPO)
+    title: 'SR-NASDAQ-2013-033: pre-market hours'
+    date: '2013-03-21'
+    kind: official
+    quote: 'NASDAQ''s equities trading day is divided into three sessions: (1) The
+      pre-market session which runs from 7:00 a.m. to 9:29:59 a.m.; (2) the regular
+      session which runs from 9:30 a.m. to 4:00 p.m.; and (3) the post-market session
+      which runs from 4:00:00:01 p.m. to 8:00 p.m.'
+    content_sha256: 67598dfc0783fefeddca3cf66fe70ef3d08dd359933e9dd6eee6fde337fa63ab
+    hash_kind: text
+  notes: 'All times Eastern (including daylight saving time), ordinary full trading
+    days, for all NMS securities. Intervals are half-open at minute resolution: the
+    filing states the old pre-market ended at 09:29:59 and post-market began at 16:00:00:01.
+    The production notice explicitly implements the new 04:00 start on 2013-03-18
+    while retaining the end of system hours at 20:00. The 2013-03-05 filing and waiver
+    of the operative delay are not used as the go-live date. The exchange filing and
+    exchange notice count as one publisher.'
+  published_at: '2013-03-07'
+  recorded_at: '2026-11-04'
+  unit: null
+  contracts: null

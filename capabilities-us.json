@@ -544,7 +544,7 @@
    }
   ],
   "untracked_markets": [],
-  "meaning": "tracked_through = last date the official sources were checked for rule changes; after it (or on an untracked market) an open-ended record is a carry-forward, not a finding"
+  "meaning": "After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards."
  },
  "not_in_scope": [
   "market data",

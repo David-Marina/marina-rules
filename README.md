@@ -61,7 +61,7 @@ rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c code: marina-rules-core@1
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
 
-> **Status: 2026.12.07.** 2947 records — 1423 `verified`, 1523 `single-source`, 1 `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (20 products, incl. night sessions), INE (5 products), CZCE (28 products, mostly `single-source`) and GFEX (6 products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
+> **Status: 2026.12.07.** 2947<!-- docnum:records.all --> records — 1423<!-- docnum:records.all.verified --> `verified`, 1523<!-- docnum:records.all.single-source --> `single-source`, 1<!-- docnum:records.all.unverified --> `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (21<!-- docnum:products.XSGE --> products, incl. night sessions), INE (5<!-- docnum:products.XINE --> products), CZCE (28<!-- docnum:products.XZCE --> products, mostly `single-source`) and GFEX (6<!-- docnum:products.GFEX --> products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
 
 What changed in each release, and which backtests a release asks you to re-run: [CHANGELOG.md](https://github.com/David-Marina/marina-rules/blob/main/CHANGELOG.md).
 
@@ -224,7 +224,7 @@ client). If the client does not start in the environment where the package is in
 | `check_fills` | the `marina-check` checks on up to 500 fills passed inline as JSON (not a file path) |
 | `citation` | the citation line and version of the dataset |
 
-Every answer carries `citation`. Arguments the library refuses (a date not written `YYYY-MM-DD`, an unknown side) and
+Every rule-answer tool carries `citation`. Arguments the library refuses (a date not written `YYYY-MM-DD`, an unknown side) and
 questions with no record in force come back as tool errors whose text says what to change or what is missing; no value
 is filled in. The usage notes (SKILL.md) are offered as the resource `marina-rules://skill`.
 
@@ -378,15 +378,15 @@ A price-limit rule is falsifiable: after it takes effect, no close may move beyo
 
 | Market | Records (`verified` / `single-source` / `unverified`) | Price limits | Fees | Sessions / auctions | Tick & lot | Settlement | Margin |
 |---|---|---|---|---|---|---|---|
-| China A-share (XSHG, XSHE, BJSE) | 200 (116 / 83 / 1) | ✅ incl. B-share, ETF, convertible, delisting, REIT; one-tick floor per exchange (explicit `false` where none) | ✅ 79 records (handling and regulatory fees for SSE / SZSE stocks, convertibles, funds, REITs and B shares and the handling fee of BSE shares; bond and money-market ETFs waived under their own scopes; not recorded for the BSE regulatory fee, BSE convertibles, block trades or fixed-income-platform terms; normally inside commission, excluded from the statutory floor; convertibles / funds / REITs: stamp duty and transfer fee recorded as not levied; stamp duty both sides from 2005-01-24, transfer fee incl. SSE par-value basis before 2015-08-01, commission cap/minimum for stocks, funds, REITs, SSE convertibles 2006-07-01..2021-12-31 and SZSE convertible cap 2006-12-30..2014-08-25; BJSE and later convertible commission unresolved) | ✅ `session_schedule` per exchange since 2006 (stocks, funds, convertibles, REITs, BJSE) | ✅ tick (stocks, B shares, funds, convertibles, BJSE) | ✅ `min_holding_days` (stocks, B shares, BJSE, convertibles, REITs, fund types) | n/a |
-| CFFEX stock-index futures (CCFX: IF, IH, IC, IM) | 67 (62 / 5 / 0) | ✅ `price_limit_pct_of_prev_settlement` from each listing day (IF 2010-04-16), incl. the ±7% week of 2016-01 | ✅ `trans_fee_rate`, `close_today_fee_rate`, `delivery_fee_rate` (from 2015) | ✅ from listing | — | ✅ same-day round trip (`min_holding_days` 0) | ✅ non-hedge `margin_ratio` from 2015-09-07 |
-| CFFEX treasury bond futures (CCFX: TF, T, TS, TL) | 61 (53 / 8 / 0) | ✅ from each listing day (TF 2013-09-06) | ✅ `trans_fee_per_lot`, `delivery_fee_per_lot` | ✅ from listing | — | ✅ same-day round trip | ✅ non-hedge (TF 2015-03-16 → 2015-09-12 a known gap) |
-| SHFE (XSGE: CU, AL, ZN, PB, NI, SN, AO, AD, AU, AG, RB, WR, HC, SS, FU, BU, RU, SP, BR, OP, CM) | 1051 (846 / 205 / 0) | ✅ from 2024-01-01 (AD, OP from listing; CM from its announced listing, 2026-12-18) | ✅ trading and close-today fees (rate or per lot; where contracts are priced apart, by `contract`, some intervals known gaps) | ✅ incl. night session (`night`, `day_call`) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
-| INE (XINE: SC, LU, NR, BC, EC) | 281 (233 / 48 / 0) | ✅ from 2024-01-01 | ✅ trading and close-today fees (SC by `contract`) | ✅ incl. night session (EC: day only, from listing 2023-08-18) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
-| CZCE (XZCE: AP, CF, CJ, CY, PK, SR, OI, RM, TA, MA, SA, FG, UR, PF, PX, SH, SF, SM, PR, PL, SO, WH, RS, PM, RI, JR, LR, ZC) | 876 (27 / 849 / 0) | ✅ from 2024-01-01 (PR from 2024-08-30, PL from 2025-07-22, SO ordinary band from 2026-11-13; thinly traded products partly known gaps) | ✅ trading and close-today fees (tiers by `contract`; SO from 2026-11-12) | PF and PR only | — | ✅ same-day round trip (SO from 2026-11-12) | ✅ speculative, from 2024-01-01; SO is a known gap |
-| GFEX (SI, LC, PS, PT, PD, LI) | 225 (66 / 159 / 0) | ✅ from 2024-01-01 (PS from 2024-12-26, PT and PD from 2025-11-27, LI ordinary band from 2026-11-27) | ✅ trading and close-today fee rates | — (not yet recorded) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
-| Hong Kong (XHKG: shares, ETFs) | 75 (6 / 69 / 0) | ✅ none (`unlimited`); intraday pre-opening ±15% (`opening_auction_limit_pct`, from 2020-10-19; before it a known gap), closing-auction ±5% (`closing_auction_limit_pct`) and VCM triggers (`vcm_trigger_pct`) recorded as separate rules; the short-selling tick rule (`short_sale_price_test`) is a short-sale restriction, and the CTS quotation spread limit (`order_spread_limit`) and order-price multiple check (`order_price_multiple_limit`) are order-entry checks, not price limits | ✅ stamp duty both sides, SFC / AFRC levies, Investor Compensation levy (suspended: 0), trading fee, trading tariff, settlement fee (ETF stamp duty before 2015-02-13 is a known gap) | ✅ shares, ordinary full day (CAS phase-in 2016-07-25 → 2019-10-08 and ETFs are known gaps) | ✅ spread table (`tick_size_table`): shares; ETFs by Part (context `spread_table`; Part B ETFs under scope `hk_etf_part_b`); board lot not recorded | ✅ T+2 (`settlement_cycle_days`), same-day resale (`min_holding_days` 0) | n/a |
-| US equities (XNYS, XNAS: common stocks, ETFs) | 111 (14 / 97 / 0) | — (no record: known gaps G-US-0001 / G-US-0002); intraday LULD bands (`luld_band`; the overnight bands announced for 2026-12-06 as a separate rule, `luld_band_overnight`), market-wide circuit-breaker levels (`mwcb_decline_levels`) and single-stock trading-pause thresholds (`single_stock_pause_pct`, 2011-08-08 → 2013-04-08) recorded as separate rules; the Rule 201 short-sale price test (`short_sale_price_test`) is a short-sale restriction, not a price limit | ✅ SEC Section 31 fee, FINRA TAF (sells; fee holiday 2026-10-01 → 2027-01-01); CAT LLC fee and historical assessment per executed equivalent share (`cat_fee_per_share`, `cat_historical_assessment_per_share`, from September / October 2024) | ✅ per primary listing exchange: core session and opening / closing crosses (NYSE-listed stocks; Nasdaq-listed stocks and ETFs), Nasdaq `extended_hours` from 2013-03-18, with the night session announced for 2026-12-06 (`overnight`; NYSE ETFs and NYSE extended hours are known gaps) | ✅ Rule 612 minimum quotation increment (`min_quote_increment`) | ✅ T+3 → T+2 → T+1 (`settlement_cycle_days`), same-day resale (`min_holding_days` 0); account-level pattern-day-trader minimum (`pattern_day_trader_min_equity`, to 2026-06-04) | n/a |
+| China A-share (XSHG, XSHE, BJSE) | 200<!-- docnum:records.equity --> (116<!-- docnum:records.equity.verified --> / 83<!-- docnum:records.equity.single-source --> / 1<!-- docnum:records.equity.unverified -->) | ✅ incl. B-share, ETF, convertible, delisting, REIT; one-tick floor per exchange (explicit `false` where none) | ✅ 79<!-- docnum:records.equity_fees --> records (handling and regulatory fees for SSE / SZSE stocks, convertibles, funds, REITs and B shares and the handling fee of BSE shares; bond and money-market ETFs waived under their own scopes; not recorded for the BSE regulatory fee, BSE convertibles, block trades or fixed-income-platform terms; normally inside commission, excluded from the statutory floor; convertibles / funds / REITs: stamp duty and transfer fee recorded as not levied; stamp duty both sides from 2005-01-24, transfer fee incl. SSE par-value basis before 2015-08-01, commission cap/minimum for stocks, funds, REITs, SSE convertibles 2006-07-01..2021-12-31 and SZSE convertible cap 2006-12-30..2014-08-25; BJSE and later convertible commission unresolved) | ✅ `session_schedule` per exchange since 2006 (stocks, funds, convertibles, REITs, BJSE) | ✅ tick (stocks, B shares, funds, convertibles, BJSE) | ✅ `min_holding_days` (stocks, B shares, BJSE, convertibles, REITs, fund types) | n/a |
+| CFFEX stock-index futures (CCFX: IF, IH, IC, IM) | 67<!-- docnum:records.index --> (62<!-- docnum:records.index.verified --> / 5<!-- docnum:records.index.single-source --> / 0<!-- docnum:records.index.unverified -->) | ✅ `price_limit_pct_of_prev_settlement` from each listing day (IF 2010-04-16), incl. the ±7% week of 2016-01 | ✅ `trans_fee_rate`, `close_today_fee_rate`, `delivery_fee_rate` (from 2015) | ✅ from listing | — | ✅ same-day round trip (`min_holding_days` 0) | ✅ non-hedge `margin_ratio` from 2015-09-07 |
+| CFFEX treasury bond futures (CCFX: TF, T, TS, TL) | 61<!-- docnum:records.bond --> (53<!-- docnum:records.bond.verified --> / 8<!-- docnum:records.bond.single-source --> / 0<!-- docnum:records.bond.unverified -->) | ✅ from each listing day (TF 2013-09-06) | ✅ `trans_fee_per_lot`, `delivery_fee_per_lot` | ✅ from listing | — | ✅ same-day round trip | ✅ non-hedge (TF 2015-03-16 → 2015-09-12 a known gap) |
+| SHFE (XSGE: CU, AL, ZN, PB, NI, SN, AO, AD, AU, AG, RB, WR, HC, SS, FU, BU, RU, SP, BR, OP, CM) | 1051<!-- docnum:records.XSGE --> (846<!-- docnum:records.XSGE.verified --> / 205<!-- docnum:records.XSGE.single-source --> / 0<!-- docnum:records.XSGE.unverified -->) | ✅ from 2024-01-01 (AD, OP from listing; CM from its announced listing, 2026-12-18) | ✅ trading and close-today fees (rate or per lot; where contracts are priced apart, by `contract`, some intervals known gaps) | ✅ incl. night session (`night`, `day_call`) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
+| INE (XINE: SC, LU, NR, BC, EC) | 281<!-- docnum:records.XINE --> (233<!-- docnum:records.XINE.verified --> / 48<!-- docnum:records.XINE.single-source --> / 0<!-- docnum:records.XINE.unverified -->) | ✅ from 2024-01-01 | ✅ trading and close-today fees (SC by `contract`) | ✅ incl. night session (EC: day only, from listing 2023-08-18) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
+| CZCE (XZCE: AP, CF, CJ, CY, PK, SR, OI, RM, TA, MA, SA, FG, UR, PF, PX, SH, SF, SM, PR, PL, SO, WH, RS, PM, RI, JR, LR, ZC) | 876<!-- docnum:records.XZCE --> (27<!-- docnum:records.XZCE.verified --> / 849<!-- docnum:records.XZCE.single-source --> / 0<!-- docnum:records.XZCE.unverified -->) | ✅ from 2024-01-01 (PR from 2024-08-30, PL from 2025-07-22, SO ordinary band from 2026-11-13; thinly traded products partly known gaps) | ✅ trading and close-today fees (tiers by `contract`; SO from 2026-11-12) | PF and PR only | — | ✅ same-day round trip (SO from 2026-11-12) | ✅ speculative, from 2024-01-01; SO is a known gap |
+| GFEX (SI, LC, PS, PT, PD, LI) | 225<!-- docnum:records.GFEX --> (66<!-- docnum:records.GFEX.verified --> / 159<!-- docnum:records.GFEX.single-source --> / 0<!-- docnum:records.GFEX.unverified -->) | ✅ from 2024-01-01 (PS from 2024-12-26, PT and PD from 2025-11-27, LI ordinary band from 2026-11-27) | ✅ trading and close-today fee rates | — (not yet recorded) | — | ✅ same-day round trip | ✅ speculative, from 2024-01-01 |
+| Hong Kong (XHKG: shares, ETFs) | 75<!-- docnum:records.XHKG --> (6<!-- docnum:records.XHKG.verified --> / 69<!-- docnum:records.XHKG.single-source --> / 0<!-- docnum:records.XHKG.unverified -->) | ✅ none (`unlimited`); intraday pre-opening ±15% (`opening_auction_limit_pct`, from 2020-10-19; before it a known gap), closing-auction ±5% (`closing_auction_limit_pct`) and VCM triggers (`vcm_trigger_pct`) recorded as separate rules; the short-selling tick rule (`short_sale_price_test`) is a short-sale restriction, and the CTS quotation spread limit (`order_spread_limit`) and order-price multiple check (`order_price_multiple_limit`) are order-entry checks, not price limits | ✅ stamp duty both sides, SFC / AFRC levies, Investor Compensation levy (suspended: 0), trading fee, trading tariff, settlement fee (ETF stamp duty before 2015-02-13 is a known gap) | ✅ shares, ordinary full day (CAS phase-in 2016-07-25 → 2019-10-08 and ETFs are known gaps) | ✅ spread table (`tick_size_table`): shares; ETFs by Part (context `spread_table`; Part B ETFs under scope `hk_etf_part_b`); board lot not recorded | ✅ T+2 (`settlement_cycle_days`), same-day resale (`min_holding_days` 0) | n/a |
+| US equities (XNYS, XNAS: common stocks, ETFs) | 111<!-- docnum:records.us --> (14<!-- docnum:records.us.verified --> / 97<!-- docnum:records.us.single-source --> / 0<!-- docnum:records.us.unverified -->) | — (no record: known gaps G-US-0001 / G-US-0002); intraday LULD bands (`luld_band`; the overnight bands announced for 2026-12-06 as a separate rule, `luld_band_overnight`), market-wide circuit-breaker levels (`mwcb_decline_levels`) and single-stock trading-pause thresholds (`single_stock_pause_pct`, 2011-08-08 → 2013-04-08) recorded as separate rules; the Rule 201 short-sale price test (`short_sale_price_test`) is a short-sale restriction, not a price limit | ✅ SEC Section 31 fee, FINRA TAF (sells; fee holiday 2026-10-01 → 2027-01-01); CAT LLC fee and historical assessment per executed equivalent share (`cat_fee_per_share`, `cat_historical_assessment_per_share`, from September / October 2024) | ✅ per primary listing exchange: core session and opening / closing crosses (NYSE-listed stocks; Nasdaq-listed stocks and ETFs), Nasdaq `extended_hours` from 2013-03-18, with the night session announced for 2026-12-06 (`overnight`; NYSE ETFs and NYSE extended hours are known gaps) | ✅ Rule 612 minimum quotation increment (`min_quote_increment`) | ✅ T+3 → T+2 → T+1 (`settlement_cycle_days`), same-day resale (`min_holding_days` 0); account-level pattern-day-trader minimum (`pattern_day_trader_min_equity`, to 2026-06-04) | n/a |
 | DCE (Dalian Commodity Exchange) | not covered | — | — | — | — | — | — |
 | Crypto | not covered | — | — | — | — | — | — |
 
@@ -401,8 +401,8 @@ Blank cells are blank on purpose. A missing rule raises `KeyError`; it does not 
   futures coverage starts 2024-01-01.
 - **DCE is not covered**: no Dalian Commodity Exchange product has a record or a coverage target.
 
-**Coverage statement (2026.12.07).** China A-shares from 2006-07-01: **162 targets, 97.48% of target-days**
-(837,564 / 859,243 target-days to 2026-12-07; 149 targets complete; `python scripts/coverage_report.py`). Every gap that
+**Coverage statement (2026.12.07).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-07 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-07 --> of target-days**
+(837,564<!-- docnum:coverage.covered_days.2026-12-07 --> / 859,243<!-- docnum:coverage.target_days.2026-12-07 --> target-days to 2026-12-07; 149<!-- docnum:coverage.targets_complete.2026-12-07 --> targets complete; `python scripts/coverage_report.py`). Every gap that
 remains is listed as `unresolved` in [`coverage/cn_targets.yaml`](https://github.com/David-Marina/marina-rules/blob/main/coverage/cn_targets.yaml) and counts as **not covered**:
 convertible-bond commission cap — SZSE 2006-07-01 → 2006-12-30 and 2014-08-25 → open, SSE 2021-12-31 → open — and minimum —
 SZSE 2006-07-01 → open, SSE 2021-12-31 → open (no official text states a level, or says there is none, for those periods); BJSE
@@ -427,10 +427,9 @@ each market's `known_gaps.yaml` are the statement.
 | Hong Kong (XHKG) | 2026-12-04 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases and stamp-duty rate page. The SFC's own news list and the circulars themselves were not read |
 | US equities (XNYS, XNAS) | 2026-12-04 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts, Nasdaq equity trader alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; every SEC document in the Federal Register. Whether the overnight session opened on 2026-12-06 as announced was not observed |
 | BSE (BJSE), stock-trading scopes | 2026-12-04 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
-| BJSE under scope `stock` (stamp duty, transfer fee), CFFEX (CCFX) | not tracked | every open-ended answer is a carry-forward |
+| BJSE under scope `stock` (stamp duty, transfer fee), CFFEX (CCFX) | not tracked | open-ended answers are flagged on every date; closed answers are also flagged after the `data/VERSION` release day |
 
-A record whose market includes BJSE (e.g. the `XSHG+XSHE+BJSE` stamp duty) is tracked for a query with market `XSHG` or
-`XSHE`, and untracked for `BJSE` or for a query without a market.
+Tracking follows each answering record’s storage scope and selected exchange. A query spanning tracked and untracked exchanges keeps both facts; it does not default to mainland tracking.
 
 ## Scope — what Marina will and will not contain
 
@@ -466,15 +465,18 @@ of that market for changes (`None` = not wholly tracked; table under [Coverage](
 record states what the sources said; after it, the value is the last checked rule **carried forward, not a finding**.
 Every `resolve()` answer carries `tracking: {tracked_through, beyond}`, and a determined answer for a date after
 `tracked_through` carries the warning `CARRY_FORWARD_BEYOND_TRACKED` (an open-ended record of an untracked market:
-`CARRY_FORWARD_UNTRACKED`). Since `marina-rules-core` 1.1.0 this holds for a record with an end date too: an end
+`CARRY_FORWARD_UNTRACKED`; a closed untracked answer after the `data/VERSION` release day gets this warning too). Since `marina-rules-core` 1.1.0 this holds for a record with an end date too: an end
 announced for a date nobody has checked yet is an announcement, not a finding. A record answering a date on or before
 `tracked_through` is never flagged. To refuse carry-forwards instead, opt in:
 
 ```python
-mr.tracked_through("XSGE")                                                          # '2026-12-07'
-resolve("session_schedule", "2026-12-02", "shfe_cu", "XSGE")["warnings"]             # ['CARRY_FORWARD_BEYOND_TRACKED']
-resolve("session_schedule", "2026-12-02", "shfe_cu", "XSGE", require_tracked=True)["status"]  # 'BEYOND_TRACKING'
-mr.rule_at("session_schedule", "2026-12-02", "shfe_cu", "XSGE", require_tracked=True)  # raises BeyondTracking (a KeyError)
+mr.tracked_through("XSGE")                                                          # last checked date from the output
+from datetime import date, timedelta
+last_checked = mr.tracked_through("XSGE", "shfe_cu")
+after_tracking = (date.fromisoformat(last_checked) + timedelta(days=1)).isoformat()
+resolve("session_schedule", after_tracking, "shfe_cu", "XSGE")["warnings"]             # ['CARRY_FORWARD_BEYOND_TRACKED']
+resolve("session_schedule", after_tracking, "shfe_cu", "XSGE", require_tracked=True)["status"]  # 'BEYOND_TRACKING'
+mr.rule_at("session_schedule", after_tracking, "shfe_cu", "XSGE", require_tracked=True)  # raises BeyondTracking (a KeyError)
 ```
 
 `coverage()` reports `tracking` and the `beyond_tracking` ranges (`partial` only with `require_tracked=True`); `marina
@@ -499,7 +501,7 @@ and logs should see; the Python exceptions remain for in-process use.
 `python -m marina_rules.diff <from> <to>` lists every change between two tags of this repository (or two directories
 holding the data) and classifies each as **correction** (Marina was wrong about the past — results computed under the old
 version on that interval were computed with a wrong rule), **regime_change** (the rule itself changed
-on that date), **coverage_added**, **rename**, **bookkeeping** or **metadata**. It ends with the
+on that date), **coverage_added**, **rename**, **bookkeeping** or **metadata**, with separate **publication**, **verification** and registry kinds. It ends with the
 `(market, scope, rule, interval)` list you must re-run. Both versions are pinned by dataset digest.
 Marina does not estimate P&L impact; that is what the interval is for.
 
@@ -511,9 +513,53 @@ pip download "marina-rules==<old version>" --no-deps -d old/ && python -m zipfil
 python -m marina_rules.diff old/marina_rules/data "$(python -c 'import marina_rules as mr; print(mr.DATA_DIR)')"
 ```
 
+`diff_rules(from_version, to_version, rule=None, scope=None, *, repo=None)` accepts
+an explicit local clone through `repo`; the CLI spells this `--repo PATH`. Without it, Git refs
+are resolved in the work tree containing the current working directory, including when installed
+outside that clone. Two existing data directories need no Git. Inputs with no rule records, empty or
+unknown YAML files, malformed supported metadata or missing required tracking files are refused;
+non-YAML auxiliary files are ignored. A missing VERSION is allowed and appears as null in
+`release_date: {from, to}` (unknown in text output).
+`--scope X` follows each rule's declared lookup, price, candidate and statutory-transfer routes in
+both versions, only within X's own markets. Routes select stored scopes in one hop, as product queries
+do. `scope_filter.expanded` is `{rule: [storage scopes]}`; it lists only targets different from X and
+omits rules with no such targets. With `--rule`, it lists only that rule. Global registry changes are
+retained only for rules queried in X's markets; each market gets one requested-scope target in
+`rerun_all_dates`, rather than one target per storage route. `scope_filter.notes` identifies versions
+with no routing declaration, which contribute only the literal requested scope.
+Record changes and answer changes are separate: `rerun_intervals` are maximal half-open runs of
+changed values, units, verification or publication visibility, plus dated registry effects; renames
+within one scope alone do not change an answer. Registries are compared entry by entry.
+`rerun_all_dates` names only the changed registry targets whose dates cannot be bounded, deduplicated
+by market/scope/rule; a null rule includes all rules of that target. A null market or scope means all
+markets or scopes covered by that entry, for example a global rule definition.
+Known-gap edits are listed by gap id and their declared market/scope/rule/range; diagnostic-only
+changes do not request a re-run. Publication changes cover every `as_of` cutoff, including cutoffs
+before or after the trading date.
+`tracking_changes` is separate from both re-run lists: moving a date from a to b affects
+`(min(a,b), max(a,b)]`, written as a half-open date interval. Entry arrival/removal follows the
+warning/refusal behavior of the answering records. Entries carry `cause: "tracking_entry"`;
+release-day changes affecting untracked closed records carry `cause: "release_date"`, even when
+the tracking files are unchanged.
+Release-date attribution holds tracking fixed to the new version on both sides and changes only
+the release day, retaining only dates where the two actual versions also differ. This excludes
+release effects canceled by tracking edits. Tracking-entry attribution is the actual changed-date set minus those release-date
+dates. The two causes have disjoint intervals whose union is the actual changed-date set; empty
+causes are omitted.
+`intervals` gives the exact runs, while `from`/`to`
+gives their envelope. `intervals: null` with null
+endpoints and a `note` means a required release date is unknown, so closed-record dates cannot be bounded. Tracking has its own hash
+and does not change the dataset digest. A new registry file kind is reported once in `schema_migration`;
+record comparison still runs in full. Upgrading an existing scope file still compares the shared
+legacy constraints; only fields introduced by the new schema start with that version.
+Introducing or completely removing tracking files is a migration
+(`files_added` / `files_removed`), with no entry-level tracking changes. Scope markets come from the
+entry, then its records across both versions, then the file header. Added/removed scope entries remain
+in `changes`; their records provide dated coverage changes, without an all-date re-run.
+
 ## Conformance vectors — check *your* implementation, in any language
 
-[`conformance/vectors/`](https://github.com/David-Marina/marina-rules/tree/main/conformance/) holds 590 input→expected pairs whose expected values come from
+[`conformance/vectors/`](https://github.com/David-Marina/marina-rules/tree/main/conformance/) holds 684<!-- docnum:vectors --> input→expected pairs whose expected values come from
 the exchange texts and hand arithmetic quoted in each vector's `oracle`, not from running Marina.
 Regime switches one day before and on the day, ST vs non-ST, IPO windows, both exchanges' one-tick
 floors, funds, convertibles, fees, missing and contradictory context, known gaps. Marina itself is
@@ -610,3 +656,7 @@ return record_id null and sorted record_ids. Tracking follows the records'
 storage scopes. Limits compare complete per-exchange calculations; fees compare
 component rates and bases. The complete status list and fields are in
 [SCHEMA](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#market-selection-and-decision-contract-v2).
+
+<!-- tracking-meaning -->
+After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
+<!-- /tracking-meaning -->

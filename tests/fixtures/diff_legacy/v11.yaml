@@ -1,0 +1,6 @@
+# schema 1.1: optional unit/publication/recording and per-record market (test_diff.OLD; history as_of section).
+schema: 1.1
+market: XSHG+XSHE
+asset_class: equity
+records:
+- {id: legacy.11, market: XSHE, scope: stock, rule: tick_size, value: 0.01, unit: CNY, effective_from: 2006-07-01, effective_to: null, published_at: 2006-05-01, recorded_at: 2020-01-01, verification: single-source, sources: [{url: fixture}]}

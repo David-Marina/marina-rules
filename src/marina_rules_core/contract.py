@@ -303,8 +303,8 @@ def _resolve_impl(rule: str, trade_date: str, scope: str = "stock", market: str 
         trk = markets.merge_tracking((tracked_through(market, scope),), date=trade_date)
     out["tracking"] = trk
     # a carry-forward: any record answering a date after tracked_through (an end date announced for later is still an
-    # announcement nobody has checked since), and an open-ended record on an untracked market
-    untracked_open = markets.has_untracked_open(answer)
+    # announcement nobody has checked since), and an untracked open-ended record or a closed record answering after release
+    untracked_open = markets.has_untracked_answer(answer, trade_date)
     if out["status"] == "DETERMINED" and rec is not None and (trk["beyond"] is True or untracked_open):
         untracked = trk["tracked_through"] is None
         out["warnings"] = ([WARNING_BEYOND] if trk["beyond"] is True else []) + ([WARNING_UNTRACKED] if untracked_open else [])
@@ -633,8 +633,7 @@ def _capabilities_impl(market_prefix: str = "cn") -> dict:
         "tracking": {"entries": tracking_registry(market_prefix),
                      "untracked_markets": sorted(m for m in {x for r in recs for x in r.market.split("+")}
                                                  if tracked_through(m) is None),
-                     "meaning": "tracked_through = last date the official sources were checked for rule changes; after "
-                                "it (or on an untracked market) an open-ended record is a carry-forward, not a finding"},
+                     "meaning": 'After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.'},
         "not_in_scope": ["market data", "security master", "point-in-time ST / listing histories", "matching, slippage, strategy"],
     }
 

@@ -230,16 +230,17 @@ def test_checker_python_flags_are_bool_only(name, value):
         check_rows([], **{name: value})
 
 
-def test_diff_usage_is_strict_and_unknown_name_filters_stay_empty(tmp_path, capsys):
+def test_diff_usage_is_strict_and_unknown_name_filters_refuse(tmp_path, capsys):
     from marina_rules.diff import main
     data = str(Path(__file__).resolve().parents[1] / 'data')
     for args in ([data, data, '--bogus'], [data, data, '--rule'], [data, data, '--json=true']):
         assert main(args) == 2
         out = capsys.readouterr()
         assert not out.out and out.err and 'Traceback' not in out.err
-    # Directory-only inputs; no history lookup, and no change to diff's unknown-name semantics.
-    assert main([data, data, '--rule', 'no_such_rule', '--json']) == 0
-    assert strict_json(capsys.readouterr().out)['changes'] == []
+    # An unknown filter is an error, never a misleading empty comparison.
+    assert main([data, data, '--rule', 'no_such_rule', '--json']) == 2
+    out = capsys.readouterr()
+    assert not out.out and 'unknown rule filter' in out.err and 'Traceback' not in out.err
 
 
 @pytest.mark.parametrize('args', [

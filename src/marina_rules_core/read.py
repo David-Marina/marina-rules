@@ -1104,7 +1104,7 @@ ARGUMENT_RANGES = dict(RANGES, turnover=(0, 10**15, False), amount=(0, 10**15, F
                        band_tolerance_pct=(0, 10**13, False))
 
 
-def read_argument_number(x, column):
+def read_argument_number(x, column, *, preserve_decimal=False):
     original = _base_value(x, (str, int, float, Decimal), column)
     if isinstance(original, Unread):
         return original
@@ -1114,10 +1114,13 @@ def read_argument_number(x, column):
         return value
     if value is None:
         return Unread(column, x, "missing")
-    # Calculators retain their historical float arithmetic after admission.
+    # Admission is shared; limit prices keep the exact admitted Decimal.
+    # Other calculators retain their historical numeric return types.
     number = float(value)
     if value != 0 and number == 0:
         return Unread(column, x, "out_of_range")  # Never silently underflow an admitted Decimal to zero.
+    if preserve_decimal:
+        return value
     if column == "band_tolerance_pct":
         return number  # Report options historically spell tolerance as a float.
     if type(original) is int:

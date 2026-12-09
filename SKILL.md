@@ -256,7 +256,7 @@ stamp = mr.rule_at("stamp_duty_sell", date)                 # fraction of sell t
 - `KeyError`: no rule in force → the window is not covered; do not fall back to another date or scope.
   `limit_price` raises it too when the band is recorded but the tick to round it at is not (funds and B shares
   before 2006-07-01); only an A-share stock before 2006-07-01 is rounded at 0.01 (known gap G-0005).
-- `RuleConflict`: two records in force → dataset error; report the record ids, do not pick one.
+- `RuleConflict`: multiple records in force → dataset error; report the record ids, do not pick one.
 - `limit_price(...) is None`: band is *unlimited* — this is an answer, distinct from "unknown".
 - `MarketRequired`: the selected exchanges give different values or complete limit-price pairs. Name one
   exchange with `market=`. None asks every scope exchange open on the date; a joint market asks its members.
@@ -312,7 +312,8 @@ Do one of two things, never neither:
 
 A record answering a date on or before `tracked_through` is never flagged. After it every answer is, also from a record
 with an end date (`effective_to` set): the end is announced, not yet checked. Tracking dates per market are in capabilities
-(`tracking`) and `mr.tracking_registry()`.
+(`tracking`) and `mr.tracking_registry()`. On an untracked market or scope, open-ended answers remain flagged
+on every date; closed answers are also flagged after the release day in `data/VERSION`.
 
 ## 5. Cite the bytes you ran against
 
@@ -353,10 +354,28 @@ The rules are the `marina-rules` package (`pip install -U marina-rules`, usually
 directory. Keep the old one (or fetch it with `pip download "marina-rules==<old version>" --no-deps`
 and unpack `marina_rules/data` from the wheel) to diff against.
 
-Read the `kind` of each change: `correction` means results you computed under the old version on
-that interval used a wrong rule — re-run them and say so; `regime_change` means the rule changed on
-that date — re-run anything touching the interval; `rename`/`bookkeeping`/`metadata` change nothing
-you computed. Keep both citations (old and new) in the re-run report.
+Read the `kind` of each change for its record or registry explanation; use `rerun_intervals` for the
+actual changed-answer dates. `rerun_all_dates` names only entry-level registry effects that cannot
+be bounded by dates. `tracking_changes` separately lists warning/refusal changes and never requests
+a rule-value re-run. Its `cause` is `tracking_entry` for entry changes or `release_date` for release-day
+changes affecting untracked closed records, including when tracking files are unchanged.
+Release-date attribution holds tracking fixed to the new version on both sides and changes only
+the release day, retaining only dates where the two actual versions also differ. This excludes
+release effects canceled by tracking edits. Tracking-entry attribution is the actual changed-date set minus those release-date
+dates. The two causes have disjoint intervals whose union is the actual changed-date set; empty
+causes are omitted.
+Its `intervals` is exact and `from`/`to` is the envelope. `intervals: null` with null
+endpoints and a `note` means a required release date is unknown, so closed-record dates cannot be bounded. Diagnostic-only gap edits
+need no re-run. `schema_migration` reports newly introduced registry file kinds once while record
+comparison remains complete. Existing scope files still compare their shared legacy constraints
+across schema upgrades. `release_date: {from, to}` exposes unknown dates as null. `--scope X` follows each rule's declared lookup, price, candidate and statutory-transfer routes in
+both versions, only within X's own markets. Routes select stored scopes in one hop, as product queries
+do. `scope_filter.expanded` is `{rule: [storage scopes]}`; it lists only targets different from X and
+omits rules with no such targets. With `--rule`, it lists only that rule. Global registry changes are
+retained only for rules queried in X's markets; each market gets one requested-scope target in
+`rerun_all_dates`, rather than one target per storage route. `scope_filter.notes` identifies versions
+with no routing declaration, which contribute only the literal requested scope.
+Keep both citations (old and new) in the re-run report.
 
 ## Verify a finished fill log
 

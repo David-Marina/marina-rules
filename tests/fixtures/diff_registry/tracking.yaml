@@ -1,0 +1,6 @@
+schema: 1
+tracking:
+- market: XSHG+XSHE
+  tracked_through: '2020-01-05'
+  basis: weekly source check
+  updated: '2020-01-05'

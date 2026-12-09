@@ -1,0 +1,473 @@
+# External report item 8, reconstructed from CHANGELOG Nasdaq session history.
+schema: 1.1
+records:
+- id: us.extended_hours.us_stock.xnas.2013-03-18
+  market: XNAS
+  scope: us_stock
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+  effective_from: '2013-03-18'
+  effective_to: '2026-12-06'
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2013-21
+    publisher: Nasdaq
+    title: 'Equity Trader Alert 2013-21: Pre-market trading begins at 04:00 on March
+      18'
+    date: '2013-03-07'
+    kind: official
+    quote: "Effective Monday, March 18, 2013, the NASDAQ Stock Market \xAE (NASDAQ\
+      \ \xAE ) will begin pre-market trading in all NMS securities at 4:00 A.M. Eastern\
+      \ Time (ET) . The change in system hours will take place at the start of the\
+      \ day on March 18 th , 2013. \u2026 All functionality currently available from\
+      \ 7:00 A.M., ET, to 9:30 A.M. will be available from 4:00 A.M., ET, until 9:30\
+      \ A.M. All order types available for submission from 7:00 A.M., ET, will now\
+      \ be available from 4:00 A.M., ET. All orders eligible for execution during\
+      \ systems hours (currently 7:00 A.M., ET, until 8:00 P.M., ET) will be eligible\
+      \ for execution from 4:00 A.M., ET."
+    content_sha256: 5c2c24d7f07cdd22b139f6fb9459f939f97533359b08203c7fdff909b778035a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2013-03-21/html/2013-06479.htm
+    publisher: Nasdaq (rule filing, Federal Register / GPO)
+    title: 'SR-NASDAQ-2013-033: pre-market hours'
+    date: '2013-03-21'
+    kind: official
+    quote: 'NASDAQ''s equities trading day is divided into three sessions: (1) The
+      pre-market session which runs from 7:00 a.m. to 9:29:59 a.m.; (2) the regular
+      session which runs from 9:30 a.m. to 4:00 p.m.; and (3) the post-market session
+      which runs from 4:00:00:01 p.m. to 8:00 p.m.'
+    content_sha256: 67598dfc0783fefeddca3cf66fe70ef3d08dd359933e9dd6eee6fde337fa63ab
+    hash_kind: text
+  notes: 'All times Eastern (including daylight saving time), ordinary full trading
+    days, for all NMS securities. Intervals are half-open at minute resolution: the
+    filing states the old pre-market ended at 09:29:59 and post-market began at 16:00:00:01.
+    The production notice explicitly implements the new 04:00 start on 2013-03-18
+    while retaining the end of system hours at 20:00. The 2013-03-05 filing and waiver
+    of the operative delay are not used as the go-live date. The exchange filing and
+    exchange notice count as one publisher.'
+  published_at: '2013-03-07'
+  recorded_at: '2026-11-04'
+  unit: null
+  contracts: null
+- id: us.extended_hours.us_etf.xnas.2013-03-18
+  market: XNAS
+  scope: us_etf
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+  effective_from: '2013-03-18'
+  effective_to: '2026-12-06'
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2013-21
+    publisher: Nasdaq
+    title: 'Equity Trader Alert 2013-21: Pre-market trading begins at 04:00 on March
+      18'
+    date: '2013-03-07'
+    kind: official
+    quote: "Effective Monday, March 18, 2013, the NASDAQ Stock Market \xAE (NASDAQ\
+      \ \xAE ) will begin pre-market trading in all NMS securities at 4:00 A.M. Eastern\
+      \ Time (ET) . The change in system hours will take place at the start of the\
+      \ day on March 18 th , 2013. \u2026 All functionality currently available from\
+      \ 7:00 A.M., ET, to 9:30 A.M. will be available from 4:00 A.M., ET, until 9:30\
+      \ A.M. All order types available for submission from 7:00 A.M., ET, will now\
+      \ be available from 4:00 A.M., ET. All orders eligible for execution during\
+      \ systems hours (currently 7:00 A.M., ET, until 8:00 P.M., ET) will be eligible\
+      \ for execution from 4:00 A.M., ET."
+    content_sha256: 5c2c24d7f07cdd22b139f6fb9459f939f97533359b08203c7fdff909b778035a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2013-03-21/html/2013-06479.htm
+    publisher: Nasdaq (rule filing, Federal Register / GPO)
+    title: 'SR-NASDAQ-2013-033: pre-market hours'
+    date: '2013-03-21'
+    kind: official
+    quote: 'NASDAQ''s equities trading day is divided into three sessions: (1) The
+      pre-market session which runs from 7:00 a.m. to 9:29:59 a.m.; (2) the regular
+      session which runs from 9:30 a.m. to 4:00 p.m.; and (3) the post-market session
+      which runs from 4:00:00:01 p.m. to 8:00 p.m.'
+    content_sha256: 67598dfc0783fefeddca3cf66fe70ef3d08dd359933e9dd6eee6fde337fa63ab
+    hash_kind: text
+  notes: 'All times Eastern (including daylight saving time), ordinary full trading
+    days, for all NMS securities. Intervals are half-open at minute resolution: the
+    filing states the old pre-market ended at 09:29:59 and post-market began at 16:00:00:01.
+    The production notice explicitly implements the new 04:00 start on 2013-03-18
+    while retaining the end of system hours at 20:00. The 2013-03-05 filing and waiver
+    of the operative delay are not used as the go-live date. The exchange filing and
+    exchange notice count as one publisher.'
+  published_at: '2013-03-07'
+  recorded_at: '2026-11-04'
+  unit: null
+  contracts: null
+- id: us.extended_hours.us_stock.xnas.2026-12-06
+  market: XNAS
+  scope: us_stock
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+    overnight:
+    - '21:00'
+    - 03:55
+    overnight_start_weekdays:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+  effective_from: '2026-12-06'
+  effective_to: null
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
+    date: '2026-11-20'
+    kind: official
+    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading
+      hours from 9 p.m. ET to 3:55 a.m. ET*. Key Information Related to the New Hours
+      8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections
+      and market data multicast feeds begin broadcasting system status and reference
+      data messages 09:00 p.m. ET - Trading commences 3:55 a.m. ET - Trading ends
+      and all open orders are cancelled
+    content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
+    date: '2026-11-20'
+    kind: official
+    quote: '* This time may be subject to revision. Any change will be communicated
+      in a future Equity Trader Alert.'
+    content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-46
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-46: New Trading Hours Effective December 6,
+      2026'
+    date: '2026-08-17'
+    kind: official
+    quote: "Trades executed between 9 p.m. ET and midnight will be assigned the next\
+      \ trading day's trade date. Trades executed from midnight through 8 p.m. ET\
+      \ will carry the current day\u2019s trade date. Settlement processing will continue\
+      \ to be based on trade date."
+    content_sha256: 6930a9d17612f09b08b7a64d574f7fcd2d7a19b365fd23ba72cbbd6ccd589a0b
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20605.htm
+    publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      and Immediate Effectiveness of Proposed Rule Change To Amend Rule 4121 Concerning
+      the Resumption of Trading Following a Level 3 Market-Wide Circuit Breaker Halt
+      in Connection With the Industry's Expansion of Trading Hours to 23 Hours per
+      Day, 5 Days per Week
+    date: '2026-10-08'
+    kind: official
+    quote: 'Currently, the Exchange operates three market sessions as follows: a Pre-Market
+      Hours session from 4:00 a.m. to 9:30 a.m. ET; a Regular Market Hours session
+      commencing at 9:30 a.m. with the execution of the Nasdaq Opening Cross and continuing
+      until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m.
+      with the execution of the Nasdaq Closing Cross and continuing until 8:00 p.m.
+      ET.'
+    content_sha256: 60ae5acacdf2c8868c6c216b11b57c243a591cace0ffc3bc3f8b301a0b66e51e
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-66
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026 - 66 Nasdaq Stock Market: Global Trading Hours
+      Pre-Production Period Now Available'
+    date: '2026-11-06'
+    kind: official
+    quote: Trading is available Sunday through Thursday, from 9:00 p.m. ET until 3:55
+      a.m. ET* the following day
+    content_sha256: 23856b4b3478bf0b416be0f3c0e4cabdca19fa5d464f57e62965d9bed6ed332a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
+    publisher: SEC (Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      of Amendment Nos. 2 and 3 and Order Granting Accelerated Approval of a Proposed
+      Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
+    date: '2026-04-15'
+    kind: official
+    quote: On a holiday or another day when the Exchange is closed for business, the
+      closure will be effective as of 8:00 p.m. ET on the calendar day prior to the
+      closure date, and the market will reopen at 9:00 p.m. ET on the closure date,
+      unless the closure date is a Friday, in which case the market will reopen on
+      Sunday evening at 9:00 p.m. ET.\23\ On a day when Nasdaq closes the market early,
+      it will resume trading at 9:00 p.m. ET on the same calendar day, unless again,
+      the early closure date is a Friday, in which case the Exchange will resume trading
+      on Sunday evening at 9:00 p.m. ET.
+    content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-06-04/html/2026-11142.htm
+    publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      and Immediate Effectiveness of Proposed Rule Change To Provide for a Momentary
+      Handoff, Upon the Exchange Commencing Trading of NMS Stocks and Exchange Traded
+      Products
+    date: '2026-06-04'
+    kind: official
+    quote: The Exchange intends for the transition from the Night Session to the Day
+      Session to be as seamless as possible, but to ensure that the transition is
+      orderly, it will be necessary for trading to be in abeyance momentarily during
+      that transition. Specifically, this new proposed handoff (the ``Night-to-Day
+      Handoff'') will enable the Exchange to avoid reporting overlapping quoting information
+      to the SIP during the transition between sessions. Unlike the Day-to-Night Pause,
+      the Exchange expects that the Night- to-Day Handoff will be short and of de
+      minimis duration. The Exchange will publish a more specific estimate of the
+      duration of the Night-to- Day Handoff in a Nasdaq Trader Alert prior to the
+      launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the
+      Exchange proposes to amend Rule 4120(a)(10)(C) to state that it will cancel
+      all open orders outstanding in the Night Session ``just prior to'' rather than
+      ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue
+      to accept new orders again when the Exchange commences the Day Session at 4:00
+      a.m. ET.
+    content_sha256: 240da151bda442a305b76a68a2a2c345eece807fbe2738d995d097ecf3eceb99
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
+    publisher: SEC (Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      of Amendment Nos. 2 and 3 and Order Granting Accelerated Approval of a Proposed
+      Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
+    date: '2026-04-15'
+    kind: official
+    quote: the Exchange shall not commence operation of the Night Session unless the
+      Equity Data Plans (1) have established a mechanism to collect, consolidate,
+      process and disseminate quotation and transaction information at all times during
+      the Night Session that is equivalent to the mechanism established for Exchange
+      trading hours during Regular Market Hours, and (2) have provided the Exchange
+      with notification that they are prepared to collect, consolidate, process and
+      disseminate quotation and transaction information to accommodate the Night Session;
+      (2) that prior to commencing operation during the Night Session, the Exchange
+      will file a proposed rule change pursuant to Section 19(b) of the Exchange Act
+      and the rules thereunder to amend its rules confirming that the Exchange is
+      able to comply with its obligations under the Exchange Act and the rules thereunder
+      during the Night Session and that such Equity Data Plans are prepared to collect,
+      consolidate, process and disseminate quotation and transaction information at
+      all times during the Night Session (``Night Session Proposed Rule Change'');
+      and (3) that if the Night Session Proposed Rule Change is not filed within 18
+      months of the SEC's approval of this proposed rule change, the Exchange will
+      promptly file a proposed rule change to remove the rules that apply to the Night
+      Session
+    content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity
+    Trader Alerts 2026-46, 2026-66 and 2026-72). The SEC''s approval (Federal Register
+    2026-07259) lets Nasdaq''s night session start only once the consolidated data
+    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change
+    confirming it; by 2026-11-28 no document showing those conditions met was found
+    in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
+    (to 2026-11-27). If the launch moves, this record will be corrected in the first
+    release after the change is known. Production starts on Sunday 2026-12-06 at 21:00
+    America/New_York; that session belongs to trade date 2026-12-07, and effective_from
+    is the announced calendar date, not a trade date. `overnight` is a half-open execution
+    interval that starts on the calendar day before its trade date; sessions start
+    on the evenings named in `overnight_start_weekdays`, so nothing opens on a Friday
+    or Saturday evening. Trading ends at 03:55, when all open orders are cancelled;
+    03:55-04:00 is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts
+    since 2026-11-06 at the latest (the alert of 2026-08-17 said 04:00; alerts 2026-47
+    and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
+    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market
+    closes at 20:00 on the eve of a closure date and reopens at 21:00 on the closure
+    date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
+    this value is not a trading calendar. Pre-market and post-market are unchanged.
+    XNYS itself has no night session; NYSE Arca is not XNYS.'
+  published_at: '2026-11-06'
+  recorded_at: '2026-11-28'
+  unit: null
+  contracts: null
+- id: us.extended_hours.us_etf.xnas.2026-12-06
+  market: XNAS
+  scope: us_etf
+  rule: extended_hours
+  value:
+    pre_market:
+    - 04:00
+    - 09:30
+    post_market:
+    - '16:00'
+    - '20:00'
+    overnight:
+    - '21:00'
+    - 03:55
+    overnight_start_weekdays:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+  effective_from: '2026-12-06'
+  effective_to: null
+  verification: single-source
+  sources:
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
+    date: '2026-11-20'
+    kind: official
+    quote: Beginning on December 6th, The Nasdaq Stock Market will offer new trading
+      hours from 9 p.m. ET to 3:55 a.m. ET*. Key Information Related to the New Hours
+      8:35 p.m. ET - 9:00 p.m. ET (Variable) - Ports are available for connections
+      and market data multicast feeds begin broadcasting system status and reference
+      data messages 09:00 p.m. ET - Trading commences 3:55 a.m. ET - Trading ends
+      and all open orders are cancelled
+    content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-72: Global Trading Hours Schedule'
+    date: '2026-11-20'
+    kind: official
+    quote: '* This time may be subject to revision. Any change will be communicated
+      in a future Equity Trader Alert.'
+    content_sha256: 7d47a284c445fbc57885b9c7f39cfc5cc82c9613783a5cd8d043e6ea3e177f31
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-46
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026-46: New Trading Hours Effective December 6,
+      2026'
+    date: '2026-08-17'
+    kind: official
+    quote: "Trades executed between 9 p.m. ET and midnight will be assigned the next\
+      \ trading day's trade date. Trades executed from midnight through 8 p.m. ET\
+      \ will carry the current day\u2019s trade date. Settlement processing will continue\
+      \ to be based on trade date."
+    content_sha256: 6930a9d17612f09b08b7a64d574f7fcd2d7a19b365fd23ba72cbbd6ccd589a0b
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20605.htm
+    publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      and Immediate Effectiveness of Proposed Rule Change To Amend Rule 4121 Concerning
+      the Resumption of Trading Following a Level 3 Market-Wide Circuit Breaker Halt
+      in Connection With the Industry's Expansion of Trading Hours to 23 Hours per
+      Day, 5 Days per Week
+    date: '2026-10-08'
+    kind: official
+    quote: 'Currently, the Exchange operates three market sessions as follows: a Pre-Market
+      Hours session from 4:00 a.m. to 9:30 a.m. ET; a Regular Market Hours session
+      commencing at 9:30 a.m. with the execution of the Nasdaq Opening Cross and continuing
+      until 4:00 p.m. ET; and a Post-Market Hours session commencing at 4:00 p.m.
+      with the execution of the Nasdaq Closing Cross and continuing until 8:00 p.m.
+      ET.'
+    content_sha256: 60ae5acacdf2c8868c6c216b11b57c243a591cace0ffc3bc3f8b301a0b66e51e
+    hash_kind: text
+  - url: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-66
+    publisher: Nasdaq
+    title: 'Equity Trader Alert #2026 - 66 Nasdaq Stock Market: Global Trading Hours
+      Pre-Production Period Now Available'
+    date: '2026-11-06'
+    kind: official
+    quote: Trading is available Sunday through Thursday, from 9:00 p.m. ET until 3:55
+      a.m. ET* the following day
+    content_sha256: 23856b4b3478bf0b416be0f3c0e4cabdca19fa5d464f57e62965d9bed6ed332a
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
+    publisher: SEC (Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      of Amendment Nos. 2 and 3 and Order Granting Accelerated Approval of a Proposed
+      Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
+    date: '2026-04-15'
+    kind: official
+    quote: On a holiday or another day when the Exchange is closed for business, the
+      closure will be effective as of 8:00 p.m. ET on the calendar day prior to the
+      closure date, and the market will reopen at 9:00 p.m. ET on the closure date,
+      unless the closure date is a Friday, in which case the market will reopen on
+      Sunday evening at 9:00 p.m. ET.\23\ On a day when Nasdaq closes the market early,
+      it will resume trading at 9:00 p.m. ET on the same calendar day, unless again,
+      the early closure date is a Friday, in which case the Exchange will resume trading
+      on Sunday evening at 9:00 p.m. ET.
+    content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-06-04/html/2026-11142.htm
+    publisher: Nasdaq (filing reproduced in Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      and Immediate Effectiveness of Proposed Rule Change To Provide for a Momentary
+      Handoff, Upon the Exchange Commencing Trading of NMS Stocks and Exchange Traded
+      Products
+    date: '2026-06-04'
+    kind: official
+    quote: The Exchange intends for the transition from the Night Session to the Day
+      Session to be as seamless as possible, but to ensure that the transition is
+      orderly, it will be necessary for trading to be in abeyance momentarily during
+      that transition. Specifically, this new proposed handoff (the ``Night-to-Day
+      Handoff'') will enable the Exchange to avoid reporting overlapping quoting information
+      to the SIP during the transition between sessions. Unlike the Day-to-Night Pause,
+      the Exchange expects that the Night- to-Day Handoff will be short and of de
+      minimis duration. The Exchange will publish a more specific estimate of the
+      duration of the Night-to- Day Handoff in a Nasdaq Trader Alert prior to the
+      launch of 23/5 trading on Nasdaq. To effectuate the Night-to-Day Handoff, the
+      Exchange proposes to amend Rule 4120(a)(10)(C) to state that it will cancel
+      all open orders outstanding in the Night Session ``just prior to'' rather than
+      ``as of'' 4:00 a.m. ET.\9\ As set forth in Rule 4752(b), the Exchange will continue
+      to accept new orders again when the Exchange commences the Day Session at 4:00
+      a.m. ET.
+    content_sha256: 240da151bda442a305b76a68a2a2c345eece807fbe2738d995d097ecf3eceb99
+    hash_kind: text
+  - url: https://www.govinfo.gov/content/pkg/FR-2026-04-15/html/2026-07259.htm
+    publisher: SEC (Federal Register / govinfo)
+    title: Self-Regulatory Organizations; The Nasdaq Stock Market LLC; Notice of Filing
+      of Amendment Nos. 2 and 3 and Order Granting Accelerated Approval of a Proposed
+      Rule Change, as Amended by Amendment Nos. 2 and 3, To Extend the Exchange's
+      Trading Hours to 23 Hours a Day, Five Days a Week
+    date: '2026-04-15'
+    kind: official
+    quote: the Exchange shall not commence operation of the Night Session unless the
+      Equity Data Plans (1) have established a mechanism to collect, consolidate,
+      process and disseminate quotation and transaction information at all times during
+      the Night Session that is equivalent to the mechanism established for Exchange
+      trading hours during Regular Market Hours, and (2) have provided the Exchange
+      with notification that they are prepared to collect, consolidate, process and
+      disseminate quotation and transaction information to accommodate the Night Session;
+      (2) that prior to commencing operation during the Night Session, the Exchange
+      will file a proposed rule change pursuant to Section 19(b) of the Exchange Act
+      and the rules thereunder to amend its rules confirming that the Exchange is
+      able to comply with its obligations under the Exchange Act and the rules thereunder
+      during the Night Session and that such Equity Data Plans are prepared to collect,
+      consolidate, process and disseminate quotation and transaction information at
+      all times during the Night Session (``Night Session Proposed Rule Change'');
+      and (3) that if the Night Session Proposed Rule Change is not filed within 18
+      months of the SEC's approval of this proposed rule change, the Exchange will
+      promptly file a proposed rule change to remove the rules that apply to the Night
+      Session
+    content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
+    hash_kind: text
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity
+    Trader Alerts 2026-46, 2026-66 and 2026-72). The SEC''s approval (Federal Register
+    2026-07259) lets Nasdaq''s night session start only once the consolidated data
+    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change
+    confirming it; by 2026-11-28 no document showing those conditions met was found
+    in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
+    (to 2026-11-27). If the launch moves, this record will be corrected in the first
+    release after the change is known. Production starts on Sunday 2026-12-06 at 21:00
+    America/New_York; that session belongs to trade date 2026-12-07, and effective_from
+    is the announced calendar date, not a trade date. `overnight` is a half-open execution
+    interval that starts on the calendar day before its trade date; sessions start
+    on the evenings named in `overnight_start_weekdays`, so nothing opens on a Friday
+    or Saturday evening. Trading ends at 03:55, when all open orders are cancelled;
+    03:55-04:00 is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts
+    since 2026-11-06 at the latest (the alert of 2026-08-17 said 04:00; alerts 2026-47
+    and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
+    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market
+    closes at 20:00 on the eve of a closure date and reopens at 21:00 on the closure
+    date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
+    this value is not a trading calendar. Pre-market and post-market are unchanged.
+    XNYS itself has no night session; NYSE Arca is not XNYS.'
+  published_at: '2026-11-06'
+  recorded_at: '2026-11-28'
+  unit: null
+  contracts: null

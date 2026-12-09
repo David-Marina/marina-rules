@@ -85,6 +85,8 @@ gaps:
 def _install(tmp_path, monkeypatch, records=RECORDS, gaps=GAPS, scopes=SCOPES):
     d = tmp_path / "data" / "cn"
     shutil.copytree(Path(__file__).parent / 'fixtures/selector_registry', tmp_path / 'data')
+    # Closed untracked answers use the dataset release day for untracked markets.
+    (tmp_path / "data" / "VERSION").write_text(mr.DATA_VERSION + "\n", encoding="ascii")
     scope_doc = yaml.safe_load(scopes)
     scope_doc['schema'] = 1.3
     scope_doc['context_keys'] = {'contract': {'type': 'str'}}

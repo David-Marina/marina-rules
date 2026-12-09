@@ -171,6 +171,47 @@ issued by an earlier version is reproduced by this one**; stamps stored in repor
 - One path: Python, the command line and the MCP tool read options and rows through the same readers and call the
   same `check_table`; the report is byte-identical between them.
 
+### Changed (a market without a tracking date, after the release date; answers change)
+On a market or scope that has no tracking date, a trade date later than the release date of the dataset
+(`data/VERSION`) is now beyond what was checked, whether or not the record has an end date: the answer carries
+`CARRY_FORWARD_UNTRACKED`, `require_tracked=True` refuses it, and `coverage()` lists it under `beyond_tracking`
+from the day after the release date. Until 1.1.0 only open-ended records were treated this way, so a record with an
+end date in the future answered as if it had been checked. In the data of 2026.12.07 this concerns five CFFEX
+delivery-fee records that run to 2027-01-01 (`delivery_fee_per_lot` for `cffex_t`, `cffex_tf`, `cffex_tl`,
+`cffex_ts`; `delivery_fee_rate` for `cffex_index_futures`). Trade dates up to the release date, open-ended
+records, and markets with a tracking date are unchanged. No conformance vector changed.
+
+### Changed (`python -m marina_rules.diff`)
+- **Where it runs.** Git tags are resolved in the clone that contains the current directory, or in the clone named
+  with `--repo PATH` (`diff_rules(..., repo=...)`), also when the package is installed elsewhere. Tags from before
+  the split into two packages (2026.11.13, 2026.11.16) are read with their release date.
+- **Inputs it does not understand are refused**, not compared as "no change": a directory with no rule records,
+  an empty or unknown YAML file, a registry or tracking entry with an unknown key, a missing tracking file where
+  others exist, an unknown `--rule` or `--scope`. Exit status 2 and one line, no traceback.
+- **Re-run intervals are the dates on which the answer differs**, not the validity of the edited record. Closing
+  one record and opening its successor no longer asks for a re-run from the start of the first one (XNAS
+  `extended_hours` in 2026.12.07: from 2026-12-06, not 2013-03-18). Units, verification level and publication
+  cut-offs are compared as well as values; a record moved to another scope or exchange is a removal and an
+  addition, not a rename.
+- **Registries are compared entry by entry.** `rerun_all_dates` names only the changed entries whose effect cannot
+  be bounded by dates. Edits to known gaps are listed and ask for no re-run. A registry file kind the older
+  version did not have is reported once, in `schema_migration`.
+- **Tracking is reported separately**, in `tracking_changes`, never in the re-run lists: each item has a `cause`
+  (`tracking_entry` or `release_date`), exact half-open `intervals` and their envelope `from` / `to`; `intervals`
+  is `null` when a release date is unknown. Moving a tracking date forward changes no value, only which dates
+  carry a warning or are refused under `require_tracked`.
+- **`--scope X` follows the routes X is read through**, per rule and within X's own exchanges, so a change to a
+  record stored under `stock` appears under `--scope st_main` when `st_main` reads it. `scope_filter` in the
+  output shows what was followed. Versions older than data schema 1.3 declare no routes and are filtered by the
+  literal scope.
+- New keys in the JSON output: `rerun_all_dates`, `tracking_changes`, `schema_migration`, `release_date`,
+  `scope_filter`, `publication_policy`, `tracking_sha256`; new change kinds `publication`, `verification`,
+  `scope_constraints`, `context_keys`, `exchanges`, `rule_registry`, `code_allocation`, `gaps`. The seven summary
+  keys of 1.1.0 keep their meaning.
+- Classifications of published pairs that differ under this version: `2026.11.13` to `2026.11.16` reports the
+  unit added to `cn.fee.commission_min_per_order_cny.2002-05-01` (none, then `CNY`) as a `correction`; the
+  entry of 2026.11.16 below called it a metadata change. The value did not change.
+
 ### Changed (now refused)
 Arguments that were accepted, with whatever Python made of them, and are now refused (`ValueError` in Python, exit
 status 2 on the command line, an error result from the MCP tools):
@@ -221,14 +262,18 @@ and returned 0).
 - A registry file that declares a lookup the code cannot follow (an unknown scope, a candidate list that names the
   same scope twice) is refused when the dataset is loaded, by every loader.
 - `BeyondTracking` names the exchange the answer was for (`market`), not every exchange the record covers.
+- **Limit prices are computed in decimal arithmetic.** The return type is unchanged (`float`). Compared with
+  1.1.0 over 219,532 inputs, 2,317 results differ and each new one equals the exact result; every one of them has
+  a previous close that is off the tick or is 100,000 or more. No result differs for an on-tick previous close
+  below 100,000, and no conformance vector changed. `limit_price` takes about 5 microseconds longer per call.
+- The numbers in README, SKILL and docs/SCHEMA.md (records, scopes, vectors, coverage) are computed from the data
+  by a test; several that had gone stale were corrected.
 
 ### Known issues
 A stamp is about the rows as written: it does not confirm that a listing date, an ST status or a code is true of
 the real security. Open in 1.2.0:
 - **The adapters keep their own spellings** (dates such as `2021/03/01`, side aliases, yes / no aliases). They
   convert and never stamp; a stamp is obtained only by checking the file written with `adapt -o`.
-- **`python -m marina_rules.diff`**: a tag-to-tag diff fails from an installed wheel; two empty directories diff
-  with status 0; `rerun_intervals` is wider than needed for XNAS `extended_hours` from 2013-03-18.
 
 ## [2026.12.07] - 2026-12-07
 

@@ -378,11 +378,11 @@ def exchange_ranges(scope, sel, start, end):
                   not isinstance(sel, Unspecified)) for mic in members)
 
 
-def has_untracked_open(answer):
-    """Only the untracked exchange's own open record triggers this warning."""
-    from . import _tracked_one
+def has_untracked_answer(answer, date):
+    """Only an untracked exchange's own carry-forward triggers this warning."""
+    from . import _tracked_one, _untracked_answer
     if isinstance(answer, RuleAnswer):
-        return any(rec.effective_to is None and _tracked_one(mic, rec.scope) is None
+        return any(_tracked_one(mic, rec.scope) is None and _untracked_answer(rec, date)
                    for mic,rec in answer.by_exchange.items())
     from . import RuleConflict
     if answer is None or isinstance(answer, (KeyError, registry.RegistryGap, MarketRequired, RuleConflict)):

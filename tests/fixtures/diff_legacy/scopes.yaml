@@ -1,0 +1,4 @@
+schema: 1.1
+market: XSHG
+scopes:
+  main_board: {requires: [board], asserts: {board: main_board}, excludes: []}

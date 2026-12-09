@@ -42,14 +42,14 @@ def test_every_kind_is_classified(tmp_path):
     assert by["a.main.1996"]["kind"] == "metadata"                       # sources + notes only
     assert by["a.st.1998b"]["kind"] == "correction" and by["a.st.1998b"]["old_id"] == "a.st.1998"   # dates moved
     assert by["a.st.2026"]["kind"] == "regime_change"                     # appended interval
-    assert by["a.fee.2008"]["kind"] == "bookkeeping"                      # closed onto existing successor
-    assert by["a.fee.2023"]["kind"] == "metadata" and by["a.fee.2023"]["verification_downgraded"] is True
-    assert by["a.ipo5.star"]["kind"] == "rename"                          # scope-only rename
+    assert by["a.fee.2008"]["kind"] == "correction"                      # Removing an overlap restores an answer.
+    assert by["a.fee.2023"]["kind"] == "verification" and by["a.fee.2023"]["verification_downgraded"] is True
+    assert by["a.ipo5.star"]["kind"] == "coverage_added"                  # cross-scope move: removal + addition
     assert by["a.cb.2022"]["kind"] == "coverage_added"
     assert by["a.gone"]["kind"] == "removed"
     keys = {tuple(r["key"]) for r in d["rerun_intervals"]}
     assert ("XSHG+XSHE", "st_main", "price_limit_pct") in keys
-    assert ("XSHG+XSHE", "stock", "stamp_duty_sell") not in keys        # bookkeeping never forces a re-run
+    assert ("XSHG+XSHE", "stock", "stamp_duty_sell") in keys            # Overlaps conflict; verification also changed.
     assert d["from"]["dataset_sha256"] != d["to"]["dataset_sha256"]
 
 

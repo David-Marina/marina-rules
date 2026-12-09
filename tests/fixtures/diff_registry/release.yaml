@@ -1,0 +1,12 @@
+# A small weekly-release shape: joint market, scope-specific tracking, gaps and constraints.
+schema: 1.1
+records:
+- id: fixture.sessions
+  market: XSHG+XSHE
+  scope: stock
+  rule: session_schedule
+  value: {continuous: ['09:30', '15:00']}
+  effective_from: '2020-01-01'
+  effective_to: null
+  verification: single-source
+  sources: []

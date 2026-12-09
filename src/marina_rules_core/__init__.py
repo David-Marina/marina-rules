@@ -218,12 +218,16 @@ class Record:
 TRACKING_FILE = "tracking.yaml"
 
 
+def _is_digest_path(path):
+    return path.endswith((".yaml", ".yml")) and os.path.basename(path) != TRACKING_FILE
+
+
 def _iter_files(data_dir: str | None = None) -> Iterable[str]:
     # Sorted by path relative to the data directory across directories: os.walk's directory order is
     # filesystem-dependent, and the dataset digest must not depend on it once data/ has more than one market directory.
     base = DATA_DIR if data_dir is None else data_dir
     paths = [os.path.join(root, f) for root, _, files in os.walk(base) for f in files
-             if f.endswith((".yaml", ".yml")) and f != TRACKING_FILE]
+             if _is_digest_path(f)]
     yield from sorted(paths, key=lambda p: os.path.relpath(p, base))
 
 
@@ -1326,7 +1330,7 @@ def _tracking_state_impl(market: str | None, scope: str | None, date: str) -> di
 
 class BeyondTracking(KeyError):
     """``require_tracked=True`` and the answer would be for a date after the market's ``tracked_through`` (whether the
-    record is open-ended or ends on a later date) — or from an open-ended record of an untracked market. The value would
+    record is open-ended or ends on a later date) — or from an untracked market with an open-ended record or a trade date after the dataset release day. The value would
     be a carry-forward, not a checked finding. Attributes: ``record``, ``date``, ``tracked_through`` (None = untracked),
     ``market`` (the exchange the answer was for, which may be one of several the record covers)."""
 
@@ -1341,12 +1345,33 @@ class BeyondTracking(KeyError):
         return self.args[0]
 
 
+def _release_date() -> str:
+    """Dataset release day, using the existing metadata reader (never the wall clock)."""
+    return _release_date_for(DATA_DIR)
+
+
+@lru_cache(maxsize=None)
+def _release_date_for(data_dir: str) -> str:
+    import datetime
+    return datetime.date(*_version_key(_read_data_meta(data_dir, "VERSION"))[:3]).isoformat()
+
+
+def _clear_release_date_cache():
+    """Internal hook for tests or callers replacing a dataset in place."""
+    _release_date_for.cache_clear()
+
+
+def _untracked_answer(rec: "Record", date: str) -> bool:
+    # Historical open-ended warnings stay intact, including dates before release.
+    return rec.effective_to is None or date > _release_date()
+
+
 def _require_tracked(rec: "Record", date: str, market: str | None, scope: str) -> "Record":
     if market is None:
         raise ValueError('tracking requires the exchange selected for this answer')
     tt = _tracked_through_impl(market, scope)
     if tt is None:
-        if rec.effective_to is None:   # untracked market: a closed record is what its source said, an open one is carried
+        if _untracked_answer(rec, date):
             raise BeyondTracking(rec, date, tt, market)
     elif date > tt:                    # after tracked_through an end date is an announcement too, not yet checked
         raise BeyondTracking(rec, date, tt, market)
@@ -1376,9 +1401,8 @@ def record_at(rule: str, date: str, scope: str = "stock", market: str | None = N
     See docs/SCHEMA.md "Contract selectors".
 
     ``require_tracked`` (keyword-only, default False = unchanged): refuse a carry-forward. When ``date`` is after
-    ``tracked_through(market or record.market, scope)`` - or the market is untracked and the record found is open-ended
-    (``effective_to`` null) - raise ``BeyondTracking`` (a ``KeyError``). A closed record answering a date on or before
-    ``tracked_through``, or on an untracked market, is never refused: its interval is what the source said.
+    ``tracked_through(market or record.market, scope)`` - or the market is untracked and the record is open-ended or the trade date is after the dataset release day - raise ``BeyondTracking`` (a ``KeyError``). A closed record answering a date on or before
+    ``tracked_through``, or on an untracked market on or before the dataset release day, is never refused.
     See docs/SCHEMA.md "Tracking registry".
     """
     market = require(read_argument(market, 'market', optional=True))
@@ -1473,7 +1497,8 @@ def coverage(market: str | None, scope: str, rules: Iterable[str], start: str, e
     Tracking (docs/SCHEMA.md "Tracking registry"; additive keys, always present): ``tracking`` = ``{tracked_through,
     beyond}`` for (market, scope) — ``beyond`` is the part ``{from, to}`` of the window after ``tracked_through`` (None if
     there is none; both None when the market is untracked) — and ``beyond_tracking`` ([{rule, from, to, record_ids}]):
-    ranges answered after ``tracked_through`` (or by an open-ended record anywhere, when untracked), i.e. carry-forwards.
+    ranges answered after ``tracked_through``; when untracked, open-ended records at any date
+    and closed records after the data package's release day are carry-forwards.
     They do not change ``status`` unless ``require_tracked=True`` (keyword-only), which makes them ``partial``.
     ``complete`` means: no gaps, no conflicts, for exactly these rules, this scope, this interval.
     It says nothing about rules or scopes not asked for. ``unsupported`` means no record of any asked
@@ -1572,6 +1597,7 @@ def _coverage_one_impl(market: str | None, scope: str, rules: Iterable[str], sta
     need_contract: list = []
     keyed_used = False
     tracking_dates = []
+    release_next = _dt.date.fromisoformat(_release_date()) + _dt.timedelta(days=1)
     for rule in rules:
         targets = registry.storage_scopes(rule, scope, market)
         if contract is not None:
@@ -1627,12 +1653,17 @@ def _coverage_one_impl(market: str | None, scope: str, rules: Iterable[str], sta
                         ids = [r.id for r in active if publication_state(r, as_of) == st]
                         if ids:
                             out[key].append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(), "record_ids": ids})
-                # carry-forwards: after tracked_through every record in force; on an untracked market the open-ended ones
-                open_ids = [r.id for r in active if r.effective_to is None or tt_next is not None]
-                lo = a if tt_next is None else max(a, tt_next)
-                if open_ids and lo < b:
+                # Tracked records share one boundary. Untracked open records retain
+                # their historical warning; closed records start at release day + 1.
+                carried = {}
+                for r in active:
+                    boundary = tt_next if tt_next is not None else (a if r.effective_to is None else release_next)
+                    lo = max(a, boundary)
+                    if lo < b:
+                        carried.setdefault(lo, []).append(r.id)
+                for lo, ids in sorted(carried.items()):
                     out["beyond_tracking"].append({"rule": rule, "from": lo.isoformat(), "to": b.isoformat(),
-                                                   "record_ids": open_ids})
+                                                   "record_ids": ids})
             for r in active:
                 touched.add(r.id); worst = max(worst, levels[r.verification])
     out["tracking"] = markets.merge_tracking(tracking_dates, start=start, end=end)
@@ -2082,13 +2113,27 @@ def _rounding_mode(scope: str, date: str, market: str | None, strict: bool, as_o
     return _rounding_record(scope, date, market, strict, as_of).value
 
 
-def _round_limits(prev_close: float, up: float, dn: float, decimals: int, mode: str) -> tuple[float, float]:
-    if mode == "toward_prev_close":
-        # the highest / lowest price on the grid that does not exceed the band
-        f = 10.0 ** decimals
-        return (math.floor(prev_close * (1 + up) * f + 1e-7) / f,
-                math.ceil(prev_close * (1 - dn) * f - 1e-7) / f)
-    return _round_half_up_impl(prev_close * (1 + up), decimals), _round_half_up_impl(prev_close * (1 - dn), decimals)
+def _decimal(value):
+    from decimal import Decimal
+    return value if isinstance(value, Decimal) else Decimal(str(value))
+
+
+def _round_limits(prev_close, up, dn, decimals, mode):
+    """Exact decimal endpoints; public limit_price converts only the final pair to floats."""
+    from decimal import Decimal, localcontext, ROUND_FLOOR, ROUND_CEILING, ROUND_HALF_UP
+    prev_close, up, dn = map(_decimal, (prev_close, up, dn))
+    with localcontext() as ctx:
+        ctx.prec = max(50, *(len(x.as_tuple().digits) + abs(x.adjusted()) + abs(decimals) + 10
+                             for x in (prev_close, up, dn)))
+        quantum = Decimal(1).scaleb(-decimals)
+        if mode == "toward_prev_close":
+            up_round, down_round = ROUND_FLOOR, ROUND_CEILING
+        elif mode == "half_up_2dp":
+            up_round = down_round = ROUND_HALF_UP
+        else:
+            raise ValueError(f"unknown limit-price rounding {mode!r}")
+        return ((prev_close * (1 + up)).quantize(quantum, rounding=up_round),
+                (prev_close * (1 - dn)).quantize(quantum, rounding=down_round))
 
 
 def limit_price(prev_close: float, scope: str, date: str, market: str | None = None,
@@ -2118,7 +2163,7 @@ def limit_price(prev_close: float, scope: str, date: str, market: str | None = N
     ``KeyError`` — a fund, a B share or a convertible bond did not trade on the 0.01 grid, so there is nothing to
     round at. See ``_rounding_tick``.
     """
-    prev_close = require(read_argument(prev_close, 'prev_close', optional=False))
+    prev_close = require(read.read_argument_number(prev_close, 'prev_close', preserve_decimal=True))
     market = require(read_argument(market, 'market', optional=True))
     decimals = require(read_argument(decimals, 'decimals', optional=True))
     strict = require(read_argument(strict, 'strict', optional=False))
@@ -2137,24 +2182,36 @@ def _limit_price_impl(prev_close, scope, date, market=None, decimals=None, stric
         calculation='the limit price')
 
 
-def _limit_price_one(prev_close: float, scope: str, date: str, market: str | None = None,
+def _limit_price_one(prev_close, scope, date, market=None, decimals=None, strict=False, *, as_of=None):
+    from decimal import Context, localcontext
+    price = _decimal(prev_close)
+    precision = max(50, len(price.as_tuple().digits) + abs(price.as_tuple().exponent) + 20)
+    with localcontext(Context(prec=precision)):
+        return _limit_price_decimal(price, scope, date, market, decimals, strict, as_of=as_of)
+
+
+def _limit_price_decimal(prev_close: float, scope: str, date: str, market: str | None = None,
                 decimals: int | None = None, strict: bool = False,
                 *, as_of: str | None = None) -> tuple[float, float] | None:
     """Implementation of limit_price for already-read arguments."""
+    from decimal import Decimal, ROUND_HALF_UP
+    prev_close = _decimal(prev_close)
     v = _rule_at_impl("price_limit_pct", date, scope, market, strict, as_of=as_of)
     if v == "unlimited":
         return None
     up = v["up"] if isinstance(v, dict) else v
     dn = v["down"] if isinstance(v, dict) else v
     if decimals is None:
-        tick = _rounding_tick(scope, date, market, strict, as_of)
-        decimals = max(0, -int(round(math.log10(tick))))
+        tick = _decimal(_rounding_tick(scope, date, market, strict, as_of))
+        decimals = max(0, -tick.normalize().as_tuple().exponent)
+        if tick != Decimal(1).scaleb(-decimals):
+            raise ValueError(f"unsupported non-decimal limit-price tick {tick}")
     else:
-        tick = 10.0 ** -decimals
+        tick = Decimal(1).scaleb(-decimals)
     # The rounding record is looked up without as_of: the 1996 SSE/SZSE record has no located publication date (its
     # wording is restated in the 2012 and 2026 rules), and before 1.0.0 rounding was not a looked-up record at all.
     hi, lo = _round_limits(prev_close, up, dn, decimals, _rounding_mode(scope, date, market, strict, None))
-    floor_hit = (hi - prev_close < tick - 1e-12) or (prev_close - lo < tick - 1e-12)
+    floor_hit = (hi - prev_close < tick) or (prev_close - lo < tick)
     rounded = hi, lo
     missing_minimum = None
     try:
@@ -2170,21 +2227,27 @@ def _limit_price_one(prev_close: float, scope: str, date: str, market: str | Non
         # Board-specific absolute band (SSE risk-warning-board measures art. 7): applies when the previous
         # close is below (2013 text) / at or below (2020 text) the threshold, regardless of rounding.
         if "prev_close_lt" in mt:
-            applies = prev_close < float(mt["prev_close_lt"]) - 1e-12
+            applies = prev_close < _decimal(mt["prev_close_lt"])
+        elif "prev_close_lte" in mt:
+            applies = prev_close <= _decimal(mt["prev_close_lte"])
         else:
-            applies = prev_close <= float(mt["prev_close_lte"]) + 1e-12
+            raise ValueError("minimum-band rule requires prev_close_lt or prev_close_lte")
         if applies:
-            band = float(mt["band"])
-            hi = _round_half_up_impl(prev_close + band, decimals)
-            lo = _round_half_up_impl(prev_close - band, decimals)
-    elif mt and floor_hit:
-        if hi - prev_close < tick - 1e-12:
-            hi = _round_half_up_impl(prev_close + tick, decimals)
-        if prev_close - lo < tick - 1e-12:
-            lo = _round_half_up_impl(prev_close - tick, decimals)
+            band = _decimal(mt["band"])
+            hi = (prev_close + band).quantize(tick, rounding=ROUND_HALF_UP)
+            lo = (prev_close - band).quantize(tick, rounding=ROUND_HALF_UP)
+    elif mt is True and floor_hit:
+        if hi - prev_close < tick:
+            hi = (prev_close + tick).quantize(tick, rounding=ROUND_HALF_UP)
+        if prev_close - lo < tick:
+            lo = (prev_close - tick).quantize(tick, rounding=ROUND_HALF_UP)
+    elif mt is False or mt is True:
+        pass
+    else:
+        raise ValueError(f"unknown minimum-band rule {mt!r}")
     if missing_minimum is not None and (hi, lo) != rounded:
         raise missing_minimum
-    return hi, lo
+    return float(hi), float(lo)
 
 
 # ------------------------------------------------------------------------------------------ precompiled dataset
@@ -2250,6 +2313,7 @@ _CN_MEMBER_SCOPE = registry.MemberScopes()
 _records_cache_clear = records.cache_clear
 
 def _clear_records():
+    _release_date_for.cache_clear()
     _records_cache_clear()
     dataset_digest.cache_clear()
     known_gaps.cache_clear()
