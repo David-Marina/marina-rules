@@ -733,6 +733,24 @@ def _read_cell(raw, key, unsupported, *, adapted=False):
         raise AssertionError("unhandled column " + key)
 
 
+def _empty_cell(raw):
+    return raw is None or (type(raw) is str and raw == "") or (type(raw) is list and not raw)
+
+
+def unnamed_cell(key, raw):
+    """The row-structure rule for one cell of a mapping row, shared by every entry that reads rows.
+
+    None for a cell under a column name. A cell without one is not a column of the row: the cells
+    csv.DictReader puts under the key None (more cells than the header) are ``overflow_cell``, and a cell
+    under a header that is empty after the reader's trim is ``unnamed_column``. Either returns a tuple of
+    the reasons it makes, empty when the cell itself is empty."""
+    if key is None:
+        return () if _empty_cell(raw) else (Unread("<overflow>", raw, "overflow_cell"),)
+    if isinstance(key, str) and not str.__str__(key).strip(_REJECT_SPACE):
+        return () if _empty_cell(raw) else (Unread("<unnamed>", raw, "unnamed_column"),)
+    return None
+
+
 def _read_record(row, *, adapted=False):
     if not isinstance(row, Mapping):
         raise InputUnreadable("each row must be a mapping")
@@ -752,17 +770,13 @@ def _read_record(row, *, adapted=False):
             if isinstance(scope, str) and (scope in scopes("hk") or scope in scopes("us")):
                 unsupported = True
     for key, raw in row.items():
-        if key is None:
-            if not (raw is None or (type(raw) is str and raw == "") or (type(raw) is list and not raw)):
-                unread.append(Unread("<overflow>", raw, "overflow_cell"))
+        structural = unnamed_cell(key, raw)
+        if structural is not None:
+            unread.extend(structural)
             continue
         if not isinstance(key, str):
             raise InputUnreadable("column names must be strings")
         key = _column_name(key)
-        if not key:
-            if raw is not None and not (type(raw) is str and raw == ""):
-                unread.append(Unread("<unnamed>", raw, "unnamed_column"))
-            continue
         if key not in standard_columns():
             # Unknown text is opaque. It enters only the fingerprint, never rule evaluation.
             if isinstance(raw, str):
@@ -847,9 +861,7 @@ def read_records(rows, *, provenance=None, header=None):
         try:
             if isinstance(rows, csv.DictReader):
                 provenance = 'direct' if provenance is None else provenance
-                if rows.restkey is not None or rows.restval is not None:
-                    raise InputUnreadable("pass a DictReader with the default restkey/restval, or the path / bytes")
-                names, records = csv_structure(rows)
+                names, records = dictreader_structure(rows)
                 out = []
                 for row, errors in records:
                     admitted = _read_record(row, adapted=provenance == 'adapted')
@@ -926,12 +938,30 @@ def csv_structure(reader, *, duplicate_columns=None):
         for index, (name, cell) in enumerate(zip(names, cells)):
             if index in omitted:
                 continue
-            if name.strip(_REJECT_SPACE):
+            structural = unnamed_cell(name, cell)
+            if structural is None:
                 row[name] = cell
-            elif cell != '':
-                errors.append(Unread('<unnamed>', cell, 'unnamed_column'))
+            else:
+                errors.extend(structural)
         records.append((row, errors))
     return _header(admitted_names), records
+
+
+def dictreader_structure(reader, *, duplicate_columns=None):
+    """``csv_structure`` for a csv.DictReader handed in by a caller: it is read from its underlying rows, so short
+    and long rows keep their width. Only the default restkey/restval are accepted; other values change what a
+    row says."""
+    if reader.restkey is not None or reader.restval is not None:
+        raise InputUnreadable("pass a DictReader with the default restkey/restval, or the path / bytes")
+    with _CSV_LOCK:
+        old_limit = csv.field_size_limit()
+        csv.field_size_limit(max(old_limit, 2**31 - 1))
+        try:
+            return csv_structure(reader, duplicate_columns=duplicate_columns)
+        except csv.Error as exc:
+            raise InputUnreadable('CSV contains NUL byte' if 'NUL' in str(exc) else str(exc)) from exc
+        finally:
+            csv.field_size_limit(old_limit)
 
 
 def read_csv_source(path_or_bytes, *, encoding='utf-8', delimiter='comma'):

@@ -59,6 +59,20 @@ MUTATIONS = (
     ('side_header_normalization', 'adapt.py', 'row["side"] = values.get(_fold(r.get(cols["side"])), "")',
      'row["side"] = values.get(_key(r.get(cols["side"])), "")',
      'test_adapter_source_boundaries.py::test_byte_order_mark_in_a_cell_is_never_removed'),
+    ('mapping_row_structure', 'adapt.py', '            structural = unnamed_cell(key, value)\n',
+     '            structural = None\n',
+     'test_adapter_source_boundaries.py::test_mapping_rows_without_a_column_name_are_refused_by_every_row_entry'),
+    ('dictreader_row_width', 'adapt.py', '    if isinstance(source, csv.DictReader):\n', '    if False:\n',
+     'test_adapter_source_boundaries.py::test_dictreader_rows_get_the_file_row_structure'),
+    ('six_digit_ticker_skipped', 'adapt.py', ' and not _SIX_DIGITS.search(ticker)', '',
+     'test_adapter_source_boundaries.py::test_unreadable_join_code_refuses_the_table'),
+    ('unsettled_bars', 'adapt.py', '                if r["code"] not in unsettled:\n                    r[k] = v',
+     '                if True:\n                    r[k] = v',
+     'test_adapter_source_boundaries.py::test_unsettled_bar_supplies_nothing_but_is_compared'),
+    ('unsettled_fill_with_a_bar', 'adapt.py', 'matched += r["code"] not in unsettled', 'matched += 1',
+     'test_adapter_source_boundaries.py::test_unsettled_bar_supplies_nothing_but_is_compared'),
+    ('ignore_any_iterable', 'adapt.py', '    if not isinstance(ignore, (list, tuple)):\n', '    if False:\n',
+     'test_adapter_source_boundaries.py::test_ignore_must_be_a_column_name_or_a_list_of_them'),
 )
 
 

@@ -1,6 +1,6 @@
 """Reproduce the 213,480-case subset axes from the frozen full fixture.
 
-Run from repo with the prescribed Python. Streaming keeps the entire original
+Run from the repository root with the Python that runs the test suite. Streaming keeps the entire original
 outcome of each selected input, without building a ten-million-key map.
 This file is for mutation runs only; the default equivalence test uses every
 one of the 10,324,272 full-fixture cases.

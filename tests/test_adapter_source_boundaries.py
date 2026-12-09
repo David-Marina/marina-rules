@@ -411,7 +411,9 @@ def test_st_table_skips_blank_rows_only(tmp_path):
 
 
 UNREADABLE_CODES = ['bad', '60000X.SH', '600000.SH\x1c', '\x1f600000.SH', '\ufeff600000.SH', '600000.XX', '600000.SHH',
-                    '\uff16\uff10\uff10\uff10\uff10\uff10.SH', '600000.\u017fh']
+                    '\uff16\uff10\uff10\uff10\uff10\uff10.SH', '600000.\u017fh',
+                    # six digits in a row with an affix that is not a mainland stock exchange: possibly a damaged code
+                    'SH600000.X', '6000000.HK', 'X.SH600000']
 
 
 @pytest.mark.parametrize('role', ['bars', 'listing'])
@@ -441,6 +443,7 @@ def test_unsettled_bar_supplies_nothing_but_is_compared(reverse, tmp_path):
     table, report = adapt.adapt_rows([without_facts()], **joined('bars', rows, tmp_path, reverse))
     assert table.to_records()[0]['prev_close'] == ''
     assert report['bars']['codes_unsettled'] == {'600000': 'date_not_read'}
+    assert (report['bars']['fills_with_a_bar'], report['bars']['fills_without_a_bar']) == (0, 1)
     assert report['bars']['rows_skipped'] == {'date_not_read': {'rows': 1, 'first_rows': [2 if reverse else 1]}}
     table, report = adapt.adapt_rows([dict(GOOD, prev_close='9.00')], **joined('bars', rows, tmp_path, reverse))
     assert report['rows_refused']['prev_close_differs_from_bars']['rows'] == 1
@@ -579,3 +582,111 @@ def test_side_from_sign_reads_ascii_numbers_only(sign):
     table, report = adapt.adapt_rows([dict(GOOD, side='', qty=sign)], side_from_sign='qty')
     assert 'side_from_sign' not in report['conversions']
     refused(table)
+
+
+# --- Python rows: the same row structure as a file ----------------------------------------------------------------
+STRUCTURE = {
+    'unnamed_column': 'date,code,side,price,prev_close,board,listing_day_index,st_status,\n'
+                      '2024-06-14,600000,buy,10.00,10.00,main_board,100,false,X\n',
+    'overflow_cell': 'date,code,side,price,prev_close,board,listing_day_index,st_status\n'
+                     '2024-06-14,600000,buy,10.00,10.00,main_board,100,false,X\n',
+    'short_row': 'date,code,side,price,prev_close,board,listing_day_index,st_status,fee\n'
+                 '2024-06-14,600000,buy,10.00,10.00,main_board,100,false\n',
+}
+
+
+def dict_reader(text):
+    return csv.DictReader(io.StringIO(text, newline=''))
+
+
+@pytest.mark.parametrize('reason', ['unnamed_column', 'overflow_cell', 'short_row'])
+def test_dictreader_rows_get_the_file_row_structure(reason):
+    text = STRUCTURE[reason]
+    assert check.check_rows(read.read_csv_table(text.encode()))['stamp'] is None
+    # A DictReader handed over as it is keeps every row's width: both entries refuse the row as the file path does.
+    assert check.check_rows(dict_reader(text))['stamp'] is None
+    table, report = adapt.adapt_rows(dict_reader(text))
+    assert reason in table.to_records()[0]['row_error'] and report['rows_refused'][reason]['rows'] == 1
+    assert '' not in report['columns_not_used']
+    refused(table)
+
+
+@pytest.mark.parametrize('reason', ['unnamed_column', 'overflow_cell'])
+def test_mapping_rows_without_a_column_name_are_refused_by_every_row_entry(reason):
+    rows = list(dict_reader(STRUCTURE[reason]))
+    assert any(key is None or key == '' for key in rows[0])
+    findings = check.check_rows(rows)['findings']
+    assert check.check_rows(rows)['stamp'] is None and reason in json.dumps(findings)
+    table, report = adapt.adapt_rows(rows)
+    assert table.to_records()[0]['row_error'] == reason
+    assert report['rows_refused'][reason]['rows'] == 1 and '' not in report['columns_not_used']
+    refused(table)
+
+
+@pytest.mark.parametrize('name', ['', ' ', '\u3000', '\x1c'])
+def test_mapping_cell_under_an_empty_name_is_unnamed_column(name):
+    rows = [dict(GOOD, **{name: 'X'})]
+    assert check.check_rows(rows)['stamp'] is None
+    table, report = adapt.adapt_rows(rows)
+    assert report['rows_refused']['unnamed_column']['rows'] == 1
+    refused(table)
+    # An empty cell under an empty name is no column at all, in both entries.
+    rows = [dict(GOOD, **{name: ''})]
+    assert check.check_rows(rows)['stamp'] is not None
+    table, report = adapt.adapt_rows(rows)
+    assert check.check_rows(table)['findings'] == [] and report['columns_not_used'] == []
+
+
+def test_mapping_none_value_is_an_empty_cell_in_every_row_entry():
+    # A list of mappings has no row width: None is an empty cell (JSON null, a DataFrame's missing value), so a
+    # short row of list(csv.DictReader(...)) cannot be told apart from a row that leaves the cell empty.
+    rows = list(dict_reader(STRUCTURE['short_row']))
+    assert rows[0]['fee'] is None
+    stamp = check.check_rows(rows)['stamp']
+    table, _ = adapt.adapt_rows(rows)
+    assert stamp is not None and check.check_rows(table.to_records())['stamp'] is not None
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing', 'st'])
+@pytest.mark.parametrize('reason', ['unnamed_column', 'overflow_cell'])
+@pytest.mark.parametrize('entry', ['list', 'reader'])
+def test_joined_python_rows_without_a_column_name_refuse_the_table(role, reason, entry):
+    spec = JOINS[role]
+    header = spec['header'] + (',' if reason == 'unnamed_column' else '')
+    text = header + '\n' + spec['valid'] + ',X\n'
+    rows = list(dict_reader(text)) if entry == 'list' else dict_reader(text)
+    with pytest.raises(ValueError, match=f'row 1: {reason}'):
+        adapt.adapt_rows([without_facts()], **{role: rows, role + '_format': spec['fmt']})
+
+
+@pytest.mark.parametrize('value', [5, 5.0, True, b'note', {'note': 1}, {'note'}])
+@pytest.mark.parametrize('entry', ['rows', 'files', 'reader'])
+def test_ignore_must_be_a_column_name_or_a_list_of_them(value, entry, tmp_path):
+    with pytest.raises(ValueError, match='--ignore: expected a column name or a list of column names'):
+        if entry == 'rows': adapt.adapt_rows([dict(GOOD, note='x')], ignore=value)
+        elif entry == 'files': adapt.adapt_files(str(tmp_path/'missing'), {'ignore': value})
+        else: adapt.read_table(str(tmp_path/'missing'), ignore=value)
+    _, report = adapt.adapt_rows([dict(GOOD, note='x')], ignore=('note',))
+    assert report['columns_ignored'] == ['note']
+
+
+@pytest.mark.parametrize('code', ['00700.HK', 'HK.00700', 'AAPL.O', 'BRK.B', 'IF2406.CFFEX', 'IF2406.CCFX'])
+def test_rows_of_securities_the_stock_tables_do_not_cover_are_skipped(code, tmp_path):
+    for role in ('bars', 'listing'):
+        spec = JOINS[role]
+        other = '"' + code + '"' + spec['valid'][len('600000.SH'):]
+        table, report = adapt.adapt_rows([without_facts()], **joined(role, [other, spec['valid']], tmp_path))
+        assert report[role]['rows_skipped'] == {'code_not_read': {'rows': 1, 'first_rows': [1]}}
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing'])
+def test_skipped_join_rows_count_no_conversion(role, tmp_path):
+    spec = JOINS[role]
+    # join_value is left out: an unsettled code is given no value.
+    def respelled(rows):
+        _, report = adapt.adapt_rows([without_facts()], **joined(role, rows, tmp_path))
+        return {k: v for k, v in report['conversions'].items() if k != 'join_value'}
+    alone = respelled([spec['valid']])
+    assert alone['date_respell'] == alone['code_split'] == 1
+    assert respelled([spec['blank'], spec['foreign'], spec['valid']]) == alone
+    assert respelled([spec['unread_day'], spec['valid']]) == alone

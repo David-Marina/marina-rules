@@ -43,8 +43,9 @@ Nothing is guessed:
   * A joined table must itself say one thing: an ST table with a row that cannot be read or with two answers for
     one security and day, a listing table with two dates for one security and two bars for one security and day
     stop the run (ValueError; exit code 2), and so does any joined row whose code cannot be read as a security.
-    Empty join rows, and rows naming a security of a market the adapter does not read (00700.HK), are counted and
-    skipped (rows_skipped). A bars or listing row with a readable code but an unreadable day leaves that code
+    Empty join rows, rows whose code is empty, and rows naming a security the stock tables do not cover (a ticker
+    with an affix that is not a mainland stock exchange: 00700.HK, IF2406.CCFX; never one carrying six digits in a
+    row) are counted and skipped (rows_skipped). A bars or listing row with a readable code but an unreadable day leaves that code
     unsettled (codes_unsettled): the table supplies it nothing, but its readable rows are still compared.
   * A date is a day, optionally followed by a time of day in exchange time (``2024-03-01 09:31:00``,
     ``20240301 093100``; ``+08:00`` is the one UTC offset accepted). Anything else after the day leaves the cell
@@ -70,6 +71,7 @@ from __future__ import annotations
 
 import csv
 import datetime as _dt
+from collections.abc import Mapping
 import io
 import json
 import re
@@ -80,7 +82,8 @@ from dataclasses import replace
 
 from .equity import board_for_code, parse_context_value
 from . import registry
-from .read import standard_columns, column_signature, read_records, InputUnreadable, UNICODE_WHITE_SPACE
+from .read import (standard_columns, column_signature, read_records, InputUnreadable, UNICODE_WHITE_SPACE,
+                   unnamed_cell, dictreader_structure)
 
 ST_UNKNOWN_HINT = ("If your ST status came from a membership list, it contains positive cases only; absence does not mean not ST. "
                    "Provide daily true/false status rows, or check with --assume-not-st "
@@ -599,13 +602,15 @@ def _bump(counter: dict, reason: str, row: int) -> None:
 
 # --- the adapter -----------------------------------------------------------------------------------------------------
 def _ignore_names(ignore) -> tuple:
-    """--ignore as a tuple of column names: one string is one column name, None is none."""
+    """--ignore as a tuple of column names: one string is one column name, a list or tuple is its column names,
+    None is none. Anything else (a number, bytes, a dict, a set) is not a column list and is refused."""
     if ignore is None:
         return ()
     if isinstance(ignore, str):
         return (ignore,)
-    if isinstance(ignore, (bytes, bytearray)):
-        raise ValueError(f"--ignore: column names must be strings, got {ignore!r}")
+    if not isinstance(ignore, (list, tuple)):
+        raise ValueError(f"--ignore: expected a column name or a list of column names, got "
+                         f"{type(ignore).__name__} {ignore!r}")
     return tuple(ignore)
 
 
@@ -646,6 +651,34 @@ class _SourceRow(dict):
         self.structure_errors = tuple(structure_errors)
 
 
+def _source_rows(source, duplicate_columns=None) -> list:
+    """The rows of one input table with the reader's row-structure reasons, from any entry.
+
+    A csv.DictReader is read through the same structural reader as a file (its short and long rows keep their
+    width). Every other row is a mapping: a cell without a column name (the key None, where csv.DictReader puts
+    cells beyond the header, or a header that is empty after the reader's trim) is not a column of the row; when
+    it has a value the row carries the same reason a file row would (overflow_cell, unnamed_column)."""
+    if source is None:
+        return None
+    if isinstance(source, csv.DictReader):
+        _, records = dictreader_structure(source, duplicate_columns=duplicate_columns)
+        return [_SourceRow(row, [e.reason for e in errors]) for row, errors in records]
+    out = []
+    for raw in source:
+        if not isinstance(raw, Mapping):
+            raise InputUnreadable("each row must be a mapping")
+        reasons = list(getattr(raw, 'structure_errors', ()))
+        named = {}
+        for key, value in raw.items():
+            structural = unnamed_cell(key, value)
+            if structural is None:
+                named[key] = value
+            else:
+                reasons.extend(e.reason for e in structural)
+        out.append(_SourceRow(named, dict.fromkeys(reasons)))
+    return out
+
+
 def _with_reasons(existing, reasons) -> str:
     """``existing`` followed by each reason it does not already list, in lexical order, joined by '; '."""
     existing = '' if existing is None else existing
@@ -660,7 +693,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
                date_format: str | None = None, ignore=()) -> tuple:
     """(rows for ``check_rows``, report). ``fills`` / ``bars`` / ``listing`` / ``st``: iterables of dicts (a
     ``csv.DictReader``, ``DataFrame.to_dict("records")``). See the module docstring; a bad option or a table without
-    the columns its format needs raises ValueError."""
+    the columns its format needs raises ValueError.
+
+    Rows get the same row structure as a file: a ``csv.DictReader`` passed as it is keeps each row's width, and a
+    value under the key None or under an empty column name refuses the row (``overflow_cell``, ``unnamed_column``).
+    A dict has no width: None is an empty cell, so a short row of ``list(csv.DictReader(f))`` cannot be seen."""
     ignore = _validate_options(mapping, ignore)
     for name, table, known in ((fmt, "fill", FILL_FORMATS), (bars_format, "bar", BAR_FORMATS),
                                (listing_format, "listing", LISTING_FORMATS), (st_format, "ST", ST_FORMATS)):
@@ -673,19 +710,16 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     def converted(kind, n=1):
         conversions[kind] = conversions.get(kind, 0) + n
 
-    def trimmed(source):
-        if source is None:
-            return None
-        result = []
-        for raw in source:
-            row = _SourceRow(raw, getattr(raw, 'structure_errors', ()))
+    def trimmed(source, duplicate_columns=None):
+        rows = _source_rows(source, duplicate_columns)
+        for row in rows or ():
             for key, value in row.items():
                 if isinstance(value, str) and value != _cell(value):
                     converted('whitespace_trim')
-            result.append(row)
-        return result
+        return rows
 
-    fills, bars, listing, st = (trimmed(source) for source in (fills, bars, listing, st))
+    fills = trimmed(fills, spec.get('duplicate_columns'))
+    bars, listing, st = (trimmed(source) for source in (bars, listing, st))
     header = _header(fills)
     for name in header:
         if _key(name) != name:
@@ -1025,10 +1059,14 @@ def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
 
 
 
-# A ticker written with an exchange affix that is not a mainland stock exchange: 00700.HK, HK.00700, AAPL.O,
-# IF2006.CFFEX. A six-digit code is never one of these: 600000.XX could be a mistyped mainland code.
+# A security the joined stock tables do not cover: a ticker joined by one dot to an affix that is not a spelling of
+# the three mainland stock exchanges (XSHG, XSHE, BJSE): 00700.HK, HK.00700, AAPL.O, BRK.B, IF2406.CFFEX,
+# IF2406.CCFX (the mainland futures exchange). Such a row cannot name a security a fill names. A ticker that carries
+# six digits in a row is never one of these (600000.XX, SH600000.X, 6000000.HK): it could be a damaged mainland
+# stock code, and skipping it could let another row of that security look settled.
 _FOREIGN_SUFFIXED = re.compile(r"([0-9A-Z]+)\.([A-Z]+)")
 _FOREIGN_PREFIXED = re.compile(r"([A-Z]+)\.([0-9A-Z]+)")
+_SIX_DIGITS = re.compile(r"[0-9]{6}")
 
 
 def _foreign_code(cell) -> bool:
@@ -1041,7 +1079,7 @@ def _foreign_code(cell) -> bool:
         if not m:
             return False
         token, ticker = m.groups()
-    return token not in EXCHANGES and not _BARE.match(ticker)
+    return token not in EXCHANGES and not _SIX_DIGITS.search(ticker)
 
 
 def _join_code(row, cols, what, fmt, n):
@@ -1088,7 +1126,6 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
         values = {k: _cell(b.get(cols[k])) for k in ('prev_close', 'day_high', 'day_low', 'st', 'adjustflag') if k in cols}
         b.require_consumed(set(cols.values()) & set(b))
         consumed.update(b.consumed)
-        _count_join_conversions(b, cols, sc, day, 'date', converted)
         if not any(_cell(v) for v in raw.values()):
             _bump(skipped, 'empty_row', n)
             continue
@@ -1100,6 +1137,7 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
             _bump(skipped, 'date_not_read', n)
             unsettled[sc[0]] = 'date_not_read'
             continue
+        _count_join_conversions(b, cols, sc, day, 'date', converted)     # skipped rows convert nothing
         if (sc[0], day) not in wanted:
             continue
         if "adjustflag" in values and values["adjustflag"] not in ("", "3"):
@@ -1121,7 +1159,8 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
                else next(iter(cands.values())) if not r["market"] and len(cands) == 1 else None)
         if hit is None:
             continue
-        matched += 1
+        # A fill of an unsettled code is compared with its bar but given nothing: it is not a fill with a bar.
+        matched += r["code"] not in unsettled
         for k, v in hit.items():
             if v != "" and not r[k]:
                 if r["code"] not in unsettled:
@@ -1149,10 +1188,10 @@ def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict, converted) ->
         flag = (_bool(s.get(cols["st"])) or _cell(s.get(cols["st"]))) if "st" in cols else "true"
         s.require_consumed(set(cols.values()) & set(s))
         consumed.update(s.consumed)
-        _count_join_conversions(s, cols, sc, day, 'date', converted)
         if not any(_cell(v) for v in raw.values()):
             _bump(skipped, 'empty_row', n)
             continue
+        _count_join_conversions(s, cols, sc, day, 'date', converted)
         if sc is None or day is None:
             # A malformed source row cannot establish a security's ST status.
             raise ValueError(f"ST table (format {fmt}): row {n} cannot be read (code "
@@ -1196,7 +1235,6 @@ def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, conv
         day = to_iso(s.get(cols["list_date"]))
         s.require_consumed(set(cols.values()) & set(s))
         consumed.update(s.consumed)
-        _count_join_conversions(s, cols, sc, day, 'list_date', converted)
         if not any(_cell(v) for v in raw.values()):
             _bump(skipped, 'empty_row', n)
             continue
@@ -1208,6 +1246,7 @@ def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, conv
             _bump(skipped, 'list_date_not_read', n)
             unsettled[sc[0]] = 'list_date_not_read'
             continue
+        _count_join_conversions(s, cols, sc, day, 'list_date', converted)     # skipped rows convert nothing
         if sc[0] in codes:
             if dates.setdefault(sc[0], day) != day:
                 raise ValueError(f"listing table (format {fmt}): two listing dates for {sc[0]} ({dates[sc[0]]} and "

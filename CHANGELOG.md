@@ -96,7 +96,12 @@ the output differs.
   `source_sha256` is still of the original bytes. A UTF-16 file is reported as `not UTF-8 (UTF-16?)`.
 - **The same file rules as the direct check.** Two header names that are the same after normalisation, an unclosed
   quote or a NUL byte are file errors. In the fills, a row with too many or too few cells is converted with the
-  reason in `row_error`, so the written file is not stamped; in a joined table such a row ends the run.
+  reason in `row_error`, so the written file is not stamped; in a joined table such a row ends the run. Rows
+  passed to `adapt_rows` get the same structure: a `csv.DictReader` passed as it is keeps its row widths, and in
+  any dictionary a value under the key `None` (cells beyond the header) or under an empty column name is
+  `overflow_cell` / `unnamed_column`, as `check_rows` reads it (an unnamed cell was listed in `columns_not_used`
+  and stamped). A dictionary has no width: a `None` value is an empty cell, so a short row of
+  `list(csv.DictReader(f))` is seen by neither `check_rows` nor `adapt_rows`.
 - **Column names that are nearly a known one are refused.** A column the format does not read whose name differs
   from a canonical column, or from a name of the selected format, only by case, blanks, `-` / `_` or a plural `s`
   ends the run with `COLUMN_NAME_AMBIGUOUS` before anything is written; the message lists the declared spellings.
@@ -117,13 +122,16 @@ the output differs.
   U+3000). Nothing else is removed from a cell: the control characters U+001C-001F and a byte order mark
   (U+FEFF) inside a cell are kept, and the check refuses them.
 - **Spellings are matched in ASCII.** Side, yes / no, exchange and code-affix spellings are compared without
-  regard to ASCII case only (`ſh` is not `SH`), and a number is ASCII digits (`1_000` and full-width digits are
-  passed through as written and refused).
+  regard to ASCII case only (`ſh` is not `SH`), and a number is written in ASCII: digits with an optional sign,
+  decimal point and exponent (`+100`, `.5` and `1e2` are read; `1_000` and full-width digits are passed through as
+  written and refused).
 - **`row_error` belongs to the program.** A column of that name (in any case, with `-`, a blank or a plural `s`)
   cannot be either side of `--map` or be named in `--ignore`: exit status 2 before any input is read. What a
   `row_error` column of the fills holds is written to `row_error`, followed by the reasons the reader adds (row
-  width, an unnamed column). In Python, `read_table` writes those reasons into each row's `row_error`, so a row
-  copied into a plain dictionary or through JSON is still refused. A joined table may not have such a column.
+  width, an unnamed column). In Python, when a file has such rows, `read_table` appends the reasons to the
+  source's own `row_error` column under the spelling the source uses, or adds a `row_error` key to every row when
+  the source has none; a row copied into a plain dictionary or through JSON is still refused. A file without them
+  gets no added key. A joined table may not have such a column.
 - **Exchange names.** `Exchange.SSE`, `Exchange.SZSE` and `Exchange.BSE` are read by the `vnpy` format only
   (`exchange_enum_prefix`). Any other dotted value (`XSHE.XSHG`, `FOO.XSHG`) is not an exchange: 1.1.0 read the
   part after the last dot.
@@ -133,17 +141,23 @@ the output differs.
   from the RQAlpha source, not from a generated file. In every other format, and for any other name, a repeated
   header remains a file error.
 - **Joined tables (`--bars`, `--listing`, `--st`).** Blank rows are skipped and counted (`rows_skipped`). In a
-  bars or listing table a row for a security of another market (`00700.HK`) is skipped and counted; any other
-  code that cannot be read ends the run with the row number. A row whose code is read and whose date is not
-  leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit code, whatever the
-  exchange): the table supplies nothing for that code, whatever its other rows say, while a `list_date` or
-  previous close written in the fills is still compared with the rows that were read. Two readable rows that
-  differ for one security end the run, as before. In an ST table every row must be read: a code of another market,
-  an unreadable date or status ends the run. The name check uses each table's own fields, so the unrelated
+  bars or listing table two more kinds of row are skipped and counted under `code_not_read`: a row whose code is
+  empty or blanks only while other cells are not, and a row for a security these stock tables do not cover - a
+  ticker joined by one dot to an affix that is not a spelling of XSHG, XSHE or BJSE (`00700.HK`, `AAPL.O`,
+  `IF2406.CCFX`), unless the ticker carries six digits in a row (`SH600000.X`, `6000000.HK` could be damaged
+  mainland codes). Any other code that cannot be read ends the run with the row number. A row whose code is read
+  and whose date is not leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit
+  code, whatever the exchange): the table supplies nothing for that code, whatever its other rows say, while a
+  `list_date` or previous close written in the fills is still compared with the rows that were read; such a fill
+  is counted in `bars.fills_without_a_bar`. Skipped rows add nothing to `conversions`. For the securities in the
+  fills the table must say one thing: two readable bars for one security and day end the run even when they are
+  identical, and two different readable listing dates for one code end the run; rows of securities the fills do
+  not name are not compared. In an ST table every row must be read: a code of another market, an unreadable date
+  or status ends the run. The name check uses each table's own fields, so the unrelated
   `market` column of Tushare `stock_basic` is accepted.
 - **Python.** `adapt_rows`, `adapt_files` and `read_table` refuse a `mapping` key that is not a field, or a
-  value that is not a column name, with the message the command line gives. `ignore` takes a list of column
-  names or one name.
+  value that is not a column name, with the message the command line gives. `ignore` takes one column name, a
+  list or tuple of names, or `None`; any other value (a number, bytes, a dictionary, a set) is a `ValueError`.
 - **Hints.** A missing column is reported with the columns found and `--map`; the delimiter is suggested only
   when the header was evidently not split.
 

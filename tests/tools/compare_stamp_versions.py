@@ -11,9 +11,17 @@ For every case and version the result records the stamp kind of the direct check
 records (``check_rows(table.to_records())``) and of the adapted file written as CSV and read back, or the error that
 refused the file. A version's round-trip outcome is the stronger of the two adapted stamps; an error is no stamp.
 
-A rise is a case whose round-trip outcome under a later ``--src`` is stronger than under any earlier one.
-``stamp_gained`` lists the rises from no stamp to a stamp. With ``--allow FILE`` (a JSON object from case key to the
-declared exception it falls under) the exit status is 1 when a gained stamp is not listed there.
+Two judgements are made, and both decide the exit status:
+
+* A rise is a case whose round-trip outcome under a later ``--src`` is stronger than under any earlier one
+  (``stamp_gained`` marks the rises from no stamp to a stamp; a rise from one stamp to a stronger one counts too).
+* Beyond direct: a case whose round-trip outcome under the last ``--src`` is stronger than that version's own direct
+  check of the same file. This does not depend on earlier versions, so a stamp that every version gave wrongly is
+  still reported.
+
+``--allow FILE`` is a JSON object from case key to the declared exception the case falls under (a format's declared
+conversion, a column the format does not read, ``--ignore``, or a fact a joined table supplies). The exit status is 1
+when a rise of the last version, or a beyond-direct case of the last version, is not listed there.
 """
 import argparse
 import csv
@@ -105,6 +113,23 @@ def compare(cases, results, versions):
     return rows, rises
 
 
+def beyond_direct(cases, results, version):
+    """Cases whose round-trip outcome under ``version`` is stronger than its own direct check of the same file."""
+    out = []
+    for case, result in zip(cases, results[version]):
+        if outcome(result) > RANK[result['direct']]:
+            out.append(dict(case=case, version=version, direct=RANK[result['direct']], round_trip=outcome(result)))
+    return out
+
+
+def unexplained(cases, results, versions, allowed):
+    """The rises and beyond-direct cases of the last version that ``allowed`` does not list."""
+    _, rises = compare(cases, results, versions)
+    last = versions[-1]
+    return ([r for r in rises if r['later'] == last and case_key(r['case']) not in allowed],
+            [r for r in beyond_direct(cases, results, last) if case_key(r['case']) not in allowed])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--cases', required=True, type=Path)
@@ -138,19 +163,24 @@ def main():
     rows, rises = compare(cases, results, versions)
     gained = [r for r in rises if r['stamp_gained']]
     allowed = json.loads(args.allow.read_text(encoding='utf-8')) if args.allow else {}
-    unexplained = [r for r in gained if case_key(r['case']) not in allowed]
+    beyond = beyond_direct(cases, results, versions[-1])
+    bad_rises, bad_beyond = unexplained(cases, results, versions, allowed)
     summary = dict(versions=versions, cases=len(cases), rises=len(rises), stamp_gained=len(gained),
-                   stamp_gained_unexplained=len(unexplained))
+                   rises_of_last_unexplained=len(bad_rises), beyond_direct=len(beyond),
+                   beyond_direct_unexplained=len(bad_beyond))
     if args.out:
-        args.out.write_text(json.dumps(dict(summary=summary, rises=rises, rows=rows,
-                                            explained={case_key(r['case']): allowed[case_key(r['case'])]
-                                                       for r in gained if case_key(r['case']) in allowed}),
+        listed = {case_key(r['case']) for r in rises + beyond} & set(allowed)
+        args.out.write_text(json.dumps(dict(summary=summary, rises=rises, beyond_direct=beyond, rows=rows,
+                                            explained={key: allowed[key] for key in sorted(listed)}),
                                        ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(json.dumps(summary))
     for rise in rises:
         print(('GAINED ' if rise['stamp_gained'] else 'ROSE   ') + rise['earlier'] + ' -> ' + rise['later'] + ' ' +
               case_key(rise['case']))
-    return 1 if args.allow is not None and unexplained else 0
+    for case in beyond:
+        print('BEYOND ' + case['version'] + ' ' + case_key(case['case']) +
+              ('' if case_key(case['case']) not in allowed else '  (' + allowed[case_key(case['case'])] + ')'))
+    return 1 if bad_rises or bad_beyond else 0
 
 
 if __name__ == '__main__':

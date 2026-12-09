@@ -1,5 +1,5 @@
 {
- "note": "Stamp outcomes of two earlier versions of marina_rules_core for in-repository inputs, captured with tests/tools/compare_stamp_versions.py. A later version may not give any of these cases a stronger round-trip stamp than either of them, unless the case is listed under allowed with the declared exception.",
+ "note": "Stamp outcomes of two earlier versions of marina_rules_core for in-repository inputs, captured with tests/tools/compare_stamp_versions.py. older: an earlier development snapshot of the 1.2.0 core (the previous release, 1.1.0, has no read module and cannot run the tool). newer: a later development snapshot of the 1.2.0 core, before the present code. A later version may not give any of these cases a stronger round-trip stamp than either of them, nor a round-trip stamp stronger than its own direct check of the same file, unless the case is listed under allowed with the declared exception it falls under.",
  "versions": [
   "older",
   "newer"
@@ -631,5 +631,10 @@
    }
   ]
  },
- "allowed": {}
+ "allowed": {
+  "[\"tests/fixtures/source_preservation/fills_without_prev_close.csv\", \"--bars\", \"tests/fixtures/source_preservation/bars_tushare.csv\", \"--bars-format\", \"tushare\"]": "joined table supplies a fact: the bars give prev_close, which the fills do not carry",
+  "[\"tests/fixtures/source_preservation/fills_without_prev_close.csv\", \"--bars\", \"tests/fixtures/source_preservation/bars_unread_code.csv\", \"--bars-format\", \"tushare\"]": "joined table supplies a fact: the bars give prev_close; the row of another market (00700.HK) is skipped",
+  "[\"tests/fixtures/source_preservation/turnover_form_feed.csv\"]": "declared conversion: outer white space (a form feed) is trimmed from the turnover cell",
+  "[\"tests/fixtures/adapter_formats/generic.csv\", \"--format\", \"generic\"]": "declared conversion: the generic format's column names and spellings (quantity, st, BUY, 600001.SH)"
+ }
 }
