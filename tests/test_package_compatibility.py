@@ -1,4 +1,4 @@
-"""Independent-review rulings, including release-independent compatibility fixtures."""
+"""Package compatibility decisions, including release-independent compatibility fixtures."""
 import datetime as dt
 import importlib.util
 import json

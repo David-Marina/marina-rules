@@ -52,6 +52,8 @@ checked was written in the log, and no stamp issued by an earlier version is rep
   took the date in the datetime's own zone); fill and join columns are discovered over all rows, not the first 50.
   Re-run adapted logs built from aware datetimes or from tables whose columns first appear after row 50.
 
+- **A `contract` cell containing one of the control characters U+001C-001F is not read**: the row is
+  `ROW_INVALID`. It was accepted as text.
 - **A scope taken from `board` is checked against what the code is.** A fill with no `scope`, whose scope Marina
   infers from `board` and the other context columns, was checked under the stock rule whatever the security: an ETF
   (159919) or a B share (900901) with `board: chinext` was checked against the 20% band and the log stamped. Such a
@@ -78,8 +80,9 @@ An adapter rewrites spellings. It does not settle a fact the source did not stat
 direct check would read or refuse: a file the direct check refuses is not stamped after `adapt -o` either. The
 exceptions are the conversions the selected format declares (date layouts, side and yes / no aliases, code
 suffixes, exchange names; each is counted under `conversions`), columns the format does not read (listed in
-`columns_not_used`) and columns you exclude with `--ignore` (listed in `columns_ignored`). Re-run conversions made
-with 1.1.0; the points below are where the output differs.
+`columns_not_used`), columns you exclude with `--ignore` (listed in `columns_ignored`), and facts you supply from
+another table with `--bars`, `--listing` or `--st`. Re-run conversions made with 1.1.0; the points below are where
+the output differs.
 - **Nothing inferred is written.** A board or exchange that could only be derived from the code prefix is left
   empty, and an exchange given as a code affix stays on the code; only what a source column states is written. A
   security that is absent from an ST table gets no `st` value: absence is not `false`, only a row of the table
@@ -92,8 +95,8 @@ with 1.1.0; the points below are where the output differs.
   a message naming the option to add. The report records both per input file (`source_transport`);
   `source_sha256` is still of the original bytes. A UTF-16 file is reported as `not UTF-8 (UTF-16?)`.
 - **The same file rules as the direct check.** Two header names that are the same after normalisation, an unclosed
-  quote or a NUL byte are file errors; a row with too many or too few cells is converted with the reason in
-  `row_error`, so the written file is not stamped.
+  quote or a NUL byte are file errors. In the fills, a row with too many or too few cells is converted with the
+  reason in `row_error`, so the written file is not stamped; in a joined table such a row ends the run.
 - **Column names that are nearly a known one are refused.** A column the format does not read whose name differs
   from a canonical column, or from a name of the selected format, only by case, blanks, `-` / `_` or a plural `s`
   ends the run with `COLUMN_NAME_AMBIGUOUS` before anything is written; the message lists the declared spellings.
@@ -111,10 +114,16 @@ with 1.1.0; the points below are where the output differs.
 - **A cell that is not empty is never written empty.** Outer blanks are removed from a value, but a cell holding
   only blanks (a full-width space, a no-break space) is written as it stands and refused. Blanks are the Unicode
   White_Space characters (U+0009-000D, U+0020, U+0085, U+00A0, U+1680, U+2000-200A, U+2028, U+2029, U+202F, U+205F,
-  U+3000); the control characters U+001C-001F are not blanks and are kept.
-- **`row_error` belongs to the program.** It cannot be the target of `--map` or be named in `--ignore` (exit
-  status 2 before any input is read). A `row_error` column in the source is carried over under its own name, and
-  the reasons the reader adds (row width, an unnamed column) are kept beside it.
+  U+3000). Nothing else is removed from a cell: the control characters U+001C-001F and a byte order mark
+  (U+FEFF) inside a cell are kept, and the check refuses them.
+- **Spellings are matched in ASCII.** Side, yes / no, exchange and code-affix spellings are compared without
+  regard to ASCII case only (`ſh` is not `SH`), and a number is ASCII digits (`1_000` and full-width digits are
+  passed through as written and refused).
+- **`row_error` belongs to the program.** A column of that name (in any case, with `-`, a blank or a plural `s`)
+  cannot be either side of `--map` or be named in `--ignore`: exit status 2 before any input is read. What a
+  `row_error` column of the fills holds is written to `row_error`, followed by the reasons the reader adds (row
+  width, an unnamed column). In Python, `read_table` writes those reasons into each row's `row_error`, so a row
+  copied into a plain dictionary or through JSON is still refused. A joined table may not have such a column.
 - **Exchange names.** `Exchange.SSE`, `Exchange.SZSE` and `Exchange.BSE` are read by the `vnpy` format only
   (`exchange_enum_prefix`). Any other dotted value (`XSHE.XSHG`, `FOO.XSHG`) is not an exchange: 1.1.0 read the
   part after the last dot.
@@ -123,13 +132,20 @@ with 1.1.0; the points below are where the output differs.
   they differ (a night session) is refused unless the column is excluded with `--ignore`. The declaration was taken
   from the RQAlpha source, not from a generated file. In every other format, and for any other name, a repeated
   header remains a file error.
-- **Joined tables (`--bars`, `--listing`, `--st`).** Blank rows are skipped and counted. A bars or listing row whose
-  code or date cannot be read is skipped and counted by reason (`rows_skipped`) instead of ending the run; a
-  malformed ST status still ends it. A code that has any listing row with an unreadable date gets no `list_date`
-  from the table, whatever its other rows say (`listing.codes_unsettled`). The name check uses each table's own
-  fields, so the unrelated `market` column of Tushare `stock_basic` is accepted.
-- **Python.** `adapt_rows`, `adapt_files` and `read_table` refuse a `mapping` key that is not a field, with the
-  message the command line gives.
+- **Joined tables (`--bars`, `--listing`, `--st`).** Blank rows are skipped and counted (`rows_skipped`). In a
+  bars or listing table a row for a security of another market (`00700.HK`) is skipped and counted; any other
+  code that cannot be read ends the run with the row number. A row whose code is read and whose date is not
+  leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit code, whatever the
+  exchange): the table supplies nothing for that code, whatever its other rows say, while a `list_date` or
+  previous close written in the fills is still compared with the rows that were read. Two readable rows that
+  differ for one security end the run, as before. In an ST table every row must be read: a code of another market,
+  an unreadable date or status ends the run. The name check uses each table's own fields, so the unrelated
+  `market` column of Tushare `stock_basic` is accepted.
+- **Python.** `adapt_rows`, `adapt_files` and `read_table` refuse a `mapping` key that is not a field, or a
+  value that is not a column name, with the message the command line gives. `ignore` takes a list of column
+  names or one name.
+- **Hints.** A missing column is reported with the columns found and `--map`; the delimiter is suggested only
+  when the header was evidently not split.
 
 ### Changed (which exchange answers; re-run needed)
 A query names one exchange (`XSHG`), several (`XSHG+XSHE`), or none. Under 1.1.0 several and none were answered
@@ -283,8 +299,7 @@ status 2 on the command line, an error result from the MCP tools):
   (`6.0`, `'6'`, `True`), on the command line anything but ASCII `-?[0-9]+`, and more than 4096 significant
   digits. An integer of the right type keeps the meaning it had, also outside the registered range
   (`listing_day_index=0` is still `MISSING_CONTEXT`). `None` / JSON `null` means the key was not given;
-- context enumerations not written exactly as registered (`MAIN_BOARD` for `main_board`), and a text context
-  value containing one of the control characters U+001C-001F;
+- context enumerations not written exactly as registered (`MAIN_BOARD` for `main_board`);
 - stand-ins for booleans (`strict=1`, `require_tracked=None`): a boolean argument is a `bool`;
 - an empty or blank `market` (it is neither a market nor "no market given": pass `None` or leave it out), market
   text with an empty or repeated segment (`XSHG+`, `XSHG+XSHG`);

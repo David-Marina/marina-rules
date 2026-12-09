@@ -702,7 +702,9 @@ It is free for everyone, forever. No rights reserved.
 
 Adapter input transport is explicit: `--encoding utf-8|gb18030` (default `utf-8`) and
 `--delimiter comma|tab` (default `comma`) apply to fills and all three joined tables together.
-There is no encoding fallback or delimiter sniffing. GBK exports can be read with
+There is no encoding fallback or delimiter sniffing. A missing column is blamed on the delimiter only when the
+header was evidently not split (one header cell containing a tab, comma or semicolon, or no header cell the format
+reads); otherwise the message names the missing column and the `--map` option. GBK exports can be read with
 `marina-rules adapt trades.csv --format rqalpha --encoding gb18030 -o fills.csv`; tab exports add `--delimiter tab`.
 Alternatively, convert bytes first: `iconv -f GB18030 -t UTF-8 trades.csv > utf8.csv`.
 Semicolon-delimited input must first be converted to comma CSV. `marina-check fills.csv --format generic` accepts
@@ -727,15 +729,27 @@ whose cells must be byte-for-byte equal as decoded text. Different cells refuse 
 headers remain file errors. This declaration is from the RQAlpha source, not from a generated file.
 `trading_datetime`, when supplied, is compared with the fill timestamp; disagreement or an unread value
 refuses the row. Night sessions with different trading dates are not converted into ordinary A-share fills.
-All three joined tables count and skip completely empty rows. Bars/listing also skip unreadable code/date
-rows, reporting `rows_skipped` by reason and source row numbers. Malformed ST status rows still refuse the
-file. Join ambiguity checks cover only that table's supplied fields, declared aliases and source diagnostics;
+Joined tables (bars, listing, ST) sort their rows into three kinds. A completely empty row, or a row whose
+code is empty or names a security of a market the adapter does not read (a ticker with a non-mainland exchange
+affix such as `00700.HK`, `HK.00700`, `AAPL.O`), is skipped and counted in `rows_skipped` (`empty_row`,
+`code_not_read`, with source row numbers). Any other code that cannot be read as a security (`60000X.SH`, a code
+carrying U+001C, a six-digit code with an exchange the adapter does not know) refuses the whole table, naming the
+row and the cell as written. In bars and listing tables, a row whose code is readable but whose day (`trade_date`,
+`list_date`) is not leaves that code unsettled: `codes_unsettled` lists it, keyed by the six-digit code whatever
+the exchange, the table supplies no fact for that code, and the code's readable rows are still compared with the
+fills' own values. An ST table has no unsettled state: a non-empty row whose code (foreign tickers included), date
+or status cannot be read refuses the table. Joined tables take no `row_error` column; a joined row with too many or
+too few cells or an unnamed cell refuses the table, with its row number. Join ambiguity checks cover only that table's supplied fields, declared aliases and source diagnostics;
 Tushare stock_basic's unrelated `market` column is listed as unused.
 
-`row_error` is written by the program, not specified by the user: neither `--map row_error=...`
-nor `--ignore row_error` is allowed, including names with the same column signature. Python mapping/ignore
-options follow the same validation before files are read. A source `row_error` and structural errors are
-both retained; reader diagnostics travel separately from source columns.
+`row_error` is written by the program, not specified by the user: neither `--map row_error=...`,
+`--map FIELD=row_error` nor `--ignore row_error` is allowed, including names with the same column signature.
+Python mapping/ignore options follow the same validation before files are read; a mapping value must be a
+non-empty column name, and a single `ignore` string is one column name. `read_table` writes the reader's structural
+reasons (`overflow_cell`, `short_row`, `unnamed_column`) into the row itself: after the source's own text in its
+`row_error` column (the adapter writes that column out as `row_error`, whatever its source spelling), or in a
+`row_error` key when the source has none. A reason the cell already lists is not repeated. Copies of the rows
+(plain dicts, JSON, a DataFrame) therefore keep the refusal.
 
 Only vn.py declares the case-insensitive enum spellings `Exchange.SSE`, `Exchange.SZSE`, and
 `Exchange.BSE`. The `exchange_enum_prefix` conversion records their use (alongside `exchange_alias`).
@@ -745,9 +759,13 @@ prefixes. Code affixes such as `600000.SH` retain their separate, complete-match
 Adapter trimming uses the Unicode White_Space property: U+0009–000D, U+0020, U+0085, U+00A0,
 U+1680, U+2000–200A, U+2028–2029, U+202F, U+205F, U+3000. It excludes U+001C–001F.
 A non-empty cell consisting entirely of those whitespace characters is preserved, not made absent.
+Characters outside that set, U+FEFF included, are never removed from a cell: it is passed through as written for
+the checker to refuse. A cell is matched against a declared spelling (side, yes/no, exchange, code affix) with
+ASCII case folding only, and numbers are read in ASCII digits only (not `1_000`, not full-width digits).
 This applies to fills and all joined tables; direct checking keeps its stricter cell grammar.
 
 If a listing code is readable but any of its listing dates is unreadable, no date is joined for that code,
-regardless of row order. `listing.rows_skipped` counts the row and `listing.codes_unsettled` maps the code
-to its reason. Other codes still join normally. Bars with duplicate security/date keys are file errors,
-even when only one row has readable values. GB18030 input removes a leading U+FEFF just like UTF-8 BOM input.
+regardless of row order; a `list_date` the fills give themselves is still compared with that code's readable
+dates and the row is refused when it differs. `listing.rows_skipped` counts the row and `listing.codes_unsettled`
+maps the code to its reason. Other codes still join normally. Bars follow the same rule (`bars.codes_unsettled`).
+Two readable bars for one security and day are a file error, even when only one of them has readable values. GB18030 input removes a leading U+FEFF just like UTF-8 BOM input.

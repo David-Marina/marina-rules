@@ -1,4 +1,4 @@
-"""Capture P3 inputs and complete base outcomes without importing the working core.
+"""Capture market-decision inputs and complete base outcomes without importing the working core.
 
 Run from repo with --capture. Child uses only ../base/src. Compact, deduplicated
 JSON stores reversible templates of whole values (resolve omits citation only) and exact exception types.

@@ -1,0 +1,635 @@
+{
+ "note": "Stamp outcomes of two earlier versions of marina_rules_core for in-repository inputs, captured with tests/tools/compare_stamp_versions.py. A later version may not give any of these cases a stronger round-trip stamp than either of them, unless the case is listed under allowed with the declared exception.",
+ "versions": [
+  "older",
+  "newer"
+ ],
+ "cases": [
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_twice.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_twice.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_unread_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_unread_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_then_unread.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_then_unread.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_unread_twice_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_unread_twice_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_unread_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_valid_unread_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_foreign_code_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_foreign_code_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_own_list_date_differs.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_control_code_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--listing",
+   "tests/fixtures/source_preservation/listing_control_code_then_valid.csv",
+   "--listing-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_control_code_then_valid.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_without_prev_close.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_control_code_then_valid.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_valid_then_control_code.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_without_prev_close.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_valid_then_control_code.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_tushare.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_without_prev_close.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_tushare.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_unread_code.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_without_prev_close.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_unread_code.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/join_fills.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_information_separator.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/fills_without_prev_close.csv",
+   "--bars",
+   "tests/fixtures/source_preservation/bars_information_separator.csv",
+   "--bars-format",
+   "tushare"
+  ],
+  [
+   "tests/fixtures/source_preservation/side_leading_byte_order_mark.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/row_error_names_overflow_and_overflows.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/overflow_with_note.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/source_error_with_note.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/uppercase_row_error_overflow.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/fee_information_separator.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/code_information_separator.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/price_information_separator.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/market_information_separator.csv"
+  ],
+  [
+   "tests/fixtures/source_preservation/turnover_form_feed.csv"
+  ],
+  [
+   "tests/fixtures/adapter_formats/backtrader.csv",
+   "--format",
+   "backtrader"
+  ],
+  [
+   "tests/fixtures/adapter_formats/generic.csv",
+   "--format",
+   "generic"
+  ],
+  [
+   "tests/fixtures/adapter_formats/gm.csv",
+   "--format",
+   "gm"
+  ],
+  [
+   "tests/fixtures/adapter_formats/rqalpha.csv",
+   "--format",
+   "rqalpha"
+  ],
+  [
+   "tests/fixtures/adapter_formats/vnpy.csv",
+   "--format",
+   "vnpy"
+  ]
+ ],
+ "outcomes": {
+  "older": [
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: listing table (format tushare): two listing dates for 600000 (2000-01-01 and 1999-11-10, row 2); one row per security"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: listing table (format tushare): two listing dates for 600000 (2000-01-01 and 1999-11-10, row 2); one row per security"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: bars (format tushare): two rows for 600000 XSHG on 2024-06-14 (row 2); one bar per security and day"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: bars (format tushare): two rows for 600000 XSHG on 2024-06-14 (row 2); one bar per security and day"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: bars (format tushare): two rows for 600000 XSHG on 2024-06-14 (row 2); one bar per security and day"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null,
+    "adapt_error": "ValueError: bars (format tushare): two rows for 600000 XSHG on 2024-06-14 (row 2); one bar per security and day"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   }
+  ],
+  "newer": [
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": "inferred",
+    "reread": "inferred"
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   },
+   {
+    "direct": null,
+    "records": null,
+    "reread": null
+   }
+  ]
+ },
+ "allowed": {}
+}

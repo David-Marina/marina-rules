@@ -96,7 +96,7 @@ def test_limit_price_without_a_tick_to_round_at_is_not_answered():
     assert str(e.value).startswith("not answered: ") and "tick_size" in str(e.value) and CITE in str(e.value)
     out = ms.run_tool("limit_price", {"prev_close": 1.234, "scope": "main_board", "date": "2005-01-05",
                                       "market": "XSHG"})
-    assert (out["limit_up"],out["limit_down"]) == (1.36,1.11)  # M1: both floor alternatives agree.
+    assert (out["limit_up"],out["limit_down"]) == (1.36,1.11)  # both floor alternatives agree.
 
 
 def test_limit_price_names_the_rounding_record_it_used():

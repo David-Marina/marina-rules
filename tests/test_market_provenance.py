@@ -1,4 +1,4 @@
-"""Independent review rulings: deciding records, range gaps and provenance."""
+"""Market decisions: deciding records, range gaps and provenance."""
 import copy
 from dataclasses import replace
 from decimal import Decimal, ROUND_HALF_UP
@@ -26,8 +26,8 @@ def alternatives(close, off, tick):
     return tuple(off), on
 
 
-def test_review_single_exchange_grid():
-    cases = json.loads((HERE/'fixtures/market_minimum_review.json').read_text())
+def test_single_exchange_grid():
+    cases = json.loads((HERE/'fixtures/market_single_exchange_grid.json').read_text())
     counts = {'limit_price':{'restored':0,'refused':0}, 'min_tick_band':{'restored':0,'refused':0}}
     for item in cases:
         fn,args = item['case']

@@ -1,6 +1,6 @@
-"""Independent P4 oracle: raw logs + captured P3 facts/findings; no new checker/read imports.
+"""Independent oracle: raw logs + captured base facts/findings; no new checker/read imports.
 
-Unchanged report fields come from a frozen P3 report, not from the candidate.
+Unchanged report fields come from a frozen base report, not from the candidate.
 The expected whole report is constructed before running the candidate.
 """
 import copy
@@ -307,7 +307,7 @@ def expected_report(case, *, core_version, data_version, digest, citation):
     counts = dict.fromkeys(PREFIX,0)
     statuses=copy.deepcopy(evidence)
     for r, status in zip(rows,statuses):
-        # P3 records facts only when checks ran. Unknown scopes also run (without facts).
+        # The base records facts only when checks ran. Unknown scopes also run (without facts).
         checks=status.get('checks',[])
         admitted = bool(status.get('facts')) or not any(k in checks for k in (
             'ROW_INVALID','SCOPE_CONTEXT_CONFLICT','SCOPE_UNDETERMINED','ROWS_DISAGREE','MARKET_UNSUPPORTED','MARKET_REQUIRED'))

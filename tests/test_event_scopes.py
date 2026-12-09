@@ -231,7 +231,7 @@ def test_checker_cli_reads_event_context(tmp_path, capsys, scope):
     assert json.loads(capsys.readouterr().out)['stamp_kind'] == 'verified'
 
 
-# ---- review of 2026-12-01: the guard binds the API path too, and half-given event context decides nothing ----
+# ---- the guard binds the API path too, and half-given event context decides nothing ----
 
 class _BoolLike:                      # what a DataFrame cell is (numpy.bool_): truthy / falsy, but not a Python bool
     def __init__(self, v): self.v = v

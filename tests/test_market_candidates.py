@@ -1,4 +1,4 @@
-"""P3 maintainer rulings: dates, unordered storage candidates and structured refusals."""
+"""Market decisions: dates, unordered storage candidates and structured refusals."""
 import copy
 from dataclasses import fields, replace
 import json

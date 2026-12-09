@@ -42,8 +42,10 @@ Nothing is guessed:
     except the rqalpha format's declared pair of identical datetime cells.
   * A joined table must itself say one thing: an ST table with a row that cannot be read or with two answers for
     one security and day, a listing table with two dates for one security and two bars for one security and day
-    stop the run (ValueError; exit code 2). Empty join rows are counted and skipped; bars/listing
-    also skip unreadable code/date rows and report rows_skipped.
+    stop the run (ValueError; exit code 2), and so does any joined row whose code cannot be read as a security.
+    Empty join rows, and rows naming a security of a market the adapter does not read (00700.HK), are counted and
+    skipped (rows_skipped). A bars or listing row with a readable code but an unreadable day leaves that code
+    unsettled (codes_unsettled): the table supplies it nothing, but its readable rows are still compared.
   * A date is a day, optionally followed by a time of day in exchange time (``2024-03-01 09:31:00``,
     ``20240301 093100``; ``+08:00`` is the one UTC offset accepted). Anything else after the day leaves the cell
     unread.
@@ -107,7 +109,7 @@ _BARE = re.compile(r"^[0-9]{6}$")
 
 
 def _exchange_token(value, prefixes=()):
-    token = _cell(value).upper()
+    token = _upper(_cell(value))
     if token.startswith('EXCHANGE.') and token[9:] in prefixes:
         return token[9:]
     return token
@@ -120,7 +122,7 @@ def split_code(text, exchange=None, *, exchange_prefixes=()) -> tuple | None:
     ``exchange`` is a separate exchange cell (``SSE``); ``Exchange.SZSE`` needs an explicit format declaration. A bare code without an exchange takes its
     market only from an explicit exchange token; otherwise its market is empty. An exchange
     token that is not a mainland stock exchange gives None."""
-    t = _cell(text).upper()
+    t = _upper(_cell(text))
     ex = _exchange_token(exchange, exchange_prefixes)
     m = _SUFFIXED.match(t)
     if m:
@@ -403,9 +405,31 @@ def _cell(v) -> str:
     return normalized if normalized or not raw else raw
 
 
+# The one number grammar the adapter reads: ASCII digits, an optional sign, fraction and exponent. float() and
+# Decimal() alone would also take underscores (1_000) and other scripts' digits (full-width U+FF11 ...), which no
+# format declares.
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_TO_UPPER = str.maketrans('abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+_TO_LOWER = str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')
+
+
+def _upper(text: str) -> str:
+    """ASCII upper case only: str.upper() turns U+017F U+0068 (long s, h) into 'SH' and U+00DF into 'SS', which
+    no format declares."""
+    return text.translate(_TO_UPPER)
+
+
+def _fold(v) -> str:
+    """A cell value for matching a declared spelling: declared trim, then ASCII case folding only."""
+    return _cell(v).translate(_TO_LOWER)
+
+
 def _num(v):
+    t = _cell(v)
+    if not _NUMBER.fullmatch(t):
+        return None
     try:
-        x = float(_cell(v))
+        x = float(t)
     except ValueError:
         return None
     return x if x == x and abs(x) != float("inf") else None
@@ -419,7 +443,7 @@ def _fmt(x: float) -> str:
 
 
 def _bool(v) -> str:
-    t = _cell(v).lower()
+    t = _fold(v)
     return BOOLEAN_ALIASES.get(t, "")
 
 
@@ -487,8 +511,11 @@ def _validate_unused(header, spec, used, what):
         matches = sorted(n for n in known if _column_key(n) == _column_key(name))
         if name not in used and matches:
             if _column_key(name) == _column_key('row_error'):
-                raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what}: column {name!r} resembles 'row_error'; use the exact row_error spelling; "
-                                      "row_error is written by the program, not specified by the user")
+                if what == 'fills':
+                    raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what}: column {name!r} resembles 'row_error'; "
+                                          "a source diagnostic column must be spelled row_error")
+                raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what}: column {name!r} resembles 'row_error'; "
+                                      "joined tables do not take a row_error column; rename or remove it")
             remedy = ("use a declared spelling, --map, or --ignore COLUMN" if what == 'fills'
                       else "use a declared spelling or rename the unrelated column")
             raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what} column {name!r} resembles "
@@ -523,12 +550,21 @@ def _fill_columns(spec):
     return columns
 
 
-def _need(cols: dict, fields: tuple, what: str, header: list, fmt: str) -> None:
+def _need(cols: dict, fields: tuple, what: str, header: list, fmt: str, spec: dict) -> None:
     missing = [f for f in fields if f not in cols]
     if missing:
-        if any(',' in str(h) or '\t' in str(h) for h in header):
-            raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; "
-                             "check the file delimiter and --delimiter comma|tab; header cells contain separators")
+        # Point at the delimiter only when the header was evidently not split: one column holding a separator, or
+        # not one column name the format knows. Otherwise the file was split and a named column is missing.
+        known = {_key(n) for names in spec.values() for n in names}
+        one_unsplit = len(header) == 1 and any(c in str(header[0]) for c in ',\t;')
+        if one_unsplit:
+            raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; the header is one "
+                             f"column containing a separator ({header[0]!r}): check the file delimiter and "
+                             "--delimiter comma|tab")
+        if not any(_key(h) in known for h in header):
+            raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; no header cell is a "
+                             f"column name this format reads ({', '.join(map(repr, header))}): check the file "
+                             "delimiter and --delimiter comma|tab, or pick another format")
         remedy = f"name it with --map {missing[0]}=COLUMN, or pick another format" if what == "fills" else "use a declared spelling or pick another format"
         raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; columns are "
                          f"{', '.join(map(str, header))} — {remedy}")
@@ -562,26 +598,60 @@ def _bump(counter: dict, reason: str, row: int) -> None:
 
 
 # --- the adapter -----------------------------------------------------------------------------------------------------
-def _validate_options(mapping=None, ignore=()):
+def _ignore_names(ignore) -> tuple:
+    """--ignore as a tuple of column names: one string is one column name, None is none."""
+    if ignore is None:
+        return ()
+    if isinstance(ignore, str):
+        return (ignore,)
+    if isinstance(ignore, (bytes, bytearray)):
+        raise ValueError(f"--ignore: column names must be strings, got {ignore!r}")
+    return tuple(ignore)
+
+
+def _validate_options(mapping=None, ignore=()) -> tuple:
+    """Check --map / --ignore (and their Python equivalents) before any file is read; return the ignore tuple.
+
+    row_error is the program's own diagnostic column: it can be neither the field nor the column of a --map, nor an
+    --ignore, under any spelling with the same column signature."""
     fields = (set(FILL_FORMATS['generic']['columns']) | set(standard_columns())) - {'row_error'}
-    for field in mapping or {}:
+    if mapping is not None and not isinstance(mapping, dict):
+        raise ValueError(f"--map: expected a dict of field to column name, got {type(mapping).__name__}")
+    for field, column in (mapping or {}).items():
         if not isinstance(field, str) or _column_key(field) != _column_key('row_error'):
             if field not in fields:
                 raise ValueError(f"--map: unknown field {field!r}; fields are {', '.join(FILL_FORMATS['generic']['columns'])}")
         else:
             raise ValueError('--map: row_error is written by the program, not specified by the user')
+        if not isinstance(column, str) or not column:
+            raise ValueError(f"--map {field}: the column must be a non-empty column name, got {column!r}")
+        if _column_key(column) == _column_key('row_error'):
+            raise ValueError(f"--map {field}={column}: row_error is written by the program, not specified by the user; "
+                             "it cannot be read as another field")
+    ignore = _ignore_names(ignore)
     for name in ignore:
         if not isinstance(name, str):
             raise ValueError(f"--ignore: column name must be a string, got {name!r}")
         if _column_key(name) == _column_key('row_error'):
             raise ValueError('--ignore: row_error is written by the program, not specified by the user')
+    return ignore
 
 
 class _SourceRow(dict):
-    """Raw source columns with structural diagnostics outside the column namespace."""
+    """Raw source columns. The reader's structural reasons are written into the row's own row_error cell (so a
+    plain dict copy, JSON or a DataFrame keeps them); ``structure_errors`` repeats them only to avoid writing a
+    reason twice."""
     def __init__(self, row, structure_errors=()):
         super().__init__(row)
         self.structure_errors = tuple(structure_errors)
+
+
+def _with_reasons(existing, reasons) -> str:
+    """``existing`` followed by each reason it does not already list, in lexical order, joined by '; '."""
+    existing = '' if existing is None else existing
+    present = set(existing.split('; ')) if existing else set()
+    added = [r for r in sorted(set(reasons)) if r not in present]
+    return '; '.join(([existing] if existing else []) + added)
 
 
 def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "generic", listing=None,
@@ -591,8 +661,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     """(rows for ``check_rows``, report). ``fills`` / ``bars`` / ``listing`` / ``st``: iterables of dicts (a
     ``csv.DictReader``, ``DataFrame.to_dict("records")``). See the module docstring; a bad option or a table without
     the columns its format needs raises ValueError."""
-    ignore = tuple(ignore)
-    _validate_options(mapping, ignore)
+    ignore = _validate_options(mapping, ignore)
     for name, table, known in ((fmt, "fill", FILL_FORMATS), (bars_format, "bar", BAR_FORMATS),
                                (listing_format, "listing", LISTING_FORMATS), (st_format, "ST", ST_FORMATS)):
         if name not in known:
@@ -655,7 +724,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if side not in ("buy", "sell"):
             raise ValueError(f"--side-values: sides are buy and sell, got {side!r}")
         for n in names:
-            values[_key(n)] = side
+            values[_fold(n)] = side
     dfmt = date_format or spec.get("date_format") or "auto"
     problems: dict = _RowCounts()
     disagree: dict = _RowCounts()
@@ -673,15 +742,19 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     resolved = set(cols.values()) | ({sign_col} if sign_col else set()) | {n for names in twins.values() for n in names}
     _validate_unused(active_header, spec['columns'], resolved, 'fills')
     if fills:
-        _need(cols, ('date', 'code', 'price'), 'fills', header, fmt)
+        _need(cols, ('date', 'code', 'price'), 'fills', header, fmt, spec['columns'])
         if sign_col is None:
-            _need(cols, ('side',), 'fills', header, fmt)
+            _need(cols, ('side',), 'fills', header, fmt, spec['columns'])
 
     def read(field: str, cell: str):
         """Read a comparison operand; a non-empty unread operand refuses the row."""
         if field in NUMERIC:
             return _num(cell)
         if field in CONTEXT_FIELDS:
+            # Only the declared trim has been applied; any other padding or non-ASCII digit is not a reading.
+            if not cell.isascii() or cell != cell.strip() or (
+                    registry.context_key(field).type == 'int' and not re.fullmatch(r'[+-]?[0-9]+', cell)):
+                return None
             try:
                 return parse_context_value(field, cell)
             except ValueError:
@@ -698,7 +771,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             sc = split_code(cell)
             return sc[0] if sc else None
         if field == "side":
-            return values.get(_key(cell))
+            return values.get(_fold(cell))
         return cell
 
     out, wanted = [], set()
@@ -711,8 +784,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if row['row_error']:
             for reason in sorted(set(row['row_error'].split('; '))):
                 _bump(disagree, reason if re.fullmatch('[a-z_]+', reason) else 'source_row_error', i)
+        listed = set(row['row_error'].split('; ')) if row['row_error'] else set()
         for reason in getattr(raw, 'structure_errors', ()):
-            _refuse(row, disagree, reason, reason, i)
+            if reason not in listed:       # read_table already wrote it into the row's row_error cell
+                _refuse(row, disagree, reason, reason, i)
+                listed.add(reason)
         for field, others in twins.items():
             mine = _cell(r.get(cols[field]))
             x = read(field, mine) if mine else None
@@ -762,7 +838,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             s = _num(r.get(sign_col))
             row["side"] = "buy" if s is not None and s > 0 else "sell" if s is not None and s < 0 else ""
         else:
-            row["side"] = values.get(_key(r.get(cols["side"])), "")
+            row["side"] = values.get(_fold(r.get(cols["side"])), "")
         if sign_col is not None and 'side' in cols:
             side_cell = _cell(r.get(cols['side']))
             if side_cell and (read('side', side_cell) is None or read('side', side_cell) != row['side']):
@@ -860,7 +936,7 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             if 'exchange' in cols:
                 if row['market'] != _cell(r.get(cols['exchange'])):
                     converted('exchange_alias')
-                    token = _cell(r.get(cols['exchange'])).upper()
+                    token = _upper(_cell(r.get(cols['exchange'])))
                     if token.startswith('EXCHANGE.') and token[9:] in spec.get('exchange_prefixes', ()):
                         converted('exchange_enum_prefix')
         if day and sc:
@@ -923,23 +999,63 @@ def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
     rows = list(rows)
     if not rows:
         return iter(()), {}, []
-    for row in rows:
+    # A joined table has no per-row refusal: a structural error in any row refuses the whole table.
+    for n, row in enumerate(rows, start=1):
         if getattr(row, 'structure_errors', ()):
-            raise InputUnreadable(f"{what}: " + '; '.join(row.structure_errors))
+            raise InputUnreadable(f"{what}: row {n}: " + '; '.join(row.structure_errors))
     header = _header(rows)
+    for name in header:
+        if _key(name) == 'row_error':
+            # Also where read_table wrote a structural reason and the rows were then copied to plain dicts.
+            carried = next(((n, row.get(name)) for n, row in enumerate(rows, start=1) if _cell(row.get(name))), None)
+            raise InputUnreadable(f"{what}: joined tables do not take a row_error column; remove it" +
+                                  (f" (row {carried[0]}: {carried[1]!r})" if carried else ""))
     fields = {'bars': ('code', 'date', 'prev_close', 'day_high', 'day_low', 'st'),
               'listing table': ('code', 'list_date'), 'ST table': ('code', 'date', 'st')}[what]
     columns = {k: tuple(dict.fromkeys(spec['columns'].get(k, ()) + (k,))) for k in fields}
     columns.update({k: v for k, v in spec['columns'].items() if k not in columns})
     cols = _resolve_columns(header, columns, None, what)
     _validate_unused(header, columns, set(cols.values()), what)
-    _need(cols, need, what, header, fmt)
+    _need(cols, need, what, header, fmt, columns)
     for name in header:
         if _key(name) != name:
             converted('header_normalization')
     unused = [str(k) for k in header if k not in cols.values()]
     return iter(rows), cols, unused
 
+
+
+# A ticker written with an exchange affix that is not a mainland stock exchange: 00700.HK, HK.00700, AAPL.O,
+# IF2006.CFFEX. A six-digit code is never one of these: 600000.XX could be a mistyped mainland code.
+_FOREIGN_SUFFIXED = re.compile(r"([0-9A-Z]+)\.([A-Z]+)")
+_FOREIGN_PREFIXED = re.compile(r"([A-Z]+)\.([0-9A-Z]+)")
+
+
+def _foreign_code(cell) -> bool:
+    t = _upper(_cell(cell))
+    m = _FOREIGN_SUFFIXED.fullmatch(t)
+    if m:
+        ticker, token = m.groups()
+    else:
+        m = _FOREIGN_PREFIXED.fullmatch(t)
+        if not m:
+            return False
+        token, ticker = m.groups()
+    return token not in EXCHANGES and not _BARE.match(ticker)
+
+
+def _join_code(row, cols, what, fmt, n):
+    """(code, market) of a joined row; None for a row to skip (empty code, or a security of a market the adapter
+    does not read). Any other code that cannot be read refuses the table: skipping it could let another row of the
+    same security look settled."""
+    sc = split_code(row.get(cols["code"]))
+    if sc is not None:
+        return sc
+    text = _cell(row.get(cols["code"]))
+    if not text.strip(UNICODE_WHITE_SPACE) or _foreign_code(text):
+        return None
+    raise ValueError(f"{what} (format {fmt}): row {n} has a code that cannot be read as a security "
+                     f"({row.get(cols['code'])!r}); fix or remove the row")
 
 
 def _count_join_conversions(row, cols, code, day, date_key, converted):
@@ -961,6 +1077,7 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
     it, cols, unused = _table(bars, spec, ("code", "date"), "bars", fmt, converted)
     dfmt = spec.get("date_format", "auto")
     found: dict = {}
+    unsettled = {}
     n = 0
     skipped, consumed = _RowCounts(), set()
     for raw in it:
@@ -975,8 +1092,13 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
         if not any(_cell(v) for v in raw.values()):
             _bump(skipped, 'empty_row', n)
             continue
-        if sc is None or day is None:
-            _bump(skipped, 'code_not_read' if sc is None else 'date_not_read', n)
+        if sc is None and _join_code(b, cols, "bars", fmt, n) is None:
+            _bump(skipped, 'code_not_read', n)
+            continue
+        if day is None:
+            # A bar of this security whose day cannot be read: the table gives the security no facts at all.
+            _bump(skipped, 'date_not_read', n)
+            unsettled[sc[0]] = 'date_not_read'
             continue
         if (sc[0], day) not in wanted:
             continue
@@ -1002,12 +1124,13 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
         matched += 1
         for k, v in hit.items():
             if v != "" and not r[k]:
-                r[k] = v
-                converted('join_value')
+                if r["code"] not in unsettled:
+                    r[k] = v
+                    converted('join_value')
             elif v != "" and not _table_same(k, r[k], v):      # the fills and the bars say different things: refuse
                 _refuse(r, disagree, f"{k}_differs_from_bars", f"{k} is {r[k]!r} in the fills and {v!r} in the bars", i)
     return {"format": fmt, "basis": spec["basis"], "columns_used": {k: v for k, v in cols.items() if v in consumed}, "columns_not_used": unused, "rows_read": n,
-            "rows_skipped": skipped,
+            "rows_skipped": skipped, "codes_unsettled": dict(sorted(unsettled.items())),
             "fills_with_a_bar": matched, "fills_without_a_bar": len(out) - matched,
             "fields_joined": sorted({k for c in found.values() for h in c.values() for k, v in h.items() if v != ""})}
 
@@ -1077,22 +1200,24 @@ def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, conv
         if not any(_cell(v) for v in raw.values()):
             _bump(skipped, 'empty_row', n)
             continue
-        if sc is None or day is None:
-            _bump(skipped, 'code_not_read' if sc is None else 'list_date_not_read', n)
-            if sc is not None:
-                unsettled[sc[0]] = 'list_date_not_read'
+        if sc is None and _join_code(s, cols, "listing table", fmt, n) is None:
+            _bump(skipped, 'code_not_read', n)
+            continue
+        if day is None:
+            # No list_date is joined for this code; its readable dates are still compared with the fills' own.
+            _bump(skipped, 'list_date_not_read', n)
+            unsettled[sc[0]] = 'list_date_not_read'
             continue
         if sc[0] in codes:
             if dates.setdefault(sc[0], day) != day:
                 raise ValueError(f"listing table (format {fmt}): two listing dates for {sc[0]} ({dates[sc[0]]} and "
                                  f"{day}, row {n}); one row per security")
-    for code in unsettled:
-        dates.pop(code, None)
     hit = 0
     for i, r in enumerate(out, start=1):
         if not r["list_date"] and r["code"] in dates:
-            r["list_date"] = dates[r["code"]]
-            converted("join_value")
+            if r["code"] not in unsettled:
+                r["list_date"] = dates[r["code"]]
+                converted("join_value")
         elif r["code"] in dates and not _table_same("list_date", r["list_date"], dates[r["code"]]):
             _refuse(r, disagree, "list_date_differs_from_listing_table",
                     f"list_date is {r['list_date']!r} in the fills and {dates[r['code']]!r} in the listing table", i)
@@ -1122,9 +1247,21 @@ def read_table(path: str, *, source_hashes=None, encoding='utf-8', delimiter='co
             raise InputUnreadable(str(exc)) from exc
         finally:
             csv.field_size_limit(old_limit)
+    # A structural reason travels in the row itself: appended to the source's row_error column (any spelling with
+    # the same column signature), or in a row_error key when the source has none. Copying a row keeps it.
+    error_key = next((k for k in (reader.fieldnames or ())
+                      if k and _column_key(k) == _column_key('row_error')), None)
+    any_errors = any(errors for _, errors in records)
     out = []
     for row, errors in records:
-        out.append(_SourceRow(row, [e.reason for e in errors]))
+        reasons = [e.reason for e in errors]
+        source = _SourceRow(row, reasons)
+        if error_key is not None:
+            if reasons:
+                source[error_key] = _with_reasons(source.get(error_key), reasons)
+        elif any_errors:
+            source['row_error'] = _with_reasons('', reasons)
+        out.append(source)
     return out
 
 
@@ -1218,8 +1355,7 @@ def split_options(argv: list) -> tuple:
 def adapt_files(fills_path: str, opts: dict | None = None, *, encoding=None, delimiter=None) -> tuple:
     """``adapt_rows`` on files, with the options ``split_options`` returns."""
     opts = dict(opts or {})
-    opts['ignore'] = tuple(opts.get('ignore', ()))
-    _validate_options(opts.get('map'), opts['ignore'])
+    opts['ignore'] = _validate_options(opts.get('map'), opts.get('ignore', ()))
     encoding = encoding if encoding is not None else opts.get('encoding', 'utf-8')
     delimiter = delimiter if delimiter is not None else opts.get('delimiter', 'comma')
     transport = dict(encoding=encoding, delimiter=delimiter)

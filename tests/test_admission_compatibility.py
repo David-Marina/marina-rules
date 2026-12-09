@@ -246,7 +246,7 @@ def test_N6_nonmapping_context_refused(context):
 
 @pytest.mark.parametrize("args", [["--top-codes", ""], ["--top-codes="], ["--top-codes= "]])
 def test_empty_top_codes_is_a_usage_error(args, capsys):
-    """Review, final round: an empty --top-codes ended in a traceback with status 1."""
+    """An empty --top-codes is a usage error (status 2), not a traceback with status 1."""
     from marina_rules_core import check
     fills = str(Path(__file__).resolve().parent / "fixtures" / "documented" / "fills.csv")
     assert check.main([fills] + args) == 2

@@ -9,14 +9,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 MUTATIONS = (
-    ('protect_diagnostics', 'adapt.py', 'def _validate_options(mapping=None, ignore=()):',
-     'def _validate_options(mapping=None, ignore=()):\n    return',
+    ('protect_diagnostics', 'adapt.py', 'def _validate_options(mapping=None, ignore=()) -> tuple:',
+     'def _validate_options(mapping=None, ignore=()) -> tuple:\n    return _ignore_names(ignore)',
      'test_adapter_source_boundaries.py::test_structure_options_rejected_before_read'),
     ('restrict_exchange_prefix', 'adapt.py', '    return token\n', '    return token.rsplit(".", 1)[-1]\n',
      'test_adapter_source_boundaries.py::test_dotted_exchange_is_not_a_suffix'),
     ('unicode_white_space', 'adapt.py', 'normalized = raw.strip(UNICODE_WHITE_SPACE)', 'normalized = raw.strip()',
      'test_adapter_source_boundaries.py::test_information_separator_fixtures'),
-    ('unsettled_listing', 'adapt.py', '        dates.pop(code, None)', '        pass',
+    ('unsettled_listing', 'adapt.py', '            if r["code"] not in unsettled:\n                r["list_date"]',
+     '            if True:\n                r["list_date"]',
      'test_adapter_source_boundaries.py::test_unread_listing_date_unsettles_code'),
     ('consumption_guard', 'adapt.py', 'if missing:\n            raise AssertionError',
      'if False:\n            raise AssertionError', 'test_resolved_consumption_guard_detects_unimplemented_field'),
@@ -46,6 +47,18 @@ MUTATIONS = (
      'if False:', 'test_null_context_is_an_absent_fact'),
     ('discard_exchange', 'adapt.py', "row['market'] = ex_cell or ''",
      "row['market'] = ''", 'test_adapter_preserves_unread_exchange'),
+    ('reader_reason_outside_row', 'adapt.py', '        elif any_errors:', '        elif False:',
+     'test_adapter_source_boundaries.py::test_copied_reader_rows_keep_structural_refusal'),
+    ('map_column_row_error', 'adapt.py', "        if _column_key(column) == _column_key('row_error'):",
+     '        if False:', 'test_adapter_source_boundaries.py::test_map_column_cannot_be_row_error'),
+    ('skip_unreadable_join_code', 'adapt.py', '    if not text.strip(UNICODE_WHITE_SPACE) or _foreign_code(text):',
+     '    if True:', 'test_adapter_source_boundaries.py::test_unreadable_join_code_refuses_the_table'),
+    ('unsettled_listing_not_compared', 'adapt.py', '    hit = 0\n',
+     '    for code in unsettled:\n        dates.pop(code, None)\n    hit = 0\n',
+     'test_adapter_source_boundaries.py::test_fill_list_date_is_compared_with_every_readable_date'),
+    ('side_header_normalization', 'adapt.py', 'row["side"] = values.get(_fold(r.get(cols["side"])), "")',
+     'row["side"] = values.get(_key(r.get(cols["side"])), "")',
+     'test_adapter_source_boundaries.py::test_byte_order_mark_in_a_cell_is_never_removed'),
 )
 
 

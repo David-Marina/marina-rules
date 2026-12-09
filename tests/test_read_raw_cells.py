@@ -1,4 +1,4 @@
-"""Independent-review regressions: preserve raw cells and refuse safely at the gate."""
+"""Preserve raw cells and refuse unreadable ones safely at the gate."""
 import csv
 import datetime as dt
 import decimal
@@ -34,10 +34,10 @@ def cli(data, tmp_path, generic=False):
                           env=dict(os.environ, PYTHONPATH=str(ROOT / 'src'), PYTHONDONTWRITEBYTECODE='1'))
 
 
-# Exact contents of the review's a_fw.csv / a_exp.csv, retained for standalone test runs.
+# Two files with full-width digits, underscores, an exponent and a sign, kept inline for standalone test runs.
 @pytest.mark.parametrize('cells', ['１１.50,1_0.00', '1.15e1,+10'])
 @pytest.mark.parametrize('generic', [False, True], ids=['direct', 'generic'])
-def test_m1_review_csvs_never_stamp(cells, generic, tmp_path):
+def test_nonstandard_number_csvs_never_stamp(cells, generic, tmp_path):
     data = ('date,code,side,price,prev_close,scope,market\n'
             '2021-03-01,300001,buy,' + cells + ',chinext,XSHE\n').encode()
     result = cli(data, tmp_path, generic)

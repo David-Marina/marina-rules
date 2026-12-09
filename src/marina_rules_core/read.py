@@ -1084,7 +1084,7 @@ def _read_check_option(value, key):
         return Unread(key, value, 'missing')
     if _large_int(raw):
         return Unread(key, value, 'out_of_range')
-    # Text uses the P1 readers' grammar; numeric objects are read by value.
+    # Text uses the cell readers' grammar; numeric objects are read by value.
     if isinstance(raw, str) and key == 'top_codes':
         value_read = read_int(raw, 0, 99999, column=key)
         return Unread(key, value, 'missing') if value_read is None else value_read

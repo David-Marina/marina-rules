@@ -192,17 +192,17 @@ def test_named_refusal_column_transport(column, reason, value, provenance, form,
 
 
 @pytest.mark.parametrize('column,value', [
-    pytest.param('memo', [1, 2], id='p21-memo_list'),
-    pytest.param('memo', 'a\ud800', id='p21-memo_surrogate'),
-    pytest.param('memo', object(), id='p21-memo_obj'),
-    pytest.param('memo', {1}, id='p21-memo_set'),
-    pytest.param('contract', [1], id='p22-contract_list'),
-    pytest.param('contract', 'a\ud800', id='p22-contract_surrogate'),
+    pytest.param('memo', [1, 2], id='memo_list'),
+    pytest.param('memo', 'a\ud800', id='memo_surrogate'),
+    pytest.param('memo', object(), id='memo_obj'),
+    pytest.param('memo', {1}, id='memo_set'),
+    pytest.param('contract', [1], id='contract_list'),
+    pytest.param('contract', 'a\ud800', id='contract_surrogate'),
 ])
 @pytest.mark.parametrize('provenance', ['direct', 'adapted'])
 @pytest.mark.parametrize('form', EXPORTS)
 @pytest.mark.parametrize('transport', TRANSPORTS)
-def test_review_p21_p22(column, value, provenance, form, transport):
+def test_unreadable_context_objects_never_stamp(column, value, provenance, form, transport):
     table = read.read_records([dict(GOOD, **{column: value})], provenance=provenance)
     report = check.check_rows(transported(exported(table, form), transport))
     assert report['stamp'] is None and report['counts'] == {'ROW_INVALID': 1}

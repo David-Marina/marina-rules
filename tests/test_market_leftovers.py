@@ -1,4 +1,4 @@
-"""P2 review prerequisites for P3: reject ambiguity and invalidate derivations."""
+"""Prerequisites for market decisions: reject ambiguity and invalidate derivations."""
 import copy
 from pathlib import Path
 import shutil

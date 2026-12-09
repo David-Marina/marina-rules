@@ -297,7 +297,7 @@ def _gap_ids(rule, scope, day, market, missing=None):
 def _decision(case, expected):
     """Complete contract envelope; no resolver or market evaluator is used here.
 
-    Text for newly introduced refusals is allowed to change, as M2 specifies.
+    Text for newly introduced refusals is allowed to change.
     All other keys, including diagnostics/alternatives, are part of the oracle.
     """
     _,(rule,day,scope,market)=case

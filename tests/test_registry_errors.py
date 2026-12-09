@@ -1,4 +1,4 @@
-"""P2's intended refusal changes; all test inputs are local fixtures or scratch copies."""
+"""Intended registry refusal changes; all test inputs are local fixtures or scratch copies."""
 from pathlib import Path
 import shutil
 import pytest
@@ -19,7 +19,7 @@ def test_unknown_allocation_does_not_upgrade_or_refuse_inference():
                board='main_board', market='XSHG', st=False, list_date='2000-01-01')
     result = check.check_rows([row])
     assert not result['findings']
-    assert result['stamp'] is not None  # Existing inferred-scope behaviour, deliberately unchanged in P2.
+    assert result['stamp'] is not None  # Existing inferred-scope behaviour, deliberately unchanged.
     info = registry.code('999999')
     assert (info.exchange, info.security_class, info.board) == (None, None, None)
     assert info.basis == 'convention'

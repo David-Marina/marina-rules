@@ -38,7 +38,7 @@ def cases():
         target.write_bytes(path.read_bytes())
     for path in sorted((ROOT / 'tests/fixtures').rglob('*.csv')):
         yield dict(name=str(path.relative_to(ROOT / 'tests')), csv=path.read_text(), options={})
-    corpus = json.loads((ROOT / 'tests/fixtures/check_stamp_p1a.json').read_text())
+    corpus = json.loads((ROOT / 'tests/fixtures/check_stamp_legacy_corpus.json').read_text())
     for i, c in enumerate(corpus):
         opts = dict(c['kwargs'])
         if c['args']:
@@ -59,7 +59,7 @@ def cases():
             for i, item in enumerate(value):
                 yield from logs(item,pointer+'/'+str(i))
     for path in sorted((ROOT/'tests/fixtures').rglob('*.json')):
-        if path.name in ('check_stamp_p1a.json','stamp_v4.json','stamp_transition_base.json','adapter_base.json'):
+        if path.name in ('check_stamp_legacy_corpus.json','stamp_v4.json','stamp_transition_base.json','adapter_base.json'):
             continue
         yield from logs(json.loads(path.read_text()),str(path.relative_to(ROOT/'tests')))
     for scope, code, market in [('main_board','600001','XSHG'), ('chinext','300750','XSHE'),

@@ -1,10 +1,11 @@
 """Adapter parameter boundaries, declared spellings and conservative join facts."""
 import csv
 import io
+import json
 from pathlib import Path
 
 import pytest
-from marina_rules_core import adapt, check, read
+from marina_rules_core import adapt, check, read, registry
 
 FIXTURES = Path(__file__).parent / 'fixtures/source_preservation'
 GOOD = dict(date='2024-06-14', code='600000', side='buy', price='10', prev_close='10',
@@ -61,10 +62,10 @@ def test_structure_options_rejected_before_read(reason, mode, name, tmp_path, ca
 
 
 @pytest.mark.parametrize('reason', ['overflow_cell', 'short_row', 'unnamed_column'])
-def test_structure_diagnostics_use_independent_channel(reason, tmp_path):
+def test_structure_diagnostics_travel_in_the_row(reason, tmp_path):
     path = tmp_path/'source.csv'; path.write_bytes(structural_source(reason))
     source = adapt.read_table(path)
-    assert 'row_error' not in source[0]
+    assert source[0]['row_error'] == reason
     assert reason in source[0].structure_errors
     table, report = adapt.adapt_rows(source)
     assert reason in table.to_records()[0]['row_error']
@@ -82,7 +83,7 @@ def test_source_and_structural_diagnostics_both_survive(tmp_path):
     path=tmp_path/'source.csv'
     path.write_bytes(csv_bytes([dict(GOOD, ROW_ERROR='source says bad')]).rstrip(b'\n')+b',EXTRA\n')
     source=adapt.read_table(path)
-    assert source[0]['ROW_ERROR']=='source says bad'
+    assert source[0]['ROW_ERROR']=='source says bad; overflow_cell'
     assert 'row_error' not in source[0]
     table, report=adapt.adapt_rows(source)
     error=table.to_records()[0]['row_error']
@@ -210,12 +211,18 @@ def test_datetime_hint_offers_a_working_exit():
     assert check.check_rows(table.to_records())['stamp'] is not None
 
 
-@pytest.mark.parametrize('raw,delimiter', [(b'date,code,side,price\n2024-06-14,600000,buy,10\n','tab'),
-                                         (b'date\tcode,side,price\n2024-06-14\t600000,buy,10\n','comma')])
-def test_delimiter_hint_does_not_offer_map(raw, delimiter, tmp_path):
+# The delimiter is blamed only for a header that was evidently not split: one column holding a separator, or no
+# column name the format reads. A split header that lacks a column keeps the missing-column hint.
+@pytest.mark.parametrize('raw,delimiter,hint', [
+    (b'date,code,side,price\n2024-06-14,600000,buy,10\n', 'tab', 'delimiter'),
+    (b'a\tb,c\n1\t2,3\n', 'comma', 'delimiter'),
+    (b'date\tcode,side,price\n2024-06-14\t600000,buy,10\n', 'comma', '--map date=COLUMN'),
+    (b'date,code,price,"a,b"\n2024-06-14,600000,10,x\n', 'comma', '--map side=COLUMN')])
+def test_delimiter_hint_only_for_an_unsplit_header(raw, delimiter, hint, tmp_path):
     path=tmp_path/'source.csv'; path.write_bytes(raw)
     with pytest.raises(ValueError) as error: adapt.adapt_files(str(path), {'delimiter':delimiter})
-    assert 'delimiter' in str(error.value) and '--map' not in str(error.value)
+    assert hint in str(error.value)
+    assert ('--map' in str(error.value)) == (hint != 'delimiter')
 
 
 @pytest.mark.parametrize('control', ['\x1c', '\x1d', '\x1e', '\x1f'])
@@ -234,3 +241,341 @@ def test_text_context_rejects_information_separators(control):
     result=check.check_rows([source])
     assert result['stamp'] is None and result['counts']=={'ROW_INVALID':1}
     refused(adapt.adapt_rows([source])[0])
+
+
+# --- structural reasons live in the row itself -------------------------------------------------------------------
+COPIES = {
+    'dict': lambda rows: [dict(r) for r in rows],
+    'splat': lambda rows: [{**r} for r in rows],
+    'json': lambda rows: json.loads(json.dumps(rows)),
+    'rebuilt': lambda rows: [{k: r[k] for k in list(r)} for r in rows],
+}
+
+
+@pytest.mark.parametrize('reason', ['overflow_cell', 'short_row', 'unnamed_column'])
+@pytest.mark.parametrize('copy', list(COPIES))
+def test_copied_reader_rows_keep_structural_refusal(reason, copy, tmp_path):
+    path = tmp_path/'source.csv'; path.write_bytes(structural_source(reason))
+    # The direct check refuses this file; no Python route through read_table may stamp it.
+    assert check.check_rows(read.read_csv_table(path))['stamp'] is None
+    assert check.check_rows(adapt.read_table(path))['stamp'] is None
+    rows = COPIES[copy](adapt.read_table(path))
+    assert rows[0]['row_error'] == reason
+    assert check.check_rows(rows)['stamp'] is None
+    table, report = adapt.adapt_rows(rows)
+    assert table.to_records()[0]['row_error'].split('; ').count(reason) == 1
+    assert report['rows_refused'][reason]['rows'] == 1
+    refused(table)
+
+
+@pytest.mark.parametrize('reason', ['overflow_cell', 'short_row', 'unnamed_column'])
+@pytest.mark.parametrize('copy', ['none'] + list(COPIES))
+def test_copied_joined_rows_still_refuse_the_table(reason, copy, tmp_path):
+    good = dict(code='600000', date=GOOD['date'], prev_close='10', note='')
+    raw = csv_bytes([good, good]).decode().splitlines()
+    if reason == 'overflow_cell':
+        raw[2] += ',EXTRA'
+    elif reason == 'short_row':
+        raw[2] = raw[2][:-1]
+    else:
+        raw[0] += ','; raw[1] += ','; raw[2] += ',EXTRA'
+    path = tmp_path/'bars.csv'; path.write_text('\n'.join(raw) + '\n')
+    bars = adapt.read_table(path)
+    if copy != 'none':
+        bars = COPIES[copy](bars)
+    source = dict(GOOD); source.pop('prev_close')
+    with pytest.raises(read.InputUnreadable, match='row 2'):
+        adapt.adapt_rows([source], bars=bars)
+
+
+def test_reader_writes_a_reason_once(tmp_path):
+    path = FIXTURES/'row_error_names_overflow_and_overflows.csv'
+    rows = adapt.read_table(path)
+    assert [r['row_error'] for r in rows] == ['', 'overflow_cell']
+    table, _ = adapt.adapt_rows(rows)
+    assert [r['row_error'] for r in table.to_records()] == ['', 'overflow_cell']
+    refused(table)
+
+
+def test_clean_rows_of_a_damaged_file_carry_an_empty_reason(tmp_path):
+    path = tmp_path/'source.csv'
+    path.write_bytes(csv_bytes([GOOD, GOOD]).rstrip(b'\n') + b',EXTRA\n')
+    rows = adapt.read_table(path)
+    assert [r['row_error'] for r in rows] == ['', 'overflow_cell']
+    clean = tmp_path/'clean.csv'; clean.write_bytes(csv_bytes([GOOD]))
+    assert 'row_error' not in adapt.read_table(clean)[0]
+
+
+# --- the column side of --map cannot be row_error ---------------------------------------------------------------
+# Same column signature as row_error (ASCII case, white space, '-', '_', one trailing s): refused before reading.
+ROW_ERROR_SIGNATURE = ['row_error', 'ROW_ERROR', 'row-error', 'Row Error', 'row_errors', ' row_error ', 'Row_Error',
+                       'row_error\x1c', 'rowerror', 'ROW-ERRORS', 'row\u3000error', 'row error', 'RowError']
+# Different signatures: full-width letters, and U+FEFF, which the signature keeps.
+OTHER_SIGNATURE = ['\uff52\uff4f\uff57\uff3f\uff45\uff52\uff52\uff4f\uff52', '\ufeffrow_error']
+
+
+@pytest.mark.parametrize('column', ROW_ERROR_SIGNATURE)
+def test_map_column_cannot_be_row_error(column, tmp_path, capsys, monkeypatch):
+    path = tmp_path/'source.csv'
+    path.write_bytes(csv_bytes([dict(GOOD, **{column: 'main_board'})]))
+    assert adapt.main([str(path), '--map', 'board=' + column]) == 2
+    assert 'row_error is written by the program' in capsys.readouterr().err
+    def no_read(*args, **kwargs):
+        raise AssertionError('input was opened before option validation')
+    with monkeypatch.context() as patch:
+        patch.setattr('builtins.open', no_read)
+        for call in (lambda: adapt.adapt_files(str(path), {'map': {'board': column}}),
+                     lambda: adapt.read_table(str(path), mapping={'board': column})):
+            with pytest.raises(ValueError, match='row_error is written by the program'):
+                call()
+    with pytest.raises(ValueError, match='row_error is written by the program'):
+        adapt.adapt_rows([dict(GOOD, **{column: 'main_board'})], mapping={'board': column})
+
+
+@pytest.mark.parametrize('column', OTHER_SIGNATURE)
+def test_map_column_of_another_signature_is_an_ordinary_column(column, tmp_path):
+    with pytest.raises(ValueError, match='no column'):
+        adapt.adapt_rows([GOOD], mapping={'board': column})
+
+
+@pytest.mark.parametrize('value', [None, 5, '', b'board'])
+@pytest.mark.parametrize('entry', ['rows', 'files', 'reader'])
+def test_map_column_must_be_a_name(value, entry, tmp_path):
+    with pytest.raises(ValueError, match='non-empty column name'):
+        if entry == 'rows': adapt.adapt_rows([GOOD], mapping={'board': value})
+        elif entry == 'files': adapt.adapt_files(str(tmp_path/'missing'), {'map': {'board': value}})
+        else: adapt.read_table(str(tmp_path/'missing'), mapping={'board': value})
+
+
+def test_ignore_string_is_one_column_and_none_is_none(tmp_path):
+    _, report = adapt.adapt_rows([dict(GOOD, note='x')], ignore='note')
+    assert report['columns_ignored'] == ['note']
+    _, report = adapt.adapt_rows([GOOD], ignore=None)
+    assert report['columns_ignored'] == []
+    path = tmp_path/'source.csv'; path.write_bytes(csv_bytes([dict(GOOD, note='x')]))
+    assert adapt.adapt_files(str(path), {'ignore': 'note'})[1]['columns_ignored'] == ['note']
+    for call in (lambda: adapt.adapt_rows([GOOD], ignore='row_error'),
+                 lambda: adapt.adapt_files(str(path), {'ignore': 'Row-Error'}),
+                 lambda: adapt.read_table(str(path), ignore='ROW_ERROR')):
+        with pytest.raises(ValueError, match='--ignore: row_error is written by the program'):
+            call()
+
+
+# --- joined tables: rows skipped, tables refused, codes left unsettled -------------------------------------------
+JOINS = {
+    'bars': dict(fmt='tushare', valid='600000.SH,20240614,10.2,9.9,10.00', header='ts_code,trade_date,high,low,pre_close',
+                 blank=',,,,', foreign='00700.HK,20240614,1,1,1', unread_day='600000.SH,2024061X,10.2,9.9,10.00'),
+    'listing': dict(fmt='tushare', valid='600000.SH,19991110', header='ts_code,list_date', blank=',',
+                    foreign='00700.HK,20040616', unread_day='600000.SH,1999111X'),
+    'st': dict(fmt='tushare', valid='600000.SH,20240614', header='ts_code,trade_date', blank=',',
+               foreign='00700.HK,20240614', unread_day='600000.SH,2024061X'),
+}
+
+
+def joined(role, lines, tmp_path, reverse=False):
+    lines = list(reversed(lines)) if reverse else list(lines)
+    path = tmp_path/(role + '.csv')
+    path.write_text(JOINS[role]['header'] + '\n' + '\n'.join(lines) + '\n')
+    return {role: adapt.read_table(path), role + '_format': JOINS[role]['fmt']}
+
+
+def without_facts():
+    source = dict(GOOD)
+    for key in ('prev_close', 'st_status', 'listing_day_index'):
+        source.pop(key)
+    return source
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing'])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_blank_and_foreign_rows_are_skipped(role, reverse, tmp_path):
+    spec = JOINS[role]
+    table, report = adapt.adapt_rows([without_facts()],
+                                     **joined(role, [spec['blank'], spec['foreign'], spec['valid']], tmp_path, reverse))
+    skipped = report[role]['rows_skipped']
+    assert {k: v['rows'] for k, v in skipped.items()} == {'empty_row': 1, 'code_not_read': 1}
+    assert report[role]['codes_unsettled'] == {}
+    written = table.to_records()[0]
+    assert (written['prev_close'] == '10.00') if role == 'bars' else (written['list_date'] == '1999-11-10')
+
+
+def test_st_table_skips_blank_rows_only(tmp_path):
+    spec = JOINS['st']
+    for reverse in (False, True):
+        table, report = adapt.adapt_rows([without_facts()], **joined('st', [spec['blank'], spec['valid']], tmp_path, reverse))
+        assert report['st']['rows_skipped'] == {'empty_row': {'rows': 1, 'first_rows': [2 if reverse else 1]}}
+        assert table.to_records()[0]['st'] == 'true'
+        for bad in (spec['foreign'], spec['unread_day'], '60000X.SH,20240614'):
+            with pytest.raises(ValueError, match='cannot be read'):
+                adapt.adapt_rows([without_facts()], **joined('st', [bad, spec['valid']], tmp_path, reverse))
+
+
+UNREADABLE_CODES = ['bad', '60000X.SH', '600000.SH\x1c', '\x1f600000.SH', '\ufeff600000.SH', '600000.XX', '600000.SHH',
+                    '\uff16\uff10\uff10\uff10\uff10\uff10.SH', '600000.\u017fh']
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing'])
+@pytest.mark.parametrize('code', UNREADABLE_CODES)
+@pytest.mark.parametrize('reverse', [False, True])
+def test_unreadable_join_code_refuses_the_table(role, code, reverse, tmp_path):
+    spec = JOINS[role]
+    bad = '"' + code + '"' + spec['valid'][len('600000.SH'):]
+    with pytest.raises(ValueError) as error:
+        adapt.adapt_rows([without_facts()], **joined(role, [bad, spec['valid']], tmp_path, reverse))
+    assert 'cannot be read as a security' in str(error.value)
+    assert f'row {2 if reverse else 1}' in str(error.value) and repr(code) in str(error.value)
+
+
+@pytest.mark.parametrize('name,role', [('bars_control_code_then_valid.csv', 'bars'),
+                                       ('bars_valid_then_control_code.csv', 'bars'),
+                                       ('listing_control_code_then_valid.csv', 'listing')])
+def test_control_character_code_fixtures_refuse_the_table(name, role):
+    with pytest.raises(ValueError, match="cannot be read as a security .'600000.SH.x1c'."):
+        adapt.adapt_rows([without_facts()], **{role: adapt.read_table(FIXTURES/name), role + '_format': 'tushare'})
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_unsettled_bar_supplies_nothing_but_is_compared(reverse, tmp_path):
+    spec = JOINS['bars']
+    rows = [spec['unread_day'], spec['valid']]
+    table, report = adapt.adapt_rows([without_facts()], **joined('bars', rows, tmp_path, reverse))
+    assert table.to_records()[0]['prev_close'] == ''
+    assert report['bars']['codes_unsettled'] == {'600000': 'date_not_read'}
+    assert report['bars']['rows_skipped'] == {'date_not_read': {'rows': 1, 'first_rows': [2 if reverse else 1]}}
+    table, report = adapt.adapt_rows([dict(GOOD, prev_close='9.00')], **joined('bars', rows, tmp_path, reverse))
+    assert report['rows_refused']['prev_close_differs_from_bars']['rows'] == 1
+    refused(table)
+    table, _ = adapt.adapt_rows([dict(GOOD, prev_close='10')], **joined('bars', rows, tmp_path, reverse))
+    assert not table.to_records()[0]['row_error']
+    assert check.check_rows(table.to_records())['stamp'] is not None
+
+
+LISTING_UNREAD = ['listing_unread_then_valid.csv', 'listing_valid_then_unread.csv',
+                  'listing_unread_twice_then_valid.csv', 'listing_valid_unread_valid.csv']
+
+
+@pytest.mark.parametrize('name', ['listing_valid_twice.csv'] + LISTING_UNREAD)
+@pytest.mark.parametrize('reverse', [False, True])
+def test_fill_list_date_is_compared_with_every_readable_date(name, reverse):
+    fills = adapt.read_table(FIXTURES/'fills_own_list_date_differs.csv')
+    listing = adapt.read_table(FIXTURES/name)
+    if reverse: listing.reverse()
+    table, report = adapt.adapt_rows(fills, listing=listing, listing_format='tushare')
+    assert report['rows_refused']['list_date_differs_from_listing_table']['rows'] == 1
+    assert table.to_records()[0]['list_date'] == '2001-01-01'
+    refused(table)
+
+
+@pytest.mark.parametrize('name', LISTING_UNREAD)
+@pytest.mark.parametrize('reverse', [False, True])
+def test_unsettled_listing_code_gets_no_date(name, reverse):
+    listing = adapt.read_table(FIXTURES/name)
+    if reverse: listing.reverse()
+    table, report = adapt.adapt_rows([dict(GOOD, code='600000.SH')], listing=listing, listing_format='tushare')
+    assert table.to_records()[0]['list_date'] == ''
+    assert report['listing']['codes_unsettled'] == {'600000': 'list_date_not_read'}
+    table, report = adapt.adapt_rows([dict(GOOD, code='600000.SH', list_date='1999-11-10')], listing=listing,
+                                     listing_format='tushare')
+    assert not table.to_records()[0]['row_error']
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_foreign_listing_row_leaves_other_codes_settled(reverse):
+    listing = adapt.read_table(FIXTURES/'listing_foreign_code_then_valid.csv')
+    if reverse: listing.reverse()
+    table, report = adapt.adapt_rows([dict(GOOD, code='600000.SH')], listing=listing, listing_format='tushare')
+    assert table.to_records()[0]['list_date'] == '1999-11-10'
+    assert report['listing']['rows_skipped'] == {'code_not_read': {'rows': 1, 'first_rows': [2 if reverse else 1]}}
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing', 'st'])
+@pytest.mark.parametrize('name', ['row_error', 'Row-Error'])
+def test_joined_row_error_column_message(role, name):
+    row = dict(code='600000', **({'list_date': '2000-01-01'} if role == 'listing' else {'date': GOOD['date']}))
+    row[name] = ''
+    with pytest.raises(read.InputUnreadable) as error:
+        adapt.adapt_rows([GOOD], **{role: [row]})
+    text = str(error.value)
+    assert 'joined tables do not take a row_error column' in text
+    assert 'exact row_error spelling' not in text and '--map' not in text
+    assert ('resembles' in text) == (name != 'row_error')
+
+
+# --- cell values are matched after the declared trim and ASCII case folding only ---------------------------------
+BOOLEAN_COLUMNS = sorted(k for k in registry.context_names() if registry.context_key(k).type == 'bool')
+FEFF_CELLS = dict(side='sell', date=GOOD['date'], code='600000', market='XSHG', **{k: 'false' for k in BOOLEAN_COLUMNS})
+
+
+@pytest.mark.parametrize('column', sorted(FEFF_CELLS))
+@pytest.mark.parametrize('place', ['lead', 'trail'])
+def test_byte_order_mark_in_a_cell_is_never_removed(column, place):
+    value = '\ufeff' + FEFF_CELLS[column] if place == 'lead' else FEFF_CELLS[column] + '\ufeff'
+    source = dict(GOOD, **{column: value})
+    assert check.check_rows([source])['stamp'] is None
+    table, report = adapt.adapt_rows([source])
+    assert any('\ufeff' in value for value in table.to_records()[0].values())
+    assert 'side_alias' not in report['conversions'] and 'boolean_alias' not in report['conversions']
+    refused(table)
+
+
+@pytest.mark.parametrize('value', ['\ufeffSSE', 'SSE\ufeff'])
+def test_byte_order_mark_in_an_exchange_cell_is_never_removed(value):
+    source = dict(GOOD, exchange=value)
+    source.pop('market')
+    table, report = adapt.adapt_rows([source])
+    assert table.to_records()[0]['market'] == value
+    assert 'exchange_alias' not in report['conversions']
+    refused(table)
+
+
+def test_side_byte_order_mark_fixture():
+    table, report = adapt.adapt_files(str(FIXTURES/'side_leading_byte_order_mark.csv'))
+    assert table.to_records()[0]['side'] == '\ufeffbuy'
+    assert 'side_alias' not in report['conversions']
+    refused(table)
+
+
+@pytest.mark.parametrize('fmt,source', [
+    ('vnpy', dict(datetime='2024-06-14 10:00:00', symbol='600000', exchange='SSE', direction='\ufeffDirection.LONG',
+                  price='10.00', volume='100')),
+    ('gm', dict(created_at='2024-06-14 10:00:00', symbol='SHSE.600000', side='\ufeff1', price='10.00', volume='100',
+                amount='1000'))])
+def test_engine_side_byte_order_mark(fmt, source):
+    table, report = adapt.adapt_rows([dict(source, prev_close='10.00', board='main_board', listing_day_index='100',
+                                           st_status='false')], fmt)
+    assert table.to_records()[0]['side'].startswith('\ufeff')
+    assert 'side_alias' not in report['conversions']
+    refused(table)
+
+
+@pytest.mark.parametrize('column,value', [
+    ('market', '\u017fh'), ('market', '\u00df'), ('market', 'X\u017fHG'), ('code', '600000.\u017fh'),
+    ('code', '\u017fh600000'), ('side', '\u017fell'), ('st_status', 'fal\u017fe')])
+def test_non_ascii_letters_are_not_case_folded_into_a_spelling(column, value):
+    source = dict(GOOD, **{column: value})
+    table, report = adapt.adapt_rows([source])
+    assert table.to_records()[0][column] == value
+    assert not {'exchange_alias', 'code_split', 'side_alias', 'boolean_alias'} & set(report['conversions'])
+    refused(table)
+
+
+# A quantity that is not an ASCII number forms no turnover (price 10 x quantity 100 = 1000 otherwise); a fee
+# component that is not one forms no total: the first unread component is passed through for the checker to refuse.
+@pytest.mark.parametrize('cells,turnover,fee', [
+    (dict(quantity='\uff11\uff10\uff10'), '', ''), (dict(quantity='1_00'), '', ''),
+    (dict(quantity='100', commission='\uff15', tax='1'), '1000', '\uff15'),
+    (dict(quantity='100', commission='5', tax='1_0'), '1000', '1_0')])
+def test_numbers_are_read_in_ascii_only(cells, turnover, fee):
+    table, report = adapt.adapt_rows([dict(GOOD, **cells)])
+    written = table.to_records()[0]
+    assert (written['turnover'], written['fee']) == (turnover, fee)
+    assert 'fee_sum' not in report['conversions']
+    assert ('turnover_product' in report['conversions']) == bool(turnover)
+    refused(table)
+
+
+@pytest.mark.parametrize('sign', ['\uff11\uff10\uff10', '-1_00'])
+def test_side_from_sign_reads_ascii_numbers_only(sign):
+    table, report = adapt.adapt_rows([dict(GOOD, side='', qty=sign)], side_from_sign='qty')
+    assert 'side_from_sign' not in report['conversions']
+    refused(table)

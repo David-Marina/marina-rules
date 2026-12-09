@@ -1,7 +1,7 @@
-"""Reproduce the 213,480-case review axes from the frozen full fixture.
+"""Reproduce the 213,480-case subset axes from the frozen full fixture.
 
 Run from repo with the prescribed Python. Streaming keeps the entire original
-outcome of each selected input, without the review script's ten-million-key map.
+outcome of each selected input, without building a ten-million-key map.
 This file is for mutation runs only; the default equivalence test uses every
 one of the 10,324,272 full-fixture cases.
 """
@@ -43,5 +43,5 @@ for keep in selected():
  if left==0 and ri+1<len(runs):ri+=1;left=runs[ri][1]
 assert n==sum(1 for _ in cap.cases(mini))
 payload=base64.b64encode(zlib.compress(json.dumps([npool,nruns],separators=(',',':')).encode(),9)).decode()
-(root/'tests/fixtures/market_equivalence_review.json').write_text(json.dumps(dict(fx,axes=mini,count=n,payload=payload)))
+(root/'tests/fixtures/market_equivalence_subset.json').write_text(json.dumps(dict(fx,axes=mini,count=n,payload=payload)))
 print(n)

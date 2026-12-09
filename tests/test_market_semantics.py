@@ -1,4 +1,4 @@
-"""P3 decision-table examples, including Python/CLI/MCP agreement."""
+"""Decision-table examples, including Python/CLI/MCP agreement."""
 import dataclasses
 import json
 from pathlib import Path

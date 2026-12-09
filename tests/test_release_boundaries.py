@@ -273,6 +273,7 @@ def test_migration_text_discloses_uncompared_answers(tmp_path, capsys):
 CORPUS_CONVERSIONS = {
     'tests/fixtures/source_preservation/turnover_form_feed.csv': 'existing Unicode White_Space conversion: U+000C',
     'tests/fixtures/adapter_formats/generic.csv': 'generic declares .SH code affixes and 0/1 ST flags',
+    'tests/fixtures/source_preservation/fills_own_list_date_differs.csv': 'generic declares .SH code affixes',
 }
 
 
@@ -531,11 +532,11 @@ def test_cli_context_integer_uses_ascii_decimal_grammar(key):
         read.read_cli_context(key + '=' + '9' * 5000)
 
 
-@pytest.mark.parametrize('join,values', [('bars', {'code': 'bad', 'date': '2024-06-14'}),
+@pytest.mark.parametrize('join,values', [('bars', {'code': '00700.HK', 'date': '2024-06-14'}),
     ('bars', {'code': '600000', 'date': 'bad'}), ('listing', {'code': '600000', 'list_date': 'bad'})])
 def test_unread_join_keys_are_counted_without_supplying_facts(join, values):
     table, report = adapt.adapt_rows([GOOD], **{join: [values]})
-    reason = 'code_not_read' if values['code'] == 'bad' else 'date_not_read' if join == 'bars' else 'list_date_not_read'
+    reason = 'code_not_read' if values['code'] == '00700.HK' else 'date_not_read' if join == 'bars' else 'list_date_not_read'
     assert report[join]['rows_skipped'] == {reason: {'rows': 1, 'first_rows': [1]}}
     assert table.to_records()[0]['list_date'] == ''
     assert table.to_records()[0]['prev_close'] == GOOD['prev_close']

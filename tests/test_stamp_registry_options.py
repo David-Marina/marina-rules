@@ -1,4 +1,4 @@
-"""Release-independent evidence, registry remedies and P1 checker option grammar."""
+"""Release-independent evidence, registry remedies and checker option grammar."""
 import dataclasses
 import json
 from pathlib import Path

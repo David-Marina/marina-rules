@@ -61,7 +61,7 @@ def test_provenance_mixtures_are_errors_and_only_explicit_exports_are_direct():
 
 
 def cli_number(value, key):
-    # CLI transports text; render admitted numeric objects in the P1 grammar.
+    # CLI transports text; render admitted numeric objects in the argument grammar.
     if isinstance(value, str):
         return value
     number = Decimal(str(value))
@@ -244,7 +244,7 @@ def test_adapt_rows_matches_previous_release_formats(case):
         if join in case['kwargs']:
             names=list(dict.fromkeys(k for row in case['kwargs'][join] for k in row))
             expected[join]['rows_skipped']={}
-            if join == 'listing':
+            if join in ('listing', 'bars'):
                 expected[join]['codes_unsettled']={}
             expected[join]['columns_not_used']=[k for k in names if k not in expected[join]['columns_used'].values()]
     assert {k:report[k] for k in expected}==expected

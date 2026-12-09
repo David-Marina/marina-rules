@@ -236,6 +236,8 @@ scope 登记且在查询日已开市的全部交易所共同答案。显式指�
 
 适配器的传输格式须显式指定：`--encoding utf-8|gb18030`（默认 utf-8）、
 `--delimiter comma|tab`（默认 comma），统一作用于成交表和三张联接表；不猜编码或分隔符。
+只有表头明显没被切开（唯一一格里含制表符、逗号或分号，或者没有一格是该格式读的列名）时，缺列才提示检查分隔符；
+否则报出缺的列并提示 `--map`。
 GBK 文件用 `marina-rules adapt trades.csv --format rqalpha --encoding gb18030 -o fills.csv`，制表符文件再加
 `--delimiter tab`；也可先运行 `iconv -f GB18030 -t UTF-8 trades.csv > utf8.csv`。
 分号文件须先转换为逗号 CSV。`marina-check fills.csv --format generic` 同样支持；直接检查仍只收 UTF-8 逗号表。
@@ -248,21 +250,34 @@ Python 的 `adapt_files(path, opts, encoding="gb18030", delimiter="tab")` 和 `r
 实际读用的列才进入 `columns_used`；比较过的替代列列入 `columns_compared`，不列未使用。
 整格空白不能被清成缺失；非空值外侧的 Unicode 空白仍可转换。
 RQAlpha 仅允许恰好两个同名 datetime，格值须逐字一致；trading_datetime 也必须与成交时间一致，否则拒绝行。
-依据来自 RQAlpha 源码，没有实际生成导出文件。三张联接表一致跳过全空行；bars/listing 的不可读代码/日期行
-跳过并在 `rows_skipped` 中按原因计数，ST 的不可读状态行仍拒绝文件。Tushare stock_basic 的 market 为无关列。
+依据来自 RQAlpha 源码，没有实际生成导出文件。Tushare stock_basic 的 market 为无关列。
 
-`row_error` 由程序写入，不由用户指定：禁止 `--map row_error=...` 和 `--ignore row_error`，
-包括大小写、连字符、空格等同签名写法。Python 的 mapping/ignore 参数在读文件前做同样校验。
-源文件的 `row_error` 与读取器结构错误分别传递并共同保留，不会互相覆盖。
+联接表（bars、listing、ST）的行分三类。全空行，以及代码为空或指向适配器不读的市场的证券（带非内地交易所前后缀的
+代码，如 `00700.HK`、`HK.00700`、`AAPL.O`）的行，跳过并在 `rows_skipped` 中计数（`empty_row`、`code_not_read`，
+附源文件行号）。其余读不成证券的代码（如 `60000X.SH`、带 U+001C 的代码、配了适配器不认识的交易所的六位代码）
+使整张表被拒绝，报错写明行号和原文。bars 与 listing 中代码可读、日期（`trade_date`、`list_date`）读不了的行，
+使该代码成为未决：`codes_unsettled` 列出它（按六位代码记，不分交易所），这张表不给该代码补任何事实，
+但该代码可读的行仍与成交自带的值比较。ST 表没有未决状态：代码（含境外代码）、日期或状态读不了的非空行
+都拒绝整张表。联接表不接受 `row_error` 列；联接表中多格、短行或无名列的行使整张表被拒绝，报错带行号。
+
+`row_error` 由程序写入，不由用户指定：禁止 `--map row_error=...`、`--map 字段=row_error` 和 `--ignore row_error`，
+包括大小写、连字符、空格等同签名写法。Python 的 mapping/ignore 参数在读文件前做同样校验；mapping 的值必须是
+非空列名，`ignore` 传单个字符串时当作一个列名。`read_table` 把读取器发现的结构原因（`overflow_cell`、`short_row`、
+`unnamed_column`）写进行内：源文件有 `row_error` 列时接在原有内容之后（适配器写出时列名一律为 `row_error`，
+不论源文件怎么拼写），没有就写一个 `row_error` 键；该格已写有的原因不重复。行被复制成普通 dict、JSON 或
+DataFrame 后拒绝信息仍在。
 
 只有 vn.py 格式声明了 `Exchange.SSE`、`Exchange.SZSE`、`Exchange.BSE` 枚举写法，沿用大小写不敏感规则；
 报告计入 `exchange_enum_prefix` 和 `exchange_alias`。其他带点交易所值（包括 `Exchange.XSHG`）原样保留并拒绝，
 generic 不去枚举前缀。代码的 `600000.SH` 等前后缀写法仍须完整匹配。
 
 适配器只去首尾 Unicode White_Space：U+0009–000D、0020、0085、00A0、1680、2000–200A、
-2028–2029、202F、205F、3000，不含 U+001C–001F。整格仅有这些空白时保留原文，不变成缺失；
+2028–2029、202F、205F、3000，不含 U+001C–001F。整格仅有这些空白时保留原文，不变成缺失。
+这个字符集之外的字符（包括 U+FEFF）一律不从单元格中去掉，原样带出由检查器拒绝；单元格与声明写法
+（方向、是否、交易所、代码前后缀）比对时只做 ASCII 大小写折叠，数字只读 ASCII 数字（不读 `1_000`、全角数字）。
 成交表与三张联接表使用同一规则，直接检查仍采用更严格的单元格文法。
 
-上市日期表中，同一可读代码只要有一行日期不可读，就不为该代码补日期，与行顺序无关。
-`listing.rows_skipped` 计数，`listing.codes_unsettled` 列出代码和原因，其他代码正常联接。
-bars 的同证券、同日期重复行仍是文件错误，即使只有其中一行值可读。GB18030 文件开头的 U+FEFF 与 UTF-8 BOM 一样移除。
+上市日期表中，同一可读代码只要有一行日期不可读，就不为该代码补日期，与行顺序无关；成交自带的 `list_date`
+仍与该代码可读的日期比较，不同则拒绝该行。`listing.rows_skipped` 计数，`listing.codes_unsettled` 列出代码和原因，
+其他代码正常联接。bars 同样处理（`bars.codes_unsettled`）。同证券、同日期的两行可读 bars 仍是文件错误，
+即使只有其中一行值可读。GB18030 文件开头的 U+FEFF 与 UTF-8 BOM 一样移除。

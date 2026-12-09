@@ -222,7 +222,7 @@ def test_invalid_row_message_keeps_its_old_opening():
         "need date, code, side (buy|sell), and finite numeric price and prev_close")
 
 
-# --- second round: what an independent review of the three fixes still got stamped ---------------------------------
+# --- further rows the three fixes above must keep unstamped ---------------------------------------------------------
 
 def invalid(out, *words):
     d = out["findings"][0]["detail"] if out["findings"] else ""
