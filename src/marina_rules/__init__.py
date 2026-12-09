@@ -28,12 +28,21 @@ _VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 _MIN_CODE_PATTERN = _VERSION_PATTERN + r"\n"
 
 
+def _version_integer(text):
+    """Convert validated digits without the interpreter's large-int string limit."""
+    value = 0
+    for start in range(0, len(text), 9):
+        chunk = text[start:start + 9]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return value
+
+
 def _parse_code_version(text, name="version", *, file=False):
     import re
     pattern = _MIN_CODE_PATTERN if file else _VERSION_PATTERN
     if not isinstance(text, str) or re.fullmatch(pattern, str.__str__(text)) is None:
         raise IncompatibleData(f"{name}: expected X.Y.Z integers" + (" and one newline" if file else ""))
-    return tuple(int(part) for part in str.__str__(text).rstrip("\n").split("."))
+    return tuple(_version_integer(part) for part in str.__str__(text).rstrip("\n").split("."))
 
 
 def _check_code_version(data_dir, installed):
@@ -65,13 +74,15 @@ except ModuleNotFoundError as _e:
 
 if hasattr(_core, "IncompatibleData"):
     IncompatibleData = _core.IncompatibleData
+
+
 # Independently protect data-package imports even with an older core.
 _check_code_version(_core.DATA_DIR, _core.__version__)
 
 # Names that belong to this module object itself (the import system's bookkeeping); everything else is the code's.
 _OWN = frozenset({"__name__", "__qualname__", "__doc__", "__file__", "__path__", "__spec__", "__loader__",
                   "__package__", "__cached__", "__builtins__", "__class__", "__dict__", "_core", "_OWN", "_sys",
-                  "_parse_code_version", "_VERSION_PATTERN", "_MIN_CODE_PATTERN", "_types", "_Forward", "_forward", "IncompatibleData", "_check_code_version"})
+                  "_version_integer", "_parse_code_version", "_VERSION_PATTERN", "_MIN_CODE_PATTERN", "_types", "_Forward", "_forward", "IncompatibleData", "_check_code_version"})
 
 
 def _forward(name):

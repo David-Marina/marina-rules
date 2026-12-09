@@ -257,7 +257,7 @@ def test_basis_hint_does_not_fire_on_one_bad_row_among_codes():
     assert check_rows(rows)["hints"] == []
 
 
-# --- round 2: small-factor hint, day range, list_date, assume-seasoned, by_code -------------------------------------
+# --- small-factor hint, day range, list_date, assume-seasoned, by_code -------------------------------------
 
 from marina_rules.check import (HINT_MANY_ROWS, HINT_MIN_MEDIAN_EXCESS_PCT, HINT_ROW_INDEXES, TOLERANCE_BUCKETS)
 from marina_rules.equity import LIST_DATE_MARGIN_DAYS, listing_index_from_list_date, seasoned_listing_day_index, scopes

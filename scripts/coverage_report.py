@@ -176,7 +176,15 @@ def _breakdown(rows: list, key: str) -> list:
 
 def run(until: str | None = None, brute: bool = False, path: str = TARGETS) -> dict:
     cfg = load(path)
-    u = dt.date.fromisoformat(until) if until else dt.date.today()
+    if until is not None:
+        if not isinstance(until, str) or re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', until) is None:
+            raise ValueError('until: bad_date; expected YYYY-MM-DD')
+        try:
+            u = dt.date(int(until[:4]), int(until[5:7]), int(until[8:10]))
+        except ValueError:
+            raise ValueError('until: bad_date; expected a valid calendar date') from None
+    else:
+        u = dt.date.today()
     allow: dict = {}
     for x in cfg["unresolved"]:
         allow.setdefault(x["target"], []).append(x)

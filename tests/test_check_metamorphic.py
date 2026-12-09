@@ -60,6 +60,11 @@ def test_mutations_never_silently_change_a_verified_log(rows, key, value):
     assert before['stamp_kind'] == ('verified' if 'listing_day_index' in rows[0] else 'as_inferred')
     changed = [dict(r) for r in rows]
     changed[0][key] = value
+    if '\x00' in value:
+        with pytest.raises(ValueError, match='CSV contains NUL byte'):
+            read_csv_table(csv_bytes(changed))
+        assert check_rows(changed)['stamp'] is None
+        return
     after = check_rows(read_csv_table(csv_bytes(changed)))
     assert after == before or after['stamp'] is None
     assert after['unread_cells'] and after['stamp_kind'] is None and not after['rules_verified']
@@ -196,7 +201,7 @@ def test_audit_A_H3(name):
 def test_audit_A_H4_adapter_aware_date():
     moment = dt.datetime(2007, 5, 29, 21, 31, tzinfo=dt.timezone(dt.timedelta(hours=-4)))
     rows, _ = adapt.adapt_rows([dict(GOOD, date=moment)])
-    assert rows[0]['date'] == '2007-05-30'
+    assert rows[0]['date'] == '2007-05-30T09:31:00.000000+08:00'
     assert adapt.to_iso(moment) == '2007-05-30'
 
 

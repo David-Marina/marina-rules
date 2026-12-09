@@ -113,6 +113,8 @@ def parse_context_value(key: str, text):
             return False
         raise ValueError(f"{key}={t!r} is not true/false")
     if kind == "int":
+        if len(t) > 4096:
+            raise ValueError(f"{key}: integer cell exceeds 4096 characters")
         try:
             value = int(t)
         except ValueError:

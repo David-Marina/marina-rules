@@ -1,4 +1,4 @@
-"""Maintainer round 2: live record selection, strict registry grammar and explicit refusals."""
+"""live record selection, strict registry grammar and explicit refusals."""
 import copy
 import json
 import os
@@ -14,7 +14,7 @@ from marina_rules_core import registry, equity, check, read, contract, cli
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'tests/fixtures'
-BASE = json.loads((FIXTURES / 'registry_round2_base.json').read_text())
+BASE = json.loads((FIXTURES / 'registry_live_selection_base.json').read_text())
 
 
 def clear():
@@ -144,7 +144,7 @@ def test_schema_12_refused_at_import(tmp_path, command):
     shutil.copytree(FIXTURES / 'schema_1_2', site / 'marina_rules/data')
     result = subprocess.run([sys.executable, '-B'] + command, cwd=site,
         env=dict(os.environ, PYTHONPATH=str(site)), text=True, capture_output=True)
-    assert result.returncode != 0
+    assert result.returncode == 1 and not result.stdout and 'Traceback' in result.stderr
     last = result.stderr.strip().splitlines()[-1]
     assert 'IncompatibleData' in last and 'schema 1.2' in last
     assert last.endswith('Upgrade the data: pip install -U marina-rules')
@@ -203,7 +203,13 @@ def test_refused_inferred_row_matches_named_group(name, price, scope, market):
     if any(f['check'] == 'MARKET_REQUIRED' for f in neighbors):
         assert market == '' and inferred['stamp'] is None
     else:
-        assert neighbors == BASE['named_group_neighbors']['|'.join((name,price,scope,market))]
+        from copy import deepcopy
+        expected = deepcopy(BASE['named_group_neighbors']['|'.join((name,price,scope,market))])
+        opening = 'need date, code, side (buy|sell), and finite numeric price and prev_close: '
+        for finding in expected:
+            if finding['check'] == 'ROW_INVALID' and finding['detail'].startswith(opening + 'market '):
+                finding['detail'] = finding['detail'][len(opening):]
+        assert neighbors == expected
     assert inferred['stamp'] is None and named['stamp'] is None
     if name == 'f1_bshare_derived.csv':
         assert [f['check'] for f in inferred['findings'] if f['row'] == 1] == BASE['bshare_named_findings'] == ['ROW_INVALID']

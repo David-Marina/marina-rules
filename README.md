@@ -137,14 +137,13 @@ Empty or whitespace-only market strings are always refused. Only optional/nullab
 
 Valued CLI options accept both `--as-of DATE` and `--as-of=DATE` (likewise other valued options). Flags such as
 `--strict` and `--require-tracked` take no value; `--require-tracked=true` is an error. Context boolean text is
-`true` / `false`. Unknown options, extra arguments, malformed `--context key=value` and missing option values go to
+`true` / `false` exactly (lowercase); Python and MCP context booleans must be actual `bool` values. Strings, integers, `TRUE`, `1` and `yes` are parameter errors. Unknown options, extra arguments, malformed `--context key=value` and missing option values go to
 stderr with exit 2 and no answer on stdout. Query / fees return 0 for structured decisions (inspect `status`, even
 when not determined); rules / scopes / capabilities / schema / skill / version / adapt / diff return 0 on success;
 check returns 0 clean, 1 findings, 2 input error. MCP returns 0 on normal shutdown, 2 for bad arguments or missing SDK.
-Import-time version incompatibility exits 1 for console scripts and `python -m …`, with Python's normal traceback.
-Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
-`--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
-`--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
+Version incompatibility raises `IncompatibleData` on every import, including library use of `runpy`; console scripts and `python -m …` exit 1 with Python's normal traceback ending in that exception.
+Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Adapter `--ignore COLUMN` is repeatable, and `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
+`--context` takes one comma-separated list; keys cannot contain whitespace. Day indexes use ASCII `-?[0-9]+` with at most 4096 significant digits; valid integers retain the scope's existing range semantics.
 Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
 
 
@@ -260,7 +259,7 @@ Tools that read the line up to the digest keep working: the code version is appe
 
 `data/MIN_CODE_VERSION` declares the oldest compatible core as ASCII `X.Y.Z` integers without leading zeros and with exactly one final LF newline. Both package imports check it;
 an older core raises `IncompatibleData` with `pip install -U marina-rules-core`. Malformed versions are refused;
-absence means a legacy dataset declares no minimum. Imports always raise `IncompatibleData` (`ImportError`) on incompatibility; console scripts and `python -m …` exit 1 with Python's normal traceback ending in `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`. The file ships in the data wheel and is outside the rule digest.
+absence means a legacy dataset declares no minimum. Imports always raise `IncompatibleData` (`ImportError`) on incompatibility; console scripts and `python -m …` exit 1 with Python's normal traceback ending in IncompatibleData and the upgrade instruction. The file ships in the data wheel and is outside the rule digest.
 Already-published old cores cannot guard a direct `import marina_rules_core`; use `import marina_rules` for the
 data-owned guard. The dependency and MCP extra lower bounds must equal this file.
 
@@ -282,6 +281,10 @@ requires it, and pip installs it. Old versions of both stay installable — that
 - **The code:** `pip install -U marina-rules` upgrades it only when the new data requires it. To take a code release
   sooner — a new function, a fix — run `pip install -U marina-rules-core`; its CHANGELOG entry
   (`## [marina-rules-core X.Y.Z]`) says what changed and whether any answer differs.
+When `schema_migration` is present, `registry_answers_compared: false` means the new registry files were not compared;
+answers depending on them may differ. Read the newer version's changelog before deciding what to rerun.
+The text report says `no changes` for an empty comparison, labels every target by market and combines identical changes.
+
 
 A published version is not deleted. When one turns out to give wrong answers, the release that fixes it says so at
 the top of its [CHANGELOG](https://github.com/David-Marina/marina-rules/blob/main/CHANGELOG.md) entry, with what to re-run.
@@ -294,7 +297,7 @@ python -m marina_rules.check --list-scopes
 
 # an engine's own trade export: adapt it and check it in one go (or write the adapted rows with `marina-rules adapt`)
 marina-check trades.csv --format rqalpha --bars daily.csv --bars-format tushare \
-             --listing stock_basic.csv --listing-format tushare --st stock_st.csv --st-format tushare
+             --listing stock_basic.csv --listing-format tushare --st st_status.csv --st-format generic
 marina-rules adapt --list-formats
 ```
 
@@ -311,7 +314,7 @@ the checker refuses the row; two columns, or the fills and a joined table, that 
 refused the same way (`--map field=COLUMN` says which column a field is). The adapter's report (`adapter` in the
 output) counts such cells and rows by reason and lists the columns it did not use. The previous close
 is taken only from a column the vendor documents as the day's limit reference — never computed — and the bars must be
-unadjusted. Without ST information a main-board, ChiNext or STAR row is `SCOPE_UNDETERMINED`; `--assume-not-st`
+unadjusted. The example uses `st_status.csv` with explicit `code,date,st` rows (`true` or `false`). Tushare `stock_st` instead lists positive ST membership. A security absent from an ST table stays unknown; it is never assigned `st=false`. Without ST information a main-board, ChiNext or STAR row is `SCOPE_UNDETERMINED`; `--assume-not-st`
 treats such rows as not ST (a relaxation: no stamp, `assumed_not_st` counts them, and an ST stock is then checked
 against the wider ordinary band). An adapted run never stamps. After writing and rereading the output, a stamp commits to that written file.
 
@@ -332,7 +335,7 @@ Findings: `ROW_INVALID` (missing date, code or side; price / prev_close not a fi
 
 **Day range (optional `day_high`, `day_low`, same basis as `price`).** When both are given, the fill must lie within the day's range, else `PRICE_OUTSIDE_DAY_RANGE` (with `day_high`, `day_low`, `excess`, `excess_pct`). This is a data-consistency check, not an exchange rule: it catches a price-basis mismatch that never leaves a wide (20 %) band, and these rows feed the hints too. A finding says the fill price and the day's range disagree; it cannot say which of the two is wrong.
 
-**Scope.** `--list-scopes` prints every A-share scope the checker accepts, from the registry. Instead of a `scope` you may leave the cell empty and give context columns named like the registry keys — `board`, `st` (or `st_status`), `listing_day_index`, and `issue_regime` / `delisting_day_index` where they matter; the scope is then chosen from the registry's own asserts (`marina_rules.equity.pick_scope`) and a row that fits no scope, or several, gets `SCOPE_UNDETERMINED` (never a guess). Without a `board` cell the board comes from `marina_rules.equity.board_for_code(code)` — a convenience based on the exchanges' code-allocation conventions for A-share stocks, not a sourced record and not part of the dataset digest.
+**Scope.** `--list-scopes` prints every A-share scope the checker accepts, from the registry. Instead of a `scope` you may leave the cell empty and give context columns named like the registry keys — `board`, `st` (or `st_status`), `listing_day_index`, and `issue_regime` / `delisting_day_index` where they matter; the scope is then chosen from the registry's own asserts (`marina_rules.equity.pick_scope`) and a row that fits no scope, or several, gets `SCOPE_UNDETERMINED` (never a guess). Without a `board` cell the board comes from `marina_rules.equity.board_for_code(code)` — a convenience based on the exchanges' code-allocation conventions for A-share stocks, read from the sourced `data/cn/code_allocation.yaml` registry, which is part of the dataset digest. This convention is not a verified per-security fact.
 
 No listing-day index? Give `list_date` instead: Marina has no trading calendar, so it does not count trading days; a trade more than 60 calendar days after `list_date` is treated as past every listing window (the registry's windows end within 5 trading days, and 60 days exceeds that even across a three-week market closure), a trade on `list_date` itself is listing day 1, and any other trade inside those 60 days has no index — a scope that depends on it stays `SCOPE_UNDETERMINED` unless `listing_day_index` is given. A stock suspended for weeks within its first five trading days needs `listing_day_index`. Or pass `--assume-seasoned`: rows with neither are treated as past the listing window — a relaxation, so no stamp; `assumed_seasoned` counts the rows whose scope depended on it and `row_status` marks them.
 
@@ -344,9 +347,28 @@ Use `true` / `false`, `buy` / `sell`, six ASCII code digits (MIC exchange affixe
 non-negative decimal text within the [cell grammar and ranges](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#direct-fill-log-reading-gate).
 `list_date` accepts only a complete `YYYY-MM-DD` or `YYYYMMDD`. Aware Python datetimes convert to UTC+8.
 Any unread cell produces `ROW_INVALID` with `unread` details and contributes to `unread_cells`; **no stamp is issued**.
-Extra/short CSV rows and cells over 4096 characters are row failures; malformed CSV, duplicate headers and
-invalid UTF-8 are file errors. Empty input returns `NO_FILLS`, `clean: false`, no stamp, and exit 1, equally in
+Extra/short CSV rows and interpreted cells over 4096 characters are row failures; malformed CSV, duplicate headers,
+NUL bytes anywhere in a CSV file and invalid UTF-8 are file errors. Empty input returns `NO_FILLS`, `clean: false`, no stamp, and exit 1, equally in
 Python, CLI and MCP. The stamp formula and canonical log are unchanged for grammar-conforming inputs.
+
+
+Python row mappings have no row-width concept: `None` is an empty cell, consistent with JSON null and missing pandas cells.
+Read a CSV file with its structural checks intact:
+
+```python
+from marina_rules.check import check_rows
+from marina_rules.read import read_csv_table
+
+path = "examples/fills_ok.csv"
+report = check_rows(read_csv_table(path))
+assert report["clean"]
+```
+
+To check CSV row widths, use `marina-check FILE` or `check_rows(read_csv_table(path))` (imports: `from marina_rules.check import check_rows`; `from marina_rules.read import read_csv_table`);
+`list(csv.DictReader(f))` has already lost that information.
+Adapters leave code-inferred board/market cells empty and preserve complete trade times in UTC+8.
+Direct checks refuse adapter aliases (including `is_st`, `ipo_date`, `trade_date`, `ts_code`): use the canonical column or `adapt` / `--format`.
+Every `coverage()` gap has `market` and `reason_code`: `MISSING_EXCHANGE` for no record, `EXCHANGE_NOT_OPEN` before opening.
 
 **Exit codes:** 0 = no findings under the options used (`clean`; in a relaxed run this is not a verification), 1 = findings, 2 = usage error (bad option, unreadable file). Scripts should read `relaxed`, `within_tolerance`, `assumed_seasoned`, `assumed_not_st` and `decimals_override` from the JSON, not just the exit code.
 
@@ -365,6 +387,23 @@ Python, CLI and MCP. The stamp formula and canonical log are unchanged for gramm
 **What a stamp never rests on.** A `rules-verified@…` stamp never rests on a declared fact; a `rules-checked-as-declared@…` stamp does, and says so. A `decimals` cell is accepted only when it equals the tick recorded for that scope, date and market; any other value is your own price grid — the row is still checked on it, but the run is relaxed and unstamped (`decimals_override` counts such rows). Fees are checked only on rows that give both `fee` and `turnover`, and the price grid only where a tick is recorded for the row: `fee_check` and `tick_check` report how many rows were and were not checked, and a stamp says nothing about the fees or the grid of the rest. Where no tick is recorded, the limit prices of an A-share stock are rounded at 0.01 (dates before 2006-07-01, known gap G-0005); a fund or B-share row is `RULE_MISSING` instead, because Marina has no grid to round its limits at. A cell the checker reads that is present but unreadable is `ROW_INVALID`, never skipped — also when the log comes through `--format`, where two columns or two tables that give one field different values are refused the same way (`row_error`) instead of being settled; column names are read in any case and without surrounding white space, and columns that are not read are listed (`columns_not_read`; for a `--format` run, `adapter.columns_not_used`). Applicable scope assertions are reported per key as `code`, `list_date`, `supplied`, `declared`, or (in relaxed derivation) `assumed` in `row_status.facts` with `--rows`; `declared_facts` always counts rows and facts that rest only on the scope name. Supply context columns, `list_date`, or `--st` / `--listing` tables through `marina-rules adapt` to check agreement: `supplied` means stated by the log and consistent with the scope, not confirmed by Marina. A `listing_day_index` cell is taken over the `list_date` heuristics (a stock suspended inside its first trading days) but must be possible on the calendar (day 1 on the listing date, at most d + 1 trading days d calendar days later), else the row is `ROW_INVALID`; `list_date` alone supports "past the IPO window" only beyond 60 calendar days, which a suspension that long inside the first days would defeat. `--strict` selects rule verification levels and is unrelated to these fact bases. The fee floor is that of A-share stocks: the fee of a fund, convertible bond or B-share row is not checked. Not checked at all: whether `turnover` equals price × quantity.
 
 **What the stamp does not mean:** it says nothing about look-ahead bias, survivorship, capacity, or statistical validity. It says only that the fills respected the rules in this dataset under the scopes checked; `rules-checked-as-declared@…` is not verification of the security’s classification. No stamp confirms a listing date, ST status or board history: Marina holds rules, not security histories, and `rules-verified@…` means only that the log's own context agrees with its scopes. Name it accordingly.
+
+Adapter CSV input uses the direct structural reader after explicit decoding and delimiter selection
+(default UTF-8 comma CSV). Duplicate normalized headers are file errors except the rqalpha format's declared
+identical datetime pair. Unclosed quotes are file errors; row-width errors survive in `row_error`.
+Unread exchange cells survive in `market`, so an unsupported or misspelled exchange cannot become code inference.
+Unused columns resembling a canonical name or a name declared by the selected format cause
+`COLUMN_NAME_AMBIGUOUS` (exit 2; no output file). Names belonging only to another format remain in
+`columns_not_used`: for example, generic does not interpret backtrader's `amount` column. Selecting a format
+explicitly selects its readings; inspect this report before relying on the exported table.
+Context integers require `numbers.Integral` (excluding `bool`) in Python/MCP and ASCII `-?[0-9]+` in CLI;
+valid integers retain their existing scope semantics, including values outside registered bounds
+(e.g. `listing_day_index=0` returns `MISSING_CONTEXT`). A maximum of 4096 significant decimal digits
+(excluding sign and leading zeros) applies to integers in both transports. Context enums require an exact,
+case-sensitive registered value. Python `None` / JSON `null` means the key was not supplied, before type
+validation; required facts can therefore yield `MISSING_CONTEXT`. CLI has no null spelling:
+`board=` remains an invalid empty argument.
+Python/MCP context booleans require `bool`; convert `numpy.bool_` explicitly with `bool(x)`.
 
 ### Audit the rules against your own data
 
@@ -436,6 +475,31 @@ Tracking follows each answering record’s storage scope and selected exchange. 
 **In:** rules that change *whether an order fills, at what price, or at what cost* — price limits, trading hours and auction windows, tick size and lot size, price cages, T+N settlement, statutory fees, exchange margin requirements. Trading calendars are not included: use `exchange_calendars`.
 
 **Out, permanently:** constituent lists, ST/suspension lists, borrow lists, prices, adjustment factors, anything with an owner or a license. Those are *data*; Marina holds *rules*. This boundary is what lets tzdata survive forty years without a legal department, and we are not going to be cleverer than tzdata.
+
+The schema 1.3 knowledge registries keep exchange aliases, allocation conventions,
+scope lookups and rule context in data. See [the registry schema](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#knowledge-registries-schema-13).
+Unknown registry prefixes and context keys are errors. Inferred stock scopes with a
+known non-stock code allocation are refused as `SCOPE_CONTEXT_CONFLICT`; allocation
+conventions never upgrade a verification stamp.
+
+
+### Market selection (decision contract 2)
+
+One MIC asks about that exchange. A joint market asserts a common answer across
+its exchanges; no market asserts it across the scope’s exchanges open on the query date.
+An explicitly named unopened exchange gives OUT_OF_COVERAGE / EXCHANGE_NOT_OPEN.
+A missing record gives OUT_OF_COVERAGE / MISSING_EXCHANGE, with sorted
+missing_markets and answered_markets lists (no partial values). Different values give
+MARKET_REQUIRED: specify one exchange to continue. CONFLICT is reserved for
+multiple simultaneous records within one exchange. Agreeing separate records
+return record_id null and sorted record_ids. Tracking follows the records'
+storage scopes. Limits compare complete per-exchange calculations; fees compare
+component rates and bases. The complete status list and fields are in
+[SCHEMA](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#market-selection-and-decision-contract-v2).
+
+<!-- tracking-meaning -->
+After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
+<!-- /tracking-meaning -->
 
 ## What the dates mean (and don't)
 
@@ -636,27 +700,54 @@ It is free for everyone, forever. No rights reserved.
 它对所有人免费，永远如此。不保留任何权利。
 
 
-The schema 1.3 knowledge registries keep exchange aliases, allocation conventions,
-scope lookups and rule context in data. See [the registry schema](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#knowledge-registries-schema-13).
-Unknown registry prefixes and context keys are errors. Inferred stock scopes with a
-known non-stock code allocation are refused as `SCOPE_CONTEXT_CONFLICT`; allocation
-conventions never upgrade a verification stamp.
+Adapter input transport is explicit: `--encoding utf-8|gb18030` (default `utf-8`) and
+`--delimiter comma|tab` (default `comma`) apply to fills and all three joined tables together.
+There is no encoding fallback or delimiter sniffing. GBK exports can be read with
+`marina-rules adapt trades.csv --format rqalpha --encoding gb18030 -o fills.csv`; tab exports add `--delimiter tab`.
+Alternatively, convert bytes first: `iconv -f GB18030 -t UTF-8 trades.csv > utf8.csv`.
+Semicolon-delimited input must first be converted to comma CSV. `marina-check fills.csv --format generic` accepts
+these options; direct checks always require UTF-8 comma CSV. Python `adapt_files(path, opts,
+encoding="gb18030", delimiter="tab")` and `read_table` expose the same explicit choices.
+Reports record each input's `source_encoding` and `delimiter` under `source_transport`;
+`source_sha256` hashes original bytes.
 
+`--map market=COLUMN` and `--map exchange=COLUMN` name the same field. Existing market/exchange
+columns are compared even with a mapping. A signed quantity must agree with an existing side column.
+`--map` selects a primary column; it cannot erase a conflicting canonical or unread alternative column.
+`--ignore COLUMN` (repeatable; Python `adapt_rows(..., ignore=[...])`) explicitly excludes an unselected
+column, such as a separate `time` beside `date`. A selected primary column or sign column cannot be ignored.
+Ignored columns are reported in `columns_ignored`, omitted from output, and outside the stamp's scope.
+`columns_used` records actual reads; `columns_compared` lists compared alternatives, which are not unused.
+Incomplete fee components, or components beside an explicit total, have no total-fee reading and remain
+in `columns_not_used`; mapping them explicitly is refused. A resolved unread quantity refuses the row even
+without a fee. Partly empty commission/tax components refuse the row when no total can be formed.
 
-### Market selection (decision contract 2)
+The RQAlpha format declares exactly two identical-name `datetime` columns (index plus retained column),
+whose cells must be byte-for-byte equal as decoded text. Different cells refuse the row; all other duplicate
+headers remain file errors. This declaration is from the RQAlpha source, not from a generated file.
+`trading_datetime`, when supplied, is compared with the fill timestamp; disagreement or an unread value
+refuses the row. Night sessions with different trading dates are not converted into ordinary A-share fills.
+All three joined tables count and skip completely empty rows. Bars/listing also skip unreadable code/date
+rows, reporting `rows_skipped` by reason and source row numbers. Malformed ST status rows still refuse the
+file. Join ambiguity checks cover only that table's supplied fields, declared aliases and source diagnostics;
+Tushare stock_basic's unrelated `market` column is listed as unused.
 
-One MIC asks about that exchange. A joint market asserts a common answer across
-its exchanges; no market asserts it across the scope’s exchanges open on the query date.
-An explicitly named unopened exchange gives OUT_OF_COVERAGE / EXCHANGE_NOT_OPEN.
-A missing record gives OUT_OF_COVERAGE / MISSING_EXCHANGE, with sorted
-missing_markets and answered_markets lists (no partial values). Different values give
-MARKET_REQUIRED: specify one exchange to continue. CONFLICT is reserved for
-multiple simultaneous records within one exchange. Agreeing separate records
-return record_id null and sorted record_ids. Tracking follows the records'
-storage scopes. Limits compare complete per-exchange calculations; fees compare
-component rates and bases. The complete status list and fields are in
-[SCHEMA](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#market-selection-and-decision-contract-v2).
+`row_error` is written by the program, not specified by the user: neither `--map row_error=...`
+nor `--ignore row_error` is allowed, including names with the same column signature. Python mapping/ignore
+options follow the same validation before files are read. A source `row_error` and structural errors are
+both retained; reader diagnostics travel separately from source columns.
 
-<!-- tracking-meaning -->
-After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
-<!-- /tracking-meaning -->
+Only vn.py declares the case-insensitive enum spellings `Exchange.SSE`, `Exchange.SZSE`, and
+`Exchange.BSE`. The `exchange_enum_prefix` conversion records their use (alongside `exchange_alias`).
+Other dotted exchange cells, including `Exchange.XSHG`, remain unreadable; generic does not strip enum
+prefixes. Code affixes such as `600000.SH` retain their separate, complete-match grammar.
+
+Adapter trimming uses the Unicode White_Space property: U+0009–000D, U+0020, U+0085, U+00A0,
+U+1680, U+2000–200A, U+2028–2029, U+202F, U+205F, U+3000. It excludes U+001C–001F.
+A non-empty cell consisting entirely of those whitespace characters is preserved, not made absent.
+This applies to fills and all joined tables; direct checking keeps its stricter cell grammar.
+
+If a listing code is readable but any of its listing dates is unreadable, no date is joined for that code,
+regardless of row order. `listing.rows_skipped` counts the row and `listing.codes_unsettled` maps the code
+to its reason. Other codes still join normally. Bars with duplicate security/date keys are file errors,
+even when only one row has readable values. GB18030 input removes a leading U+FEFF just like UTF-8 BOM input.

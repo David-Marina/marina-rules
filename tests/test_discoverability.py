@@ -164,7 +164,7 @@ def _run(capsys, *argv):
 
 def test_cli_help_and_unknown(capsys):
     code, out = _run(capsys)
-    assert code == 2 and "query <rule> <date> <scope>" in out
+    assert code == 0 and "query <rule> <date> <scope>" in out
     assert _run(capsys, "--help")[0] == 0
     assert cli(["nonsense"]) == 2
     output = capsys.readouterr()

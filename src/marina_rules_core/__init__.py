@@ -75,7 +75,7 @@ def _version_key(v: str) -> tuple:
     m = _VERSION_RE.match(v)
     if not m:
         raise ValueError(f"not a dataset version (YYYY.MM.DD or YYYY.MM.DD.N): {v!r}")
-    return tuple(int(x or 0) for x in m.groups())
+    return tuple(_version_integer(x or "0") for x in m.groups())
 
 
 def _locate_data() -> str:
@@ -123,12 +123,21 @@ _VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 _MIN_CODE_PATTERN = _VERSION_PATTERN + r"\n"
 
 
+def _version_integer(text):
+    """Convert validated digits without the interpreter's large-int string limit."""
+    value = 0
+    for start in range(0, len(text), 9):
+        chunk = text[start:start + 9]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return value
+
+
 def _parse_code_version(text, name="version", *, file=False):
     import re
     pattern = _MIN_CODE_PATTERN if file else _VERSION_PATTERN
     if not isinstance(text, str) or re.fullmatch(pattern, str.__str__(text)) is None:
         raise IncompatibleData(f"{name}: expected X.Y.Z integers" + (" and one newline" if file else ""))
-    return tuple(int(part) for part in str.__str__(text).rstrip("\n").split("."))
+    return tuple(_version_integer(part) for part in str.__str__(text).rstrip("\n").split("."))
 
 
 def _check_code_version(data_dir, installed):
@@ -175,7 +184,7 @@ def _check_data(data_dir: str) -> str:
 
 
 DATA_DIR = _locate_data()
-DATA_VERSION = _check_data(DATA_DIR)   # the dataset's own version (data/VERSION); not part of dataset_digest()
+DATA_VERSION = _check_data(DATA_DIR)   # not part of dataset_digest()
 VERSION = DATA_VERSION                 # the same: the version of the marina-rules package (the code is __version__)
 
 _LEVELS = ("verified", "single-source", "unverified")
@@ -1475,7 +1484,7 @@ def coverage(market: str | None, scope: str, rules: Iterable[str], start: str, e
 
     Returns a dict:
       status            complete | partial | unsupported
-      gaps              [{rule, from, to}] half-open date ranges with no record in force
+      gaps              [{rule, market, reason_code, from, to}] half-open date ranges with no record in force
       conflicts         [{rule, date, record_ids}] days where more than one record is in force
       verification      lowest level among records used (verified > single-source > unverified)
       required_context  what the caller must know per security to legitimately select ``scope``
@@ -1640,7 +1649,8 @@ def _coverage_one_impl(market: str | None, scope: str, rules: Iterable[str], sta
             if not active:
                 kg = [g for target in targets
                       for g in _gaps_for_impl(market, target, rule, a.isoformat(), b.isoformat(), market_prefix, contract=contract)]
-                out["gaps"].append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(),
+                out["gaps"].append({"rule": rule, "market": market, "reason_code": "MISSING_EXCHANGE",
+                                    "from": a.isoformat(), "to": b.isoformat(),
                                     "known_gap_ids": [g["gap_id"] for g in kg],
                                     "known": [{"gap_id": g["gap_id"], "severity": g["severity"], "status": g["status"],
                                                "reason": g["reason"]} for g in kg]})

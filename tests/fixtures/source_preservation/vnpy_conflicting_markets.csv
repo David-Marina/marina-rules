@@ -1,0 +1,2 @@
+datetime,symbol,exchange,market,direction,price,volume,prev_close,board,listing_day_index,st_status
+2024-06-14 10:00:00,600000,SSE,XHKG,long,10.00,100,10.00,main_board,100,false

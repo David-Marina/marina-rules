@@ -1,0 +1,2 @@
+﻿datetime,datetime,trading_datetime,order_book_id,symbol,side,position_effect,exec_id,tax,commission,last_quantity,last_price,order_id,transaction_cost
+2024-06-14 10:00:00,2024-06-14 10:00:00,2024-06-14 10:00:00,600000.XSHG,浦发银行,BUY,OPEN,1,0,5,100,10,1,5

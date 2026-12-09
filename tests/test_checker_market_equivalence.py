@@ -13,7 +13,14 @@ def test_checker_base_reports(name, monkeypatch):
     digest = FIXTURE[name]['report']['dataset_sha256']
     monkeypatch.setattr(mr, 'dataset_digest', lambda: digest)
     monkeypatch.setattr(check, 'dataset_digest', lambda: digest)
-    case=FIXTURE[name];old=case['report'];new=check_rows(case['rows'],strict=True)
+    from copy import deepcopy
+    case=FIXTURE[name]
+    old=deepcopy(case['report'])
+    opening = 'need date, code, side (buy|sell), and finite numeric price and prev_close: '
+    for finding in old['findings']:
+        if finding['check'] == 'ROW_INVALID' and finding['detail'].startswith(opening + 'market '):
+            finding['detail'] = finding['detail'][len(opening):]
+    new=check_rows(case['rows'],strict=True)
     if old==new: return
     new_checks={f['check'] for f in new['findings']}
     old_checks={f['check'] for f in old['findings']}

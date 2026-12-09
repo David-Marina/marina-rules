@@ -100,7 +100,7 @@ def test_real_scope_reruns_have_record_market_evidence(real_tag_comparison):
     result = compare(old, new)
     records = [r for tag in (old, new) for r in load_version(tag, repo=root)['records'].values()]
     targets = result['rerun_all_dates']
-    assert len(targets) <= 16
+    assert targets == []
     assert not {i['scope'] for i in targets} & {
         'gfex_li', 'shfe_cm', 'resumed_listing_day1_main', 'relisted_day1_main', 's_unreformed_main'}
     for item in targets:

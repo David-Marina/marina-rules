@@ -568,6 +568,7 @@ def _document_changes(old, new, rule, scope):
     migration = None
     if added or removed:
         migration = dict(from_schema=old['schema'], to_schema=new['schema'], files_added=added,
+                         registry_answers_compared=False,
                          message='the comparison of registry files starts with the newer version; record-level changes are complete')
         if removed:
             migration['files_removed'] = removed
@@ -587,7 +588,7 @@ def _document_changes(old, new, rule, scope):
                    rule if rule is not None and key[2] is None else key[2])
             iv = span or {'from': None, 'to': None}
             reason = ('gap annotation changed; values and refusal status are unchanged' if kind == 'gaps' else
-                      'scope entry added or removed; record changes give the dated coverage intervals' if not rerun else
+                      'entry change does not affect queries available in the old version' if not rerun else
                       'entry changed; re-run its dated interval' if span else
                       'entry changed; re-run every date of this market/scope/rule')
             changes.append(dict(change_type='modified' if a is not None and b is not None else 'added' if b is not None else 'removed',
@@ -657,6 +658,16 @@ def _document_changes(old, new, rule, scope):
                 else:
                     span = None
             rerun = kind != 'gaps' and not (kind == 'scope_constraints' and (x is None or y is None))
+            if kind == 'scope_constraints' and x is not None and y is not None:
+                old_names = {name for k, doc in old['documents'].values()
+                             if k == 'scope_constraints' for name in doc['scopes']}
+                only_new_exclusions = (
+                    {k: v for k, v in x.items() if k != 'excludes'} ==
+                    {k: v for k, v in y.items() if k != 'excludes'}
+                    and set(x.get('excludes', ())) <= set(y.get('excludes', ()))
+                    and not (set(y.get('excludes', ())) - set(x.get('excludes', ()))) & old_names)
+                if only_new_exclusions:
+                    rerun = False
             emit(path, kind, identity, x, y, keys, span, rerun=rerun)
         if kind == 'scope_constraints':
             for field in ('context_keys', 'adapter_output_fields'):
@@ -964,11 +975,37 @@ def _reason(o, n, vdiff):
 
 
 # ----------------------------------------------------------------------------------------------- cli
-from .cli import argument_parser, cli_errors
+from .cli import argument_parser, CLIInputError, CLIHelp
 
 
-@cli_errors
+def _text_value(value):
+    if value is None:
+        return '-'
+    if isinstance(value, dict):
+        return '{' + ', '.join(f'{k}: {_text_value(v)}' for k, v in sorted(value.items())) + '}'
+    if isinstance(value, (list, tuple)):
+        return '[' + ', '.join(_text_value(v) for v in value) + ']'
+    return str(value)
+
+
+def _changed_text(old, new, prefix=''):
+    if isinstance(old, dict) and isinstance(new, dict):
+        return '; '.join(_changed_text(old.get(k), new.get(k), prefix + k + '.')
+                         for k in sorted(set(old) | set(new)) if old.get(k) != new.get(k))
+    return f"{prefix.rstrip('.') + ': ' if prefix else ''}{_text_value(old)} → {_text_value(new)}"
+
+
 def main(argv=None) -> int:
+    try:
+        return _main_impl(argv)
+    except CLIInputError as exc:
+        print(f'marina_rules.diff: {exc}', file=sys.stderr)
+        return 2
+    except CLIHelp:
+        return 0
+
+
+def _main_impl(argv=None) -> int:
     parser = argument_parser("python -m marina_rules.diff")
     parser.add_argument("old")
     parser.add_argument("new")
@@ -991,27 +1028,33 @@ def main(argv=None) -> int:
     print(f"release_date: {d['release_date']['from'] or 'unknown'} → {d['release_date']['to'] or 'unknown'}")
     if d['scope_filter'] is not None:
         print('scope_filter:', json.dumps(d['scope_filter'], ensure_ascii=False))
-    print("summary:", "  ".join(f"{k}={v}" for k, v in d["summary"].items() if v))
-    for c in d["changes"]:
-        iv = c["affected_interval"]; span = f"[{iv['from']}, {iv['to'] or '∞'})"
-        line = f"  {c['kind']:15s} {c['record_id']:44s} {span:28s} {c['reason']}"
-        if c["kind"] == "rename":
-            line = f"  {c['kind']:15s} {c.get('old_id', c['record_id'])} → {c['record_id']}" + (f"  ({c['reason']})" if c.get("old") else "")
-        if c.get("old") and c.get("new") and c["kind"] != "metadata":
-            line += f"  | {c['old']} → {c['new']}"
-        print(line)
-    if d["schema_migration"]:
-        print("schema migration:", json.dumps(d["schema_migration"], ensure_ascii=False))
-    for item in d["tracking_changes"]:
-        print(f"  tracking: {item['market']}/{item['scope']} {item['old_tracked_through']} → "
-              f"{item['new_tracked_through']}; cause: {item['cause']}; changed intervals: {item['intervals']}"
+    print("summary:", "  ".join(f"{k}={v}" for k, v in d["summary"].items() if v) or 'no changes')
+    grouped = {}
+    for change in d['changes']:
+        rest = {k: v for k, v in change.items() if k != 'key'}
+        identity = json.dumps([rest, change['key'][1:]], sort_keys=True, ensure_ascii=False)
+        group = grouped.setdefault(identity, (change, set()))
+        group[1].add(change['key'][0] or 'all')
+    for change, markets in grouped.values():
+        iv = change['affected_interval']
+        key = '/'.join(('+'.join(sorted(markets)), change['key'][1] or 'all', change['key'][2] or 'all'))
+        span = f"[{iv['from'] or '-'}, {iv['to'] or '∞'})"
+        description = change['reason'] if change['kind'] == 'metadata' else _changed_text(change.get('old'), change.get('new'))
+        print(f"  {change['kind']} {key} {change['record_id']} {span} {description}")
+    if d['schema_migration']:
+        print('schema migration:', json.dumps(d['schema_migration'], ensure_ascii=False))
+        print('registry files introduced by this migration are not compared; answers that depend on them may differ, see the changelog of the newer version')
+    for item in d['tracking_changes']:
+        print(f"  tracking: {item['market'] or 'all'}/{item['scope'] or 'all'} "
+              f"{item['old_tracked_through'] or '-'} → {item['new_tracked_through'] or '-'}; "
+              f"cause: {item['cause']}; changed intervals: {_text_value(item['intervals'])}"
               + (f"; {item['note']}" if 'note' in item else ''))
-    if d["rerun_intervals"]:
-        print("re-run anything that touched:")
-        for r in d["rerun_intervals"]:
-            print(f"  {'/'.join(map(str, r['key'])):40s} [{r['from']}, {r['to'] or '∞'})")
-    for item in d["rerun_all_dates"]:
-        print(f"  re-run every date: {item['market']}/{item['scope']}/{item['rule']} ({item['file']})")
+    if d['rerun_intervals']:
+        print('re-run anything that touched:')
+        for item in d['rerun_intervals']:
+            print(f"  {'/'.join(v or 'all' for v in item['key'])} [{item['from'] or '-'}, {item['to'] or '∞'})")
+    for item in d['rerun_all_dates']:
+        print(f"  re-run every date: {item['market'] or 'all'}/{item['scope'] or 'all'}/{item['rule'] or 'all'} ({item['file']})")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""One command line for the package: ``marina-rules <command> …`` or ``python -m marina_rules <command> …``.
+"""One command line for the package: marina-rules <command> … or python -m marina_rules <command> ….
 
   query <rule> <date> <scope> [market] [--context k=v,k=v] [--min verified] [--as-of D] [--require-tracked]
                               one decision as JSON (marina_rules.contract.resolve); anything but DETERMINED is a stop.
@@ -121,9 +121,17 @@ def cli_value(fn, *args, **kwargs):
         raise CLIInputError(str(exc)) from None
 
 
+def help_text(text):
+    """Render shared module documentation as plain command-line help."""
+    return text.replace('``', '')
+
+
 def argument_parser(prog):
     import argparse
     class Parser(argparse.ArgumentParser):
+        def format_help(self):
+            return help_text(super().format_help())
+
         def error(self, message):
             raise CLIInputError(message)
 
@@ -180,12 +188,12 @@ def main(argv: list[str] | None = None) -> int:
     import marina_rules_core as mr
     a = list(sys.argv[1:] if argv is None else argv)
     if not a:
-        print(__doc__.strip())
-        return 2
+        print(help_text(__doc__.strip()))
+        return 0
     cmd, rest = a[0], a[1:]
     if cmd in ("-h", "--help", "help"):
         argument_parser("marina-rules help").parse_args(rest)
-        print(__doc__.strip())
+        print(help_text(__doc__.strip()))
         return 0
     if cmd in ("query", "check", "adapt", "mcp"):
         from . import contract, check, adapt, mcp_server

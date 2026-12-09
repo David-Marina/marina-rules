@@ -1,4 +1,4 @@
-"""Reproduce REVIEW2's 213,480-case axes from the frozen full fixture.
+"""Reproduce the 213,480-case review axes from the frozen full fixture.
 
 Run from repo with the prescribed Python. Streaming keeps the entire original
 outcome of each selected input, without the review script's ten-million-key map.

@@ -50,8 +50,7 @@ and both the regular core dependency and the `mcp` extra dependency have this ex
 in `marina_rules` (data-owned, also works with older cores) and `marina_rules_core` refuse lower or malformed core
 versions with `IncompatibleData` (`ImportError`). A missing file explicitly means legacy data declared no minimum.
 It is metadata outside the YAML rule digest. An already-published old core has no guard when imported directly;
-import `marina_rules` to use the data-owned guard. Imports always raise on incompatibility. Console scripts and `python -m …` exit 1 with Python's normal
-traceback ending in `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`.
+import `marina_rules` to use the data-owned guard. Python imports raise on incompatibility. Console scripts and `python -m …` exit 2 with one stderr line, no traceback, and the upgrade instruction.
 
 Public Python arguments, CLI values and MCP tools use `read.py`. Refused arguments raise `ValueError` naming the
 argument, reason code and raw value (bounded to 64 characters); MCP retains its existing tool-error envelope.
@@ -75,7 +74,7 @@ callbacks are refused. Internal reader AssertionError/RuntimeError exceptions pr
 | `decimals` | Integer 0..8; `None` only where the API explicitly defaults it. |
 | `band_tolerance_pct` | Finite 0..10000000000000; text follows Numeric text above (trim outer ASCII spaces/tabs). Numeric int/float/Decimal objects are accepted by value, so float `-0.0` is zero; bool is refused. Zero is the unchanged default. |
 | `top_codes` | Integer 0..99999; text matches `0` or `[1-9][0-9]{0,4}` after discarding outer ASCII spaces/tabs, as for cells and all text numeric options. Numeric int/float/Decimal objects are accepted by value only when integral; bool is refused. |
-| Boolean options | Actual Python bool; CLI switches take no value. Context boolean text is `true` / `false`. |
+| Boolean options | Actual Python bool; CLI switches take no value. CLI context boolean text is exactly lowercase `true` / `false`; Python / MCP context values must be `bool`. Other values are parameter errors. |
 | `market` | `read_market_text`: ASCII letter tokens joined by `+`, no empty or repeated token, canonical uppercase; selection semantics are defined by Market selection and decision contract v2 below. Only None/null or omission is unspecified for optional/nullable parameters. Empty or whitespace-only strings are always refused; required markets also refuse None/null. Python coverage accepts None and checks every exchange declared by its scope; MCP coverage requires a market. |
 | `market_prefix` | `scopes` and `capabilities` share a reader: ASCII case-insensitive, canonical lower case, must name a dataset registry (currently cn/hk/us). Unknown prefixes are refused. Other market_prefix APIs retain their existing lookup behavior. |
 | `scope`, `rule`, context | Existing lookup/refusal behavior retained; context mapping keys must be strings with no whitespace at Python, CLI and MCP entries. Unknown well-formed keys keep existing behavior. |
@@ -86,9 +85,8 @@ Query / fees return 0 for structured decisions, including not-determined decisio
 rules / scopes / capabilities / schema / skill / version / adapt / diff return 0 on success.
 Check returns 0 clean, 1 findings, 2 input error. MCP returns 0 on normal shutdown, 2 for usage/missing SDK.
 JSON output uses finite numbers only. Query dates and fill `date` cells share the timestamp grammar; `list_date` additionally admits compact dates.
-Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
-`--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
-`--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
+Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Adapter `--ignore COLUMN` is repeatable, and `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
+`--context` takes one comma-separated list; keys cannot contain whitespace. Day indexes use ASCII `-?[0-9]+` with at most 4096 significant digits; valid integers retain the scope's existing range semantics.
 Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
 
 ## Source policy: archived copies of official pages
@@ -1865,8 +1863,8 @@ comparison methods are invoked. Accepted text/numeric/calendar subclasses use ba
 numeric scalars use the explicit Integral/Real conversion protocol described above. Input conversion errors
 become unread cells; internal reader errors, including TypeError, ValueError, AssertionError and RuntimeError, propagate.
 
-Direct CSV is comma-delimited UTF-8 (BOM allowed). Duplicate non-empty headers after whitespace trimming and
-lower-casing, invalid UTF-8 and malformed CSV are file errors (CLI exit 2, stderr, no traceback).
+Direct CSV is comma-delimited UTF-8 (BOM allowed). Duplicate non-empty headers after `column_signature` normalization (ASCII case folding, removal of whitespace,
+hyphens and underscores, and removal of one trailing `s`), invalid UTF-8 and malformed CSV are file errors (CLI exit 2, stderr, no traceback).
 Empty header names may repeat: columns under them are dropped when their cells are empty.
 A non-empty cell under any empty header is `unnamed_column` at `<unnamed>` on that row.
 Extra cells are row-level `overflow_cell` at `<overflow>`; missing cells are `short_row` at the
@@ -1880,10 +1878,10 @@ the original widths and all cells under repeated empty headers.
 Checker Decimal arithmetic uses a fixed local context (precision 28 and default traps),
 independent of the caller's precision, rounding, exponent limits, flags, and traps.
 
-Adapters retain their documented lenient input conventions. Passed-through price, previous-close,
-day-range and event-context cells have whitespace at both ends removed (Unicode whitespace,
-including line breaks and full-width spaces) and are otherwise handed to the gate unchanged, so a
-cell that the direct path refuses only for such whitespace is accepted through an adapter. Only cells
+Adapters trim outer Unicode whitespace on all consumed cells, including fee, turnover, market, context and
+source `row_error`, only when a non-empty value remains. An originally non-empty cell that would become empty
+is preserved verbatim, including U+3000, NBSP and mixed whitespace; it never becomes an absent fact.
+Thus a value such as `　10　` may be respelled, but a cell consisting only of `　` remains unreadable. Only cells
 the adapter computes or formats use checker-compatible spelling. Aware adapter datetimes convert
 to UTC+8, and fill/join column discovery covers all rows. Fee/turnover signs and full precision
 are preserved. Query argument admission and calculation arithmetic are unchanged.
@@ -2097,13 +2095,13 @@ means no diagnostic; nonempty text is reported as `ROW_INVALID` and prevents a s
 a file written by `adapt -o`. It participates in the fingerprint like every known column and
 is therefore empty in any stamped log. A present empty column differs from an absent column.
 UTF-8-unencodable cells (including lone surrogates from JSON) are unread and prevent a stamp;
-unencodable header names are file-level errors. Unknown UTF-8 text, including NUL and long
-cells, is retained exactly; known cells follow their own grammar and size limits.
+unencodable header names are file-level errors. A NUL byte anywhere in a CSV file makes the entire file unreadable (exit 2).
+Python mapping cells retain unknown UTF-8 text, including NUL and long cells, exactly; known cells follow their own grammar and size limits.
 
 Column ambiguity uses one function, `read.column_signature`: ASCII case folding, removal of all
 whitespace and of `-` and `_`, then removal of one trailing `s`. For example `fees` resembles `fee`,
 and `prev close`, `prev-close`, `PrevClose`, `prevclose` resemble `prev_close`.
-An unknown name matching a known signature produces file-level `COLUMN_NAME_AMBIGUOUS`, naming
+Noncanonical aliases are derived from every adapter format mapping to a standard field (including exchange → market), using that same signature. An unknown name matching a canonical or adapter-alias signature produces file-level `COLUMN_NAME_AMBIGUOUS`, naming
 both columns; row findings still follow. Duplicate nonempty signatures are file errors before
 checking. Previously accepted known headers (Unicode `strip()` padding and case folding, e.g.
 ` Date ` → `date`) retain that acceptance. Unknown names retain their original case and padding.
@@ -2199,24 +2197,24 @@ are counted when the converted field is produced. Multiple kinds can apply to on
 | Kind | Input → output / operation |
 |---|---|
 | `header_normalization` | ` PRICE ` → `price` when matching a format column |
-| `whitespace_trim` | `　10　` → `10`, including Unicode whitespace and line breaks |
-| `date_respell` | `20210301`, `2021/03/01`, timestamp → `2021-03-01`; aware datetime converted to UTC+8 |
+| `whitespace_trim` | `　10　` → `10` on all consumed fields; Unicode White_Space (the explicit set below, excluding U+001C–001F) is trimmed only if a non-empty value remains |
+| `date_respell` | Dates become `YYYY-MM-DD`; timestamps retain hour/minute/second and six fractional digits with `+08:00`; aware datetime converted to UTC+8 |
 | `side_alias` | `B`, `买入`, `BUY` → `buy`; format-defined `short` → `sell` only for vn.py |
 | `side_from_sign` | backtrader `amount=-100` → `sell` (quantity magnitude used for derived turnover) |
-| `code_split` | `600000.SH`, `sh600000` → `600000` |
-| `exchange_alias` | `SH`, `SSE`, `Exchange.SSE` → `XSHG`, through `registry.alias` |
-| `exchange_from_code` | suffixed code or recognized allocation → exchange MIC |
-| `code_allocation` | recognized stock code → board when not explicitly supplied |
+| `code_split` | Exchange affixes become MICs; without a source exchange column, `600000.SH` / `sh600000` → `600000.XSHG` and market remains empty |
+| `exchange_enum_prefix` | vn.py only: case-insensitive `Exchange.SSE/SZSE/BSE` enum strings; other dotted values are preserved |
+| `exchange_alias` | `SH`, `SSE` → `XSHG`, through `registry.alias`; enum prefixes require the declaration below |
 | `boolean_alias` | Exact case-insensitive tokens after whitespace trim: `1`, `1.0`, `t`, `true`, `y`, `yes` → `true`; `0`, `0.0`, `f`, `false`, `n`, `no` → `false`, for every carried boolean column (before 1.2.0 this table applied only to ST columns; from 1.2.0 it applies to every carried yes/no column; `1.0` / `0.0` is how pandas writes a float column). Any other text (`2`, `1.00`, `on`, `是`, `否`) is passed through raw and refused; the cell is matched as text, never parsed as a number. |
 | `turnover_product` | no turnover, price `10`, quantity `-100` → `1000` |
 | `fee_sum` | no total fee, commission `5` + tax `0.123456` → `5.123456` |
 | `join_value` | missing field + matching bars/listing/ST table → supplied joined value |
-| `st_absence` | code absent on a day covered by the ST table → `false` |
+
+ST joins require a matching source row. A security absent from an ST table stays unknown; absence never writes `st=false`.
 
 An existing fee/turnover cell is never replaced by its absolute value and never rounded to four
 decimals: `-5` stays `-5`, `5.123456` stays `5.123456`. An explicit signed quantity can determine
-direction where the format defines it. CSV/TSV delimiter detection, UTF-8 BOM handling and the
-legacy GB18030 decoder are transport conventions; source file digests cover the original bytes.
+direction where the format defines it. UTF-8 BOM handling is a transport convention; CSV structure uses the direct reader
+(strict quotes, row widths and normalized header uniqueness after explicitly selected decoding and splitting). Source file digests cover the original bytes.
 
 ### Three-row worked example
 
@@ -2255,3 +2253,83 @@ Stamp: `rules-verified@2026.12.07+core1.2.0:5442b6906d907b99a1dcfe440a903d9c`.
 <!-- tracking-meaning -->
 After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
 <!-- /tracking-meaning -->
+
+Coverage gap objects always contain `rule`, `market`, `reason_code`, `from`, `to`, `known_gap_ids` and `known`.
+`reason_code` is `MISSING_EXCHANGE` when no record covers the interval, or `EXCHANGE_NOT_OPEN` before opening.
+Python row dictionaries have no width; `None` means an empty cell (also JSON null / pandas missing values).
+To check CSV width use `marina-check FILE` or `check_rows(read_csv_table(path))` (imports: `from marina_rules.check import check_rows`; `from marina_rules.read import read_csv_table`), not `list(csv.DictReader(f))`.
+The shared precheck refusal set is `ROW_INVALID`, `SCOPE_UNDETERMINED`, `SCOPE_CONTEXT_CONFLICT`,
+`ROWS_DISAGREE`, `MARKET_UNSUPPORTED`, `MARKET_REQUIRED`. These rows enter neither fee/tick counts nor `rows_by_basis`.
+Adapter reader refusals are counted per reason under `rows_refused`; `row_error` counts their union with conversion conflicts and source diagnostics.
+
+Adapter CSV input uses the direct structural reader after explicit decoding and delimiter selection
+(default UTF-8 comma CSV). Duplicate normalized headers are file errors except the rqalpha format's declared
+identical datetime pair. Unclosed quotes are file errors; row-width errors survive in `row_error`.
+Unread exchange cells survive in `market`, so an unsupported or misspelled exchange cannot become code inference.
+Unused columns resembling a canonical name or a name declared by the selected format cause
+`COLUMN_NAME_AMBIGUOUS` (exit 2; no output file). Names belonging only to another format remain in
+`columns_not_used`: for example, generic does not interpret backtrader's `amount` column. Selecting a format
+explicitly selects its readings; inspect this report before relying on the exported table.
+Context integers require `numbers.Integral` (excluding `bool`) in Python/MCP and ASCII `-?[0-9]+` in CLI;
+valid integers retain their existing scope semantics, including values outside registered bounds
+(e.g. `listing_day_index=0` returns `MISSING_CONTEXT`). A maximum of 4096 significant decimal digits
+(excluding sign and leading zeros) applies to integers in both transports. Context enums require an exact,
+case-sensitive registered value. Python `None` / JSON `null` means the key was not supplied, before type
+validation; required facts can therefore yield `MISSING_CONTEXT`. CLI has no null spelling:
+`board=` remains an invalid empty argument.
+Python/MCP context booleans require `bool`; convert `numpy.bool_` explicitly with `bool(x)`.
+
+
+Adapter input transport is explicit: `--encoding utf-8|gb18030` (default `utf-8`) and
+`--delimiter comma|tab` (default `comma`) apply to fills and all three joined tables together.
+There is no encoding fallback or delimiter sniffing. GBK exports can be read with
+`marina-rules adapt trades.csv --format rqalpha --encoding gb18030 -o fills.csv`; tab exports add `--delimiter tab`.
+Alternatively, convert bytes first: `iconv -f GB18030 -t UTF-8 trades.csv > utf8.csv`.
+Semicolon-delimited input must first be converted to comma CSV. `marina-check fills.csv --format generic` accepts
+these options; direct checks always require UTF-8 comma CSV. Python `adapt_files(path, opts,
+encoding="gb18030", delimiter="tab")` and `read_table` expose the same explicit choices.
+Reports record each input's `source_encoding` and `delimiter` under `source_transport`;
+`source_sha256` hashes original bytes.
+
+`--map market=COLUMN` and `--map exchange=COLUMN` name the same field. Existing market/exchange
+columns are compared even with a mapping. A signed quantity must agree with an existing side column.
+`--map` selects a primary column; it cannot erase a conflicting canonical or unread alternative column.
+`--ignore COLUMN` (repeatable; Python `adapt_rows(..., ignore=[...])`) explicitly excludes an unselected
+column, such as a separate `time` beside `date`. A selected primary column or sign column cannot be ignored.
+Ignored columns are reported in `columns_ignored`, omitted from output, and outside the stamp's scope.
+`columns_used` records actual reads; `columns_compared` lists compared alternatives, which are not unused.
+Incomplete fee components, or components beside an explicit total, have no total-fee reading and remain
+in `columns_not_used`; mapping them explicitly is refused. A resolved unread quantity refuses the row even
+without a fee. Partly empty commission/tax components refuse the row when no total can be formed.
+
+The RQAlpha format declares exactly two identical-name `datetime` columns (index plus retained column),
+whose cells must be byte-for-byte equal as decoded text. Different cells refuse the row; all other duplicate
+headers remain file errors. This declaration is from the RQAlpha source, not from a generated file.
+`trading_datetime`, when supplied, is compared with the fill timestamp; disagreement or an unread value
+refuses the row. Night sessions with different trading dates are not converted into ordinary A-share fills.
+All three joined tables count and skip completely empty rows. Bars/listing also skip unreadable code/date
+rows, reporting `rows_skipped` by reason and source row numbers. Malformed ST status rows still refuse the
+file. Join ambiguity checks cover only that table's supplied fields, declared aliases and source diagnostics;
+Tushare stock_basic's unrelated `market` column is listed as unused.
+
+`row_error` is written by the program, not specified by the user: neither `--map row_error=...`
+nor `--ignore row_error` is allowed, including names with the same column signature. Python mapping/ignore
+options follow the same validation before files are read. A source `row_error` and structural errors are
+both retained; reader diagnostics travel separately from source columns.
+
+Only vn.py declares the case-insensitive enum spellings `Exchange.SSE`, `Exchange.SZSE`, and
+`Exchange.BSE`. The `exchange_enum_prefix` conversion records their use (alongside `exchange_alias`).
+Other dotted exchange cells, including `Exchange.XSHG`, remain unreadable; generic does not strip enum
+prefixes. Code affixes such as `600000.SH` retain their separate, complete-match grammar.
+
+Adapter trimming uses the Unicode White_Space property: U+0009–000D, U+0020, U+0085, U+00A0,
+U+1680, U+2000–200A, U+2028–2029, U+202F, U+205F, U+3000. It excludes U+001C–001F.
+A non-empty cell consisting entirely of those whitespace characters is preserved, not made absent.
+This applies to fills and all joined tables; direct checking keeps its stricter cell grammar.
+
+If a listing code is readable but any of its listing dates is unreadable, no date is joined for that code,
+regardless of row order. `listing.rows_skipped` counts the row and `listing.codes_unsettled` maps the code
+to its reason. Other codes still join normally. Bars with duplicate security/date keys are file errors,
+even when only one row has readable values. GB18030 input removes a leading U+FEFF just like UTF-8 BOM input.
+
+Text context cells (such as `contract`) containing U+001C–001F are `bad_text`; those characters are neither whitespace nor admissible context text.

@@ -1,0 +1,2 @@
+date,symbol,amount,price,side,prev_close,market,board,listing_day_index,st_status,fee,turnover
+2024-06-14,600000,10000,10.00,sell,10.00,XSHG,main_board,100,false,10,100000

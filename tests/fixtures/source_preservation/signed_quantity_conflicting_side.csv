@@ -1,0 +1,2 @@
+date,code,side,price,prev_close,market,board,listing_day_index,st_status,fee,turnover,qty
+2024-06-14,600000,sell,10.00,10.00,XSHG,main_board,100,false,10,100000,10000

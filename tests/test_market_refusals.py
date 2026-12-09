@@ -1,4 +1,4 @@
-"""Second-review closure: public refusals and explicitly declared tracking."""
+"""public refusals and explicitly declared tracking."""
 import copy
 from dataclasses import asdict
 import json

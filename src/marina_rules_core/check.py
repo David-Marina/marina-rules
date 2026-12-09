@@ -253,6 +253,9 @@ MAX_DECIMALS = 8                   # a ``decimals`` cell must be an integer from
 from . import registry, markets, read
 B_SHARE_MARKETS = registry.ClassPrefixes("b_share")
 STOCK_FAMILIES = registry.StockFamilies()
+PRECHECK_REFUSALS = frozenset(('ROW_INVALID', 'SCOPE_UNDETERMINED', 'SCOPE_CONTEXT_CONFLICT',
+                               'ROWS_DISAGREE', 'MARKET_UNSUPPORTED', 'MARKET_REQUIRED'))
+PRECHECK_NOTE = 'Rows refused before the checks (' + ', '.join(sorted(PRECHECK_REFUSALS)) + ') are in neither count'
 ROW_INVALID_OPENING = "need date, code, side (buy|sell), and finite numeric price and prev_close: "
 
 
@@ -468,6 +471,12 @@ def _bucket(pct: float) -> str:
         if a <= b + 1e-12:
             return f"<={b:g}%"
     return f">{TOLERANCE_BUCKETS[-1]:g}%"
+
+
+def _st_unknown_hints(findings):
+    from .adapt import ST_UNKNOWN_HINT
+    rows = [f['row'] for f in findings if f['check'] == 'SCOPE_UNDETERMINED' and 'st_status' in f['detail']]
+    return [{'hint': 'ST_STATUS_UNKNOWN', 'rows': rows, 'detail': ST_UNKNOWN_HINT}] if rows else []
 
 
 def _basis_hints(out_of_range: dict, full: bool) -> list:
@@ -700,7 +709,7 @@ def _unread_detail(unread):
             remedy = read.exchange_alias_remedy(u.raw)
             if remedy is not None:
                 return 'exchange nickname is not accepted in a direct code; ' + remedy + ': ' + details
-    return ROW_INVALID_OPENING + details
+    return (ROW_INVALID_OPENING if any(u.column in ('date', 'code', 'side', 'price', 'prev_close') for u in unread) else '') + details
 
 
 def stamp_fingerprint(table, options, stamp_kind, *, core_version, data_version, digest):
@@ -719,7 +728,11 @@ def check_rows(rows, strict: bool = False, *, tick: bool = True, band_tolerance_
     ``within_tolerance``); ``assume_seasoned`` treats rows without listing information as past the listing window;
     ``assume_not_st`` treats rows without an ST cell as not ST when the scope cannot be chosen otherwise.
     Any of these makes the run relaxed: no stamp. ``per_row=True`` adds ``row_status`` and full hint row lists;
-    ``top_codes`` sets the length of ``summary.by_code``."""
+    ``top_codes`` sets the length of ``summary.by_code``.
+    Python mappings have no row width: None is an empty cell (also JSON null / pandas missing values).
+    To check CSV widths use marina-check FILE or check_rows(read_csv_table(path))
+    (from marina_rules.read import read_csv_table);
+    list(csv.DictReader(f)) has already discarded that information."""
     options = read.read_check_options(strict=strict, tick=tick, band_tolerance_pct=band_tolerance_pct,
                                       per_row=per_row, assume_seasoned=assume_seasoned,
                                       top_codes=top_codes, assume_not_st=assume_not_st)
@@ -765,9 +778,10 @@ def check_table(table, options):
     unread_cells = {}
     if not rows:
         findings.append(_finding(Finding(0, "", "", "NO_FILLS", "no fills were supplied")))
+    from .adapt import column_name_hint
     for name, known in table.ambiguous_columns:
         findings.append(_finding(Finding(0, '', '', 'COLUMN_NAME_AMBIGUOUS',
-            f"column {name!r} resembles known column {known!r}; rename it explicitly")))
+            column_name_hint(name))))
     foreign = set(scopes("hk")) | set(scopes("us"))
     row_status: list[dict] = []
     summary: dict = {"by_scope": {}, "by_year": {}, "by_side": {}}
@@ -808,7 +822,7 @@ def check_table(table, options):
             bad = [f"two columns are named {n!r} and their cells differ" for n in clash] + row_problems(r, c, r.get('row_error'))
             if bad:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
-                                              ROW_INVALID_OPENING + "; ".join(bad))))
+                                              (ROW_INVALID_OPENING if not c["date"] or not c["code"] else "") + "; ".join(bad))))
         if not row_f and not _s(r.get("scope")) and _row_context(r):
             sc, why, assumed = derive_scope(r, c["date"], assume_seasoned)
             if sc is None and assume_not_st and "st_status" not in _row_context(r):
@@ -828,12 +842,12 @@ def check_table(table, options):
                     kind = bad[0] if bad else "SCOPE_CONTEXT_CONFLICT"
                     detail = bad[1] if bad else (f"scope {sc!r} conflicts with allocation class {allocation.security_class}")
                     row_f.append(_finding(Finding(i, c["code"], c["date"], kind,
-                        (ROW_INVALID_OPENING if kind == "ROW_INVALID" else "") + detail)))
+                        detail)))
         elif not row_f and _s(r.get("scope")):
             bad = scope_conflict(r, c["scope"], c["date"], c["code"], c["market"])
             if bad:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], bad[0],
-                                              (ROW_INVALID_OPENING if bad[0] == "ROW_INVALID" else "") + bad[1])))
+                                              bad[1])))
         effective = c["market"] or None
         if not row_f and market_prefix_for(c["market"] or None) == "cn" and c["scope"] not in foreign:
             try:
@@ -848,7 +862,7 @@ def check_table(table, options):
                     + "; name one exchange")))
             except ValueError as exc:
                 row_f.append(_finding(Finding(i, c["code"], c["date"], "ROW_INVALID",
-                                              ROW_INVALID_OPENING + str(exc))))
+                                              str(exc))))
         if not row_f and _f(r.get("prev_close")) is not None:
             # Fills of one instrument on one day share one previous close and one scope. The instrument is the
             # code's digits on one exchange: a row that names no market is compared with the others of its digits,
@@ -1034,8 +1048,7 @@ def check_table(table, options):
                               "turnover, against the statutory components recorded for the day (stamp duty and "
                               "transfer fee of stocks; funds, convertible bonds and B shares pay other charges "
                               "and are not checked); for the other rows the result (and a "
-                              "stamp) says nothing about fees. Rows refused before the checks (ROW_INVALID, a scope "
-                              "finding, ROWS_DISAGREE, MARKET_UNSUPPORTED) are in neither count"},
+                              "stamp) says nothing about fees. " + PRECHECK_NOTE},
         "tick_check": {"rows_checked": n_tick, "rows_not_checked": n_no_tick,
                        "note": "the price grid is checked against the tick Marina records for the row's instrument "
                                "family, exchange and date (in a strict run: a record that is not unverified). The "
@@ -1044,12 +1057,12 @@ def check_table(table, options):
                                "unless the row brings decimals), rows that bring their own decimals "
                                "(decimals_override), and every row of a "
                                "run without the tick check; for them the result (and a stamp) says nothing about "
-                               "the price grid. Rows refused before the checks are in neither count"},
+                               "the price grid. " + PRECHECK_NOTE},
         "columns_not_interpreted": list(table.columns_not_interpreted),
         "columns_not_read": sorted(str(k) for k in columns
                                    if k is not None and k not in READ_COLUMNS()),
         "summary": summary,
-        "hints": _basis_hints(out_of_range, per_row),
+        "hints": _basis_hints(out_of_range, per_row) + _st_unknown_hints(findings),
         "tracking": {"rows_beyond_tracked_through": trk_beyond, "rows_untracked": trk_untracked,
                      "tracked_through": {m: tracked_through(m or None) for m in sorted({k[0] or "" for k in trk_dates})},
                      # markets tracked per scope only (BJSE): tracked_through stays None for them, as before
@@ -1246,7 +1259,8 @@ def main(argv: list[str] | None = None) -> int:
     from .read import read_int, require
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv in (["-h"], ["--help"]):
-        print(USAGE + "\n\n" + __doc__ + "\n" + scope_help())
+        from .cli import help_text
+        print(help_text(USAGE + "\n\n" + __doc__ + "\n" + scope_help()))
         return 0
     adapter, argv = cli_value(adapt.split_options, argv)
     parser = argument_parser("marina-check")
@@ -1265,6 +1279,8 @@ def main(argv: list[str] | None = None) -> int:
     if ns.path is None:
         raise CLIInputError("give exactly one fills file")
     paths = [ns.path]
+    if ('encoding' in adapter or 'delimiter' in adapter) and 'format' not in adapter:
+        raise CLIInputError('--encoding / --delimiter require --format; direct input is UTF-8 comma CSV')
     use_adapter = any(v for v in adapter.values())
     options = cli_value(read.read_check_options, strict=ns.strict, tick=not ns.no_tick,
                         band_tolerance_pct=ns.band_tolerance_pct, per_row=ns.rows,

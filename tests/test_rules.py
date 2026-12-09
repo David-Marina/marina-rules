@@ -2169,7 +2169,7 @@ def test_us_fourth_batch_pattern_day_trader():
         assert d["status"] == "OUT_OF_COVERAGE" and d["known_gap_ids"] == []
         c = mr.coverage("XNYS", scope, ["pattern_day_trader_min_equity"], US_FLOOR, US_END)
         assert c["status"] == "partial" and c["known_gap_ids"] == [gid]
-        assert c["gaps"] == [{"rule": "pattern_day_trader_min_equity", "from": "2026-06-04", "to": US_END,
+        assert c["gaps"] == [{"market": "XNYS", "reason_code": "MISSING_EXCHANGE", "rule": "pattern_day_trader_min_equity", "from": "2026-06-04", "to": US_END,
                               "known_gap_ids": [gid], "known": c["gaps"][0]["known"]}]
         assert mr.coverage("XNAS", scope, ["pattern_day_trader_min_equity"], US_FLOOR, "2026-06-04")["status"] == "complete"
     # the removal (none) is not recorded: no record from 2026-06-04 in either scope

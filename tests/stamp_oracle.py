@@ -70,10 +70,11 @@ def canonical(value, key):
     if key == 'date':
         if len(text) == 10:
             return text
-        text = text.replace(' ', 'T')
-        if re.search(r'\+08$',text): text += ':00'
-        moment = dt.datetime.fromisoformat(text)
-        if moment.tzinfo is None: moment=moment.replace(tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        match = re.fullmatch(r'([0-9]{4})-([0-9]{2})-([0-9]{2})[T ]([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]{1,6}))?)?(?:\+08(?::?00)?)?', text)
+        assert match, text
+        year, month, day, hour, minute, second, fraction = match.groups()
+        moment = dt.datetime(int(year), int(month), int(day), int(hour), int(minute), int(second or 0),
+                             int((fraction or '').ljust(6, '0')), tzinfo=dt.timezone(dt.timedelta(hours=8)))
         return moment.isoformat(timespec='microseconds')
     if key == 'list_date':
         return dt.datetime.strptime(text, '%Y%m%d').date().isoformat() if len(text)==8 else text
@@ -130,6 +131,99 @@ BOOLEAN_FINDINGS = {
 }
 
 
+# Literal diagnostic expectations, independently transcribed from declared vocabulary.
+COLUMN_HINT_PARTS = {'Is ST': ["resembles 'is_st', which --bars-format generic reads as 'st'; rename to 'is_st'",
+           "resembles 'is_st', which --format generic reads as 'st'; rename to 'is_st'",
+           "resembles 'is_st', which --st-format generic reads as 'st'; rename to 'is_st'",
+           "resembles 'isst', which --bars-format baostock reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --bars-format generic reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --format generic reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --st-format generic reads as 'st'; rename to 'isst'"],
+ 'Markets': ["resembles 'market', which --format generic reads as 'market'; rename to 'market'",
+             "canonical spelling: 'market'"],
+ 'turn_overs': ["resembles 'turnover', which --format generic reads as 'turnover'; rename to 'turnover'",
+                "canonical spelling: 'turnover'"],
+ 'is_st': ["--bars-format generic reads it as 'st'",
+           "--format generic reads it as 'st'",
+           "--st-format generic reads it as 'st'",
+           "resembles 'isst', which --bars-format baostock reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --bars-format generic reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --format generic reads as 'st'; rename to 'isst'",
+           "resembles 'isst', which --st-format generic reads as 'st'; rename to 'isst'"],
+ 'amount': ["--format backtrader reads it as 'quantity'", "--format gm reads it as 'turnover'"],
+ 'time': ["--format generic reads it as 'date'",
+          'a separate clock can be combined with the day in date (YYYY-MM-DDTHH:MM[:SS])'],
+ 'created_at': ["--format generic reads it as 'date'", "--format gm reads it as 'date'"],
+ 'datetime': ["--format backtrader reads it as 'date'",
+              "--format generic reads it as 'date'",
+              "--format rqalpha reads it as 'date'",
+              "--format vnpy reads it as 'date'"],
+ 'direction': ["--format generic reads it as 'side'", "--format vnpy reads it as 'side'"],
+ 'exchange': ["--format generic reads it as 'market'", "--format vnpy reads it as 'market'"],
+ 'fees': ["--format generic reads it as 'fee'",
+          "resembles 'fee', which --format generic reads as 'fee'; rename to 'fee'",
+          "canonical spelling: 'fee'"],
+ 'high': ["--bars-format baostock reads it as 'day_high'",
+          "--bars-format generic reads it as 'day_high'",
+          "--bars-format rqdata reads it as 'day_high'",
+          "--bars-format tushare reads it as 'day_high'"],
+ 'low': ["--bars-format baostock reads it as 'day_low'",
+         "--bars-format generic reads it as 'day_low'",
+         "--bars-format rqdata reads it as 'day_low'",
+         "--bars-format tushare reads it as 'day_low'"],
+ 'last_price': ["--format generic reads it as 'price'", "--format rqalpha reads it as 'price'"],
+ 'order_book_id': ["--bars-format generic reads it as 'code'",
+                   "--bars-format rqdata reads it as 'code'",
+                   "--format generic reads it as 'code'",
+                   "--format rqalpha reads it as 'code'",
+                   "--listing-format generic reads it as 'code'",
+                   "--listing-format rqdata reads it as 'code'",
+                   "--st-format generic reads it as 'code'"],
+ 'pre_close': ["--bars-format generic reads it as 'prev_close'",
+               "--bars-format tushare reads it as 'prev_close'",
+               "--format generic reads it as 'prev_close'",
+               "resembles 'preclose', which --bars-format baostock reads as 'prev_close'; rename to 'preclose'",
+               "resembles 'preclose', which --bars-format generic reads as 'prev_close'; rename to 'preclose'",
+               "resembles 'preclose', which --format generic reads as 'prev_close'; rename to 'preclose'"],
+ 'sid': ["--format generic reads it as 'code'"],
+ 'symbol': ["--bars-format generic reads it as 'code'",
+            "--format backtrader reads it as 'code'",
+            "--format generic reads it as 'code'",
+            "--format gm reads it as 'code'",
+            "--format vnpy reads it as 'code'",
+            "--listing-format generic reads it as 'code'",
+            "--st-format generic reads it as 'code'"],
+ 'trade_date': ["--bars-format generic reads it as 'date'",
+                "--bars-format tushare reads it as 'date'",
+                "--format generic reads it as 'date'",
+                "--st-format generic reads it as 'date'",
+                "--st-format tushare reads it as 'date'"],
+ 'trading_datetime': ["--format generic reads it as 'date'", "--format rqalpha reads it as 'date'"],
+ 'transaction_cost': ["--format generic reads it as 'fee'", "--format rqalpha reads it as 'fee'"],
+ 'ts_code': ["--bars-format generic reads it as 'code'",
+             "--bars-format tushare reads it as 'code'",
+             "--format generic reads it as 'code'",
+             "--listing-format generic reads it as 'code'",
+             "--listing-format tushare reads it as 'code'",
+             "--st-format generic reads it as 'code'",
+             "--st-format tushare reads it as 'code'"],
+ 'PrevClose': ["resembles 'prev_close', which --bars-format generic reads as 'prev_close'; rename to 'prev_close'",
+               "resembles 'prev_close', which --bars-format rqdata reads as 'prev_close'; rename to 'prev_close'",
+               "resembles 'prev_close', which --format generic reads as 'prev_close'; rename to 'prev_close'",
+               "canonical spelling: 'prev_close'"],
+ 'prev close': ["resembles 'prev_close', which --bars-format generic reads as 'prev_close'; rename to "
+                "'prev_close'",
+                "resembles 'prev_close', which --bars-format rqdata reads as 'prev_close'; rename to 'prev_close'",
+                "resembles 'prev_close', which --format generic reads as 'prev_close'; rename to 'prev_close'",
+                "canonical spelling: 'prev_close'"]}
+
+
+def literal_column_hint(name):
+    return (f"column {name!r}: " + '; '.join(COLUMN_HINT_PARTS[name]) +
+            '; use a canonical column only if that is its meaning, select the matching adapt / --format, '
+            'or rename it to a name Marina does not use')
+
+
 def expected_report(case, *, core_version, data_version, digest, citation):
     csv.field_size_limit(2**31-1)
     rows = input_rows(case)
@@ -144,6 +238,19 @@ def expected_report(case, *, core_version, data_version, digest, citation):
             finding = 'SCOPE_CONTEXT_CONFLICT'  # named crossborder scope asserts underlying T+0
         assert source['counts']==({finding:1} if finding else {})
     report=copy.deepcopy(source)
+    refused = 'Rows refused before the checks (MARKET_REQUIRED, MARKET_UNSUPPORTED, ROWS_DISAGREE, ROW_INVALID, SCOPE_CONTEXT_CONFLICT, SCOPE_UNDETERMINED) are in neither count'
+    for field in ('fee_check', 'tick_check'):
+        report[field]['note'] = report[field]['note'].split('Rows refused before the checks')[0] + refused
+    opening = 'need date, code, side (buy|sell), and finite numeric price and prev_close: '
+    for finding in report['findings']:
+        if finding['check'] != 'ROW_INVALID' or not finding['detail'].startswith(opening):
+            continue
+        row = rows[finding['row'] - 1]
+        unread = finding.get('unread', [])
+        basic = any(u['column'] in ('date', 'code', 'side', 'price', 'prev_close') for u in unread)
+        basic |= any(empty(row.get(k)) for k in ('date','code','side','price','prev_close'))
+        if not basic:
+            finding['detail'] = finding['detail'][len(opening):]
     report.update(code_version=core_version, marina_rules_version=data_version, dataset_sha256=digest, citation=citation)
     if 'boolean_case' in case:
         # Adapter inventory derives from captured base mapping plus the newly carried
@@ -154,11 +261,14 @@ def expected_report(case, *, core_version, data_version, digest, citation):
         for key in registry.context_names():
             if key in source_row and key != 'st':
                 adapter['columns_used'][key]=key
-        adapter['columns_used']['market']='market'
+        adapter['columns_used'].pop('market', None)
+        adapter['columns_compared']=[]
+        adapter['columns_ignored']=[]
         adapter['columns_not_used']=[]
         adapter['conversions']={} if case['boolean_case']['value']=='1.00' else {'boolean_alias':2 if case['boolean_case']['column']=='st_status' else 1}
         adapter['source_sha256']={}
         if case['boolean_case']['value'] == '1.00':
+            adapter['rows_refused']['bad_bool'] = {'rows': 1, 'first_rows': [1]}
             adapter['rows_refused']['row_error'] = {'rows': 1, 'first_rows': [1], 'row_numbers': [1]}
         report['adapter']=adapter
 
@@ -180,14 +290,20 @@ def expected_report(case, *, core_version, data_version, digest, citation):
                                '; '.join(remedies) + ", or convert with marina-rules adapt: " + details)
     unknown=sorted(set(columns)-set(known()))
     report['columns_not_read']=unknown
-    bysig={signature(k):k for k in known()}
-    ambiguous=[(k,bysig[signature(k)]) for k in unknown if signature(k) in bysig]
+    ambiguous = [k for k in unknown if k in COLUMN_HINT_PARTS]
     if ambiguous:
-        fs=[dict(row=0,code='',date='',check='COLUMN_NAME_AMBIGUOUS',
-                 detail=f"column {k!r} resembles known column {v!r}; rename it explicitly") for k,v in ambiguous]
-        report['findings']=fs+report['findings']
-        report['counts']={'COLUMN_NAME_AMBIGUOUS':len(fs),**report['counts']}
-        report['clean']=False
+        fs = [dict(row=0, code='', date='', check='COLUMN_NAME_AMBIGUOUS', detail=literal_column_hint(k))
+              for k in ambiguous]
+        report['findings'] = fs + report['findings']
+        report['counts'] = {'COLUMN_NAME_AMBIGUOUS': len(fs), **report['counts']}
+        report['clean'] = False
+    missing_st = [f['row'] for f in report['findings']
+                  if f['check'] == 'SCOPE_UNDETERMINED' and 'st_status' in f['detail']]
+    if missing_st:
+        report['hints'].append({'hint': 'ST_STATUS_UNKNOWN', 'rows': missing_st,
+            'detail': 'If your ST status came from a membership list, it contains positive cases only; absence does not mean not ST. '
+                      'Provide daily true/false status rows, or check with --assume-not-st '
+                      '(relaxed checking, no stamp).'})
     counts = dict.fromkeys(PREFIX,0)
     statuses=copy.deepcopy(evidence)
     for r, status in zip(rows,statuses):
@@ -252,6 +368,8 @@ def expected_report(case, *, core_version, data_version, digest, citation):
 
 
 def duplicate_header(case):
+    if '\x00' in case.get('csv', ''):
+        return True  # File refusal precedes csv parsing on every interpreter.
     if 'csv' in case:
         names=next(csv.reader(io.StringIO(case['csv'],newline='')),[])
         groups=[names]
@@ -265,6 +383,8 @@ def duplicate_header(case):
 
 
 def expected_file_error(case):
+    if '\x00' in case.get('csv', ''):
+        return 'CSV contains NUL byte'
     if 'csv' in case:
         groups=[next(csv.reader(io.StringIO(case['csv'],newline='')),[])]
     else:

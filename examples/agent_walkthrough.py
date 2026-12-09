@@ -37,8 +37,10 @@ try:
     mr.rule_at("stamp_duty_sell", "2005-01-01")
 except KeyError as e:
     print("  rule_at →", type(e).__name__, "—", e, "(correct: no fallback)")
-unsup = mr.coverage("XSHG", "lof_gold", ["price_limit_pct"], "2024-01-01", "2025-01-01")
-print("  scope lof_gold:", unsup["status"], "scope_known:", unsup["scope_known"], "(not a scope Marina knows)")
+try:
+    mr.coverage("XSHG", "lof_gold", ["price_limit_pct"], "2024-01-01", "2025-01-01")
+except ValueError:
+    print("  scope lof_gold: ValueError (unknown scope; choose a registered scope)")
 
 print("\n== 5. citation to embed in the result ==")
 print("  ", mr.citation(short=False))

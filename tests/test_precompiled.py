@@ -328,6 +328,7 @@ def test_packaging_ships_and_ignores_the_precompiled_file():
 # alter any output — a comment, a docstring — still changes the hash; bump anyway: the cost is one slow first load for
 # users whose data package was built by the other revision, never a wrong answer.)
 LOADER_SOURCE_SHA256 = {
+    10: '4c21c7a4231e6c567c483b3f60c322c571fc085955ec7237441e711e28f60f1a',
     9: '8d385946ce7ad45773136d209599f396b031d897f6c648a09954b5973d239421',
     8: '2f4b2324b8d3fb96aefb5ce31af02e1dad123c1f01c3b4b25d6cb7b853f7c6cc',
     7: 'df3296fa75030e19905f244e4a1c44b2b78143c006e1bf79929eb738761c1ad2',

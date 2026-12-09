@@ -39,12 +39,12 @@ TS_ST = [{"ts_code": "000004.SZ", "trade_date": "20200102"}, {"ts_code": "000004
     ("600000.SH", None, ("600000", "XSHG")), ("600000.SS", None, ("600000", "XSHG")),
     ("sh.600000", None, ("600000", "XSHG")), ("600000", "SSE", ("600000", "XSHG")),
     ("600000", "Exchange.SSE", ("600000", "XSHG")), ("430047", "BSE", ("430047", "BJSE")),
-    ("920001.BJ", None, ("920001", "BJSE")), ("600000", None, ("600000", "XSHG")),
+    ("920001.BJ", None, ("920001", "BJSE")), ("600000", None, ("600000", "")),
     ("510300", None, ("510300", "")),                      # a fund: no stock prefix, market unknown
     ("510300.SH", None, ("510300", "XSHG")),
 ])
 def test_split_code(text, exchange, want):
-    assert split_code(text, exchange) == want
+    assert split_code(text, exchange, exchange_prefixes=adapt.FILL_FORMATS["vnpy"]["exchange_prefixes"]) == want
 
 
 @pytest.mark.parametrize("text,exchange", [("AAPL", None), ("00700.HK", None), ("IF2006.CFFEX", None), ("60000", None),
@@ -66,18 +66,18 @@ def test_to_iso(value, fmt, want):
 
 
 # --- one engine, end to end -------------------------------------------------------------------------------------------
-def test_rqalpha_with_tushare_tables_checks_clean_and_is_stamped():
+def test_rqalpha_with_positive_st_list_leaves_absent_status_unknown():
     rows, rep = adapt_rows(RQ, "rqalpha", bars=TS_DAILY, bars_format="tushare", listing=TS_BASIC,
                            listing_format="tushare", st=TS_ST, st_format="tushare")
-    assert {k:v for k,v in rows.to_records()[0].items() if v != "" or k == "row_error"} == {"date": "2020-01-02", "code": "300001", "side": "buy", "price": "11.0", "prev_close": "10.0",
-                       "market": "XSHE", "board": "chinext", "st": "false", "list_date": "2009-10-30", "fee": "5.0",
+    assert {k:v for k,v in rows.to_records()[0].items() if v != "" or k == "row_error"} == {"date": "2020-01-02T15:00:00.000000+08:00", "code": "300001.XSHE", "side": "buy", "price": "11.0", "prev_close": "10.0",
+                       "list_date": "2009-10-30", "fee": "5.0",
                        "turnover": "11000", "day_high": "11.0", "day_low": "10.0", "row_error": ""}
-    assert rows.to_records()[1]["side"] == "sell" and rows.to_records()[1]["fee"] == "16.5" and rows.to_records()[2]["board"] == "main_board"
-    assert rep["cells_not_read"] == {} and rep["rows_without_prev_close"] == 0 and rep["rows_without_st"] == 0
-    assert rep["bars"]["fills_with_a_bar"] == 3 and rep["st"]["fills_not_st"] == 3 and rep["listing"]["fills_with_a_list_date"] == 3
+    assert rows.to_records()[1]["side"] == "sell" and rows.to_records()[1]["fee"] == "16.5" and rows.to_records()[2]["board"] == ""
+    assert rep["cells_not_read"] == {} and rep["rows_without_prev_close"] == 0 and rep["rows_without_st"] == 3
+    assert rep["bars"]["fills_with_a_bar"] == 3 and rep["st"]["fills_st_unknown"] == 3 and rep["listing"]["fills_with_a_list_date"] == 3
     out = check_rows(rows)
-    assert out["clean"] and out["stamp"] is None and not out["relaxed"]
-    assert set(out["summary"]["by_scope"]) == {"chinext", "main_board"}
+    assert not out["clean"] and out["stamp"] is None and not out["relaxed"]
+    assert out["counts"] == {"SCOPE_UNDETERMINED": 3}
 
 
 def test_a_fill_beyond_the_band_of_its_day_is_found_through_the_adapter():
@@ -85,7 +85,7 @@ def test_a_fill_beyond_the_band_of_its_day_is_found_through_the_adapter():
     fills = [dict(RQ[0], last_price=11.5)]
     rows, _ = adapt_rows(fills, "rqalpha", bars=TS_DAILY, bars_format="tushare", listing=TS_BASIC, listing_format="tushare",
                          st=TS_ST, st_format="tushare")
-    checks = [f["check"] for f in check_rows(rows)["findings"]]
+    checks = [f["check"] for f in check_rows(rows, assume_not_st=True)["findings"]]
     assert "LIMIT_BUY_ABOVE_UP" in checks
 
 
@@ -99,8 +99,8 @@ def test_vnpy_trade_rows():
               "datetime": "2021-03-02 09:31:00"}]
     rows, rep = adapt_rows(fills, "vnpy")
     assert [(r["date"], r["code"], r["market"], r["side"], r["turnover"]) for r in rows.to_records()] == [
-        ("2021-03-01", "000001", "XSHE", "buy", "2100"), ("2021-03-02", "600000", "XSHG", "sell", "1000"),
-        ("2021-03-02", "600000", "XSHG", "sell", "1000")]
+        ("2021-03-01T09:31:00.000000+08:00", "000001", "XSHE", "buy", "2100"), ("2021-03-02T09:31:00.000000+08:00", "600000", "XSHG", "sell", "1000"),
+        ("2021-03-02T09:31:00.000000+08:00", "600000", "XSHG", "sell", "1000")]
     assert all(r["fee"] == "" for r in rows.to_records()) and rep["rows_without_prev_close"] == 3
 
 
@@ -108,7 +108,7 @@ def test_backtrader_transactions_side_from_sign():
     fills = [{"date": dt.datetime(2021, 3, 1, 23, 59, 59, 999990), "amount": 100, "price": 10.0, "sid": 0, "symbol": "000001.SZ", "value": -1000.0},
              {"date": "2021-03-02 23:59:59.999990", "amount": -100, "price": 10.2, "sid": 0, "symbol": "000001.SZ", "value": 1020.0}]
     rows, rep = adapt_rows(fills, "backtrader")
-    assert [(r["date"], r["side"], r["turnover"]) for r in rows.to_records()] == [("2021-03-01", "buy", "1000"), ("2021-03-02", "sell", "1020")]
+    assert [(r["date"], r["side"], r["turnover"]) for r in rows.to_records()] == [("2021-03-01T23:59:59.999990+08:00", "buy", "1000"), ("2021-03-02T23:59:59.999990+08:00", "sell", "1020")]
     assert any("nets every fill" in n for n in rep["notes"])
 
 
@@ -116,7 +116,7 @@ def test_gm_execution_reports():
     fills = [{"symbol": "SHSE.600000", "side": 1, "price": 10.0, "volume": 100, "amount": 1000.0, "created_at": "2021-03-01 09:31:00+08:00"},
              {"symbol": "SZSE.000001", "side": 2, "price": 10.2, "volume": 100, "amount": 1020.0, "created_at": "2021-03-02 09:31:00+08:00"}]
     rows, _ = adapt_rows(fills, "gm")
-    assert [(r["code"], r["market"], r["side"]) for r in rows.to_records()] == [("600000", "XSHG", "buy"), ("000001", "XSHE", "sell")]
+    assert [(r["code"], r["market"], r["side"]) for r in rows.to_records()] == [("600000.XSHG", "", "buy"), ("000001.XSHE", "", "sell")]
 
 
 # --- generic tables -----------------------------------------------------------------------------------------------------
@@ -125,7 +125,7 @@ def test_generic_recognises_common_names_and_chinese_headers():
               "手续费": "5"}]
     rows, rep = adapt_rows(fills)
     assert (rows.to_records()[0]["date"], rows.to_records()[0]["code"], rows.to_records()[0]["side"], rows.to_records()[0]["fee"], rows.to_records()[0]["turnover"]) == \
-        ("2020-01-02", "300001", "buy", "5", "11000")
+        ("2020-01-02", "300001.XSHE", "buy", "5", "11000")
     assert rep["columns_used"]["date"] == "成交日期"
 
 
@@ -218,10 +218,10 @@ def test_previous_close_is_never_computed_from_other_columns():
     assert rep["bars"]["fields_joined"] == ["day_high", "day_low"]
 
 
-def test_st_is_unknown_on_a_day_the_table_does_not_cover():
+def test_st_absence_stays_unknown_on_covered_and_uncovered_days():
     rows, rep = adapt_rows(RQ, "rqalpha", st=TS_ST[:1], st_format="tushare")        # the table has 2020-01-02 only
-    assert [r["st"] for r in rows.to_records()] == ["false", "", ""]
-    assert rep["st"]["fills_st_unknown"] == 2 and rep["st"]["days_covered"] == 1
+    assert [r["st"] for r in rows.to_records()] == ["", "", ""]
+    assert rep["st"]["fills_st_unknown"] == 3 and rep["st"]["days_covered"] == 1
     st_fill = [{"date": "2020-01-02", "code": "000004.SZ", "side": "buy", "price": "20.0"}]
     assert adapt_rows(st_fill, st=TS_ST, st_format="tushare")[0][0]["st"] is True
 
@@ -255,9 +255,9 @@ def _write(tmp_path, name, header, lines, encoding="utf-8", sep=","):
 @pytest.fixture
 def files(tmp_path):
     rq_cols = ["datetime", "datetime", "trading_datetime", "order_book_id", "symbol", "side", "position_effect", "exec_id",
-               "tax", "commission", "last_quantity", "last_price", "order_id", "transaction_cost"]   # the index repeats
+               "tax", "commission", "last_quantity", "last_price", "order_id", "transaction_cost"]   # the datetime index retains its source column
     rq = _write(tmp_path, "trades.csv", rq_cols,
-                [[r["datetime"]] + [r[c] for c in rq_cols[1:]] for r in RQ], encoding="utf-8-sig")
+                [[r[c] for c in rq_cols] for r in RQ], encoding="utf-8-sig")
     daily = _write(tmp_path, "daily.csv", list(TS_DAILY[0]), [list(r.values()) for r in TS_DAILY])
     basic = _write(tmp_path, "basic.csv", list(TS_BASIC[0]), [list(r.values()) for r in TS_BASIC])
     st = _write(tmp_path, "st.csv", list(TS_ST[0]), [list(r.values()) for r in TS_ST])
@@ -271,14 +271,14 @@ def test_cli_adapt_writes_rows_and_reports(files, tmp_path, capsys):
                 "--listing-format", "tushare", "--st", st, "--st-format", "tushare", "-o", out, "--report", rep]) == 0
     assert adapt.read_table(out)[0]["prev_close"] == "10.0"
     assert json.load(open(rep, encoding="utf-8"))["bars"]["fills_with_a_bar"] == 3
-    assert check_main([out]) == 0                      # the written rows are a checker input as they are
+    assert check_main([out]) == 1                      # absent ST facts remain unknown
     capsys.readouterr()
 
 
 def test_check_with_format_adapts_then_checks(files, capsys):
     rq, daily, basic, st = files
     assert check_main([rq, "--format", "rqalpha", "--bars", daily, "--bars-format", "tushare", "--listing", basic,
-                       "--listing-format", "tushare", "--st", st, "--st-format", "tushare"]) == 0
+                       "--listing-format", "tushare", "--st", st, "--st-format", "tushare"]) == 1
     out = json.loads(capsys.readouterr().out)
     assert out["stamp"] is None and out["adapter"]["format"] == "rqalpha" and out["adapter"]["bars"]["format"] == "tushare"
     assert check_main([rq, "--format", "rqalpha", "--bars", daily, "--bars-format", "tushare", "--listing", basic,
@@ -304,10 +304,17 @@ def test_cli_list_formats_names_every_format_and_its_basis(capsys):
             assert name in text and spec["basis"] in text
 
 
-def test_read_table_handles_bom_gbk_and_tabs(tmp_path):
-    a = _write(tmp_path, "a.csv", ["成交日期", "证券代码"], [["20200102", "300001.SZ"]], encoding="gb18030")
-    b = _write(tmp_path, "b.tsv", ["date", "code"], [["2020-01-02", "300001.SZ"]], encoding="utf-8-sig", sep="\t")
-    assert adapt.read_table(a)[0]["成交日期"] == "20200102" and adapt.read_table(b)[0]["date"] == "2020-01-02"
+def test_read_table_uses_utf8_comma_structure(tmp_path):
+    from marina_rules_core.read import InputUnreadable, read_csv_table
+    a = _write(tmp_path, 'a.csv', ['成交日期', '证券代码'], [['20200102', '300001.SZ']], encoding='gb18030')
+    b = _write(tmp_path, 'b.tsv', ['date', 'code'], [['2020-01-02', '300001.SZ']], encoding='utf-8-sig', sep='\t')
+    with pytest.raises(InputUnreadable, match='UTF-8'):
+        adapt.read_table(a)
+    for reader in (adapt.read_table, read_csv_table):
+        with pytest.raises(InputUnreadable, match='header contains tabs'):
+            reader(b)
+    assert adapt.read_table(b, delimiter='tab') == [{'date': '2020-01-02', 'code': '300001.SZ'}]
+    assert adapt.read_table(a, encoding='gb18030') == [{'成交日期': '20200102', '证券代码': '300001.SZ'}]
 
 
 def test_a_plain_checker_file_with_a_bom_is_read(tmp_path, capsys):

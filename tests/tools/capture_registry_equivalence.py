@@ -106,7 +106,7 @@ def capture():
     print(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 
 
-def capture_round2(data):
+def capture_live_selection(data):
     """Small added-record and refusal snapshot; never regenerates the frozen grid."""
     import marina_rules_core as mr
     from marina_rules_core import check, read, equity, contract
@@ -157,23 +157,23 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', type=Path)
     parser.add_argument('--worker', action='store_true')
-    parser.add_argument('--round2', action='store_true')
-    parser.add_argument('--round2-worker', type=Path)
+    parser.add_argument('--live-selection', action='store_true')
+    parser.add_argument('--live-selection-worker', type=Path)
     parser.add_argument('--scratch', type=Path)
     args = parser.parse_args()
-    if args.round2_worker:
-        capture_round2(args.round2_worker)
-    elif args.round2:
+    if args.live_selection_worker:
+        capture_live_selection(args.live_selection_worker)
+    elif args.live_selection:
         import shutil
         base = args.base.resolve()
         data = args.scratch.resolve()
         shutil.copytree(base / 'data', data, dirs_exist_ok=True)
         fixture_dir = Path(__file__).resolve().parents[1] / 'fixtures'
-        shutil.copyfile(fixture_dir / 'registry_added_records.yaml', data / 'cn/round2_test.yaml')
-        result = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve()), '--round2-worker', str(data)],
+        shutil.copyfile(fixture_dir / 'registry_added_records.yaml', data / 'cn/live_selection_test.yaml')
+        result = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve()), '--live-selection-worker', str(data)],
             cwd=base, env=dict(os.environ, PYTHONPATH=str(base / 'src'), PYTHONDONTWRITEBYTECODE='1'),
             check=True, capture_output=True, text=True)
-        (fixture_dir / 'registry_round2_base.json').write_text(result.stdout)
+        (fixture_dir / 'registry_live_selection_base.json').write_text(result.stdout)
         print(result.stdout)
     elif args.worker:
         capture()

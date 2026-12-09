@@ -1,4 +1,4 @@
-"""Round 4: admission parity, internal call boundaries, startup and report compatibility."""
+"""admission parity, internal call boundaries, startup and report compatibility."""
 import ast
 import inspect
 import json
@@ -109,14 +109,14 @@ def test_N4_duplicate_adapter_fields_are_usage_errors(options, entry, capsys):
 
 
 def test_N3_whole_report_matches_base_option_types(capsys, monkeypatch):
-    fixture = json.loads((ROOT/'tests/fixtures/round4_base_reports.json').read_text())
+    fixture = json.loads((ROOT/'tests/fixtures/admission_base_reports.json').read_text())
     digest = json.loads(fixture['reports']['int'])['dataset_sha256']
     monkeypatch.setattr(mr, 'dataset_digest', lambda: digest)
     monkeypatch.setattr(check, 'dataset_digest', lambda: digest)
     from stamp_oracle import expected_report
     from test_stamp_transition import release_inputs
     cases = json.loads((ROOT/'tests/fixtures/stamp_transition_base.json').read_text())
-    captured = next(c for c in cases if c['name']=='fixtures/round4_base_reports.json')
+    captured = next(c for c in cases if c['name']=='fixtures/admission_base_reports.json')
     for tag, value in [('int',1),('float',1.0),('decimal',Decimal('1'))]:
         out = check.check_rows(fixture['rows'], band_tolerance_pct=value)
         case = dict(captured, report=json.loads(fixture['reports'][tag]), options={'band_tolerance_pct':1.0})
@@ -213,7 +213,7 @@ def test_Oa_genuine_importerror_is_visible(incompatible_site):
 @pytest.mark.parametrize('bad',[b'1.1.0\r\n', b'garbage', b'\xff'])
 def test_Ob_metadata_checks_before_import(tmp_path,bad):
     import importlib.util
-    spec=importlib.util.spec_from_file_location('round4_metadata',ROOT/'scripts/check_release_metadata.py')
+    spec=importlib.util.spec_from_file_location('admission_metadata',ROOT/'scripts/check_release_metadata.py')
     metadata=importlib.util.module_from_spec(spec);spec.loader.exec_module(metadata)
     (tmp_path/'data').mkdir();(tmp_path/'data/MIN_CODE_VERSION').write_bytes(bad)
     metadata.ROOT=str(tmp_path)
@@ -227,10 +227,10 @@ def test_Ob_metadata_checks_before_import(tmp_path,bad):
 
 
 def test_Od_no_arguments_exact_base_help(capsys):
-    expected=(ROOT/'tests/fixtures/round4_no_arguments.txt').read_text()
-    assert cli.main([])==2
+    expected=(ROOT/'tests/fixtures/cli_no_arguments.txt').read_text()
+    assert cli.main([])==0
     out=capsys.readouterr()
-    assert out.out == expected and not out.err
+    assert out.out == expected.replace('``', '') and not out.err
 
 
 def test_N4_comma_in_a_column_name_keeps_base_mapping():

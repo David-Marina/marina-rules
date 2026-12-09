@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from marina_rules_core import DATA_DIR, adapt, check, read, registry
 from test_stamp_fingerprint import GOOD
-from test_stamp_round2 import csv_bytes
+from test_stamp_preservation import csv_bytes
 
 # Enumerate the entire data registry, including aliases outside code_exchange.
 ALIASES = [(a['token'],mic) for mic,m in registry.document(Path(DATA_DIR)/registry.FILES['markets'])['markets'].items()

@@ -1,6 +1,6 @@
 """Full base capture; exceptions require a decision-table explanation.
 
-Universal normalizations are the contract version and the two approved round-2
+Universal normalizations are the contract version and the two approved compatibility
 registry edits' dataset digest; both new values are separately asserted.
 No semantic field (including reason, alternatives or tracking) is discarded.
 """

@@ -276,7 +276,7 @@ def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tm
     MANIFEST.in is setuptools' sdist inclusion list. No network or build-tool installation is needed for this test.
     """
     root, data = Path(ROOT), Path(layout["pkg"])
-    assert (root / "MANIFEST.in").read_text().splitlines() == ["include CHANGELOG.md"]
+    assert (root / "MANIFEST.in").read_text().splitlines() == ["include CHANGELOG.md", "prune tests"]
     assert (data / "MANIFEST.in").read_text().splitlines() == [
         "include CHANGELOG.md", "recursive-include conformance *.py *.json *.md"]
     core_required = {"CHANGELOG.md"}
@@ -297,6 +297,8 @@ def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tm
         for name in ("pyproject.toml", "MANIFEST.in", "CHANGELOG.md", "README.md", "LICENSE"):
             shutil.copyfile(root / name, code_project / name)
         shutil.copytree(root / "src" / "marina_rules_core", code_project / "src" / "marina_rules_core")
+        (code_project / 'tests').mkdir()
+        (code_project / 'tests' / 'test_example.py').write_text('def test_example(): pass\n')
         data_project = tmp_path / "data"
         shutil.copytree(data, data_project)
         shutil.copyfile(root.joinpath(*DATA_PYPROJECT), data_project / "pyproject.toml")
@@ -309,6 +311,8 @@ def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tm
             with tarfile.open(next(output.glob("*.tar.gz"))) as archive:
                 names = {name.partition("/")[2] for name in archive.getnames()}
             assert required <= names
+            if project == code_project:
+                assert not any(name == 'tests' or name.startswith('tests/') for name in names)
 
     # run.py imports only the installed package and stdlib; run the vendored copy against the installed-like layout.
     probe = f"import runpy; runpy.run_path({str(data / 'conformance' / 'run.py')!r}, run_name='__main__')"
@@ -402,6 +406,9 @@ def test_an_installed_copy_is_not_taken_for_a_source_checkout(tmp_path):
     pkg = lib / "marina_rules"
     shutil.copytree(os.path.dirname(mr.__file__), pkg, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(core.DATA_DIR, pkg / "data")
+    # Model an installed target including its required dependency; -I excludes user-site packages.
+    shutil.copytree(os.path.dirname(yaml.__file__), lib / "yaml",
+                    ignore=shutil.ignore_patterns("__pycache__"))
     code = ("import marina_rules_core as c, sys; print(c.DATA_DIR)")
     p = subprocess.run([sys.executable, "-B", "-I", "-c", f"import sys; sys.path.insert(0, {str(lib)!r}); " + code],
                        capture_output=True, text=True, cwd=str(tmp_path))

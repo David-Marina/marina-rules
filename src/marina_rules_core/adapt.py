@@ -25,31 +25,33 @@ Nothing is guessed:
   * ``generic`` recognises common column names (``--list-formats`` prints them). ``--map field=column`` names a column
     outright; ``--side-values buy=A|B,sell=C`` names the cell values; ``--side-from-sign COLUMN`` reads the side from
     the sign of a quantity; ``--date-format iso|yyyymmdd`` fixes the date spelling.
-  * No row is dropped. A cell that cannot be read is passed through as written and the checker reports the row as
+  * --encoding utf-8|gb18030 and --delimiter comma|tab apply to all input files, without guessing.
+    --ignore COLUMN is repeatable: excluded unselected columns are outside the stamp and listed in columns_ignored.
+  * No fill row is dropped. A cell that cannot be read is passed through as written and the checker reports the row as
     ROW_INVALID; the report counts every such cell by reason (``cells_not_read``), so row numbers still match the
     source file.
   * Nothing is settled by picking one of two values. When two columns of the fills can be read as the same field
     and differ — any two of a format's names for it (``st`` and ``is_st``, ``date`` and ``trade_date``, ``price`` and
-    ``trade_price``, ``symbol`` and ``vt_symbol``), or one name in two spellings (``prev_close`` and ``PREV_CLOSE``)
-    — when the fills and a joined table differ, when a code's suffix and the exchange column name different
+    ``trade_price``, ``symbol`` and ``vt_symbol``) — when the fills and a joined table differ, when a code's suffix and the exchange column name different
     exchanges, when the turnover is not price × quantity, or when it would have to come from a quantity that cannot
     be read, the reason is written into the output column ``row_error``; the checker reports such a row as
     ROW_INVALID, and the report counts them under ``rows_refused``. ``--map field=COLUMN`` says which column a
-    field is and ends the comparison for it. The same value in another spelling (``0`` / ``false``, ``SSE`` /
-    ``XSHG``) is not a difference, and a column that cannot be read as the field at all (a ``market`` column
-    holding a board name) is not compared. ``columns_not_used`` in the report lists the columns of the fills the
-    adapter did not read.
+    field is; leftover canonical columns can still refuse the file. Use --ignore COLUMN for an unselected alternative. The same value in another spelling (``0`` / ``false``, ``SSE`` /
+    ``XSHG``) is not a difference. An unread alternative cell refuses the row. ``columns_not_used`` in the report lists the columns of the fills the
+    adapter did not read. Duplicate normalized headers (prev_close / PREV_CLOSE) are file errors,
+    except the rqalpha format's declared pair of identical datetime cells.
   * A joined table must itself say one thing: an ST table with a row that cannot be read or with two answers for
     one security and day, a listing table with two dates for one security and two bars for one security and day
-    stop the run (ValueError; exit code 2).
+    stop the run (ValueError; exit code 2). Empty join rows are counted and skipped; bars/listing
+    also skip unreadable code/date rows and report rows_skipped.
   * A date is a day, optionally followed by a time of day in exchange time (``2024-03-01 09:31:00``,
     ``20240301 093100``; ``+08:00`` is the one UTC offset accepted). Anything else after the day leaves the cell
     unread.
   * ``prev_close`` comes only from a column that the vendor documents as the previous close used for the day's
     price limit. It is never computed from other columns. Bars must be UNADJUSTED; a baostock table that says it is
     adjusted (``adjustflag`` other than 3) is refused.
-  * ST: a baostock ``isST`` cell, or an ``--st`` table. With an ``--st`` table a security is "not ST" on a day only
-    when the table has rows for that day at all; on a day the table does not cover, ST stays unknown. Unknown ST
+  * ST: a baostock ``isST`` cell, or a matching row in an ``--st`` table. A security absent from that table stays
+    unknown, even on a day with other rows. Unknown ST
     leaves main-board, ChiNext and STAR rows SCOPE_UNDETERMINED unless the check is run with ``--assume-not-st``
     (a relaxed run: no stamp).
 
@@ -76,7 +78,11 @@ from dataclasses import replace
 
 from .equity import board_for_code, parse_context_value
 from . import registry
-from .read import standard_columns, column_signature, read_records
+from .read import standard_columns, column_signature, read_records, InputUnreadable, UNICODE_WHITE_SPACE
+
+ST_UNKNOWN_HINT = ("If your ST status came from a membership list, it contains positive cases only; absence does not mean not ST. "
+                   "Provide daily true/false status rows, or check with --assume-not-st "
+                   "(relaxed checking, no stamp).")
 
 EVENT_CONTEXT_FIELDS = registry.EventFields()
 
@@ -95,20 +101,27 @@ LOT_SIZES = (1, 10, 100)       # … with the quantity in units, in lots of 10 (
 # --- security codes ---------------------------------------------------------------------------------------------
 # Exchange spellings seen in engine and vendor tables → the dataset's market code (ISO 10383).
 EXCHANGES = registry.AliasMapping("adapter")
-_SUFFIXED = re.compile(r"^(\d{6})\.([A-Z]+)$")          # 000001.SZ  000001.XSHE  000001.SZSE
-_PREFIXED = re.compile(r"^([A-Z]+)\.?(\d{6})$")         # sz.000001  SHSE.600000  SZ000001
-_BARE = re.compile(r"^\d{6}$")
+_SUFFIXED = re.compile(r"^([0-9]{6})\.([A-Z]+)$")          # 000001.SZ  000001.XSHE  000001.SZSE
+_PREFIXED = re.compile(r"^([A-Z]+)\.?([0-9]{6})$")         # sz.000001  SHSE.600000  SZ000001
+_BARE = re.compile(r"^[0-9]{6}$")
 
 
-def split_code(text, exchange=None) -> tuple | None:
+def _exchange_token(value, prefixes=()):
+    token = _cell(value).upper()
+    if token.startswith('EXCHANGE.') and token[9:] in prefixes:
+        return token[9:]
+    return token
+
+
+def split_code(text, exchange=None, *, exchange_prefixes=()) -> tuple | None:
     """(six-digit code, market) from one of the usual spellings, or None when it is not one of them.
 
     ``000001.SZ`` / ``000001.XSHE`` / ``000001.SZSE`` / ``sz.000001`` / ``SHSE.600000`` / ``SZ000001`` / ``000001``.
-    ``exchange`` is a separate exchange cell (``SSE``, ``Exchange.SZSE``). A bare code without an exchange takes its
-    market from ``board_for_code`` (A-share stock prefixes) and has market '' when that does not know it. An exchange
+    ``exchange`` is a separate exchange cell (``SSE``); ``Exchange.SZSE`` needs an explicit format declaration. A bare code without an exchange takes its
+    market only from an explicit exchange token; otherwise its market is empty. An exchange
     token that is not a mainland stock exchange gives None."""
-    t = str(text if text is not None else "").strip().upper()
-    ex = str(exchange if exchange is not None else "").strip().upper().rsplit(".", 1)[-1]
+    t = _cell(text).upper()
+    ex = _exchange_token(exchange, exchange_prefixes)
     m = _SUFFIXED.match(t)
     if m:
         digits, token = m.group(1), m.group(2)
@@ -130,38 +143,57 @@ def split_code(text, exchange=None) -> tuple | None:
         return None
     if markets:
         return digits, markets.pop()
-    bm = board_for_code(digits)
-    return digits, (bm[1] if bm else "")
+    return digits, ""
 
 
 # --- dates ----------------------------------------------------------------------------------------------------------
 # After the day only a time of day may follow (exchange time; +08:00 is the one offset accepted), as in the checker:
 # "2024-03-01 XYZ" or "2024-03-01 or 2024-03-04" is not a date.
-_TAIL = r"(?:[T ](?:\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?|\d{6})(?:\+08(?::?00)?)?)?"       # 09:31:00 or 093100
-_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})" + _TAIL + "$")
-_YMD8 = re.compile(r"^(\d{4})(\d{2})(\d{2})" + _TAIL + "$")
-_YEAR_FIRST = re.compile(r"^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})" + _TAIL + "$")
+_TAIL = r"(?:[T ](?:[0-9]{1,2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]+)?)?|[0-9]{6})(?:\+08(?::?00)?)?)?"       # 09:31:00 or 093100
+_ISO = re.compile(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})" + _TAIL + "$")
+_YMD8 = re.compile(r"^([0-9]{4})([0-9]{2})([0-9]{2})" + _TAIL + "$")
+_YEAR_FIRST = re.compile(r"^([0-9]{4})[/.-]([0-9]{1,2})[/.-]([0-9]{1,2})" + _TAIL + "$")
 DATE_FORMATS = ("auto", "iso", "yyyymmdd")
 
 
-def to_iso(value, fmt: str = "auto") -> str | None:
+def to_iso(value, fmt: str = "auto", *, complete=False) -> str | None:
     """``YYYY-MM-DD`` from a date cell, or None. ``iso``: an ISO date or timestamp. ``yyyymmdd``: eight digits.
     ``auto``: either of those, or a year-first date with ``/`` ``.`` ``-`` (2020/1/2). A date object is accepted in
-    every mode. Day-first and month-first spellings are never read: 03/04/2020 has no single meaning."""
+    every mode. With ``complete=True``, preserve a supplied clock in canonical UTC+8 form.
+    Day-first and month-first spellings are never read: 03/04/2020 has no single meaning."""
     if isinstance(value, _dt.datetime):
         if value.utcoffset() is not None:
             value = value.astimezone(_dt.timezone(_dt.timedelta(hours=8)))
+        if complete:
+            zone = _dt.timezone(_dt.timedelta(hours=8))
+            return value.replace(tzinfo=zone).isoformat(timespec='microseconds')
         value = value.date().isoformat()
     elif isinstance(value, _dt.date):
         value = value.isoformat()
-    t = str(value if value is not None else "").strip()
+    t = _cell(value)
     for name, rx in (("iso", _ISO), ("yyyymmdd", _YMD8), ("auto", _YEAR_FIRST)):
         if fmt not in ("auto", name):
             continue
         m = rx.match(t)
         if m:
             try:
-                return _dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+                day = _dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+                tail = t[m.end(3):]
+                if tail:
+                    clock = re.fullmatch(r'[T ]([0-9]{1,2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]{1,6}))?)?(?:\+08(?::?00)?)?', tail)
+                    compact = re.fullmatch(r'[T ]([0-9]{2})([0-9]{2})([0-9]{2})(?:\+08(?::?00)?)?', tail)
+                    if clock:
+                        hh, mm, ss, fraction = clock.groups()
+                    elif compact:
+                        hh, mm, ss = compact.groups()
+                        fraction = None
+                    else:
+                        return None
+                    moment = _dt.datetime(int(m[1]), int(m[2]), int(m[3]), int(hh), int(mm),
+                                          int(ss or 0), int((fraction or '').ljust(6, '0')),
+                                          tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
+                    return moment.isoformat(timespec='microseconds') if complete else day
+                return day
             except ValueError:
                 return None
     return None
@@ -204,10 +236,13 @@ FILL_FORMATS = {
     },
     "rqalpha": {
         "title": "RQAlpha sys_analyser: trades.csv of --report, or result['trades']",
-        "columns": {"date": ("datetime",), "code": ("order_book_id",), "side": ("side",), "price": ("last_price",),
+        "columns": {"date": ("datetime", "trading_datetime"), "code": ("order_book_id",), "side": ("side",), "price": ("last_price",),
                     "quantity": ("last_quantity",), "fee": ("transaction_cost",)},
         "side_values": {"buy": ("buy",), "sell": ("sell",)},
-        "basis": "rqalpha 6.5.0, rqalpha/mod/rqalpha_mod_sys_analyser/mod.py (_to_trade_record) and report/report.py",
+        "duplicate_columns": {"datetime": 2},
+        "basis": "from the RQAlpha source, not from a generated file: master, "
+                 "rqalpha/mod/rqalpha_mod_sys_analyser/mod.py tear_down retains datetime when setting "
+                 "pd.DatetimeIndex(trades['datetime']); report/report.py to_csv uses index=True and utf-8-sig",
         "notes": ("transaction_cost is the engine's own commission + tax, so FEE_BELOW_STATUTORY tests the engine's "
                   "fee model", "last_price is the engine's matching price; it must be on the same unadjusted basis "
                   "as the bars joined to it"),
@@ -217,8 +252,10 @@ FILL_FORMATS = {
         "columns": {"date": ("datetime",), "code": ("symbol", "vt_symbol"), "exchange": ("exchange",),
                     "side": ("direction",), "price": ("price",), "quantity": ("volume",)},
         "side_values": {"buy": ("long", "多", "direction.long"), "sell": ("short", "空", "direction.short")},
+        "exchange_prefixes": ("SSE", "SZSE", "BSE"),
         "basis": "vnpy 4.5.0, vnpy/trader/object.py (TradeData) and vnpy/trader/constant.py (Direction, Exchange)",
-        "notes": ("TradeData carries no fee: FEE_BELOW_STATUTORY cannot be checked",
+        "notes": ("Exchange.SSE / Exchange.SZSE / Exchange.BSE enum strings are read case-insensitively",
+                  "TradeData carries no fee: FEE_BELOW_STATUTORY cannot be checked",
                   "vn.py has no fill export of its own; write the TradeData attributes to a table yourself"),
     },
     "backtrader": {
@@ -294,14 +331,52 @@ LISTING_FORMATS = {
 }
 
 ST_FORMATS = {
-    "generic": {"title": "one row per (code, date) on which the security was ST; an optional st column gives the value",
+    "generic": {"title": "one row per (code, date) on which the security was ST; an optional st column gives the value; absence is unknown",
                 "columns": {"code": ("code", "ts_code", "symbol", "order_book_id", "证券代码", "股票代码"),
                             "date": ("date", "trade_date", "日期", "交易日期"), "st": ("st", "st_status", "is_st", "isst")},
                 "basis": "column-name conventions only"},
-    "tushare": {"title": "Tushare Pro stock_st: ts_code, trade_date (every row is an ST security on that day)",
+    "tushare": {"title": "Tushare Pro stock_st: ts_code, trade_date (every row is an ST security on that day; absence is unknown)",
                 "columns": {"code": ("ts_code",), "date": ("trade_date",)},
                 "basis": "tushare.pro documentation of stock_st, read 2026-11-14"},
 }
+
+def column_readings():
+    """Keep every declared meaning, including intermediate fields such as quantity."""
+    readings = {}
+    for option, formats in (('--format', FILL_FORMATS), ('--bars-format', BAR_FORMATS),
+                            ('--listing-format', LISTING_FORMATS), ('--st-format', ST_FORMATS)):
+        for fmt, spec in formats.items():
+            for field, names in spec['columns'].items():
+                target = 'market' if field == 'exchange' else field
+                for name in names:
+                    readings.setdefault(name, set()).add((option + ' ' + fmt, target))
+    return {name: tuple(sorted(values)) for name, values in readings.items()}
+
+
+def column_aliases():
+    """Noncanonical aliases of standard fields, retaining every target."""
+    standard = set(standard_columns())
+    return {name: tuple(sorted({target for _, target in meanings}))
+            for name, meanings in column_readings().items()
+            if name.strip(UNICODE_WHITE_SPACE).lower() not in standard and any(target in standard for _, target in meanings)}
+
+
+def column_name_hint(name):
+    signature = column_signature(name)
+    matches = [(alias, option, target) for alias, values in column_readings().items()
+               if column_signature(alias) == signature for option, target in values]
+    parts = sorted({(f"{option} reads it as {target!r}" if _key(alias) == _key(name)
+                     else f"resembles {alias!r}, which {option} reads as {target!r}; rename to {alias!r}")
+                    for alias, option, target in matches})
+    canonical = [k for k in standard_columns() if column_signature(k) == signature]
+    if canonical:
+        parts.append('canonical spelling: ' + ', '.join(repr(k) for k in canonical))
+    if signature == column_signature('time'):
+        parts.append('a separate clock can be combined with the day in date (YYYY-MM-DDTHH:MM[:SS])')
+    return (f"column {name!r}: " + '; '.join(parts) +
+            '; use a canonical column only if that is its meaning, select the matching adapt / --format, '
+            'or rename it to a name Marina does not use')
+
 
 # exactly the spellings the adapters converted before 1.2.0 (a float column exported by pandas writes 1.0 / 0.0)
 BOOLEAN_ALIASES = {"1": "true", "1.0": "true", "t": "true", "true": "true", "y": "true", "yes": "true",
@@ -310,11 +385,22 @@ BOOLEAN_ALIASES = {"1": "true", "1.0": "true", "t": "true", "true": "true", "y":
 
 # --- helpers --------------------------------------------------------------------------------------------------------
 def _key(name) -> str:
-    return str(name if name is not None else "").strip().lstrip("﻿").lower()
+    return _cell(name).lstrip("﻿").lower()
+
+
+def _column_key(name):
+    """Use the direct reader's column identity for matching and ambiguity checks."""
+    return column_signature(name)
 
 
 def _cell(v) -> str:
-    return "" if v is None else str(v).strip()
+    if type(v) is int and abs(v) >= 10**64:
+        return str(Decimal(v))
+    if v is None:
+        return ""
+    raw = str(v)
+    normalized = raw.strip(UNICODE_WHITE_SPACE)
+    return normalized if normalized or not raw else raw
 
 
 def _num(v):
@@ -347,12 +433,12 @@ def _same(a, b) -> bool:
 def _twins(header: list, spec: dict, cols: dict, mapping: dict | None) -> dict:
     """field → the header's other columns that carry the same field: another of the format's names for it (``st``
     and ``is_st``, ``date`` and ``trade_date``, ``price`` and ``trade_price``) or the chosen name in another case or
-    with other white space (``prev_close`` and ``PREV_CLOSE``). The adapter reads the first; a row where another
+    with other white space. Duplicate normalized names are file-level errors. The adapter reads the first; a row where another
     one says something else is refused, not settled. A field the caller named with ``--map`` has no twins: the
-    caller has said which column it is."""
+    caller has said which column it is. Exchange/market always compare their other sources."""
     out = {}
     for field, col in cols.items():
-        if field in (mapping or {}):
+        if field in (mapping or {}) and field != "exchange":
             continue
         names = set(spec.get(field, ())) | {_key(col)}
         others = [h for h in header if h != col and _key(h) in names]
@@ -368,28 +454,84 @@ def _refuse(row: dict, counter: dict, reason: str, text: str, i: int) -> None:
 
 def _resolve_columns(header: list, spec: dict, mapping: dict | None, what: str) -> dict:
     """field → the header's own column name, from ``--map`` first, then the format's names in order."""
+    from .read import _header as validate_header
+    validate_header(header)
     by_key = {}
     for h in header:
-        by_key.setdefault(_key(h), h)
+        by_key.setdefault(_column_key(h), h)
     out = {}
     for field, col in (mapping or {}).items():
-        if _key(col) not in by_key:
+        if _column_key(col) not in by_key:
             raise ValueError(f"{what}: --map {field}={col}: no column {col!r}; columns are {', '.join(map(str, header))}")
-        out[field] = by_key[_key(col)]
+        out[field] = by_key[_column_key(col)]
     for field, names in spec.items():
         if field not in out:
             for n in names:
-                if n in by_key:
-                    out[field] = by_key[n]
+                candidate = by_key.get(_column_key(n))
+                # A signature match is not permission to invent a format spelling.
+                # Unread near-misses are refused below; --map explicitly selects one.
+                if candidate is not None and _key(candidate) == _key(n):
+                    out[field] = candidate
                     break
     return out
+
+
+def _validate_unused(header, spec, used, what):
+    known = {n for names in spec.values() for n in names}
+    if what == 'fills':
+        known.update(standard_columns())
+    else:
+        known.update(spec)
+        known.add('row_error')
+    for name in header:
+        matches = sorted(n for n in known if _column_key(n) == _column_key(name))
+        if name not in used and matches:
+            if _column_key(name) == _column_key('row_error'):
+                raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what}: column {name!r} resembles 'row_error'; use the exact row_error spelling; "
+                                      "row_error is written by the program, not specified by the user")
+            remedy = ("use a declared spelling, --map, or --ignore COLUMN" if what == 'fills'
+                      else "use a declared spelling or rename the unrelated column")
+            raise InputUnreadable(f"COLUMN_NAME_AMBIGUOUS: {what} column {name!r} resembles "
+                                  f"{', '.join(repr(n) for n in matches)} but is not read by the selected format; {remedy}")
+
+
+class _ConsumedRow(dict):
+    """Record semantic reads; resolution alone never counts as consumption."""
+    def __init__(self, row):
+        super().__init__(row)
+        self.consumed = set()
+
+    def get(self, key, default=None):
+        if key in self:
+            self.consumed.add(key)
+        return super().get(key, default)
+
+    def require_consumed(self, resolved):
+        missing = set(resolved) - self.consumed
+        if missing:
+            raise AssertionError(f"resolved columns were not consumed: {sorted(missing)}")
+
+
+def _fill_columns(spec):
+    columns = {k: (k,) for k in standard_columns() if k != 'market'}
+    columns.update(spec['columns'])
+    columns['exchange'] = tuple(dict.fromkeys(columns.get('exchange', ()) + ('market', 'exchange')))
+    # Canonical columns remain readings in every format, even alongside an engine alias.
+    for field in standard_columns():
+        if field != 'market':
+            columns[field] = tuple(dict.fromkeys(columns.get(field, ()) + (field,)))
+    return columns
 
 
 def _need(cols: dict, fields: tuple, what: str, header: list, fmt: str) -> None:
     missing = [f for f in fields if f not in cols]
     if missing:
+        if any(',' in str(h) or '\t' in str(h) for h in header):
+            raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; "
+                             "check the file delimiter and --delimiter comma|tab; header cells contain separators")
+        remedy = f"name it with --map {missing[0]}=COLUMN, or pick another format" if what == "fills" else "use a declared spelling or pick another format"
         raise ValueError(f"{what} (format {fmt}): no column found for {', '.join(missing)}; columns are "
-                         f"{', '.join(map(str, header))} — name it with --map {missing[0]}=COLUMN, or pick another format")
+                         f"{', '.join(map(str, header))} — {remedy}")
 
 
 def _header(rows: list) -> list:
@@ -401,7 +543,18 @@ def _header(rows: list) -> list:
     return list(seen)
 
 
+class _RowCounts(dict):
+    def __init__(self):
+        super().__init__()
+        self.seen = {}
+
+
 def _bump(counter: dict, reason: str, row: int) -> None:
+    if isinstance(counter, _RowCounts):
+        seen = counter.seen.setdefault(reason, set())
+        if row in seen:
+            return
+        seen.add(row)
     c = counter.setdefault(reason, {"rows": 0, "first_rows": []})
     c["rows"] += 1
     if len(c["first_rows"]) < 10:
@@ -409,13 +562,37 @@ def _bump(counter: dict, reason: str, row: int) -> None:
 
 
 # --- the adapter -----------------------------------------------------------------------------------------------------
+def _validate_options(mapping=None, ignore=()):
+    fields = (set(FILL_FORMATS['generic']['columns']) | set(standard_columns())) - {'row_error'}
+    for field in mapping or {}:
+        if not isinstance(field, str) or _column_key(field) != _column_key('row_error'):
+            if field not in fields:
+                raise ValueError(f"--map: unknown field {field!r}; fields are {', '.join(FILL_FORMATS['generic']['columns'])}")
+        else:
+            raise ValueError('--map: row_error is written by the program, not specified by the user')
+    for name in ignore:
+        if not isinstance(name, str):
+            raise ValueError(f"--ignore: column name must be a string, got {name!r}")
+        if _column_key(name) == _column_key('row_error'):
+            raise ValueError('--ignore: row_error is written by the program, not specified by the user')
+
+
+class _SourceRow(dict):
+    """Raw source columns with structural diagnostics outside the column namespace."""
+    def __init__(self, row, structure_errors=()):
+        super().__init__(row)
+        self.structure_errors = tuple(structure_errors)
+
+
 def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "generic", listing=None,
                listing_format: str = "generic", st=None, st_format: str = "generic", mapping: dict | None = None,
                side_values: dict | None = None, side_from_sign: str | None = None,
-               date_format: str | None = None) -> tuple:
+               date_format: str | None = None, ignore=()) -> tuple:
     """(rows for ``check_rows``, report). ``fills`` / ``bars`` / ``listing`` / ``st``: iterables of dicts (a
     ``csv.DictReader``, ``DataFrame.to_dict("records")``). See the module docstring; a bad option or a table without
     the columns its format needs raises ValueError."""
+    ignore = tuple(ignore)
+    _validate_options(mapping, ignore)
     for name, table, known in ((fmt, "fill", FILL_FORMATS), (bars_format, "bar", BAR_FORMATS),
                                (listing_format, "listing", LISTING_FORMATS), (st_format, "ST", ST_FORMATS)):
         if name not in known:
@@ -432,10 +609,9 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             return None
         result = []
         for raw in source:
-            row = dict(raw)
+            row = _SourceRow(raw, getattr(raw, 'structure_errors', ()))
             for key, value in row.items():
-                if isinstance(value, str) and value != value.strip():
-                    row[key] = value.strip()
+                if isinstance(value, str) and value != _cell(value):
                     converted('whitespace_trim')
             result.append(row)
         return result
@@ -446,38 +622,63 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if _key(name) != name:
             converted('header_normalization')
     # Preserve explicit event/reform facts in every engine format, including CSV output.
-    spec = dict(spec, columns={**{k: (k,) for k in standard_columns()}, **spec["columns"]})
+    spec = dict(spec, columns=_fill_columns(spec))
+    mapping = dict(mapping or {})
+    if 'market' in mapping:
+        if 'exchange' in mapping and mapping['market'] != mapping['exchange']:
+            raise ValueError('--map market and exchange name the same field; use one source column')
+        mapping['exchange'] = mapping.pop('market')
+    # Components are a reading only when they can supply a complete total fee.
+    # Decide this from the declared header before resolving any source columns.
+    fee_names = {field: next((h for h in header if _key(h) in names), None)
+                 for field, names in spec['columns'].items()
+                 if field in ('fee', 'commission', 'tax', 'transfer_fee')}
+    fee_names.update({field: name for field, name in mapping.items()
+                      if field in ('fee', 'commission', 'tax', 'transfer_fee')})
+    omitted_components = {}
+    if fee_names.get('fee') or not (fee_names.get('commission') and fee_names.get('tax')):
+        for field in ('commission', 'tax', 'transfer_fee'):
+            if field in mapping:
+                raise InputUnreadable(f"--map {field}: a fee component needs commission and tax, without a total fee")
+            if fee_names.get(field):
+                omitted_components[field] = fee_names[field]
+            spec['columns'].pop(field, None)
     cols = _resolve_columns(header, spec["columns"], mapping, "fills")
-    context_signatures = {column_signature(k): k for k in registry.context_names()}
-    for name in header:
-        signature = column_signature(name)
-        if signature in context_signatures and name not in cols.values() and not any(
-                _key(name) in spec['columns'][key] for key in cols if key in spec['columns']):
-            raise ValueError(f"fills: context column {name!r} cannot map to {context_signatures[signature]!r}")
-    if fills:
-        _need(cols, ("date", "code", "price"), "fills", header, fmt)
     sign_col = None
     sign_name = side_from_sign or spec.get("side_from_sign")
     if sign_name:
         sign_col = _resolve_columns(header, {"x": (_key(sign_name),)}, None, "fills").get("x")
         if sign_col is None and fills:
             raise ValueError(f"fills: --side-from-sign {sign_name}: no such column; columns are {', '.join(map(str, header))}")
-    elif "side" not in cols and fills:
-        _need(cols, ("side",), "fills", header, fmt)
-    values = {}
+    values = {"buy": "buy", "sell": "sell"}
     for side, names in (side_values or spec.get("side_values") or {}).items():
         if side not in ("buy", "sell"):
             raise ValueError(f"--side-values: sides are buy and sell, got {side!r}")
         for n in names:
             values[_key(n)] = side
     dfmt = date_format or spec.get("date_format") or "auto"
-    problems: dict = {}
-    disagree: dict = {}
-    twins = _twins(header, spec["columns"], cols, mapping)
+    problems: dict = _RowCounts()
+    disagree: dict = _RowCounts()
+    ignored = set()
+    for name in ignore:
+        matches = [h for h in header if _key(h) == _key(name)]
+        if not matches:
+            raise ValueError(f"--ignore: no column {name!r}")
+        column = matches[0]
+        if column in cols.values() or column == sign_col:
+            raise ValueError(f"--ignore: column {column!r} is read by the selected format")
+        ignored.add(column)
+    active_header = [h for h in header if h not in ignored]
+    twins = _twins(active_header, spec["columns"], cols, mapping)
+    resolved = set(cols.values()) | ({sign_col} if sign_col else set()) | {n for names in twins.values() for n in names}
+    _validate_unused(active_header, spec['columns'], resolved, 'fills')
+    if fills:
+        _need(cols, ('date', 'code', 'price'), 'fills', header, fmt)
+        if sign_col is None:
+            _need(cols, ('side',), 'fills', header, fmt)
 
     def read(field: str, cell: str):
-        """A cell as the value of ``field``, or None when it cannot be read as one (then it is not compared: a
-        ``market`` column holding 主板 is not an exchange, a ``symbol`` holding a name is not a code)."""
+        """Read a comparison operand; a non-empty unread operand refuses the row."""
         if field in NUMERIC:
             return _num(cell)
         if field in CONTEXT_FIELDS:
@@ -488,11 +689,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if field == "st":
             return _bool(cell) or None
         if field == "date":
-            return to_iso(cell, dfmt)
+            return to_iso(cell, dfmt, complete=True)
         if field == "list_date":
             return to_iso(cell)
         if field == "exchange":
-            return EXCHANGES.get(cell.upper().rsplit(".", 1)[-1])
+            return EXCHANGES.get(_exchange_token(cell, spec.get('exchange_prefixes', ())))
         if field == "code":
             sc = split_code(cell)
             return sc[0] if sc else None
@@ -501,41 +702,59 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         return cell
 
     out, wanted = [], set()
-    for i, r in enumerate(fills, start=1):
+    consumed = set()
+    affixed_exchanges = {}
+    for i, raw in enumerate(fills, start=1):
+        r = _ConsumedRow(raw)
         row = dict.fromkeys(OUT_FIELDS, "")
-        row["row_error"] = _cell(r.get("row_error")) if "row_error" in r else ""     # set by read_table
+        row["row_error"] = _cell(r.get(cols.get("row_error")))
+        if row['row_error']:
+            for reason in sorted(set(row['row_error'].split('; '))):
+                _bump(disagree, reason if re.fullmatch('[a-z_]+', reason) else 'source_row_error', i)
+        for reason in getattr(raw, 'structure_errors', ()):
+            _refuse(row, disagree, reason, reason, i)
         for field, others in twins.items():
             mine = _cell(r.get(cols[field]))
             x = read(field, mine) if mine else None
             for o in others:
                 theirs = _cell(r.get(o))
                 y = read(field, theirs) if theirs else None
+                if theirs and not mine:
+                    _refuse(row, disagree, f'{field}_columns_disagree',
+                            f"column {cols[field]!r} is empty but {o!r} supplies {theirs!r}", i)
+                if theirs and y is None:
+                    _refuse(row, disagree, f'{field}_not_read',
+                            f"column {o!r} cannot be read as {field}: {theirs!r}", i)
                 if x is not None and y is not None and not _same(x, y):
                     _refuse(row, disagree, f"{field}_columns_disagree",
-                            f"columns {cols[field]!r} and {o!r} give {field} two values ({mine!r}, {theirs!r}); "
-                            f"say which one it is with --map {field}=COLUMN", i)
+                            f"columns {cols[field]!r} and {o!r} give {field} two values ({mine!r}, {theirs!r}); " +
+                            (f"exclude the unused source with --ignore {o}" if field == 'date'
+                             else f"say which one it is with --map {field}=COLUMN"), i)
         raw_date = _cell(r.get(cols["date"]))
         day = to_iso(r.get(cols["date"]), dfmt)
-        row["date"] = day or raw_date          # an unreadable date is passed through: the checker refuses it
+        row["date"] = to_iso(r.get(cols["date"]), dfmt, complete=True) or raw_date          # an unreadable date is passed through: the checker refuses it
         if day is None:
             _bump(problems, "date_not_read", i)
-        sc = split_code(r.get(cols["code"]), r.get(cols["exchange"]) if "exchange" in cols else None)
+        sc = split_code(r.get(cols["code"]), r.get(cols["exchange"]) if "exchange" in cols else None,
+                        exchange_prefixes=spec.get("exchange_prefixes", ()))
         if sc is None:
             row["code"] = _cell(r.get(cols["code"]))
             _bump(problems, "code_not_read", i)
             alone = split_code(r.get(cols["code"]))
-            ex_cell = _cell(r.get(cols["exchange"])) if "exchange" in cols else ""
-            if alone is not None and EXCHANGES.get(ex_cell.upper().rsplit(".", 1)[-1]):
+            ex_cell = r.get(cols['exchange']) if 'exchange' in cols else ''
+            row['market'] = ex_cell or ''
+            ex_cell = _cell(ex_cell)
+            if alone is not None and EXCHANGES.get(_exchange_token(ex_cell, spec.get("exchange_prefixes", ()))):
                 _refuse(row, disagree, "code_and_exchange_disagree",
                         f"code {row['code']!r} and exchange {ex_cell!r} name different exchanges", i)
         else:
             row["code"], row["market"] = sc
+            if sc[1] and not ("exchange" in cols and _cell(r.get(cols["exchange"]))):
+                affixed_exchanges[i] = sc[1]
             bm = board_for_code(sc[0])
-            if bm and bm[1] == sc[1]:
-                row["board"] = bm[0]
-            elif bm and sc[1] and bm[1] != sc[1]:
+            if bm and sc[1] and bm[1] != sc[1]:
                 _bump(problems, "code_prefix_and_exchange_disagree", i)
-            else:
+            elif not bm:
                 _bump(problems, "not_a_recognised_stock_code", i)
         qty_cell = _cell(r.get(cols["quantity"])) if "quantity" in cols else ""
         qty = _num(qty_cell) if qty_cell else None
@@ -544,6 +763,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
             row["side"] = "buy" if s is not None and s > 0 else "sell" if s is not None and s < 0 else ""
         else:
             row["side"] = values.get(_key(r.get(cols["side"])), "")
+        if sign_col is not None and 'side' in cols:
+            side_cell = _cell(r.get(cols['side']))
+            if side_cell and (read('side', side_cell) is None or read('side', side_cell) != row['side']):
+                _refuse(row, disagree, 'side_columns_disagree',
+                        f"side {side_cell!r} disagrees with or cannot be compared to quantity sign", i)
         if not row["side"]:
             row["side"] = _cell(r.get(sign_col if sign_col is not None else cols["side"]))
             _bump(problems, "side_not_read", i)
@@ -559,6 +783,8 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         t_cell = _cell(r.get(cols["turnover"])) if "turnover" in cols else ""
         if qty_cell and qty is None:
             _bump(problems, "quantity_not_a_number", i)
+            _refuse(row, disagree, 'quantity_not_read',
+                    f"quantity {qty_cell!r} cannot be compared with turnover", i)
         if t_cell and _num(t_cell) is not None:
             row["turnover"] = t_cell
             # a turnover that is not price × quantity (in units, lots of 10 or lots of 100) contradicts the row: an
@@ -584,7 +810,10 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if unread:
             row["fee"] = unread[0]
             _bump(problems, "fee_not_a_number", i)
-        elif cells and all(cells):                      # an empty part: no total can be formed, no fee is taken
+        elif any(cells) and not all(cells):
+            _refuse(row, disagree, 'fee_parts_incomplete',
+                    "non-empty fee components cannot form a total because another component is empty", i)
+        elif cells and all(cells):                      # every component of the declared total is present
             if len(cells) == 1:
                 row["fee"] = cells[0]
             elif len(cells) > 1:
@@ -613,9 +842,13 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
                     flag = _bool(row[k])
                     if flag:
                         row[k] = flag
+        r.require_consumed(resolved & set(r))
+        consumed.update(r.consumed)
         for field, kind in (('date', 'date_respell'), ('list_date', 'date_respell'),
                             ('side', 'side_alias'), ('code', 'code_split')):
-            if field in cols and row[field] and row[field] != _cell(r.get(cols[field])):
+            written = (row['code'] + '.' + affixed_exchanges[i]
+                       if field == 'code' and i in affixed_exchanges else row[field])
+            if field in cols and written and written != _cell(r.get(cols[field])):
                 converted(kind)
         for field in registry.context_names():
             if registry.context_key(field).type == 'bool' and field in cols:
@@ -624,23 +857,24 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         if sign_col is not None and row['side'] in ('buy', 'sell'):
             converted('side_from_sign')
         if sc is not None:
-            if 'board' not in cols and row['board']:
-                converted('code_allocation')
             if 'exchange' in cols:
                 if row['market'] != _cell(r.get(cols['exchange'])):
                     converted('exchange_alias')
-            elif sc[1]:
-                converted('exchange_from_code')
+                    token = _cell(r.get(cols['exchange'])).upper()
+                    if token.startswith('EXCHANGE.') and token[9:] in spec.get('exchange_prefixes', ()):
+                        converted('exchange_enum_prefix')
         if day and sc:
             wanted.add((sc[0], day))
         out.append(row)
     report = {"format": fmt, "basis": spec["basis"], "notes": list(spec.get("notes", ())), "rows": len(out),
-              "columns_used": dict(cols, **({"side_from_sign": sign_col} if sign_col else {})),
+              "columns_used": {k: v for k, v in dict(cols, **({"side_from_sign": sign_col} if sign_col else {})).items()
+                               if v in consumed},
+              "columns_compared": sorted({n for names in twins.values() for n in names} & consumed),
+              "columns_ignored": [h for h in header if h in ignored],
               "date_format": dfmt, "cells_not_read": problems, "rows_refused": disagree,
-              "columns_not_used": [str(h) for h in header if h not in set(cols.values()) and h != sign_col
-                                   and h != "row_error"]}
-    if "commission" in cols and "fee" not in cols and "tax" not in cols:
-        report["notes"].append(f"column {cols['commission']!r} is a commission, not a total fee: no fee was taken")
+              "columns_not_used": [str(h) for h in header if h not in consumed and h not in ignored]}
+    if "commission" in omitted_components and "fee" not in cols and "tax" not in cols:
+        report["notes"].append(f"column {omitted_components['commission']!r} is a commission, not a total fee: no fee was taken")
     codes = {c for c, _ in wanted}
     if bars is not None:
         report["bars"] = _join_bars(out, bars, bars_format, wanted, disagree, converted)
@@ -653,7 +887,15 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     report["rows_without_list_date"] = sum(1 for r in out if not r["list_date"] and not r.get("scope"))
     report['conversions'] = dict(sorted(conversions.items()))
     report['source_sha256'] = {}
+    # Keep an exchange written on a code on that code. Splitting it into a new
+    # market cell would promote the direct check's absent-market basis.
+    for index, exchange in affixed_exchanges.items():
+        out[index - 1]['code'] += '.' + exchange
+        out[index - 1]['market'] = ''
     table = read_records(out, provenance='adapted', header=OUT_FIELDS)
+    for i, row in enumerate(table, start=1):
+        for reason in sorted({u.reason for u in row.unread}):
+            _bump(disagree, reason, i)
     refused_rows = [i for i, row in enumerate(table.to_records(), start=1) if row['row_error']]
     if refused_rows:
         disagree['row_error'] = {'rows': len(refused_rows), 'first_rows': refused_rows[:10],
@@ -681,8 +923,16 @@ def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
     rows = list(rows)
     if not rows:
         return iter(()), {}, []
+    for row in rows:
+        if getattr(row, 'structure_errors', ()):
+            raise InputUnreadable(f"{what}: " + '; '.join(row.structure_errors))
     header = _header(rows)
-    cols = _resolve_columns(header, spec["columns"], None, what)
+    fields = {'bars': ('code', 'date', 'prev_close', 'day_high', 'day_low', 'st'),
+              'listing table': ('code', 'list_date'), 'ST table': ('code', 'date', 'st')}[what]
+    columns = {k: tuple(dict.fromkeys(spec['columns'].get(k, ()) + (k,))) for k in fields}
+    columns.update({k: v for k, v in spec['columns'].items() if k not in columns})
+    cols = _resolve_columns(header, columns, None, what)
+    _validate_unused(header, columns, set(cols.values()), what)
     _need(cols, need, what, header, fmt)
     for name in header:
         if _key(name) != name:
@@ -712,14 +962,25 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
     dfmt = spec.get("date_format", "auto")
     found: dict = {}
     n = 0
-    for b in it:
+    skipped, consumed = _RowCounts(), set()
+    for raw in it:
+        b = _ConsumedRow(raw)
         n += 1
         sc = split_code(b.get(cols["code"]))
         day = to_iso(b.get(cols["date"]), dfmt)
+        values = {k: _cell(b.get(cols[k])) for k in ('prev_close', 'day_high', 'day_low', 'st', 'adjustflag') if k in cols}
+        b.require_consumed(set(cols.values()) & set(b))
+        consumed.update(b.consumed)
         _count_join_conversions(b, cols, sc, day, 'date', converted)
-        if sc is None or day is None or (sc[0], day) not in wanted:
+        if not any(_cell(v) for v in raw.values()):
+            _bump(skipped, 'empty_row', n)
             continue
-        if "adjustflag" in cols and _cell(b.get(cols["adjustflag"])) not in ("", "3"):
+        if sc is None or day is None:
+            _bump(skipped, 'code_not_read' if sc is None else 'date_not_read', n)
+            continue
+        if (sc[0], day) not in wanted:
+            continue
+        if "adjustflag" in values and values["adjustflag"] not in ("", "3"):
             raise ValueError(f"bars (format {fmt}): row {n} has adjustflag {_cell(b.get(cols['adjustflag']))!r} — the "
                              "table is price-adjusted; fetch it unadjusted (adjustflag='3')")
         # one bar per security and day; the same six digits on two exchanges (000001.SH the index, 000001.SZ the
@@ -728,12 +989,12 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
         if sc[1] in mine:
             raise ValueError(f"bars (format {fmt}): two rows for {sc[0]} {sc[1]} on {day} (row {n}); one bar per "
                              "security and day")
-        mine[sc[1]] = {k: _cell(b.get(cols[k])) for k in ("prev_close", "day_high", "day_low") if k in cols}
+        mine[sc[1]] = {k: v for k, v in values.items() if k != "adjustflag"}
         if "st" in cols:      # an ST cell that cannot be read is passed through: the checker refuses the row
-            mine[sc[1]]["st"] = _bool(b.get(cols["st"])) or _cell(b.get(cols["st"]))
+            mine[sc[1]]["st"] = _bool(values["st"]) or values["st"]
     matched = 0
     for i, r in enumerate(out, start=1):
-        cands = found.get((r["code"], r["date"])) or {}
+        cands = found.get((r["code"], to_iso(r["date"]))) or {}
         hit = (cands.get(r["market"]) if r["market"] in cands else cands.get("") if "" in cands
                else next(iter(cands.values())) if not r["market"] and len(cands) == 1 else None)
         if hit is None:
@@ -745,7 +1006,8 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
                 converted('join_value')
             elif v != "" and not _table_same(k, r[k], v):      # the fills and the bars say different things: refuse
                 _refuse(r, disagree, f"{k}_differs_from_bars", f"{k} is {r[k]!r} in the fills and {v!r} in the bars", i)
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n,
+    return {"format": fmt, "basis": spec["basis"], "columns_used": {k: v for k, v in cols.items() if v in consumed}, "columns_not_used": unused, "rows_read": n,
+            "rows_skipped": skipped,
             "fills_with_a_bar": matched, "fills_without_a_bar": len(out) - matched,
             "fields_joined": sorted({k for c in found.values() for h in c.values() for k, v in h.items() if v != ""})}
 
@@ -755,20 +1017,24 @@ def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict, converted) ->
     it, cols, unused = _table(st, spec, ("code", "date"), "ST table", fmt, converted)
     days_covered, flagged = set(), {}
     n = 0
-    for s in it:
+    skipped, consumed = _RowCounts(), set()
+    for raw in it:
+        s = _ConsumedRow(raw)
         n += 1
         sc = split_code(s.get(cols["code"]))
         day = to_iso(s.get(cols["date"]))
+        flag = (_bool(s.get(cols["st"])) or _cell(s.get(cols["st"]))) if "st" in cols else "true"
+        s.require_consumed(set(cols.values()) & set(s))
+        consumed.update(s.consumed)
         _count_join_conversions(s, cols, sc, day, 'date', converted)
+        if not any(_cell(v) for v in raw.values()):
+            _bump(skipped, 'empty_row', n)
+            continue
         if sc is None or day is None:
-            if not _cell(s.get(cols["code"])) and not _cell(s.get(cols["date"])):
-                continue                                   # an empty line
-            # "not ST" is concluded from a security's ABSENCE on a day the table covers: a row that cannot be read
-            # could be the very row that lists it
+            # A malformed source row cannot establish a security's ST status.
             raise ValueError(f"ST table (format {fmt}): row {n} cannot be read (code "
                              f"{_cell(s.get(cols['code']))!r}, date {_cell(s.get(cols['date']))!r})")
         days_covered.add(day)
-        flag = (_bool(s.get(cols["st"])) or _cell(s.get(cols["st"]))) if "st" in cols else "true"
         if flag not in ("true", "false"):
             raise ValueError(f"ST table (format {fmt}): row {n} has an ST value that cannot be read ({flag!r})")
         if flagged.setdefault((sc[0], day), flag) != flag:
@@ -776,39 +1042,52 @@ def _join_st(out: list, st, fmt: str, wanted: set, disagree: dict, converted) ->
     yes = no = unknown = 0
     for i, r in enumerate(out, start=1):
         if r["st"]:
-            v = flagged.get((r["code"], r["date"])) or ("false" if r["date"] in days_covered and
-                                                        (r["code"], r["date"]) not in flagged else "")
+            v = flagged.get((r["code"], to_iso(r["date"])))
             if v and r["st"] in ("true", "false") and v != r["st"]:
                 _refuse(r, disagree, "st_differs_from_st_table",
                         f"st is {r['st']!r} in the fills (or bars) and {v!r} in the ST table", i)
             continue
-        v = flagged.get((r["code"], r["date"]))
+        v = flagged.get((r["code"], to_iso(r["date"])))
         if v:
             r["st"] = v
             converted("join_value")
-        elif r["date"] in days_covered and v is None:
-            converted("st_absence")
-            r["st"] = "false"          # the table covers this day and does not list the security
         yes += r["st"] == "true"; no += r["st"] == "false"; unknown += r["st"] == ""
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n, "days_covered": len(days_covered),
+    return {"format": fmt, "basis": spec["basis"], "columns_used": {k: v for k, v in cols.items() if v in consumed}, "columns_not_used": unused, "rows_read": n,
+            "rows_skipped": skipped, "days_covered": len(days_covered),
             "fills_st": yes, "fills_not_st": no, "fills_st_unknown": unknown,
-            "rule": "not ST only on a day the table has rows for; a day it does not cover stays unknown"}
+            "rule": "only a matching source row supplies ST status; an absent security stays unknown",
+            **({'hint': ST_UNKNOWN_HINT} if unknown else {})}
 
 
 def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, converted) -> dict:
     spec = LISTING_FORMATS[fmt]
     it, cols, unused = _table(listing, spec, ("code", "list_date"), "listing table", fmt, converted)
     dates: dict = {}
+    unsettled = {}
     n = 0
-    for s in it:
+    skipped, consumed = _RowCounts(), set()
+    for raw in it:
+        s = _ConsumedRow(raw)
         n += 1
         sc = split_code(s.get(cols["code"]))
         day = to_iso(s.get(cols["list_date"]))
+        s.require_consumed(set(cols.values()) & set(s))
+        consumed.update(s.consumed)
         _count_join_conversions(s, cols, sc, day, 'list_date', converted)
-        if sc is not None and day is not None and sc[0] in codes:
+        if not any(_cell(v) for v in raw.values()):
+            _bump(skipped, 'empty_row', n)
+            continue
+        if sc is None or day is None:
+            _bump(skipped, 'code_not_read' if sc is None else 'list_date_not_read', n)
+            if sc is not None:
+                unsettled[sc[0]] = 'list_date_not_read'
+            continue
+        if sc[0] in codes:
             if dates.setdefault(sc[0], day) != day:
                 raise ValueError(f"listing table (format {fmt}): two listing dates for {sc[0]} ({dates[sc[0]]} and "
                                  f"{day}, row {n}); one row per security")
+    for code in unsettled:
+        dates.pop(code, None)
     hit = 0
     for i, r in enumerate(out, start=1):
         if not r["list_date"] and r["code"] in dates:
@@ -818,62 +1097,40 @@ def _join_listing(out: list, listing, fmt: str, codes: set, disagree: dict, conv
             _refuse(r, disagree, "list_date_differs_from_listing_table",
                     f"list_date is {r['list_date']!r} in the fills and {dates[r['code']]!r} in the listing table", i)
         hit += bool(r["list_date"])
-    return {"format": fmt, "basis": spec["basis"], "columns_used": cols, "columns_not_used": unused, "rows_read": n,
+    return {"format": fmt, "basis": spec["basis"], "columns_used": {k: v for k, v in cols.items() if v in consumed}, "columns_not_used": unused, "rows_read": n,
+            "rows_skipped": skipped,
+            "codes_unsettled": dict(sorted(unsettled.items())),
             "fills_with_a_list_date": hit, "fills_without_a_list_date": len(out) - hit}
 
 
 # --- files and the command line ---------------------------------------------------------------------------------------
-def read_table(path: str, *, source_hashes=None) -> list:
-    """Rows of a CSV / TSV file as dicts. UTF-8 (with or without BOM), else GB18030; the delimiter is sniffed."""
-    with open(path, "rb") as fh:
+def read_table(path: str, *, source_hashes=None, encoding='utf-8', delimiter='comma', fmt='generic', mapping=None, ignore=()) -> list:
+    """Raw CSV cells: explicit transport, shared structure, optional declared engine index."""
+    _validate_options(mapping, ignore)
+    from .read import read_csv_source, csv_structure, _CSV_LOCK
+    with open(path, 'rb') as fh:
         raw = fh.read()
     if source_hashes is not None:
         source_hashes[str(path)] = hashlib.sha256(raw).hexdigest()
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = raw.decode("gb18030")
-    head = text.split("\n", 1)[0]
-    delim = "\t" if head.count("\t") > head.count(",") else ","
-    rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
-    if not rows:
-        return []
-    names = rows[0]
+    with _CSV_LOCK:
+        old_limit = csv.field_size_limit()
+        csv.field_size_limit(max(old_limit, 2**31 - 1))
+        try:
+            reader = read_csv_source(raw, encoding=encoding, delimiter=delimiter)
+            _, records = csv_structure(reader, duplicate_columns=FILL_FORMATS.get(fmt, {}).get('duplicate_columns'))
+        except csv.Error as exc:
+            raise InputUnreadable(str(exc)) from exc
+        finally:
+            csv.field_size_limit(old_limit)
     out = []
-    for cells in rows[1:]:
-        if not cells:
-            continue
-        d, clash = {}, []
-        for k, name in enumerate(names):
-            v = cells[k] if k < len(cells) else None
-            if name in d and v is not None and d[name] is not None and v.strip() and d[name].strip() and \
-                    v.strip() != d[name].strip():
-                clash.append(name)
-            d[name] = v if (name not in d or (v is not None and v.strip())) else d[name]
-        if len(cells) > len(names):
-            d[None] = cells[len(names):]
-        if clash:     # the same column name twice with two values in this row: not one statement
-            d["row_error"] = "; ".join(f"the file has two columns named {n!r} and their cells differ" for n in clash)
-        reasons = []
-        if len(cells) > len(names):
-            reasons.append('overflow_cell')
-        if len(cells) < len(names):
-            reasons.append('short_row')
-        if any(not name.strip() and cell != '' for name, cell in zip(names, cells)):
-            reasons.append('unnamed_column')
-        if reasons:
-            from .read import export_row_error
-            d['row_error'] = export_row_error(d.get('row_error'), reasons)
-        out.append(d)
+    for row, errors in records:
+        out.append(_SourceRow(row, [e.reason for e in errors]))
     return out
 
 
 def dict_rows(reader, path: str) -> list:
-    """The rows of a ``csv.DictReader``, after refusing a header that names a column twice: a dict keeps only the
-    last of two cells, so ``fee,turnover,fee`` would silently drop the first fee. Used for the checker's own row
-    format (``marina-check FILLS.csv``); an engine's export may repeat a name (RQAlpha writes ``datetime`` twice,
-    as index and as column) and is read with ``read_table``, where the last column of a repeated name is the one read."""
-    names = [n.strip() for n in (reader.fieldnames or []) if n is not None]
+    """Legacy DictReader helper; repeated names cannot be represented by one mapping."""
+    names = [n.strip(UNICODE_WHITE_SPACE) for n in (reader.fieldnames or []) if n is not None]
     twice = sorted({n for n in names if n and names.count(n) > 1})
     if twice:
         raise ValueError(f"{path}: the header names a column more than once ({', '.join(twice)}); "
@@ -904,10 +1161,11 @@ def formats_help() -> str:
 
 
 OPTIONS = ("--format", "--bars", "--bars-format", "--listing", "--listing-format", "--st", "--st-format", "--map",
-           "--side-values", "--side-from-sign", "--date-format")
+           "--side-values", "--side-from-sign", "--date-format", "--encoding", "--delimiter", "--ignore")
 USAGE = ("usage: marina-rules adapt FILLS.csv [--format NAME] [--bars FILE [--bars-format NAME]]\n"
          "                          [--listing FILE [--listing-format NAME]] [--st FILE [--st-format NAME]]\n"
          "                          [--map FIELD=COLUMN …] [--side-values buy=A|B,sell=C] [--side-from-sign COLUMN]\n"
+         "                          [--encoding utf-8|gb18030] [--delimiter comma|tab] [--ignore COLUMN …]\n"
          "                          [--date-format auto|iso|yyyymmdd] [-o OUT.csv] [--report REPORT.json]\n"
          "       marina-rules adapt --list-formats")
 
@@ -923,7 +1181,7 @@ def split_options(argv: list) -> tuple:
         if name not in OPTIONS:
             rest.append(a)
             continue
-        if name != "--map" and name in seen:
+        if name not in ("--map", "--ignore") and name in seen:
             raise ValueError(f"option given more than once: {name}")
         seen.add(name)
         if not eq:
@@ -934,12 +1192,13 @@ def split_options(argv: list) -> tuple:
             field, eq2, col = v.partition("=")
             if not eq2 or not field or not col:
                 raise ValueError(f"--map needs FIELD=COLUMN, got {v!r}")
-            if field not in set(FILL_FORMATS["generic"]["columns"]) | set(standard_columns()):
-                raise ValueError(f"--map: unknown field {field!r}; fields are {', '.join(FILL_FORMATS['generic']['columns'])}")
+            _validate_options({field: col})
             assigned = [part.partition("=")[0] for part in v.split(",") if "=" in part]
             if field in opts["map"] or len(assigned) != len(set(assigned)):
                 raise ValueError("--map: duplicate field; use one FIELD=COLUMN per option")
             opts["map"][field] = col
+        elif name == "--ignore":
+            opts.setdefault("ignore", []).append(v)
         elif name == "--side-values":
             sv: dict = {}
             for part in v.split(","):
@@ -952,32 +1211,40 @@ def split_options(argv: list) -> tuple:
             opts["side_values"] = sv
         else:
             opts[name[2:].replace("-", "_")] = v
+    _validate_options(opts.get('map'), opts.get('ignore', ()))
     return opts, rest
 
 
-def adapt_files(fills_path: str, opts: dict) -> tuple:
+def adapt_files(fills_path: str, opts: dict | None = None, *, encoding=None, delimiter=None) -> tuple:
     """``adapt_rows`` on files, with the options ``split_options`` returns."""
-    kw = {"mapping": opts.get("map") or None, "side_values": opts.get("side_values"),
+    opts = dict(opts or {})
+    opts['ignore'] = tuple(opts.get('ignore', ()))
+    _validate_options(opts.get('map'), opts['ignore'])
+    encoding = encoding if encoding is not None else opts.get('encoding', 'utf-8')
+    delimiter = delimiter if delimiter is not None else opts.get('delimiter', 'comma')
+    transport = dict(encoding=encoding, delimiter=delimiter)
+    kw = {"mapping": opts.get("map") or None, "ignore": opts.get('ignore', ()), "side_values": opts.get("side_values"),
           "side_from_sign": opts.get("side_from_sign"), "date_format": opts.get("date_format"),
           "bars_format": opts.get("bars_format", "generic"), "listing_format": opts.get("listing_format", "generic"),
           "st_format": opts.get("st_format", "generic")}
     sources = {}
     for k in ("bars", "listing", "st"):
         if opts.get(k):
-            kw[k] = read_table(opts[k], source_hashes=sources)
-    table, report = adapt_rows(read_table(fills_path, source_hashes=sources), opts.get("format", "generic"), **kw)
+            kw[k] = read_table(opts[k], source_hashes=sources, **transport)
+    table, report = adapt_rows(read_table(fills_path, source_hashes=sources, fmt=opts.get("format", "generic"), **transport), opts.get("format", "generic"), **kw)
     report['source_sha256'] = sources
+    report['source_transport'] = {path: {'source_encoding': encoding, 'delimiter': delimiter} for path in sources}
     return replace(table, adapter_report_json=json.dumps(report, ensure_ascii=False)), report
 
 
-from .cli import argument_parser, cli_errors, cli_value, CLIInputError
+from .cli import argument_parser, cli_errors, cli_value, CLIInputError, help_text
 
 
 @cli_errors
 def main(argv: list | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv in (["-h"], ["--help"]):
-        print(USAGE + "\n\n" + __doc__)
+        print(help_text(USAGE + "\n\n" + __doc__))
         return 0
     opts, rest = cli_value(split_options, argv)
     parser = argument_parser("marina-rules adapt")
@@ -997,6 +1264,9 @@ def main(argv: list | None = None) -> int:
     out_path, report_path, paths = ns.output, ns.report, [ns.path]
     try:
         rows, report = adapt_files(paths[0], opts)
+    except InputUnreadable as e:
+        print(f"marina-rules adapt: {e}", file=sys.stderr)
+        return 2
     except (ValueError, OSError) as e:
         print(f"marina-rules adapt: {e}\n{USAGE}", file=sys.stderr)
         return 2

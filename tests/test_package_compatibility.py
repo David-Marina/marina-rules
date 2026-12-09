@@ -113,8 +113,8 @@ for option, value in [('--rule', 'tick_size'), ('--scope', 'stock')]:
 for option, value in [('-o', 'unused.csv'), ('--output', 'unused.csv'), ('--report', 'unused.json')]:
     REPEATED += [(adapt.main, ['missing.csv'], option, value), (cli, ['adapt', 'missing.csv'], option, value)]
 for option in adapt.OPTIONS:
-    if option == '--map':
-        continue  # Documented repeatable mapping, checked separately below.
+    if option in ('--map', '--ignore'):
+        continue  # Repeatable mappings and explicit exclusions have separate tests.
     value = {'--side-values': 'buy=B,sell=S', '--date-format': 'iso'}.get(option, 'generic')
     for main, args in [(adapt.main, ['missing.csv']), (check.main, ['missing.csv']),
                        (cli, ['adapt', 'missing.csv']), (cli, ['check', 'missing.csv'])]:
@@ -271,7 +271,7 @@ def test_S6_custom_timezone_refused_without_call():
 
 
 def test_S7_O14_arithmetic_and_fee_grid_identical_to_base():
-    fixture = json.loads((ROOT / 'tests/fixtures/round3_base_grid.json').read_text())
+    fixture = json.loads((ROOT / 'tests/fixtures/compatibility_base_grid.json').read_text())
     for x, decimals, expected in fixture['rounding']:
         assert mr.round_half_up(x, decimals) == expected
     for args in fixture['fee_args']:
@@ -339,8 +339,7 @@ def test_S10_cli_does_not_catch_internal_checker_value_error(monkeypatch):
         check.main([str(ROOT / 'tests/fixtures/documented/fills.csv')])
 
 
-@pytest.mark.parametrize('text', [' bogus=1', 'bogus =1', 'bo gus=1', 'bo\tgus=1',
-    'listing_day_index=0', 'event_day_index=0', 'delisting_day_index=0'])
+@pytest.mark.parametrize('text', [' bogus=1', 'bogus =1', 'bo gus=1', 'bo\tgus=1'])
 def test_S13_O17_context_keys_and_day_indexes(text, capsys):
     assert cli(['query', 'tick_size', '2024-06-14', 'stock', '--context', text]) == 2
     out = capsys.readouterr()
@@ -411,3 +410,14 @@ def test_M2_bounded_integer_display_preserves_distinct_code_identity():
     out = check.check_rows([one, two])
     assert out['counts'] == {'MARKET_UNSUPPORTED': 2}
     assert all(len(f['code']) <= 64 for f in out['findings'])
+
+
+@pytest.mark.parametrize('key', ['listing_day_index', 'event_day_index', 'delisting_day_index'])
+def test_cli_zero_day_index_preserves_context_free_tick(key, capsys):
+    # Instrument-family tick rules do not consume status-day context.
+    assert cli(['query', 'tick_size', '2024-06-14', 'stock', '--context', key + '=0']) == 0
+    captured = capsys.readouterr()
+    assert not captured.err
+    out = json.loads(captured.out)
+    assert out['status'] == 'DETERMINED' and out['result']['value'] == 0.01
+    assert out['required_context'] == out['missing_context'] == out['context_conflicts'] == []

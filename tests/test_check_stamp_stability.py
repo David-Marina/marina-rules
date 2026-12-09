@@ -9,6 +9,11 @@ def test_all_existing_stamped_grammar_conforming_fixtures(monkeypatch):
     assert len(cases)>=100
     for case in cases:
         kind=case['expected'][2]
+        if any('is_st' in row for row in case['rows']):
+            # This historical fixture names a noncanonical ST column, now explicitly refused.
+            current = check.check_rows(case['rows'], **case['options'])
+            assert current['stamp'] is None and current['counts']['COLUMN_NAME_AMBIGUOUS'] == 1
+            continue
         if kind is None:
             assert check.check_rows(case['rows'],**case['options'])['stamp'] is None
         else:

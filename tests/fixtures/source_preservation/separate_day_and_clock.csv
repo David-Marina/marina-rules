@@ -1,0 +1,2 @@
+date,time,code,side,price,prev_close,market,board,listing_day_index,st_status
+2024-06-14,09:31:00,600000,buy,10.00,10.00,XSHG,main_board,100,false

@@ -20,6 +20,13 @@ from threading import RLock
 from types import MappingProxyType
 
 
+# Unicode White_Space, deliberately excluding information separators U+001C–001F.
+UNICODE_WHITE_SPACE = "\u0009\u000a\u000b\u000c\u000d\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+# Header identity, unnamed-column detection and context-key rejection retain the historical set.
+# These are structural classifications, not adapter cell conversions.
+_REJECT_SPACE = UNICODE_WHITE_SPACE + "\x1c\x1d\x1e\x1f"
+
+
 @dataclass(frozen=True)
 class Unread:
     column: str
@@ -57,6 +64,16 @@ def _safe_raw(value):
         return float.__repr__(value)[:64]
     if issubclass(cls, Decimal):
         return Decimal.__repr__(value)[:64]
+    if issubclass(cls, dt.datetime):
+        zone = dt.datetime.tzinfo.__get__(value)
+        from zoneinfo import ZoneInfo
+        if zone is None or type(zone) in (dt.timezone, ZoneInfo):
+            plain = dt.datetime(dt.date.year.__get__(value), dt.date.month.__get__(value),
+                                dt.date.day.__get__(value), dt.datetime.hour.__get__(value),
+                                dt.datetime.minute.__get__(value), dt.datetime.second.__get__(value),
+                                dt.datetime.microsecond.__get__(value), tzinfo=zone,
+                                fold=dt.datetime.fold.__get__(value))
+            return plain.isoformat()[:64]
     if issubclass(cls, dt.date):
         # datetime repr can invoke tzinfo.__repr__; date's descriptor cannot.
         return dt.date.__repr__(dt.date(dt.date.year.__get__(value),
@@ -177,7 +194,7 @@ def _object_date(x, column, query=False):
 
 def _calendar(t, x, column):
     try:
-        return dt.date.fromisoformat(t).isoformat()
+        return dt.date(int(t[:4]), int(t[5:7]), int(t[8:10])).isoformat()
     except ValueError:
         return Unread(column, x, "bad_date")
 
@@ -462,7 +479,10 @@ def read_context(key, x):
         return read_int(x, info.minimum, info.maximum, key)
     if kind == "str":
         if not values:
-            return _text(x, key, 'bad_text')
+            value = _text(x, key, 'bad_text')
+            if isinstance(value, str) and any(c in value for c in '\x1c\x1d\x1e\x1f'):
+                return Unread(key, x, 'bad_text')
+            return value
         return read_enum(x, values, key)
     raise AssertionError("unhandled context type: " + kind)
 
@@ -487,14 +507,14 @@ def standard_columns():
 def column_signature(name):
     """ASCII case fold; remove whitespace, '-' and '_'; remove one trailing s."""
     folded = name.translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
-    compact = ''.join(c for c in folded if not c.isspace() and c not in '-_')
+    compact = ''.join(c for c in folded if c not in _REJECT_SPACE and c not in '-_')
     return compact[:-1] if compact.endswith('s') else compact
 
 
 @lru_cache(maxsize=2048)
 def _column_name(name):
     # Preserve the established header aliases, but retain every unknown name verbatim.
-    normalized = str.__str__(name).strip().lower()
+    normalized = str.__str__(name).strip(_REJECT_SPACE).lower()
     if normalized in standard_columns() or normalized == '':
         return normalized
     return str.__str__(name)
@@ -589,7 +609,12 @@ class Table(Sequence):
 
     @property
     def ambiguous_columns(self):
-        known = {column_signature(k): k for k in standard_columns()}
+        from .adapt import column_aliases
+        known = {}
+        for name, targets in column_aliases().items():
+            known.setdefault(column_signature(name), set()).update(targets)
+        for name in standard_columns():
+            known.setdefault(column_signature(name), set()).add(name)
         return tuple((name, known[column_signature(name)]) for name in self.columns_not_interpreted
                      if column_signature(name) in known)
 
@@ -718,11 +743,11 @@ def _read_record(row, *, adapted=False):
     from . import _market_prefix_for_impl as market_prefix_for, _scopes_impl as scopes
     unsupported = False
     for key, raw in row.items():
-        if isinstance(key, str) and str.__str__(key).strip().lower() == "market":
+        if isinstance(key, str) and str.__str__(key).strip(_REJECT_SPACE).lower() == "market":
             market = read_market_text(raw)
             if not isinstance(market, Unread) and market_prefix_for(market) != "cn":
                 unsupported = True
-        if isinstance(key, str) and str.__str__(key).strip().lower() == "scope":
+        if isinstance(key, str) and str.__str__(key).strip(_REJECT_SPACE).lower() == "scope":
             scope = _text(raw, "scope", "bad_enum")
             if isinstance(scope, str) and (scope in scopes("hk") or scope in scopes("us")):
                 unsupported = True
@@ -824,27 +849,9 @@ def read_records(rows, *, provenance=None, header=None):
                 provenance = 'direct' if provenance is None else provenance
                 if rows.restkey is not None or rows.restval is not None:
                     raise InputUnreadable("pass a DictReader with the default restkey/restval, or the path / bytes")
-                if rows.fieldnames is None:
-                    return Table((), (), provenance)
-                names = _header(rows.fieldnames)
+                names, records = csv_structure(rows)
                 out = []
-                # DictReader's dict would overwrite repeated empty headers. Inspect the underlying
-                # cells first, retaining all of them and the original row width.
-                for cells in rows.reader:
-                    rows.line_num = rows.reader.line_num
-                    if not cells:
-                        continue  # csv.DictReader also skips physical blank lines.
-                    errors = []
-                    if len(cells) > len(names):
-                        errors.append(Unread("<overflow>", cells[len(names):], "overflow_cell"))
-                    if len(cells) < len(names):
-                        errors.append(Unread(names[len(cells)] or "<unnamed>", None, "short_row"))
-                    row = {}
-                    for name, cell in zip(names, cells):
-                        if name:
-                            row[name] = cell
-                        elif cell != "":
-                            errors.append(Unread("<unnamed>", cell, "unnamed_column"))
+                for row, errors in records:
                     admitted = _read_record(row, adapted=provenance == 'adapted')
                     out.append(ReadRow(admitted.cells, admitted.spelling,
                                        admitted.unread + tuple(errors), admitted.clashes,
@@ -868,24 +875,91 @@ def read_records(rows, *, provenance=None, header=None):
                         if not row.unread and set(names) - set(row.cells) else row for row in out)
             return Table(names, out, provenance)
         except csv.Error as exc:
-            raise InputUnreadable(str(exc)) from exc
+            raise InputUnreadable('CSV contains NUL byte' if 'NUL' in str(exc) else str(exc)) from exc
         finally:
             csv.field_size_limit(old_limit)
 
 
-def read_csv_table(path_or_bytes):
-    """UTF-8, comma CSV. Syntax/encoding/header errors are file-level failures."""
+def reject_csv_nul(data):
+    raw = data.encode('utf-8') if isinstance(data, str) else data
+    if raw.startswith((b'\xff\xfe', b'\xfe\xff')) or (
+            len(raw) >= 8 and any(all(raw[i] == 0 for i in range(offset, min(len(raw), 64), 2))
+                                 for offset in (0, 1))):
+        raise InputUnreadable("CSV is not UTF-8 (UTF-16?); export as UTF-8")
+    if b'\x00' in raw:
+        raise InputUnreadable("CSV contains NUL byte")
+
+
+def csv_structure(reader, *, duplicate_columns=None):
+    """Shared structural admission, retaining raw cells and row-width diagnostics."""
+    if reader.fieldnames is None:
+        return [], []
+    reject_csv_nul(''.join(reader.fieldnames))
+    names = reader.fieldnames
+    duplicates = {}
+    for name, count in (duplicate_columns or {}).items():
+        positions = [i for i, value in enumerate(names) if value == name]
+        if len(positions) == count:
+            duplicates[name] = positions
+    omitted = {i for positions in duplicates.values() for i in positions[1:]}
+    admitted_names = [n for i, n in enumerate(names) if i not in omitted]
+    _header(admitted_names)
+    if len(names) == 1 and ('\t' in names[0] or ';' in names[0]):
+        hint = ('the header contains tabs; use adapt --delimiter tab or marina-check --format NAME --delimiter tab'
+                if '\t' in names[0] else 'the header contains semicolons; convert the file to comma-delimited CSV first')
+        raise InputUnreadable('comma-delimited CSV required; ' + hint)
+    records = []
+    for cells in reader.reader:
+        reject_csv_nul(''.join(cells))
+        reader.line_num = reader.reader.line_num
+        if not cells:
+            continue
+        errors = []
+        if len(cells) > len(names):
+            errors.append(Unread('<overflow>', cells[len(names):], 'overflow_cell'))
+        if len(cells) < len(names):
+            errors.append(Unread(names[len(cells)] or '<unnamed>', None, 'short_row'))
+        for name, positions in duplicates.items():
+            if any(i >= len(cells) for i in positions) or any(cells[i] != cells[positions[0]] for i in positions[1:]):
+                errors.append(Unread(name, None, 'duplicate_datetime_disagrees'))
+        row = {}
+        for index, (name, cell) in enumerate(zip(names, cells)):
+            if index in omitted:
+                continue
+            if name.strip(_REJECT_SPACE):
+                row[name] = cell
+            elif cell != '':
+                errors.append(Unread('<unnamed>', cell, 'unnamed_column'))
+        records.append((row, errors))
+    return _header(admitted_names), records
+
+
+def read_csv_source(path_or_bytes, *, encoding='utf-8', delimiter='comma'):
+    """Explicit CSV transport (default UTF-8 comma), sharing syntax and header policy."""
     if isinstance(path_or_bytes, bytes):
         data = path_or_bytes
     elif isinstance(path_or_bytes, (str, Path)):
         data = Path(path_or_bytes).read_bytes()
     else:
         raise InputUnreadable("expected a path or CSV bytes")
+    if encoding not in ('utf-8', 'gb18030'):
+        raise InputUnreadable('encoding must be utf-8 or gb18030')
+    if delimiter not in ('comma', 'tab'):
+        raise InputUnreadable('delimiter must be comma or tab')
+    reject_csv_nul(data)
     try:
-        text = data.decode("utf-8-sig")
+        text = data.decode('utf-8-sig' if encoding == 'utf-8' else encoding)
     except UnicodeError as exc:
-        raise InputUnreadable("CSV must be UTF-8") from exc
-    return read_records(csv.DictReader(io.StringIO(text, newline=""), delimiter=",", strict=True))
+        raise InputUnreadable('CSV must be UTF-8; convert to UTF-8 first, or use adapt --encoding gb18030'
+                              if encoding == 'utf-8' else 'CSV cannot be decoded as gb18030') from exc
+    if encoding == 'gb18030' and text.startswith('\ufeff'):
+        text = text[1:]
+    return csv.DictReader(io.StringIO(text, newline=''), delimiter=',' if delimiter == 'comma' else '\t', strict=True)
+
+
+def read_csv_table(path_or_bytes):
+    """UTF-8, comma CSV. Syntax/encoding/header errors are file-level failures."""
+    return read_records(read_csv_source(path_or_bytes))
 
 
 def canonical_cell(row, name):
@@ -1040,6 +1114,8 @@ def require(value):
         if value.column in ('band_tolerance_pct', 'top_codes') and value.reason in ('bad_number', 'bad_integer'):
             grammar = 'unsigned plain integer' if value.column == 'top_codes' else 'unsigned plain decimal'
             hint = f" (text must be an {grammar}; no sign, exponent, separators or leading zeros)"
+        elif value.reason == 'bad_bool':
+            hint = " (Python/MCP require bool; wrap numpy.bool_ with bool(x); CLI requires true or false)"
         elif value.reason == "bad_side":
             hint = " (side must be 'buy' or 'sell')"
         elif value.reason == "bad_number":
@@ -1057,6 +1133,8 @@ def require(value):
                 hint = f" (must be at least {lo} and at most {hi})"
             else:
                 raise AssertionError("invalid range boundary")
+        elif value.reason in ('bad_time', 'foreign_offset'):
+            hint = " (expected a valid time with no offset or UTC+08:00)"
         elif value.column in ("date", "trade_date", "as_of", "start", "end") or value.reason == "bad_date":
             hint = " (expected ISO date 'YYYY-MM-DD')"
             text = value.raw.strip("'\"")
@@ -1181,6 +1259,10 @@ def read_rounding_decimals(raw):
     return read_int(value, -12, 12, "decimals")
 
 
+_CONTEXT_INTEGER_DIGITS = 4096
+_CONTEXT_INTEGER_LIMIT = 10 ** _CONTEXT_INTEGER_DIGITS
+
+
 def read_context_mapping(value, column="context"):
     if value is None:
         return None
@@ -1191,29 +1273,51 @@ def read_context_mapping(value, column="context"):
         if not isinstance(key, str):
             return _bad_type("context key", key)
         key = str.__str__(key)
-        if not key or any(c.isspace() for c in key):
+        if not key or any(c in _REJECT_SPACE for c in key):
             return Unread("context key", key, "bad_key")
         from . import registry
         registry.context_key(key)  # Unknown keys are parameter errors, including at CLI/MCP boundaries.
+        info = registry.context_key(key)
+        if item is None:
+            continue  # A null context value is an absent fact, before type validation.
+        if info.type == 'bool' and type(item) is not bool:
+            return Unread(key, item, 'bad_bool')
+        if info.type == 'int':
+            from numbers import Integral
+            if isinstance(item, bool) or not isinstance(item, Integral):
+                return Unread(key, item, 'bad_integer')
+            item = int(item)
+            if not -_CONTEXT_INTEGER_LIMIT < item < _CONTEXT_INTEGER_LIMIT:
+                return Unread(key, item, 'out_of_range')
+        if info.type == 'enum' and (not isinstance(item, str) or item not in info.values):
+            return Unread(key, item, 'bad_enum')
         result[key] = item
     return result
 
 
 def read_cli_context(text):
-    """Only parse CLI transport syntax; existing context semantics remain unchanged."""
+    """Parse context transport; boolean text is exactly true or false."""
     out = {}
     for item in text.split(","):
         key, eq, value = item.partition("=")
         if not eq or not key or not value or key in out:
             raise ValueError("context: expected unique key=value pairs")
-        require(read_context_mapping({key: value}))
-        if value.lower() in ("true", "false"):
-            out[key] = require(read_bool(value, key))
-        elif re.fullmatch(r"-?[0-9]+", value):
-            out[key] = require(read_int(value, 1 if key in _context_specs() and _context_specs()[key][0] == "int" else 0, 99999, key))
+        from . import registry
+        kind = registry.context_key(key).type
+        if kind == 'bool':
+            if value not in ('true', 'false'):
+                require(Unread(key, value, 'bad_bool'))
+            out[key] = value == 'true'
+        elif kind == 'int':
+            if not re.fullmatch(r"-?[0-9]+", value):
+                require(Unread(key, value, 'bad_integer'))
+            digits = value.lstrip('-').lstrip('0') or '0'
+            if len(digits) > _CONTEXT_INTEGER_DIGITS:
+                require(Unread(key, value, 'out_of_range'))
+            out[key] = int(digits) * (-1 if value.startswith('-') else 1)
         else:
-            out[key] = value  # Context enum/string; resolve retains its existing unknown-key handling.
-    return out
+            out[key] = value
+    return require(read_context_mapping(out))
 
 
 @lru_cache(maxsize=256)

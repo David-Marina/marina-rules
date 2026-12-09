@@ -1,0 +1,2 @@
+date,code,exchange,market,side,price,prev_close,board,listing_day_index,st_status
+2024-06-14,600000,SSE,XHKG,buy,10.00,10.00,main_board,100,false

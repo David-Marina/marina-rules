@@ -31,6 +31,7 @@ def test_modified_runtime_modules_parse_as_python_39():
 # input boundary. It follows parameter names and assignment aliases within public
 # functions only; it cannot infer runtime string types or interprocedural flows.
 ARGUMENT_PARSER_ALLOW = {
+    ('diff.py', '_main_impl'): 'Slice argv and truncate already-generated numeric display strings.', 
     ('__init__.py', '_parse_contract_impl'): 'Contract regex admission and already-read query date; contract grammar unchanged.',
     ('__init__.py', '_coverage_impl'): 'Slice generated gap lists, not external text.',
     ('markets.py', 'exchange_ranges'): 'Calendar subtraction on already-admitted half-open interval end.',
@@ -50,7 +51,6 @@ ARGUMENT_PARSER_ALLOW = {
     ('adapt.py', 'adapt_rows'): 'Adapter-derived totals use exact Decimal arithmetic; source numbers remain unchanged.',
     ('adapt.py', 'to_iso'): 'Adapter reading conventions explicitly outside P1b.',
     ('adapt.py', 'split_options'): 'Slice a recognized option name, not a meaning-bearing value.',
-    ('diff.py', 'main'): 'Shorten generated dataset digests for display; diff semantics unchanged.',
     ('contract.py', 'plain_event_context'): 'Existing query context conventions belong to the later registry stage.',
 }
 

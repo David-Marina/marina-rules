@@ -29,7 +29,7 @@ def test_external_item_three_both_paths(index,conflict,tmp_path,capsys):
     assert adapt.main([str(src),'-o',str(dst),'--report',str(trace)])==0
     assert check.main([str(dst)])==int(conflict)
     written=json.loads(capsys.readouterr().out)
-    assert written['stamp_kind']==(None if conflict else 'verified')
+    assert written['stamp_kind']==(None if conflict else 'as_inferred')
     assert set(read.standard_columns())<=set(read.read_csv_table(dst).header)
     assert json.loads(trace.read_text())['source_sha256']=={str(src):hashlib.sha256(src.read_bytes()).hexdigest()}
 
@@ -61,7 +61,7 @@ def test_context_keys_are_carried_from_registry():
     assert set(values)<=set(table.header)
     assert all(table.to_records()[0][key] for key in values)
     assert not set(values)&set(report['columns_not_used'])
-    with pytest.raises(ValueError,match='context column'):
+    with pytest.raises(ValueError,match='more than once'):
         adapt.adapt_rows([dict(GOOD,**{'Listing Day Index':'3'})])
     source=dict(GOOD)
     source['Listing Day Index']=source.pop('listing_day_index')

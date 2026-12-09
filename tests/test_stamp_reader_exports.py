@@ -11,11 +11,20 @@ from pathlib import Path
 import pytest
 from marina_rules_core import adapt, check, mcp_server, read
 from test_stamp_fingerprint import GOOD
-from test_stamp_round2 import csv_bytes
+from test_stamp_preservation import csv_bytes
+
+def duplicate_index_refusal():
+    reader = csv.DictReader(io.StringIO('datetime,datetime\n2024-06-14,2024-06-15\n'))
+    _, rows = read.csv_structure(reader, duplicate_columns={'datetime': 2})
+    refusal, = rows[0][1]
+    assert refusal.reason == 'duplicate_datetime_disagrees'
+    return refusal
+
 
 # Argument-only refusals use the existing Unread cell transport into a table.
 # No case constructs a ReadRow or Table by hand.
 CELL_CASES = {
+    'duplicate_datetime_disagrees': ('price', duplicate_index_refusal()),
     'bad_type': ('price', []), 'bad_number': ('price', 'NaN'),
     'non_ascii': ('side', '买'), 'bad_date': ('date', '2024-02-30'),
     'foreign_offset': ('date', '2024-06-03T09:30Z'),

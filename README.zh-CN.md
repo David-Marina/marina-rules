@@ -36,6 +36,17 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001：2023-08-28 �
 
 有多常见？[`examples/fixed_parameters.py`](examples/fixed_parameters.py) 在日线上数：仓库自带的两只创业板股票、2020-08-24 之前的 786 根日线（两只股票合计）里，按当天 10% 有 7 天收在涨停、2 天收在跌停；涨跌幅固定成今天的 20%，这 9 天都被当成普通价格，单子照样成交。换成你自己的日线目录，数你自己的。
 
+
+查询 context 的命令行布尔值只接受小写文本 `true` / `false`；Python / MCP 只接受真正的 `bool`。
+`1`、`TRUE`、`yes`、传给 Python 的字符串和整数均为参数错误。
+Python 行对象没有行宽概念，`None` 是空单元格；检查 CSV 行宽用 `marina-check FILE` 或
+`check_rows(read_csv_table(path))` （导入： `from marina_rules.check import check_rows`; `from marina_rules.read import read_csv_table`），不要先 `list(csv.DictReader(f))`。
+`board_for_code` 读取纳入 digest 的 `data/cn/code_allocation.yaml`；代码段分配仍是推断。
+适配器不把代码段推断的 board / market 写成单元格，并保留 UTC+8 的完整成交时间。
+`coverage()` 的每个缺口都有 `market` 和 `reason_code`（`MISSING_EXCHANGE` 或 `EXCHANGE_NOT_OPEN`）。
+比较出现 `schema_migration.registry_answers_compared: false` 时，新引入的注册表没有参与比较；
+依赖它们的答案可能改变，应查看新版 CHANGELOG。无变化的文本比较输出 `no changes`。
+
 ## 安装和查询
 
 本版 core 需要 schema 1.3 或更高的数据集（datasets with schema 1.3 or later；当前支持 1.3）。旧 schema 在导入时抛出 `IncompatibleData`，提示 `pip install -U marina-rules`。未知 context 键会被 Python、CLI 和 MCP 拒绝，错误中列出最接近的已知键。
@@ -70,8 +81,8 @@ mr.citation()   # 'rules: marina-rules@<数据版本> sha256:<16 位摘要> code
 - **Python 类型**：字符串子类通过 `str.__str__` 读取；注册为 `numbers.Integral` / `numbers.Real` 的数值通过 `operator.index` / `float` 读取，转换失败则拒绝。`numpy.bool_` 不是 Python bool；`numpy.datetime64` 等仅可转成日期文本的对象仍拒绝。`round_half_up` 保留原运算：x 可为负数，绝对值不超过 1e15，decimals 为 -12…12 的整数（不收 bool 或 2.0）。
 - **注册表名称**：scopes / capabilities 共用读取器，忽略 ASCII 大小写，只接受数据集实际存在的注册表；未知名称报错。必填 market 不收 null 或空串；Python coverage 允许 None，并检查该 scope 在区间内已开市的所有市场，MCP coverage 必须提供市场。
 - **命令行**：带值选项可用 `--as-of DATE` 或 `--as-of=DATE`。`--strict`、`--require-tracked` 等开关不带值；`--require-tracked=true` 报错。上下文布尔文本为 `true` / `false`。未知选项、多余参数、重复的不可重复选项、缺值或坏 `--context key=value`：stderr 报错，退出 2，stdout 无答案。query / fees 的结构化决定均退出 0（必须读 `status`）；rules / scopes / capabilities / schema / skill / version / adapt / diff 成功为 0；check 为 0 无发现、1 有发现、2 输入错误；MCP 正常关闭为 0，坏参数或缺 SDK 为 2。
-- `--map` 可重复合并不同字段；同字段重复（含单个值内部）、`--side-values` 重复 buy/sell 均退出 2；其他选项不重复。空或仅空白的 market 一律拒绝；只有允许省略的参数才接受 None/null/省略。Python、CLI、MCP 的 context 键都必须是无空白字符串。`--context` 只给一次，逗号分隔；键不能有空白，日序号为 1…99999，未知键会拒绝并提示最接近的已知键。
-- **版本互锁**：数据包的 `data/MIN_CODE_VERSION` 用无前导零的 ASCII `X.Y.Z` 整数及恰好一个 LF 换行声明最低核心版本，依赖与 MCP extra 下限必须与其相等。两个包的导入入口都检查；不兼容时抛出 `IncompatibleData` 并提示升级核心，导入始终抛出该异常（`ImportError`），不延迟处理。控制台入口和 `python -m …` 以退出码 1 结束，stderr 显示 Python 正常 traceback，最后为 `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`。文件不计入规则摘要；旧数据没有该文件表示未声明最低版本。已发布旧核心的直接导入无法被追溯保护，请通过 `import marina_rules` 使用数据包自带的护栏。
+- `--map` 可重复合并不同字段；同字段重复（含单个值内部）、`--side-values` 重复 buy/sell 均退出 2；`--ignore COLUMN` 也可重复；其他选项不重复。空或仅空白的 market 一律拒绝；只有允许省略的参数才接受 None/null/省略。Python、CLI、MCP 的 context 键都必须是无空白字符串。`--context` 只给一次，逗号分隔；键不能有空白，日序号只收 ASCII `-?[0-9]+`，最多 4096 位有效十进制数字（不计符号和前导零），合法整数的范围由 scope 语义决定，未知键会拒绝并提示最接近的已知键。
+- **版本互锁**：数据包的 `data/MIN_CODE_VERSION` 用无前导零的 ASCII `X.Y.Z` 整数及恰好一个 LF 换行声明最低核心版本，依赖与 MCP extra 下限必须与其相等。两个包的导入入口都检查；不兼容时抛出 `IncompatibleData` 并提示升级核心，导入始终抛出该异常（`ImportError`），不延迟处理。控制台入口和 `python -m …` 以退出码 1 结束，显示 Python 的正常 traceback，最后一行为 IncompatibleData 和升级提示；通过 runpy 导入也照常抛出异常。文件不计入规则摘要；旧数据没有该文件表示未声明最低版本。已发布旧核心的直接导入无法被追溯保护，请通过 `import marina_rules` 使用数据包自带的护栏。
 - **市场用 ISO 10383 代码**：上交所 `XSHG`、深交所 `XSHE`、北交所 `BJSE`、港交所 `XHKG`、纽交所 `XNYS`、纳斯达克 `XNAS`、中金所 `CCFX`、上期所 `XSGE`、上期能源 `XINE`、郑商所 `XZCE`、广期所 `GFEX`。写 `SZSE`、`SSE` 会被拒绝，报错里会列出正确的代码。
 - **一只股票属于哪个范围（scope）由你提供**。主板、创业板、科创板、北交所、ST、新股上市前五日、退市整理期、主板恢复上市首日（`resumed_listing_day1_main`）、重新上市首日（`relisted_day1_main`）及未完成股改 S 股普通交易日（`s_unreformed_main`）各是不同的 scope。Marina 只存规则，不存某只股票哪天是 ST、哪天上市；它不会替你推断。新 scope 的 `listing_event`、`event_day_index`、`share_reform_completed` 必须由调用者提供；事件日序号从该事件起算。代码不能判断 S 股或重新上市日；只写 `main_board` 会按普通涨跌幅检查，除非行内带有上述事实字段，否则不会提示特殊身份。
 
@@ -125,7 +136,7 @@ resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE", {"board": "main_boar
 不收指数、正负号、千位分隔符、下划线、前导零或全角数字；布尔值只收 `true` / `false`，不收 `1` / `yes`。
 日期须完整合法，`list_date` 只收 `YYYY-MM-DD` 或 `YYYYMMDD`；Python 带时区 datetime 先换算到 UTC+8。
 任何未读懂的单元格都会产生带 `unread` 明细的 `ROW_INVALID`，在 `unread_cells` 汇总，整次核验不发任何章。
-多格、缺格和超过 4096 字符的单元格是行错误；重复表头、非法 UTF-8 和损坏的 CSV 是文件错误（退出码 2）。
+CSV 多格、缺格和超过 4096 字符的被解释单元格是行错误；重复表头、非法 UTF-8、含 NUL 字节和损坏的 CSV 是文件错误（退出码 2）。
 **零笔成交不算通过**：空文件、仅表头和空列表统一返回 `NO_FILLS`、`clean: false`、无章，CLI 退出码 1。
 所有旧章都会改变：v4 指纹覆盖完整规范表格、上下文、未知列原文、行顺序、所有选项、core 版本、数据版本和完整数据摘要。
 
@@ -135,7 +146,7 @@ python -m marina_rules.check fills.csv
 
 直接输入、非空、零 finding、零未读单元格且未放宽的日志，按各行最弱依据发章：`verified`（`rules-verified@<数据版本>+core<代码版本>:<hash32>`）要求规则需要的事实、scope 和单一 MIC 都由该行写明且相互一致；`as_inferred`（`rules-checked-as-inferred@…`）表示 scope、上市日序号、板块或交易所依赖推断，包括 `list_date` 的 60 日余量和代码分配约定；`as_declared`（`rules-checked-as-declared@…`）表示至少一个事实仅由 scope 名称声明，优先级最弱。只有 `verified` 的 `rules_verified` 为 true。`rows_by_basis` 统计已进入检查的行；`declared_facts` 和 `--rows` 的 `facts` 说明未从日志直接读到的部分，依据值为 `supplied`、`code`、`list_date`、`declared`、`assumed`。
 
-三种章都只描述**写下来的这些行**，不确认真实证券的上市日、ST 状态、板块或代码是否属实，也不保证不存在未来函数、幸存者偏差或过拟合。完整哈希为 `stamp_sha256`；v4 同时覆盖上下文和未知列，未知列不要求 `x_` 前缀，报告列在 `columns_not_interpreted`。`fees`、`prev-close` 等近似已知列名会被拒绝，原来接受的大小写及首尾空白表头仍接受。重复归一化列名是文件错误。
+三种章都只描述**写下来的这些行**，不确认真实证券的上市日、ST 状态、板块或代码是否属实，也不保证不存在未来函数、幸存者偏差或过拟合。完整哈希为 `stamp_sha256`；v4 同时覆盖上下文和未知列，未知列不要求 `x_` 前缀，报告列在 `columns_not_interpreted`。`fees`、`prev-close` 等近似列名及适配器别名（如 `is_st`、`ipo_date`）会被拒绝；请改用规范列名或 `adapt` / `--format`，原来接受的大小写及首尾空白表头仍接受。重复归一化列名是文件错误。
 `per_row` 和 `top_codes` 只影响展示，不进入指纹；报告仍回显全部选项。`row_error` 是已知列，非空则拒绝该行，写出适配文件再读取也不会丢掉拒绝信息。
 
 
@@ -147,11 +158,20 @@ python -m marina_rules.check fills.csv
 
 ```bash
 marina-check trades.csv --format rqalpha --bars daily.csv --bars-format tushare \
-             --listing stock_basic.csv --listing-format tushare --st stock_st.csv --st-format tushare
+             --listing stock_basic.csv --listing-format tushare --st st_status.csv --st-format generic
 marina-rules adapt --list-formats      # 全部格式、各自读哪些列、依据是什么
 ```
 
-`--format` 支持 RQAlpha、vn.py、backtrader、掘金，以及按常见列名识别的通用表格（`generic`，列名不同时用 `--map 字段=列名` 指明）。成交记录里没有的前收盘价、ST 状态、上市日期，从行情数据源的表里补：`--bars`（Tushare `daily`、baostock、RQData 的日线）、`--st`、`--listing`。日线必须是不复权的；前收盘价只取数据源明确标为「前收盘」的那一列，不会用别的列推算。没有 ST 信息时这些行会报「范围无法确定」，加 `--assume-not-st` 可以按非 ST 检查，但那是放宽模式，不给验证印章。聚宽、米筐平台、PTrade、QMT 的导出格式没能从一手资料查实，暂时没有专门的格式，用 `generic` 加 `--map`。
+`--format` 支持 RQAlpha、vn.py、backtrader、掘金，以及按常见列名识别的通用表格（`generic`，列名不同时用 `--map 字段=列名` 指明）。成交记录里没有的前收盘价、ST 状态、上市日期，从行情数据源的表里补：`--bars`（Tushare `daily`、baostock、RQData 的日线）、`--st`、`--listing`。日线必须是不复权的；前收盘价只取数据源明确标为「前收盘」的那一列，不会用别的列推算。示例的 `st_status.csv` 明确列出 `code,date,st`，其中 st 为 true 或 false；Tushare 的 stock_st 格式只提供列出的 ST 证券。ST 表里没有列出的证券仍然是未知状态，不会自动写成非 ST。没有 ST 信息时这些行会报「范围无法确定」，加 `--assume-not-st` 可以按非 ST 检查，但那是放宽模式，不给验证印章。聚宽、米筐平台、PTrade、QMT 的导出格式没能从一手资料查实，暂时没有专门的格式，用 `generic` 加 `--map`。
+
+适配器显式选择编码和分隔符后与直接检查共用结构读取器（默认 UTF-8 逗号）；重复归一化表头除 rqalpha 声明的相同 datetime 对外都是文件错误，未闭合引号是文件错误，行宽错误保留在 row_error。
+读不了的交易所原文保留在 market。未读取的列若近似规范列或所选格式的列名，文件级拒绝 COLUMN_NAME_AMBIGUOUS（退出 2，不写输出文件）。
+仅属于其他格式的别名仍列在 columns_not_used；例如 generic 不读取 backtrader 的 amount。选格式就是选该格式声明的读法，请核对报告。
+context 整数在 Python/MCP 只收 numbers.Integral（排除 bool），CLI 只收 ASCII -?[0-9]+；枚举只收大小写一致的登记值。
+Python 的 None / JSON 的 null 在类型检查前视为该键未提供；缺少必需事实时仍返回 MISSING_CONTEXT。
+合法整数保留原有范围语义，即使超出登记范围也不由参数层拒绝（例如 listing_day_index=0 返回 MISSING_CONTEXT）。
+两种入口的整数均最多 4096 位有效十进制数字（不计符号与前导零）。CLI 没有 null 写法，board= 空文本仍是参数错误。
+布尔值只收 bool，numpy.bool_ 请用 bool(x) 转换。
 
 ## 覆盖范围
 
@@ -190,17 +210,6 @@ API 里传 `strict=True` 会拒绝 `unverified` 的记录。
 - **代码**：`pip install -U marina-rules` 只在新数据需要时才升级代码。想早点用上新功能或修正，执行 `pip install -U marina-rules-core`；CHANGELOG 里 `## [marina-rules-core X.Y.Z]` 一节写明改了什么、哪些答案会变。
 - **每次升级数据之后**：用 `python -m marina_rules.diff <旧数据目录> <新数据目录>` 查看哪些规则变了、哪些回测需要重跑，做法见英文版的 [Upgrading](README.md#upgrading-diff_rules)。
 
-## Marina 不包含什么
-
-只收「影响订单能否成交、以什么价格成交、成本多少」的规则。成分股名单、ST 名单、停牌名单、行情、复权因子都不收——那些是数据，有归属和授权问题；Marina 只存规则。它也不是权威解释，规则本身以交易所公告为准。
-
-## 许可
-
-数据（`data/`、`docs/`，在 `marina-rules` 包里）：[CC0 1.0](LICENSE-DATA)，不保留任何权利。代码（`src/`、`scripts/`、`tests/`，即 `marina-rules-core` 包和 `marina_rules` 模块）：[MIT](LICENSE)。
-
-欢迎补充和纠错：每个合并请求一条记录，附一手来源链接。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-
 ### 统一市场语义（decision contract 2）
 
 单一 MIC 只问该交易所；`XSHG+XSHE` 要求沪深共同答案；不写市场则要求
@@ -213,3 +222,47 @@ scope 登记且在查询日已开市的全部交易所共同答案。显式指�
 为 null，`record_ids` 列出全部来源。港美股不写市场也按自己的登记表查询。
 限价逐交易所完整计算后比较最终上下限，费用比较逐项费率和计费基础。
 完整状态列表及字段见 [SCHEMA](docs/SCHEMA.md)。
+
+## Marina 不包含什么
+
+只收「影响订单能否成交、以什么价格成交、成本多少」的规则。成分股名单、ST 名单、停牌名单、行情、复权因子都不收——那些是数据，有归属和授权问题；Marina 只存规则。它也不是权威解释，规则本身以交易所公告为准。
+
+## 许可
+
+数据（`data/`、`docs/`，在 `marina-rules` 包里）：[CC0 1.0](LICENSE-DATA)，不保留任何权利。代码（`src/`、`scripts/`、`tests/`，即 `marina-rules-core` 包和 `marina_rules` 模块）：[MIT](LICENSE)。
+
+欢迎补充和纠错：每个合并请求一条记录，附一手来源链接。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+
+适配器的传输格式须显式指定：`--encoding utf-8|gb18030`（默认 utf-8）、
+`--delimiter comma|tab`（默认 comma），统一作用于成交表和三张联接表；不猜编码或分隔符。
+GBK 文件用 `marina-rules adapt trades.csv --format rqalpha --encoding gb18030 -o fills.csv`，制表符文件再加
+`--delimiter tab`；也可先运行 `iconv -f GB18030 -t UTF-8 trades.csv > utf8.csv`。
+分号文件须先转换为逗号 CSV。`marina-check fills.csv --format generic` 同样支持；直接检查仍只收 UTF-8 逗号表。
+Python 的 `adapt_files(path, opts, encoding="gb18030", delimiter="tab")` 和 `read_table` 同样可显式指定。
+报告 `source_transport` 逐输入记录 `source_encoding`、`delimiter`，`source_sha256` 仍对原始字节计算。
+
+`market` 和 `exchange` 是同一字段（包括 `--map`），并存就比较；按数量符号定方向时也核对已有 side。
+`--map` 只选主列，不能抹掉未读规范列或矛盾的替代列。`--ignore COLUMN` 可重复，明确排除未被选作主列或
+符号列的列（例如 date 旁的独立 time）；报告列在 `columns_ignored`，输出不含它，章也不覆盖它。
+实际读用的列才进入 `columns_used`；比较过的替代列列入 `columns_compared`，不列未使用。
+整格空白不能被清成缺失；非空值外侧的 Unicode 空白仍可转换。
+RQAlpha 仅允许恰好两个同名 datetime，格值须逐字一致；trading_datetime 也必须与成交时间一致，否则拒绝行。
+依据来自 RQAlpha 源码，没有实际生成导出文件。三张联接表一致跳过全空行；bars/listing 的不可读代码/日期行
+跳过并在 `rows_skipped` 中按原因计数，ST 的不可读状态行仍拒绝文件。Tushare stock_basic 的 market 为无关列。
+
+`row_error` 由程序写入，不由用户指定：禁止 `--map row_error=...` 和 `--ignore row_error`，
+包括大小写、连字符、空格等同签名写法。Python 的 mapping/ignore 参数在读文件前做同样校验。
+源文件的 `row_error` 与读取器结构错误分别传递并共同保留，不会互相覆盖。
+
+只有 vn.py 格式声明了 `Exchange.SSE`、`Exchange.SZSE`、`Exchange.BSE` 枚举写法，沿用大小写不敏感规则；
+报告计入 `exchange_enum_prefix` 和 `exchange_alias`。其他带点交易所值（包括 `Exchange.XSHG`）原样保留并拒绝，
+generic 不去枚举前缀。代码的 `600000.SH` 等前后缀写法仍须完整匹配。
+
+适配器只去首尾 Unicode White_Space：U+0009–000D、0020、0085、00A0、1680、2000–200A、
+2028–2029、202F、205F、3000，不含 U+001C–001F。整格仅有这些空白时保留原文，不变成缺失；
+成交表与三张联接表使用同一规则，直接检查仍采用更严格的单元格文法。
+
+上市日期表中，同一可读代码只要有一行日期不可读，就不为该代码补日期，与行顺序无关。
+`listing.rows_skipped` 计数，`listing.codes_unsettled` 列出代码和原因，其他代码正常联接。
+bars 的同证券、同日期重复行仍是文件错误，即使只有其中一行值可读。GB18030 文件开头的 U+FEFF 与 UTF-8 BOM 一样移除。

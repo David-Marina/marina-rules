@@ -114,7 +114,7 @@ def test_adapter_st_and_listing_tables_are_supplied():
     out = check_rows(rows, per_row=True)
     assert out["stamp_kind"] is None and out["stamp_withheld"].startswith("adapted input:"), out["findings"]
     assert out["row_status"][0]["facts"] == {
-        "board": "supplied", "st_status": "supplied", "listing_day_index": "list_date"}
+        "board": "code", "st_status": "supplied", "listing_day_index": "list_date"}
 
 
 @pytest.mark.parametrize("code,board_basis", [("603001", "supplied"), ("unrecognised", "invalid"), ("999999", "supplied")])

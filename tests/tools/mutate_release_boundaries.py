@@ -1,0 +1,86 @@
+"""Run focused regression tests against independent temporary code mutations, offline."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+MUTATIONS = (
+    ('protect_diagnostics', 'adapt.py', 'def _validate_options(mapping=None, ignore=()):',
+     'def _validate_options(mapping=None, ignore=()):\n    return',
+     'test_adapter_source_boundaries.py::test_structure_options_rejected_before_read'),
+    ('restrict_exchange_prefix', 'adapt.py', '    return token\n', '    return token.rsplit(".", 1)[-1]\n',
+     'test_adapter_source_boundaries.py::test_dotted_exchange_is_not_a_suffix'),
+    ('unicode_white_space', 'adapt.py', 'normalized = raw.strip(UNICODE_WHITE_SPACE)', 'normalized = raw.strip()',
+     'test_adapter_source_boundaries.py::test_information_separator_fixtures'),
+    ('unsettled_listing', 'adapt.py', '        dates.pop(code, None)', '        pass',
+     'test_adapter_source_boundaries.py::test_unread_listing_date_unsettles_code'),
+    ('consumption_guard', 'adapt.py', 'if missing:\n            raise AssertionError',
+     'if False:\n            raise AssertionError', 'test_resolved_consumption_guard_detects_unimplemented_field'),
+    ('clear_whitespace', 'adapt.py', 'return normalized if normalized or not raw else raw',
+     'return normalized', 'test_whitespace_only_cells_never_become_absent'),
+    ('discard_side_comparison', 'adapt.py', "if sign_col is not None and 'side' in cols:", 'if False:',
+     'test_signed_direction_compares_existing_side'),
+    ('discard_duplicate_comparison', 'read.py', "errors.append(Unread(name, None, 'duplicate_datetime_disagrees'))",
+     'pass', 'test_rqalpha_duplicate_cells_must_match_exactly'),
+    ('inferred_board', 'adapt.py', 'row["code"], row["market"] = sc',
+     'row["code"], row["market"] = sc; row["board"] = board_for_code(sc[0])[0] if board_for_code(sc[0]) else ""',
+     'test_adapter_cannot_promote_code_inference'),
+    ('adapter_aliases', 'read.py', 'if column_signature(name) in known)', 'if False)',
+     'test_aliases_refused_by_every_direct_entrance'),
+    ('compact_offset', 'read.py', 'if offset in ("", "+08:00", "+0800", "+08"):',
+     'if offset in ("", "+08:00", "+08"):', 'test_explicit_timestamp_grammar'),
+    ('csv_nul', 'read.py', "if b'\\x00' in raw:", 'if False:', 'test_nul_is_always_a_file_error'),
+    ('context_bool', 'read.py', "if info.type == 'bool' and type(item) is not bool:",
+     'if False:', 'test_context_requires_actual_bool'),
+    ('new_scope_exclusions', 'diff.py', 'if only_new_exclusions:', 'if False:',
+     'test_new_scope_exclusions_leave_existing_queries_unchanged'),
+    ('precheck_count', 'check.py', "'ROWS_DISAGREE', 'MARKET_UNSUPPORTED', 'MARKET_REQUIRED'))",
+     "'ROWS_DISAGREE', 'MARKET_UNSUPPORTED'))", 'test_report_partitions_and_adapter_reason_counts'),
+    ('legacy_column_matching', 'adapt.py', 'return column_signature(name)',
+     'return _key(name)', 'test_adapter_rejects_unread_similar_columns'),
+    ('null_context_type_error', 'read.py', 'if item is None:',
+     'if False:', 'test_null_context_is_an_absent_fact'),
+    ('discard_exchange', 'adapt.py', "row['market'] = ex_cell or ''",
+     "row['market'] = ''", 'test_adapter_preserves_unread_exchange'),
+)
+
+
+
+def main():
+    parser = argparse.ArgumentParser(__doc__)
+    parser.add_argument('--work', required=True, type=Path)
+    args = parser.parse_args()
+    args.work = args.work.resolve()
+    args.work.mkdir(parents=True, exist_ok=True)
+    results = []
+    for name, module, before, after, test in MUTATIONS:
+        stage = args.work / name
+        stage.mkdir()
+        shutil.copyfile(ROOT / 'pyproject.toml', stage / 'pyproject.toml')
+        for directory in ('src', 'tests', 'data'):
+            shutil.copytree(ROOT / directory, stage / directory,
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        path = stage / 'src/marina_rules_core' / module
+        source = path.read_text()
+        assert source.count(before) == 1, name
+        path.write_text(source.replace(before, after))
+        command = [sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+                   '--basetemp', str(stage / 'test_temp'),
+                   'tests/' + (test if '::' in test else 'test_release_boundaries.py::' + test)]
+        result = subprocess.run(command, cwd=stage,
+                                env=dict(os.environ, PYTHONPATH=str(stage / 'src')),
+                                capture_output=True, text=True)
+        (args.work / (name + '.log')).write_text(result.stdout + result.stderr)
+        killed = result.returncode == 1 and 'failed' in result.stdout and 'ERROR collecting' not in result.stdout
+        results.append(dict(mutation=name, killed=killed, exit_code=result.returncode, test=test))
+        print(json.dumps(results[-1]), flush=True)
+    (args.work / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
+    return 0 if all(item['killed'] for item in results) else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

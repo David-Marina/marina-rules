@@ -337,7 +337,8 @@ def test_b_share_without_a_market_is_a_finding_not_an_exception():
 
 def test_columns_the_checker_does_not_read_are_listed():
     out = check_rows([dict(BASE, is_st="1", note="x", st="false", fund_type="")], strict=True)
-    assert out["columns_not_read"] == ["is_st", "note"] and as_declared(out)
+    assert out["columns_not_read"] == ["is_st", "note"] and out["stamp"] is None
+    assert out["counts"] == {"COLUMN_NAME_AMBIGUOUS": 1}
     assert run()["columns_not_read"] == []
 
 
@@ -426,7 +427,7 @@ def test_adapter_passes_other_unreadable_cells_on_too():
         assert checks(check_rows(rows, strict=True)) == ["ROW_INVALID"]
 
 
-# --- round 4: what the second review found ----------------------------------------------------------------------------
+# --- structural admission and source preservation ----------------------------------------------------------------------------
 GEN = dict(date="2024-06-14", code="600000.SH", side="sell", price="10.80", prev_close="10.00", list_date="2000-01-01",
            quantity="1000", fee="20")          # +8 %: inside the 10 % band, outside the ST 5 % band
 
@@ -462,8 +463,9 @@ def test_columns_that_agree_in_another_spelling_are_not_a_conflict():
     out, rows, _ = through_adapter(dict(GEN, st="0", is_st="false", pre_close="10.0", exchange="SSE", market="XSHG",
                                         ipo_date="20000101"))
     assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == ""
-    out, rows, _ = through_adapter(dict(GEN, st="0", quantity="nan", turnover="10800"))   # the quantity was not needed
-    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == ""
+    out, rows, rep = through_adapter(dict(GEN, st="0", quantity="nan", turnover="10800"))
+    assert checks(out) == ["ROW_INVALID"] and rows[0]["row_error"]
+    assert "quantity_not_read" in rep["rows_refused"]
 
 
 @pytest.mark.parametrize("tables,reason", [
@@ -649,7 +651,7 @@ def test_command_line_reads_a_header_with_white_space_and_refuses_what_the_adapt
     assert out["stamp"] is None and out["counts"] == {"ROW_INVALID": 1}
 
 
-# --- round 5: a market cell that names both exchanges ------------------------------------------------------------------
+# --- a market cell that names both exchanges ------------------------------------------------------------------
 @pytest.mark.parametrize("code,grid", [("900901", "10.901"), ("xshg900901", "10.901"), ("200002", "10.90"), ("200002.XSHE", "10.90")])
 def test_a_b_share_row_naming_both_exchanges_is_checked_on_its_codes_exchange(code, grid):
     # the B-share tick is 0.001 USD in Shanghai and 0.01 HKD in Shenzhen; 2026.11.16 stamped such rows (on a 0.01 grid)
@@ -678,7 +680,7 @@ def test_both_exchanges_on_a_code_that_does_not_say_which_is_market_required_whe
     assert checks(none) == ["MARKET_REQUIRED"] and "names no market" in none["findings"][0]["detail"]
 
 
-# --- round 5: the third review — what the adapter, the vendor tables and the MCP tool still settled --------------------
+# --- adapter, vendor-table and MCP source preservation --------------------
 OK = dict(GEN, st="0")
 
 
@@ -694,7 +696,8 @@ def test_the_adapter_refuses_the_date_tails_the_checker_refuses(date):
                                   "2024-06-14T09:31:00+08:00"])
 def test_the_adapter_still_reads_a_day_with_a_time(date):
     out, rows, _ = through_adapter(dict(OK, date=date))
-    assert out["clean"] and out["stamp"] is None and rows[0]["date"] == "2024-06-14"
+    expected = "2024-06-14T09:31:00.000000+08:00" if (":" in date or "093100" in date) else "2024-06-14"
+    assert out["clean"] and out["stamp"] is None and rows[0]["date"] == expected
 
 
 @pytest.mark.parametrize("extra,reason", [
@@ -709,19 +712,25 @@ def test_the_adapter_still_reads_a_day_with_a_time(date):
     (dict(exchange="SSE", EXCHANGE="SZSE"), "exchange_columns_disagree"),
 ])
 def test_any_two_columns_of_one_field_that_differ_are_refused(extra, reason):
+    if set(extra) & {'fees', 'PREV_CLOSE', 'ST', 'EXCHANGE'}:
+        with pytest.raises(ValueError, match='more than once'):
+            through_adapter(dict(OK, **extra))
+        return
     out, rows, rep = through_adapter(dict(OK, **extra))
     assert checks(out) == ["ROW_INVALID"] and out["stamp"] is None, (out["findings"], rep["rows_refused"])
-    assert reason in rep["rows_refused"] and "--map" in rows[0]["row_error"]
+    assert reason in rep["rows_refused"]
+    remedy = "--ignore trade_date" if reason == "date_columns_disagree" else "--map"
+    assert remedy in rows[0]["row_error"]
 
 
-def test_naming_the_column_with_map_settles_it_and_a_column_of_another_kind_is_not_a_twin():
+def test_unused_selected_aliases_and_unread_alternatives_are_refused():
     fill = dict(OK, trade_date="2024-06-17", trade_price="12.95")
-    rows, rep = adapt.adapt_rows([fill], "generic", mapping={"date": "date", "price": "price"})
-    assert check_rows(rows, strict=True)["clean"] and check_rows(rows, strict=True)["stamp"] is None and rep["rows_refused"] == {}
-    assert rep["columns_not_used"] == ["trade_date", "trade_price"]
-    # tushare stock_basic: exchange = SSE, market = 主板 (the board); symbol = a name; time = a time of day
+    with pytest.raises(ValueError, match='COLUMN_NAME_AMBIGUOUS'):
+        adapt.adapt_rows([fill], "generic", mapping={"date": "date", "price": "price"})
+    # A selected-format column with another meaning cannot silently disappear.
     out, rows, rep = through_adapter(dict(OK, exchange="SSE", market="主板", symbol="浦发银行", time="09:31:00"))
-    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == "" and rows[0]["market"] == "XSHG"
+    assert not out['clean'] and out['stamp'] is None and rows[0]['row_error']
+    assert {'exchange_not_read', 'code_not_read', 'date_not_read'} <= set(rep['rows_refused'])
 
 
 def test_vnpy_symbol_and_vt_symbol_must_be_one_security():
@@ -743,23 +752,24 @@ def test_a_turnover_that_is_not_price_times_quantity_is_refused(turnover, ok):
         assert checks(out) == ["ROW_INVALID"] and "turnover_is_not_price_times_quantity" in rep["rows_refused"]
 
 
-def test_an_unreadable_quantity_matters_only_where_a_fee_is_to_be_checked():
+def test_an_unreadable_resolved_quantity_refuses_even_without_a_fee():
     no_fee = {k: v for k, v in OK.items() if k != "fee"}
     out, rows, rep = through_adapter(dict(no_fee, quantity="abc"))
-    assert out["clean"] and out["stamp"] is None and rows[0]["row_error"] == "" and "quantity_not_a_number" in rep["cells_not_read"]
+    assert checks(out) == ["ROW_INVALID"] and out["stamp"] is None and rows[0]["row_error"]
+    assert "quantity_not_a_number" in rep["cells_not_read"] and "quantity_not_read" in rep["rows_refused"]
 
 
 def test_an_st_table_that_cannot_be_read_or_says_two_things_is_refused():
     fill = {k: v for k, v in GEN.items()}
     good = [dict(code="000004", date="2024-06-14")]
-    assert through_adapter(fill, st=good)[0]["clean"]            # the day is covered: 600000 is not ST
+    assert through_adapter(fill, st=good)[0]["counts"] == {"SCOPE_UNDETERMINED": 1}
     for bad in ([dict(code="000004", date="2024-06-14"), dict(code="600000.SH", date="2024-6-14x")],
                 [dict(code="000004", date="2024-06-14"), dict(code="600000.SHH", date="2024-06-14")],
                 [dict(code="600000", date="2024-06-14", st="1"), dict(code="600000", date="2024-06-14", st="0")],
                 [dict(code="600000", date="2024-06-14", st="?")]):
         with pytest.raises(ValueError, match="ST table"):
             adapt.adapt_rows([fill], "generic", st=bad)
-    assert through_adapter(fill, st=good + [dict(code="", date="")])[0]["clean"]     # an empty line
+    assert through_adapter(fill, st=good + [dict(code="", date="")])[0]["counts"] == {"SCOPE_UNDETERMINED": 1}
 
 
 def test_a_bar_whose_st_cell_cannot_be_read_does_not_become_not_st():
@@ -790,10 +800,14 @@ def test_a_file_that_names_a_column_twice_with_two_values_is_refused(tmp_path, c
     head = "datetime,datetime,order_book_id,side,last_price,last_quantity,transaction_cost\n"
     f.write_text(head + "2024-06-14 09:31:00,2024-06-14 09:31:00,600000.XSHG,SELL,10.80,1000,20\n"
                         "2024-06-14 09:31:00,2024-06-17 09:31:00,600000.XSHG,SELL,10.80,1000,20\n", encoding="utf-8")
-    rows = adapt.read_table(str(f))
-    assert "row_error" not in rows[0] and "two columns named 'datetime'" in rows[1]["row_error"]
-    out, rep = adapt.adapt_rows(rows, "rqalpha")
-    assert out.to_records()[0]["row_error"] == "" and out.to_records()[1]["row_error"]
+    with pytest.raises(ValueError, match='more than once'):
+        adapt.read_table(str(f))
+    output = tmp_path/'output.csv'
+    assert adapt.main([str(f), '--format', 'rqalpha', '-o', str(output)]) == 0
+    converted = adapt.read_table(str(output))
+    assert converted[0]['row_error'] == ''
+    assert 'duplicate_datetime_disagrees' in converted[1]['row_error']
+    assert check_rows(converted)['stamp'] is None
 
 
 def test_the_mcp_tool_does_not_merge_two_columns_into_one():

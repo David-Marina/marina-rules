@@ -44,7 +44,7 @@ checked was written in the log, and no stamp issued by an earlier version is rep
   list (column, raw text, reason); the report carries `unread_cells` and **no stamp**. Re-run any log that contained
   timestamps or listing dates with trailing text, non-ASCII digits, numbers with signs, exponents or thousands
   separators, or boolean spellings other than `true` / `false`. The grammar of every column is in docs/SCHEMA.md.
-- **Row width is checked.** A row with more cells than the header, or fewer, is refused; 1.1.0 ignored the extra
+- **Row width is checked when reading CSV files.** A file row with more cells than the header, or fewer, is refused; 1.1.0 ignored the extra
   cell and stamped the log. A `csv.DictReader` with a custom `restkey` / `restval` is a file-level error.
 - **Zero fills is not a pass.** An empty log (header only, an empty list, an empty MCP array) returns `NO_FILLS`,
   `clean: false`, no stamp, and exit status 1. 1.1.0 stamped it `rules-verified@...`.
@@ -72,6 +72,64 @@ checked was written in the log, and no stamp issued by an earlier version is rep
   25, `Z` or another offset) is refused where it used to be cut off. A timezone-aware `datetime` is accepted only
   with offset +08:00 - it was converted or read by its own calendar date before, which for a US or Hong Kong
   question is a guess.
+
+### Changed (adapters: what `marina-rules adapt` and `marina-check --format` may do)
+An adapter rewrites spellings. It does not settle a fact the source did not state, and it does not drop anything the
+direct check would read or refuse: a file the direct check refuses is not stamped after `adapt -o` either. The
+exceptions are the conversions the selected format declares (date layouts, side and yes / no aliases, code
+suffixes, exchange names; each is counted under `conversions`), columns the format does not read (listed in
+`columns_not_used`) and columns you exclude with `--ignore` (listed in `columns_ignored`). Re-run conversions made
+with 1.1.0; the points below are where the output differs.
+- **Nothing inferred is written.** A board or exchange that could only be derived from the code prefix is left
+  empty, and an exchange given as a code affix stays on the code; only what a source column states is written. A
+  security that is absent from an ST table gets no `st` value: absence is not `false`, only a row of the table
+  supplies a status (see Known issues).
+- **The time of day is kept**, converted to UTC+8. A timestamp with seven or more fractional digits (a pandas
+  nanosecond timestamp) is not read; it is passed through as written and refused by the check.
+- **Encoding and delimiter are stated, not guessed.** Input is UTF-8 and comma-separated unless you say
+  `--encoding gb18030` or `--delimiter tab` (one setting for the fills and every joined table). The fallback to
+  GB18030 and the delimiter detection of 1.1.0 are gone: a file that relied on them now ends with exit status 2 and
+  a message naming the option to add. The report records both per input file (`source_transport`);
+  `source_sha256` is still of the original bytes. A UTF-16 file is reported as `not UTF-8 (UTF-16?)`.
+- **The same file rules as the direct check.** Two header names that are the same after normalisation, an unclosed
+  quote or a NUL byte are file errors; a row with too many or too few cells is converted with the reason in
+  `row_error`, so the written file is not stamped.
+- **Column names that are nearly a known one are refused.** A column the format does not read whose name differs
+  from a canonical column, or from a name of the selected format, only by case, blanks, `-` / `_` or a plural `s`
+  ends the run with `COLUMN_NAME_AMBIGUOUS` before anything is written; the message lists the declared spellings.
+  Names that belong only to another format (`amount` under `generic`) are left in `columns_not_used`.
+  `--ignore COLUMN` (repeatable; `ignore=` in Python) excludes a column the format does not read; what it held is
+  outside the stamp of the written file and the report says so.
+- **Every column the format reads is read on every row.** `market` and `exchange` are one field (`--map market=`
+  and `--map exchange=` are the same). When two source columns state the same thing - two exchange columns, a date
+  and a timestamp, a `side` beside a signed quantity under `--side-from-sign` or backtrader - they are compared
+  (`columns_compared`) and a row on which they disagree is refused; `--side-from-sign` no longer overrides a
+  written `side`. A cell that cannot be read is written as it stands for the check to refuse, including an exchange
+  cell (it was dropped and the exchange taken from the code). An unreadable quantity, or a commission / tax pair
+  with one part missing, refuses the row even where no fee is checked. `columns_used` lists the columns actually
+  read.
+- **A cell that is not empty is never written empty.** Outer blanks are removed from a value, but a cell holding
+  only blanks (a full-width space, a no-break space) is written as it stands and refused. Blanks are the Unicode
+  White_Space characters (U+0009-000D, U+0020, U+0085, U+00A0, U+1680, U+2000-200A, U+2028, U+2029, U+202F, U+205F,
+  U+3000); the control characters U+001C-001F are not blanks and are kept.
+- **`row_error` belongs to the program.** It cannot be the target of `--map` or be named in `--ignore` (exit
+  status 2 before any input is read). A `row_error` column in the source is carried over under its own name, and
+  the reasons the reader adds (row width, an unnamed column) are kept beside it.
+- **Exchange names.** `Exchange.SSE`, `Exchange.SZSE` and `Exchange.BSE` are read by the `vnpy` format only
+  (`exchange_enum_prefix`). Any other dotted value (`XSHE.XSHG`, `FOO.XSHG`) is not an exchange: 1.1.0 read the
+  part after the last dot.
+- **RQAlpha.** The `rqalpha` format declares the two `datetime` columns of a trades file written with its index;
+  their cells must be identical on every row. `trading_datetime` is compared with `datetime`, and a row on which
+  they differ (a night session) is refused unless the column is excluded with `--ignore`. The declaration was taken
+  from the RQAlpha source, not from a generated file. In every other format, and for any other name, a repeated
+  header remains a file error.
+- **Joined tables (`--bars`, `--listing`, `--st`).** Blank rows are skipped and counted. A bars or listing row whose
+  code or date cannot be read is skipped and counted by reason (`rows_skipped`) instead of ending the run; a
+  malformed ST status still ends it. A code that has any listing row with an unreadable date gets no `list_date`
+  from the table, whatever its other rows say (`listing.codes_unsettled`). The name check uses each table's own
+  fields, so the unrelated `market` column of Tushare `stock_basic` is accepted.
+- **Python.** `adapt_rows`, `adapt_files` and `read_table` refuse a `mapping` key that is not a field, with the
+  message the command line gives.
 
 ### Changed (which exchange answers; re-run needed)
 A query names one exchange (`XSHG`), several (`XSHG+XSHE`), or none. Under 1.1.0 several and none were answered
@@ -139,7 +197,7 @@ issued by an earlier version is reproduced by this one**; stamps stored in repor
   formula, with a worked example a test recomputes with `hashlib` alone, is in docs/SCHEMA.md.
 - **Columns.** A column Marina does not know is allowed, is never interpreted, is listed in
   `columns_not_interpreted`, and its name and cells are part of the stamp. A name that differs from a known column
-  only by case, blanks, `-` / `_` or a plural `s` and was ignored before (`fees`, `prev-close`) is refused:
+  only by case, blanks, `-` / `_` or a plural `s`, or is a noncanonical adapter alias (`is_st`, `ipo_date`, `trade_date`), is refused:
   `COLUMN_NAME_AMBIGUOUS`, no stamp. Two columns whose names are the same after that normalisation (`fee` and
   `Fee`) are a file-level error even when their values agree.
 - **Adapters convert; they do not stamp.** `marina-check --format ...`, `check_rows(adapt_rows(...)[0])` and every
@@ -219,6 +277,14 @@ status 2 on the command line, an error result from the MCP tools):
   up to 1e7; amounts and turnovers 0 to 1e15); on the command line also `.5`, `1e-3`, `03` and more than eight
   decimal places. `bool` is not a number. numpy scalars and other types registered with `numbers.Integral` /
   `numbers.Real` are accepted;
+- context booleans other than lowercase `true` / `false` on the command line, or an actual `bool` in Python and
+  the MCP tools (`numpy.bool_` is not one: pass `bool(x)`);
+- context integers that are not integers: in Python and the MCP tools anything that is not `numbers.Integral`
+  (`6.0`, `'6'`, `True`), on the command line anything but ASCII `-?[0-9]+`, and more than 4096 significant
+  digits. An integer of the right type keeps the meaning it had, also outside the registered range
+  (`listing_day_index=0` is still `MISSING_CONTEXT`). `None` / JSON `null` means the key was not given;
+- context enumerations not written exactly as registered (`MAIN_BOARD` for `main_board`), and a text context
+  value containing one of the control characters U+001C-001F;
 - stand-ins for booleans (`strict=1`, `require_tracked=None`): a boolean argument is a `bool`;
 - an empty or blank `market` (it is neither a market nor "no market given": pass `None` or leave it out), market
   text with an empty or repeated segment (`XSHG+`, `XSHG+XSHG`);
@@ -269,9 +335,25 @@ and returned 0).
 - The numbers in README, SKILL and docs/SCHEMA.md (records, scopes, vectors, coverage) are computed from the data
   by a test; several that had gone stale were corrected.
 
+- **Coverage, reports and the text output of `diff`.** Every `coverage` gap carries `market` and `reason_code`.
+  The checker's pre-check counts include `MARKET_REQUIRED`. The text output of `python -m marina_rules.diff`
+  labels the exchange, merges identical changes and shows only the keys that changed. A scope that is new and
+  only excludes securities asks for no re-run of earlier queries. `schema_migration` states that registry answers
+  were not compared (`registry_answers_compared: false`).
+- **Start-up.** `IncompatibleData` is raised as an ordinary exception everywhere: a command ends with exit status
+  1 and a traceback whose last line is the exception. `marina-rules` with no arguments prints the help and
+  returns 0. A CSV file containing a NUL byte is a file error (exit status 2) on every supported Python. The
+  source distributions no longer contain the tests.
+
 ### Known issues
+
 A stamp is about the rows as written: it does not confirm that a listing date, an ST status or a code is true of
 the real security. Open in 1.2.0:
+
+- **An ST list that names only ST securities does not show that the others are not ST.** A security absent from
+  the table gets no status, the check reports the fact as missing and the log is not stamped. Supply a table with
+  an explicit `true` / `false` row per security and day, or check with `--assume-not-st` (a relaxing option: no
+  stamp). There is no option yet to declare a list complete.
 - **The adapters keep their own spellings** (dates such as `2021/03/01`, side aliases, yes / no aliases). They
   convert and never stamp; a stamp is obtained only by checking the file written with `adapt -o`.
 

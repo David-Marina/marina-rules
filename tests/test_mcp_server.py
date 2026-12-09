@@ -165,7 +165,7 @@ def test_check_fills_is_check_rows_on_the_inline_rows():
     ("limit_price", {"prev_close": True, "scope": "chinext", "date": "2020-08-21"}, "must be a number"),
     ("limit_price", {"prev_close": 10.0, "scope": "x" * 65, "date": "2020-08-21"}, "longer than 64"),
     ("resolve", {"rule": "price_limit_pct", "trade_date": "2024-06-14", "context": "st"}, "context must be an object"),
-    ("resolve", {"rule": "price_limit_pct", "trade_date": "2024-06-14", "context": {"board": ["a"]}}, "context["),
+    ("resolve", {"rule": "price_limit_pct", "trade_date": "2024-06-14", "context": {"board": ["a"]}}, "board: bad_enum"),
     ("resolve", {"rule": "price_limit_pct", "trade_date": "2024-06-14", "min_verification": "sure"},
      "min_verification"),
     ("list_scopes", {"market_prefix": "jp"}, "cn, hk, us"),

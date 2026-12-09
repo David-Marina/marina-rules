@@ -1,4 +1,4 @@
-"""Round-2 rulings: refusals, provenance, release pins, options and adapter outputs."""
+"""refusals, provenance, release pins, options and adapter outputs."""
 import copy
 import csv
 import io
@@ -151,7 +151,11 @@ def test_utf8_unknown_text_is_preserved_including_nul_and_long_cells(raw):
     table=read.read_records([dict(GOOD,memo=raw)])
     assert table[0].raw_unknown['memo']==raw
     assert read.escape_cell(raw).encode() in read.canonical_table_bytes(table)
-    assert check.check_rows(read.read_csv_table(csv_bytes([dict(GOOD,memo=raw)])))==out
+    if '\x00' in raw:
+        with pytest.raises(read.InputUnreadable, match='CSV contains NUL byte'):
+            read.read_csv_table(csv_bytes([dict(GOOD,memo=raw)]))
+    else:
+        assert check.check_rows(read.read_csv_table(csv_bytes([dict(GOOD,memo=raw)])))==out
 
 
 @pytest.mark.parametrize('column',['price','scope','row_error'])
@@ -192,8 +196,24 @@ ADAPTERS=json.loads((Path(__file__).parent/'fixtures/adapter_base.json').read_te
 def test_adapt_rows_matches_previous_release_formats(case):
     source=list(csv.DictReader(io.StringIO((Path(__file__).parent/'fixtures'/case['path']).read_text())))
     assert source==case['source']
+    expected_rows = copy.deepcopy(case['rows'])
+    columns = case['report']['columns_used']
+    assert all('board' not in row for row in source)
+    for raw, expected_row in zip(source, expected_rows):
+        expected_row['board'] = ''
+        if 'exchange' not in columns:
+            # Every such source in this frozen corpus explicitly affixes its exchange.
+            assert any(token in raw[columns['code']] for token in ('.SH', '.XSHG', '.XSHE', 'SHSE.'))
+            expected_row['code'] += '.' + expected_row['market']
+            expected_row['market'] = ''
+        date = raw[columns['date']]
+        if len(date) == 19:
+            expected_row['date'] = date.replace(' ', 'T') + '.000000+08:00'
+        if case['name'] == 'documented/trades.csv-joined':
+            # Its ST source names only 000004, never any of these three fills.
+            expected_row['st'] = ''
     table,report=adapt.adapt_rows(source,case['format'],**case['kwargs'])
-    for old,new in zip(case['rows'],table.to_records()):
+    for old,new in zip(expected_rows,table.to_records()):
         for key in old:
             if key in ('fee','turnover') and old[key] and new[key]:
                 assert Decimal(new[key])==Decimal(old[key])
@@ -202,12 +222,30 @@ def test_adapt_rows_matches_previous_release_formats(case):
         assert all(new[k]=='' for k in set(new)-set(old))
     assert len(table)==len(case['rows'])
     expected=copy.deepcopy(case['report'])
-    # P4 adds standard market inventory and unused-column inventories for joins.
-    if case['format']=='generic' and 'market' in source[0]:
-        expected['columns_used']['market']='market'
+    if case['name'] == 'documented/trades.csv-joined':
+        expected['rows_without_st'] = 3
+        expected['st'].update(fills_not_st=0, fills_st_unknown=3,
+            rule='only a matching source row supplies ST status; an absent security stays unknown',
+            hint='If your ST status came from a membership list, it contains positive cases only; absence does not mean not ST. '
+                 'Provide daily true/false status rows, or check with --assume-not-st '
+                 '(relaxed checking, no stamp).')
+    # Market is the exchange reading; join inventories also account for skipped rows.
+    expected['columns_used'].pop('market', None)
+    if case['format'] == 'vnpy':
+        expected['notes'].insert(0, 'Exchange.SSE / Exchange.SZSE / Exchange.BSE enum strings are read case-insensitively')
+    if case['format'] == 'rqalpha':
+        expected['basis'] = ("from the RQAlpha source, not from a generated file: master, "
+            "rqalpha/mod/rqalpha_mod_sys_analyser/mod.py tear_down retains datetime when setting "
+            "pd.DatetimeIndex(trades['datetime']); report/report.py to_csv uses index=True and utf-8-sig")
+        if 'trading_datetime' in source[0]:
+            expected['columns_not_used'].remove('trading_datetime')
+            assert report['columns_compared'] == ['trading_datetime']
     for join in ('bars','st','listing'):
         if join in case['kwargs']:
             names=list(dict.fromkeys(k for row in case['kwargs'][join] for k in row))
+            expected[join]['rows_skipped']={}
+            if join == 'listing':
+                expected[join]['codes_unsettled']={}
             expected[join]['columns_not_used']=[k for k in names if k not in expected[join]['columns_used'].values()]
     assert {k:report[k] for k in expected}==expected
     if 'fee' in expected['columns_used']:

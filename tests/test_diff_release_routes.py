@@ -70,7 +70,7 @@ def upgrade(doc):
 
 @pytest.mark.parametrize('new_kind', [False, True])
 @pytest.mark.parametrize('field,value', [('requires',['board','st_status']), ('asserts',{'board':'changed'}),
-    ('rule_asserts',{'session_schedule':{'requires':['st_status']}}), ('excludes',['session_schedule'])])
+    ('rule_asserts',{'session_schedule':{'requires':['st_status']}}), ('excludes',['stock'])])
 def test_scope_upgrade_still_compares_existing_constraints(tmp_path, new_kind, field, value):
     roots = pair(tmp_path)
     edit(roots[1], 'scopes.yaml', upgrade)

@@ -149,19 +149,22 @@ accepted through their conversion protocol; `numpy.bool_` is not a Python boolea
 Empty or whitespace-only market strings are always refused. Only optional/nullable market arguments accept None/null or omission; required markets refuse them. Python coverage explicitly permits None (as before); MCP coverage requires a market.
 
 Valued CLI options accept space or `=` (`--as-of DATE`, `--as-of=DATE`); boolean switches take no value.
-Context boolean text is `true` / `false`. Unknown options, extra arguments and malformed/missing values exit 2,
+CLI context boolean text is exactly lowercase `true` / `false`; Python and MCP context values must be actual `bool`.
+Integer context values must be Python/MCP `numbers.Integral` excluding bool, or CLI ASCII `-?[0-9]+`,
+with at most 4096 significant decimal digits (sign and leading zeros excluded). Values outside registered bounds
+retain their scope semantics. Enum context values must exactly match registered strings, including case.
+Python `None` / JSON `null` means an absent context key, before type checking; CLI empty text is not null. Unknown options, extra arguments and malformed/missing values exit 2,
 with stderr and no answer. Query / fees exit 0 for every structured decision: read `status`. Metadata/listing
 commands, adapt and diff exit 0 on success; check exits 0 clean, 1 findings, 2 input error. MCP exits 0 on normal
 shutdown, 2 for bad arguments or missing SDK. Console scripts and `python -m …` exit 1 with Python's normal traceback on incompatible data/core versions.
-Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Only adapter
-`--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
-`--context` takes one comma-separated list; keys cannot contain whitespace, day indexes are 1..99999.
+Non-repeatable options cannot be supplied twice (including mixed space/equals spellings). Adapter `--ignore COLUMN` is repeatable, and `--map` is repeatable for different fields. Repeating a field within or across mappings, or repeating buy/sell within `--side-values`, is a usage error (exit 2).
+`--context` takes one comma-separated list; keys cannot contain whitespace. Day indexes use ASCII `-?[0-9]+` with at most 4096 significant digits; valid integers retain the scope's existing range semantics.
 Unknown context keys are refused by Python, CLI and MCP; the error names the closest known keys.
 This core requires datasets with schema 1.3 or later (currently supported: 1.3). Older schemas raise `IncompatibleData` at import and tell the caller to run `pip install -U marina-rules`.
 
 `data/MIN_CODE_VERSION` (strict ASCII `X.Y.Z` integers, no leading zeros, exactly one final newline) is shipped with the data and checked at import by both packages;
 it must equal the dependency and MCP-extra lower bounds. Upgrade the core when `IncompatibleData` asks for it.
-Malformed versions are refused; a missing file explicitly means no minimum declared by legacy data. Imports always raise `IncompatibleData` (`ImportError`) on incompatibility; console scripts and `python -m …` exit 1 with Python's normal traceback ending in `marina_rules_core.IncompatibleData: marina-rules <data version> needs marina-rules-core >= <min>; installed <ver>. Run: pip install -U marina-rules-core`. This file is
+Malformed versions are refused; a missing file explicitly means no minimum declared by legacy data. Imports always raise `IncompatibleData` (`ImportError`) on incompatibility; console scripts and `python -m …` exit 1 with Python's normal traceback ending in IncompatibleData and the upgrade instruction. This file is
 outside the rule digest. Use `import marina_rules` for protection even with an already-published older core;
 that older core cannot protect a direct `import marina_rules_core` retroactively.
 
@@ -334,8 +337,8 @@ number. Templates:
 
 - "Coverage for `st_main` / `price_limit_pct` is `partial`: gap 2005-01-01→2008-09-19. Narrow the window or add the record."
 - "Scope `chinext` requires `st_status`; the input has no point-in-time ST column. Excluded 197 securities flagged ST today; results for them are not computed."
-- "Scope `reits` is `unsupported` in marina-rules@<data version> — known gap **G-0009** (pending). REIT bands are not encoded; nothing was substituted."
-- "Scope `unicorn` is `unsupported` and matches no known gap — Marina has no opinion on it at all. Stop."
+- "Coverage for `main_board` / `session_schedule` on XSHG in 2024 is `unsupported` with `MISSING_EXCHANGE`; ask for the stock family or stop. REIT price limits on XSHG in 2024 are `complete`."
+- "Scope `unicorn` raises `ValueError` (unknown scope). Choose a name from the registry before querying; nothing was substituted."
 - "`price_limit_pct` is not a rule of `cffex_if`; the scope's daily limit is `price_limit_pct_of_prev_settlement` (0.10 of the previous settlement price on 2024-06-03). Answered under that name." — or, if that is not the quantity asked for: "not covered; nothing substituted."
 - "`session_schedule` / `shfe_cu` on 2026-12-10 is `BEYOND_TRACKING`: SHFE sources were checked only through 2026-12-07. Not answered."
 
@@ -468,3 +471,23 @@ return record_id null and sorted record_ids. Tracking follows the records'
 storage scopes. Limits compare complete per-exchange calculations; fees compare
 component rates and bases. The complete status list and fields are in
 [SCHEMA](docs/SCHEMA.md#market-selection-and-decision-contract-v2).
+
+`row_error` is written by the program, not specified by the user: neither `--map row_error=...`
+nor `--ignore row_error` is allowed, including names with the same column signature. Python mapping/ignore
+options follow the same validation before files are read. A source `row_error` and structural errors are
+both retained; reader diagnostics travel separately from source columns.
+
+Only vn.py declares the case-insensitive enum spellings `Exchange.SSE`, `Exchange.SZSE`, and
+`Exchange.BSE`. The `exchange_enum_prefix` conversion records their use (alongside `exchange_alias`).
+Other dotted exchange cells, including `Exchange.XSHG`, remain unreadable; generic does not strip enum
+prefixes. Code affixes such as `600000.SH` retain their separate, complete-match grammar.
+
+Adapter trimming uses the Unicode White_Space property: U+0009–000D, U+0020, U+0085, U+00A0,
+U+1680, U+2000–200A, U+2028–2029, U+202F, U+205F, U+3000. It excludes U+001C–001F.
+A non-empty cell consisting entirely of those whitespace characters is preserved, not made absent.
+This applies to fills and all joined tables; direct checking keeps its stricter cell grammar.
+
+If a listing code is readable but any of its listing dates is unreadable, no date is joined for that code,
+regardless of row order. `listing.rows_skipped` counts the row and `listing.codes_unsettled` maps the code
+to its reason. Other codes still join normally. Bars with duplicate security/date keys are file errors,
+even when only one row has readable values. GB18030 input removes a leading U+FEFF just like UTF-8 BOM input.

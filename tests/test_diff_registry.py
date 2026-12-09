@@ -189,7 +189,7 @@ def test_schema_migration_is_one_notice_and_records_still_compare(tmp_path):
     (roots[1]/'markets.yaml').write_text(yaml.safe_dump(market_doc('2020-01-02')))
     edit(roots[1],'release.yaml',lambda d:d['records'][0].update(value={'continuous':['09:00','15:00']}))
     result=compare(roots)
-    assert result['schema_migration']==dict(from_schema='1.2',to_schema='1.3',files_added=['markets.yaml'],
+    assert result['schema_migration']==dict(from_schema='1.2',to_schema='1.3',files_added=['markets.yaml'],registry_answers_compared=False,
         message='the comparison of registry files starts with the newer version; record-level changes are complete')
     assert result['rerun_all_dates']==[]
     assert {c['kind'] for c in result['changes']}=={'correction'}

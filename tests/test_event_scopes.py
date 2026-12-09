@@ -69,13 +69,25 @@ def test_required_and_conflicting_context(r):
         assert out['status'] == 'MISSING_CONTEXT' and key in out['missing_context']
         wrong = {'board': 'star', 'listing_event': 'ordinary_resumption', 'event_day_index': 2,
                  'share_reform_completed': True}[key]
+        if key == 'listing_event':
+            with pytest.raises(ValueError, match='bad_enum'):
+                resolve('price_limit_pct', r.effective_from, r.scope, r.market, dict(ctx, **{key: wrong}))
+            continue
         out = resolve('price_limit_pct', r.effective_from, r.scope, r.market, dict(ctx, **{key: wrong}))
         assert out['status'] == 'MISSING_CONTEXT'
         assert any(c['key'] == key for c in out['context_conflicts'])
 
 
-@pytest.mark.parametrize('value', [0, -1, True, 1.0, '1'])
+@pytest.mark.parametrize('value', [True, 1.0, '1'])
 def test_event_day_index_type(value):
+    with pytest.raises(ValueError, match='event_day_index'):
+        resolve('price_limit_pct', '2010-06-03', SCOPES[0], 'XSHG',
+                dict(context(SCOPES[0]), event_day_index=value))
+
+
+
+@pytest.mark.parametrize('value', [0, -1])
+def test_event_day_index_outside_range_retains_context_conflict(value):
     out = resolve('price_limit_pct', '2010-06-03', SCOPES[0], 'XSHG',
                   dict(context(SCOPES[0]), event_day_index=value))
     assert out['status'] == 'MISSING_CONTEXT' and out['context_conflicts']
@@ -165,7 +177,7 @@ def test_adapter_keeps_context_and_csv_output(tmp_path):
     assert adapt.main([str(path), '-o', str(output)]) == 0
     with output.open() as f:
         rows = list(csv.DictReader(f))
-    assert check_rows(rows)['stamp_kind'] == 'verified'
+    assert check_rows(rows)['stamp_kind'] == 'as_inferred'
     assert all(rows[0][k] == r[k] for k in adapt.EVENT_CONTEXT_FIELDS)
 
 
@@ -189,13 +201,11 @@ def test_ordinary_logs_keep_their_full_stamp():
         assert not set(out['row_status'][0]['facts']) & set(adapt.EVENT_CONTEXT_FIELDS)
 
 
-@pytest.mark.parametrize('left,right,conflict', [('false', '0', False), ('false', 'true', True)])
-def test_adapter_context_aliases_agree_semantically(left, right, conflict):
+@pytest.mark.parametrize('left,right', [('false', '0'), ('false', 'true')])
+def test_duplicate_context_headers_are_file_errors(left, right):
     r = row(SCOPES[2], share_reform_completed=left, **{' SHARE_REFORM_COMPLETED ': right})
-    rows, report = adapt.adapt_rows([r])
-    out = check_rows(rows)
-    assert bool(rows.to_records()[0]['row_error']) == conflict
-    assert out['counts'] == ({'ROW_INVALID': 1} if conflict else {})
+    with pytest.raises(ValueError, match='more than once'):
+        adapt.adapt_rows([r])
 
 
 def test_adapter_event_mapping(tmp_path):
@@ -206,7 +216,7 @@ def test_adapter_event_mapping(tmp_path):
     assert adapt.main([str(path), '--map', 'listing_event=event', '--map', 'event_day_index=event_day', '-o', str(output)]) == 0
     with output.open() as f:
         rows = list(csv.DictReader(f))
-    assert check_rows(rows)['stamp_kind'] == 'verified'
+    assert check_rows(rows)['stamp_kind'] == 'as_inferred'
 
 
 @pytest.mark.parametrize('scope', SCOPES)
@@ -253,6 +263,14 @@ def _limit(scope, date, market, **extra):
 def test_resolve_does_not_answer_an_ordinary_scope_against_the_callers_own_event_facts(extra, key, says):
     for scope in ('main_board', 'st_main'):
         ctx = dict(extra, st_status=(scope == 'st_main'))
+        if 'share_reform_completed' in extra and type(extra['share_reform_completed']) is not bool:
+            with pytest.raises(ValueError, match='bad_bool'):
+                _limit(scope, '2010-03-01', 'XSHE', **ctx)
+            continue
+        if isinstance(extra.get('event_day_index'), str):
+            with pytest.raises(ValueError, match='bad_integer'):
+                _limit(scope, '2010-03-01', 'XSHE', **ctx)
+            continue
         d = _limit(scope, '2010-03-01', 'XSHE', **ctx)
         assert d['status'] != 'DETERMINED' and d['result'] is None
         hit = [c for c in d['context_conflicts'] if c['key'] == key]
@@ -272,12 +290,15 @@ def test_resolve_takes_dataframe_scalars_for_the_scopes_that_assert_the_facts():
     d = resolve('price_limit_pct', '2024-06-03', 'relisted_day1_main', 'XSHG',
                 {'board': 'main_board', 'listing_event': 'relisting', 'event_day_index': _IntLike(1)})
     assert d['status'] == 'DETERMINED' and d['result']['value'] == 'unlimited' and d['context_conflicts'] == []
-    d = resolve('price_limit_pct', '2010-03-01', 's_unreformed_main', 'XSHE',
+    with pytest.raises(ValueError, match='bad_bool'):
+        resolve('price_limit_pct', '2010-03-01', 's_unreformed_main', 'XSHE',
                 {'board': 'main_board', 'share_reform_completed': _BoolLike(False)})
+    d = resolve('price_limit_pct', '2010-03-01', 's_unreformed_main', 'XSHE',
+                {'board': 'main_board', 'share_reform_completed': False})
     assert d['status'] == 'DETERMINED' and d['result']['value'] == 0.05
-    d = resolve('price_limit_pct', '2024-06-03', 'relisted_day1_main', 'XSHG',
-                {'board': 'main_board', 'listing_event': 'relisting', 'event_day_index': True})   # a bool is not a day
-    assert d['status'] != 'DETERMINED' and d['context_conflicts'][0]['key'] == 'event_day_index'
+    with pytest.raises(ValueError, match='bad_integer'):
+        resolve('price_limit_pct', '2024-06-03', 'relisted_day1_main', 'XSHG',
+                {'board': 'main_board', 'listing_event': 'relisting', 'event_day_index': True})
     # the two facts together: no scope covers both, and neither scope answers
     for scope in ('s_unreformed_main', 'relisted_day1_main'):
         d = resolve('price_limit_pct', '2010-03-01', scope, 'XSHE', {'board': 'main_board', 'share_reform_completed': False,

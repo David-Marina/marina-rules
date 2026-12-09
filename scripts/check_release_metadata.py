@@ -45,8 +45,17 @@ def code_heading(code_version: str) -> str:
     return f"marina-rules-core {code_version}"
 
 
+def _version_integer(text):
+    """Convert validated digits without the interpreter's large-int string limit."""
+    value = 0
+    for start in range(0, len(text), 9):
+        chunk = text[start:start + 9]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return value
+
+
 def _semver(v: str) -> tuple:
-    return tuple(int(x) for x in v.split("."))
+    return tuple(_version_integer(x) for x in v.split("."))
 
 
 def _read(root: str, name: str) -> str:

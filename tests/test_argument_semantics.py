@@ -1,4 +1,4 @@
-"""Maintainer round-two rulings: complete dates, safe types and preserved registry semantics."""
+"""complete dates, safe types and preserved registry semantics."""
 import datetime as dt
 from decimal import Decimal
 
