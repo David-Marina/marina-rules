@@ -19,9 +19,13 @@ Two judgements are made, and both decide the exit status:
   check of the same file. This does not depend on earlier versions, so a stamp that every version gave wrongly is
   still reported.
 
-``--allow FILE`` is a JSON object from case key to the declared exception the case falls under (a format's declared
-conversion, a column the format does not read, ``--ignore``, or a fact a joined table supplies). The exit status is 1
-when a rise of the last version, or a beyond-direct case of the last version, is not listed there.
+``--allow FILE`` is a JSON object from case key to an entry ``{"exceptions": [...], "highest": KIND, "reason": TEXT}``:
+the declared exceptions the case falls under (one or more of ``EXCEPTIONS``: a format's declared conversion, a
+column the format does not read, ``--ignore``, a fact a joined table supplies), the strongest round-trip stamp kind
+those exceptions were seen to give (``declared``, ``inferred`` or ``verified``) and what happens in the case. An
+entry explains a rise or a beyond-direct case of the last version only up to ``highest``: a stronger round-trip
+stamp is reported as unexplained. The exit status is 1 when a rise of the last version, or a beyond-direct case of
+the last version, is not explained there.
 """
 import argparse
 import csv
@@ -33,6 +37,7 @@ import subprocess
 import sys
 
 RANK = {None: 0, 'declared': 1, 'inferred': 2, 'verified': 3}
+EXCEPTIONS = ('declared conversion', 'not read by the format', '--ignore', 'joined table supplies a fact')
 
 
 def stamp_kind(report):
@@ -122,12 +127,35 @@ def beyond_direct(cases, results, version):
     return out
 
 
+def allowed_highest(entry):
+    """The rank up to which an ``--allow`` entry explains a case; ValueError for an entry that is not well formed."""
+    if not isinstance(entry, dict) or set(entry) != {'exceptions', 'highest', 'reason'}:
+        raise ValueError(f'an allowed entry has exactly exceptions, highest and reason: {entry!r}')
+    kinds = entry['exceptions']
+    if (not isinstance(kinds, list) or not kinds or any(k not in EXCEPTIONS for k in kinds)
+            or len(set(kinds)) != len(kinds)):
+        raise ValueError(f'exceptions must be a list of distinct names from {EXCEPTIONS}: {kinds!r}')
+    if entry['highest'] not in ('declared', 'inferred', 'verified'):
+        raise ValueError(f"highest must be 'declared', 'inferred' or 'verified': {entry['highest']!r}")
+    if not isinstance(entry['reason'], str) or not entry['reason'].strip():
+        raise ValueError('reason must be a non-empty string')
+    return RANK[entry['highest']]
+
+
+def _explained(case, round_trip, allowed):
+    key = case_key(case)
+    return key in allowed and round_trip <= allowed_highest(allowed[key])
+
+
 def unexplained(cases, results, versions, allowed):
-    """The rises and beyond-direct cases of the last version that ``allowed`` does not list."""
+    """The rises and beyond-direct cases of the last version that ``allowed`` does not explain: not listed, or
+    listed with a lower ``highest`` than the round-trip stamp the last version gives."""
+    for entry in allowed.values():
+        allowed_highest(entry)
     _, rises = compare(cases, results, versions)
     last = versions[-1]
-    return ([r for r in rises if r['later'] == last and case_key(r['case']) not in allowed],
-            [r for r in beyond_direct(cases, results, last) if case_key(r['case']) not in allowed])
+    return ([r for r in rises if r['later'] == last and not _explained(r['case'], r['after'], allowed)],
+            [r for r in beyond_direct(cases, results, last) if not _explained(r['case'], r['round_trip'], allowed)])
 
 
 def main():
@@ -145,6 +173,12 @@ def main():
         return 0
     if len(args.src) < 2:
         parser.error('give at least two --src versions, oldest first')
+    allowed = json.loads(args.allow.read_text(encoding='utf-8')) if args.allow else {}
+    try:
+        for entry in allowed.values():
+            allowed_highest(entry)
+    except (AttributeError, ValueError) as exc:
+        parser.error(f'--allow: {exc}')
     cases = [json.loads(line) for line in args.cases.read_text(encoding='utf-8').splitlines() if line.strip()]
     versions, results = [], {}
     for item in args.src:
@@ -162,7 +196,6 @@ def main():
             raise SystemExit(f'version {label} answered {len(results[label])} of {len(cases)} cases')
     rows, rises = compare(cases, results, versions)
     gained = [r for r in rises if r['stamp_gained']]
-    allowed = json.loads(args.allow.read_text(encoding='utf-8')) if args.allow else {}
     beyond = beyond_direct(cases, results, versions[-1])
     bad_rises, bad_beyond = unexplained(cases, results, versions, allowed)
     summary = dict(versions=versions, cases=len(cases), rises=len(rises), stamp_gained=len(gained),
@@ -174,12 +207,18 @@ def main():
                                             explained={key: allowed[key] for key in sorted(listed)}),
                                        ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(json.dumps(summary))
+    def note(case, round_trip):
+        entry = allowed.get(case_key(case))
+        if entry is None:
+            return ''
+        said = ', '.join(entry['exceptions']) + ', up to ' + entry['highest']
+        return ('  (' + said + ')' if round_trip <= RANK[entry['highest']] else
+                '  (ABOVE THE ALLOWED HIGHEST: ' + said + ')')
     for rise in rises:
         print(('GAINED ' if rise['stamp_gained'] else 'ROSE   ') + rise['earlier'] + ' -> ' + rise['later'] + ' ' +
-              case_key(rise['case']))
+              case_key(rise['case']) + (note(rise['case'], rise['after']) if rise['later'] == versions[-1] else ''))
     for case in beyond:
-        print('BEYOND ' + case['version'] + ' ' + case_key(case['case']) +
-              ('' if case_key(case['case']) not in allowed else '  (' + allowed[case_key(case['case'])] + ')'))
+        print('BEYOND ' + case['version'] + ' ' + case_key(case['case']) + note(case['case'], case['round_trip']))
     return 1 if bad_rises or bad_beyond else 0
 
 

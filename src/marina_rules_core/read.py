@@ -743,11 +743,12 @@ def unnamed_cell(key, raw):
     None for a cell under a column name. A cell without one is not a column of the row: the cells
     csv.DictReader puts under the key None (more cells than the header) are ``overflow_cell``, and a cell
     under a header that is empty after the reader's trim is ``unnamed_column``. Either returns a tuple of
-    the reasons it makes, empty when the cell itself is empty."""
+    the reasons it makes, empty when the cell itself is empty: under None, None, an empty string or an
+    empty list (csv.DictReader's overflow list); under an unnamed header, only None or an empty string."""
     if key is None:
         return () if _empty_cell(raw) else (Unread("<overflow>", raw, "overflow_cell"),)
     if isinstance(key, str) and not str.__str__(key).strip(_REJECT_SPACE):
-        return () if _empty_cell(raw) else (Unread("<unnamed>", raw, "unnamed_column"),)
+        return () if raw is None or (type(raw) is str and raw == "") else (Unread("<unnamed>", raw, "unnamed_column"),)
     return None
 
 

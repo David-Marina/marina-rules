@@ -696,7 +696,8 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     the columns its format needs raises ValueError.
 
     Rows get the same row structure as a file: a ``csv.DictReader`` passed as it is keeps each row's width, and a
-    value under the key None or under an empty column name refuses the row (``overflow_cell``, ``unnamed_column``).
+    value under the key None or under a column name empty after the trim refuses the row (``overflow_cell``,
+    ``unnamed_column``).
     A dict has no width: None is an empty cell, so a short row of ``list(csv.DictReader(f))`` cannot be seen."""
     ignore = _validate_options(mapping, ignore)
     for name, table, known in ((fmt, "fill", FILL_FORMATS), (bars_format, "bar", BAR_FORMATS),
@@ -710,16 +711,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
     def converted(kind, n=1):
         conversions[kind] = conversions.get(kind, 0) + n
 
-    def trimmed(source, duplicate_columns=None):
-        rows = _source_rows(source, duplicate_columns)
-        for row in rows or ():
-            for key, value in row.items():
-                if isinstance(value, str) and value != _cell(value):
-                    converted('whitespace_trim')
-        return rows
-
-    fills = trimmed(fills, spec.get('duplicate_columns'))
-    bars, listing, st = (trimmed(source) for source in (bars, listing, st))
+    fills = _source_rows(fills, spec.get('duplicate_columns'))
+    for row in fills or ():
+        _count_trims(row, converted)
+    # A joined table's trims are counted with its other conversions, on the rows it does not skip.
+    bars, listing, st = (_source_rows(source) for source in (bars, listing, st))
     header = _header(fills)
     for name in header:
         if _key(name) != name:
@@ -1061,12 +1057,16 @@ def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
 
 # A security the joined stock tables do not cover: a ticker joined by one dot to an affix that is not a spelling of
 # the three mainland stock exchanges (XSHG, XSHE, BJSE): 00700.HK, HK.00700, AAPL.O, BRK.B, IF2406.CFFEX,
-# IF2406.CCFX (the mainland futures exchange). Such a row cannot name a security a fill names. A ticker that carries
-# six digits in a row is never one of these (600000.XX, SH600000.X, 6000000.HK): it could be a damaged mainland
-# stock code, and skipping it could let another row of that security look settled.
-_FOREIGN_SUFFIXED = re.compile(r"([0-9A-Z]+)\.([A-Z]+)")
-_FOREIGN_PREFIXED = re.compile(r"([A-Z]+)\.([0-9A-Z]+)")
-_SIX_DIGITS = re.compile(r"[0-9]{6}")
+# IF2406.CCFX (the mainland futures exchange), CI005001.WI, IO2406-C-3600.CCFX. The ticker is ASCII letters and
+# digits, in parts joined by single hyphens; the affix is ASCII letters. Such a row cannot name a security a fill
+# names. Two tickers are never one of these, as they could be a damaged mainland stock code and skipping the row
+# could let another row of that security look settled: six or more digits and nothing else (600000.XX, 6000000.HK,
+# HK.600000), and a mainland exchange spelling followed by six or more digits and nothing else (SH600000.X,
+# X.SH600000). Hyphens are removed before these two tests (600-000.HK is the first).
+_FOREIGN_SUFFIXED = re.compile(r"([0-9A-Z]+(?:-[0-9A-Z]+)*)\.([A-Z]+)")
+_FOREIGN_PREFIXED = re.compile(r"([A-Z]+)\.([0-9A-Z]+(?:-[0-9A-Z]+)*)")
+_DIGITS_ONLY = re.compile(r"[0-9]{6,}")
+_SPELLING_THEN_DIGITS = re.compile(r"([A-Z]+)[0-9]{6,}")
 
 
 def _foreign_code(cell) -> bool:
@@ -1079,7 +1079,13 @@ def _foreign_code(cell) -> bool:
         if not m:
             return False
         token, ticker = m.groups()
-    return token not in EXCHANGES and not _SIX_DIGITS.search(ticker)
+    if token in EXCHANGES:
+        return False
+    ticker = ticker.replace("-", "")
+    if _DIGITS_ONLY.fullmatch(ticker):
+        return False
+    m = _SPELLING_THEN_DIGITS.fullmatch(ticker)
+    return not (m and m.group(1) in EXCHANGES)
 
 
 def _join_code(row, cols, what, fmt, n):
@@ -1096,7 +1102,14 @@ def _join_code(row, cols, what, fmt, n):
                      f"({row.get(cols['code'])!r}); fix or remove the row")
 
 
+def _count_trims(row, converted):
+    for value in row.values():
+        if isinstance(value, str) and value != _cell(value):
+            converted('whitespace_trim')
+
+
 def _count_join_conversions(row, cols, code, day, date_key, converted):
+    _count_trims(row, converted)
     if day is not None and day != _cell(row.get(cols[date_key])):
         converted('date_respell')
     if code is not None:
@@ -1159,8 +1172,9 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
                else next(iter(cands.values())) if not r["market"] and len(cands) == 1 else None)
         if hit is None:
             continue
-        # A fill of an unsettled code is compared with its bar but given nothing: it is not a fill with a bar.
-        matched += r["code"] not in unsettled
+        # A fill of an unsettled code is compared with its bar but given nothing, and a bar whose cells are all
+        # empty gives nothing: neither is a fill with a bar.
+        matched += r["code"] not in unsettled and any(v != "" for v in hit.values())
         for k, v in hit.items():
             if v != "" and not r[k]:
                 if r["code"] not in unsettled:

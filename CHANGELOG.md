@@ -98,9 +98,11 @@ the output differs.
   quote or a NUL byte are file errors. In the fills, a row with too many or too few cells is converted with the
   reason in `row_error`, so the written file is not stamped; in a joined table such a row ends the run. Rows
   passed to `adapt_rows` get the same structure: a `csv.DictReader` passed as it is keeps its row widths, and in
-  any dictionary a value under the key `None` (cells beyond the header) or under an empty column name is
-  `overflow_cell` / `unnamed_column`, as `check_rows` reads it (an unnamed cell was listed in `columns_not_used`
-  and stamped). A dictionary has no width: a `None` value is an empty cell, so a short row of
+  any dictionary a value under the key `None` (cells beyond the header) or under a column name that is empty after
+  blanks are removed is `overflow_cell` / `unnamed_column`, as `check_rows` reads it (an unnamed cell was listed in
+  `columns_not_used` and stamped). A `csv.DictReader` passed as it is follows the header rules of a file: a header
+  that names a column twice ends the run, and so does a reader with a custom `restkey` or `restval`. A row that is
+  not a mapping (a list of key-value pairs) ends the run. A dictionary has no width: a `None` value is an empty cell, so a short row of
   `list(csv.DictReader(f))` is seen by neither `check_rows` nor `adapt_rows`.
 - **Column names that are nearly a known one are refused.** A column the format does not read whose name differs
   from a canonical column, or from a name of the selected format, only by case, blanks, `-` / `_` or a plural `s`
@@ -142,22 +144,27 @@ the output differs.
   header remains a file error.
 - **Joined tables (`--bars`, `--listing`, `--st`).** Blank rows are skipped and counted (`rows_skipped`). In a
   bars or listing table two more kinds of row are skipped and counted under `code_not_read`: a row whose code is
-  empty or blanks only while other cells are not, and a row for a security these stock tables do not cover - a
-  ticker joined by one dot to an affix that is not a spelling of XSHG, XSHE or BJSE (`00700.HK`, `AAPL.O`,
-  `IF2406.CCFX`), unless the ticker carries six digits in a row (`SH600000.X`, `6000000.HK` could be damaged
-  mainland codes). Any other code that cannot be read ends the run with the row number. A row whose code is read
+  empty or blanks only while other cells are not (a row of blank cells included), and a row for a security these
+  stock tables do not cover - a ticker of ASCII letters and digits, in parts joined by single hyphens, joined by one
+  dot to an affix of ASCII letters that is not a spelling of XSHG, XSHE or BJSE (`00700.HK`, `AAPL.O`,
+  `IF2406.CCFX`, `CI005001.WI`, `AAPL240621C00190000.US`, `IO2406-C-3600.CCFX`). Two kinds of ticker could be
+  damaged mainland codes and are not skipped: six or more digits and nothing else (`6000000.HK`, `HK.600000`), and
+  a mainland exchange spelling followed by six or more digits and nothing else (`SH600000.X`, `X.SH600000`);
+  hyphens are disregarded for this. They, and any other code that cannot be read, end the run with the row
+  number. A row whose code is read
   and whose date is not leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit
   code, whatever the exchange): the table supplies nothing for that code, whatever its other rows say, while a
   `list_date` or previous close written in the fills is still compared with the rows that were read; such a fill
-  is counted in `bars.fills_without_a_bar`. Skipped rows add nothing to `conversions`. For the securities in the
-  fills the table must say one thing: two readable bars for one security and day end the run even when they are
-  identical, and two different readable listing dates for one code end the run; rows of securities the fills do
+  is counted in `bars.fills_without_a_bar`, as is a fill whose bar has every value empty. Skipped rows add nothing
+  to `conversions`, `whitespace_trim` included. For the securities in the fills the table must say one thing: two
+  readable bars for one security and day of the fills end the run even when they are identical, and two different readable listing dates for one code end the run; rows of securities the fills do
   not name are not compared. In an ST table every row must be read: a code of another market, an unreadable date
   or status ends the run. The name check uses each table's own fields, so the unrelated
   `market` column of Tushare `stock_basic` is accepted.
 - **Python.** `adapt_rows`, `adapt_files` and `read_table` refuse a `mapping` key that is not a field, or a
   value that is not a column name, with the message the command line gives. `ignore` takes one column name, a
-  list or tuple of names, or `None`; any other value (a number, bytes, a dictionary, a set) is a `ValueError`.
+  list or tuple of names, or `None`; any other value (a number, bytes, a dictionary, a set, an iterator or
+  generator, a `range`) is a `ValueError`.
 - **Hints.** A missing column is reported with the columns found and `--map`; the delimiter is suggested only
   when the header was evidently not split.
 

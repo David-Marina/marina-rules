@@ -412,8 +412,15 @@ def test_st_table_skips_blank_rows_only(tmp_path):
 
 UNREADABLE_CODES = ['bad', '60000X.SH', '600000.SH\x1c', '\x1f600000.SH', '\ufeff600000.SH', '600000.XX', '600000.SHH',
                     '\uff16\uff10\uff10\uff10\uff10\uff10.SH', '600000.\u017fh',
-                    # six digits in a row with an affix that is not a mainland stock exchange: possibly a damaged code
-                    'SH600000.X', '6000000.HK', 'X.SH600000']
+                    # six or more digits and nothing else, or a mainland exchange spelling followed by them, with an
+                    # affix that is not a mainland stock exchange: possibly a damaged mainland code
+                    'SH600000.X', '6000000.HK', 'X.SH600000', '005930.KS', '886001.WI', '000300.CSI', '1600000.HK',
+                    'HK.600000', 'HK.6000000', 'sh600000.x', 'SH6000000.X', 'SS600000.HK', 'BSE600000.X',
+                    # spellings that try to pass one of those as a code of another market
+                    '600000 .HK', '600000.H K', '600000\u200b.HK', '\uff16\uff10\uff10\uff10\uff10\uff10.HK',
+                    '600000.\uff28\uff2b', '600000.SH.HK', '600-000.HK', '6000-00.HK', '600000-1.HK',
+                    'SH-600000.X', 'HK.600-000', '600000-.HK', '-600000.HK', '600000--C.HK', '10004567.SH',
+                    'IO2406_C_3600.CCFX']
 
 
 @pytest.mark.parametrize('role', ['bars', 'listing'])
@@ -670,7 +677,13 @@ def test_ignore_must_be_a_column_name_or_a_list_of_them(value, entry, tmp_path):
     assert report['columns_ignored'] == ['note']
 
 
-@pytest.mark.parametrize('code', ['00700.HK', 'HK.00700', 'AAPL.O', 'BRK.B', 'IF2406.CFFEX', 'IF2406.CCFX'])
+@pytest.mark.parametrize('code', ['00700.HK', 'HK.00700', 'AAPL.O', 'BRK.B', 'IF2406.CFFEX', 'IF2406.CCFX',
+                                  'H30269.CSI', 'hk.00700',
+                                  # letters and digits mixed, six digits in a row among them
+                                  'CI005001.WI', 'AAPL240621C00190000.US', 'US.AAPL240621C00190000',
+                                  'CU2410C100000.SHF', 'XSH600000.X',
+                                  # option codes whose parts are joined by hyphens
+                                  'IO2406-C-3600.CCFX', 'IO2406-C-3600.CFE', 'm2409-C-3500.DCE'])
 def test_rows_of_securities_the_stock_tables_do_not_cover_are_skipped(code, tmp_path):
     for role in ('bars', 'listing'):
         spec = JOINS[role]
@@ -690,3 +703,71 @@ def test_skipped_join_rows_count_no_conversion(role, tmp_path):
     assert alone['date_respell'] == alone['code_split'] == 1
     assert respelled([spec['blank'], spec['foreign'], spec['valid']]) == alone
     assert respelled([spec['unread_day'], spec['valid']]) == alone
+
+    # Blanks around a skipped row's cells are not counted either; those of a row that is read are.
+    spaced_foreign = ' 00700.HK ,' + spec['foreign'].split(',', 1)[1].replace(',', ' ,', 1)
+    spaced_unread = ' 600000.SH ,' + spec['unread_day'].split(',', 1)[1]
+    assert respelled([spaced_foreign, spec['valid']]) == alone
+    assert respelled([spaced_unread, spec['valid']]) == alone
+    spaced_valid = ' 600000.SH ,' + spec['valid'].split(',', 1)[1]
+    assert respelled([spaced_valid]) == dict(alone, whitespace_trim=1)
+
+
+def test_skipped_join_rows_count_no_trim_in_bars_and_listing_together(tmp_path):
+    rows = dict(joined('bars', [' 00700.HK , 20240614 ,1,1,1', JOINS['bars']['valid']], tmp_path),
+                **joined('listing', [' 600000.SH , bad ', JOINS['listing']['valid']], tmp_path))
+    _, report = adapt.adapt_rows([without_facts()], **rows)
+    assert report['bars']['rows_skipped'] == {'code_not_read': {'rows': 1, 'first_rows': [1]}}
+    assert report['listing']['rows_skipped'] == {'list_date_not_read': {'rows': 1, 'first_rows': [1]}}
+    assert 'whitespace_trim' not in report['conversions']
+
+
+# --- how fills are counted against the bars ---------------------------------------------------------------------
+@pytest.mark.parametrize('cells,with_bar', [(',,', 0), ('10.2,,', 1), (',,10.00', 1)])
+def test_a_bar_with_every_value_empty_is_not_a_bar_of_the_fill(cells, with_bar, tmp_path):
+    rows = ['600000.SH,20240614,' + cells]
+    fills = [without_facts(), dict(without_facts(), code='000001', market='XSHE'),
+             dict(without_facts(), code='000002', market='XSHE')]
+    table, report = adapt.adapt_rows(fills, **joined('bars', rows, tmp_path))
+    bars = report['bars']
+    assert (bars['fills_with_a_bar'], bars['fills_without_a_bar']) == (with_bar, 3 - with_bar)
+    assert bars['fields_joined'] == ([] if not with_bar else ['day_high'] if cells.startswith('10.2') else ['prev_close'])
+
+
+def test_a_fill_with_its_own_values_still_has_its_bar(tmp_path):
+    table, report = adapt.adapt_rows([GOOD], **joined('bars', [JOINS['bars']['valid']], tmp_path))
+    assert (report['bars']['fills_with_a_bar'], report['bars']['fills_without_a_bar']) == (1, 0)
+
+
+@pytest.mark.parametrize('role', ['bars', 'listing'])
+def test_a_row_of_blank_cells_is_counted_as_a_code_not_read(role, tmp_path):
+    spec = JOINS[role]
+    blanks = ','.join(['" "'] * len(spec['header'].split(',')))
+    _, report = adapt.adapt_rows([without_facts()], **joined(role, [blanks, spec['blank'], spec['valid']], tmp_path))
+    assert report[role]['rows_skipped'] == {'code_not_read': {'rows': 1, 'first_rows': [1]},
+                                            'empty_row': {'rows': 1, 'first_rows': [2]}}
+
+
+# --- a cell without a column name: what counts as empty -------------------------------------------------------
+@pytest.mark.parametrize('value', [[], [''], (), {}, 0, False, ' ', '\u3000', b''])
+@pytest.mark.parametrize('name', ['', ' '])
+def test_an_unnamed_cell_is_empty_only_when_none_or_an_empty_string(name, value):
+    rows = [dict(GOOD, **{name: value})]
+    report = check.check_rows(rows)
+    assert report['stamp'] is None and 'unnamed_column' in json.dumps(report['findings'])
+    table, report = adapt.adapt_rows(rows)
+    assert report['rows_refused']['unnamed_column']['rows'] == 1
+    refused(table)
+    spec = JOINS['bars']
+    bar = dict(zip(spec['header'].split(','), spec['valid'].split(',')), **{name: value})
+    with pytest.raises(ValueError, match='row 1: unnamed_column'):
+        adapt.adapt_rows([without_facts()], bars=[bar], bars_format='tushare')
+
+
+@pytest.mark.parametrize('value,stamped', [(None, True), ('', True), ([], True), ([''], False), (['X'], False)])
+def test_a_cell_under_the_key_none_is_empty_when_none_an_empty_string_or_an_empty_list(value, stamped):
+    rows = [{**GOOD, None: value}]
+    assert (check.check_rows(rows)['stamp'] is not None) == stamped
+    table, report = adapt.adapt_rows(rows)
+    assert (check.check_rows(table.to_records())['stamp'] is not None) == stamped
+    assert ('overflow_cell' in report['rows_refused']) != stamped

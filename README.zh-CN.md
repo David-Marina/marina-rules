@@ -252,11 +252,14 @@ Python 的 `adapt_files(path, opts, encoding="gb18030", delimiter="tab")` 和 `r
 RQAlpha 仅允许恰好两个同名 datetime，格值须逐字一致；trading_datetime 也必须与成交时间一致，否则拒绝行。
 依据来自 RQAlpha 源码，没有实际生成导出文件。Tushare stock_basic 的 market 为无关列。
 
-联接表（bars、listing、ST）的行分三类。全空行，以及代码为空（仅空白）或指向这些股票表不覆盖的证券（代码由一个点
-连接一个不是 XSHG、XSHE、BJSE 任何写法的前后缀，如 `00700.HK`、`HK.00700`、`AAPL.O`、`IF2406.CCFX`）的行，跳过并在
-`rows_skipped` 中计数（`empty_row`、`code_not_read`，附源文件行号）。其余读不成证券的代码（如 `60000X.SH`、
-带 U+001C 的代码、配了适配器不认识的交易所的六位代码、含连续六位数字的代码如 `SH600000.X`——它可能是损坏的内地代码）
-使整张表被拒绝，报错写明行号和原文。bars 与 listing 中代码可读、日期（`trade_date`、`list_date`）读不了的行，
+联接表（bars、listing、ST）的行分三类。全空行，以及代码为空（仅空白）或指向这些股票表不覆盖的证券（代码部分由
+ASCII 字母和数字组成、可用单个连字符分段，由一个点连接一个由 ASCII 字母组成、不是 XSHG、XSHE、BJSE 任何写法的
+前后缀，如 `00700.HK`、`HK.00700`、`AAPL.O`、`IF2406.CCFX`、`CI005001.WI`、`AAPL240621C00190000.US`、
+`IO2406-C-3600.CCFX`）的行，跳过并在 `rows_skipped` 中计数（每格都空的行计 `empty_row`，其余计 `code_not_read`，
+每格都是空白的行也计 `code_not_read`；附源文件行号）。有两种代码部分可能是损坏的内地代码，不跳过：全是数字且
+不少于六位（`600000.XX`、`6000000.HK`、`HK.600000`），以及一个内地交易所写法紧接不少于六位数字（`SH600000.X`、
+`X.SH600000`）；判断时不看连字符（`600-000.HK` 属于前一种）。这两种代码，以及其余读不成证券的代码（如
+`60000X.SH`、带 U+001C 的代码、配了适配器不认识的交易所的六位代码），使整张表被拒绝，报错写明行号和原文。bars 与 listing 中代码可读、日期（`trade_date`、`list_date`）读不了的行，
 使该代码成为未决：`codes_unsettled` 列出它（按六位代码记，不分交易所），这张表不给该代码补任何事实，
 但该代码可读的行仍与成交自带的值比较。ST 表没有未决状态：代码（含境外代码）、日期或状态读不了的非空行
 都拒绝整张表。联接表不接受 `row_error` 列；联接表中多格、短行或无名列的行使整张表被拒绝，报错带行号。
@@ -268,8 +271,8 @@ RQAlpha 仅允许恰好两个同名 datetime，格值须逐字一致；trading_d
 `unnamed_column`）写进行内：源文件有 `row_error` 列时接在原有内容之后（适配器写出时列名一律为 `row_error`，
 不论源文件怎么拼写），没有就给每行写一个 `row_error` 键；该格已写有的原因不重复。行被复制成普通 dict、JSON 或
 DataFrame 后拒绝信息仍在。`adapt_rows` 对直接传入的行用同样的行结构规则，与 `check_rows` 一致：原样传入的
-`csv.DictReader` 保留每行宽度；任何 mapping 里 None 键下的值（超出表头的格）或空列名下的值都使该行被拒绝
-（`overflow_cell`、`unnamed_column`）。mapping 没有宽度：值为 None 即空格，所以 `list(csv.DictReader(f))` 的短行
+`csv.DictReader` 保留每行宽度；任何 mapping 里 None 键下的值（超出表头的格）或去掉空白后为空的列名下的值都使
+该行被拒绝（`overflow_cell`、`unnamed_column`）；这两处的 None 和空字符串不算格，None 键下的空列表也不算。mapping 没有宽度：值为 None 即空格，所以 `list(csv.DictReader(f))` 的短行
 两个入口都看不出。
 
 只有 vn.py 格式声明了 `Exchange.SSE`、`Exchange.SZSE`、`Exchange.BSE` 枚举写法，沿用大小写不敏感规则；
@@ -284,6 +287,6 @@ generic 不去枚举前缀。代码的 `600000.SH` 等前后缀写法仍须完�
 
 上市日期表中，同一可读代码只要有一行日期不可读，就不为该代码补日期，与行顺序无关；成交自带的 `list_date`
 仍与该代码可读的日期比较，不同则拒绝该行。`listing.rows_skipped` 计数，`listing.codes_unsettled` 列出代码和原因，
-其他代码正常联接。bars 同样处理（`bars.codes_unsettled`）；未决代码的成交计入 `fills_without_a_bar`。被跳过的行
-不计入 `conversions`。成交里出现的证券在同一天有两行可读 bars 是文件错误，即使两行相同或只有其中一行值可读；
+其他代码正常联接。bars 同样处理（`bars.codes_unsettled`）；未决代码的成交计入 `fills_without_a_bar`，bars 行每个值都为空的成交也计入；
+`fills_with_a_bar` 与 `fills_without_a_bar` 之和等于成交数。被跳过的行不计入 `conversions`，`whitespace_trim` 也不计。成交里出现的证券在同一天有两行可读 bars 是文件错误，即使两行相同或只有其中一行值可读；
 成交里出现的代码在上市日期表中有两个不同的可读日期也是文件错误。成交没有提到的证券，其行之间不做比较。GB18030 文件开头的 U+FEFF 与 UTF-8 BOM 一样移除。
