@@ -44,8 +44,8 @@ Nothing is guessed:
     one security and day, a listing table with two dates for one security and two bars for one security and day
     stop the run (ValueError; exit code 2), and so does any joined row whose code cannot be read as a security.
     Empty join rows, rows whose code is empty, and rows naming a security the stock tables do not cover (a ticker
-    with an affix that is not a mainland stock exchange: 00700.HK, IF2406.CCFX; never one carrying six digits in a
-    row) are counted and skipped (rows_skipped). A bars or listing row with a readable code but an unreadable day leaves that code
+    with an affix that is not a mainland stock exchange: 00700.HK, IF2406.CCFX; never one that could be a damaged
+    mainland code, such as 6000000.HK, 600000A.X or SH600000.X) are counted and skipped (rows_skipped). A bars or listing row with a readable code but an unreadable day leaves that code
     unsettled (codes_unsettled): the table supplies it nothing, but its readable rows are still compared.
   * A date is a day, optionally followed by a time of day in exchange time (``2024-03-01 09:31:00``,
     ``20240301 093100``; ``+08:00`` is the one UTC offset accepted). Anything else after the day leaves the cell
@@ -642,6 +642,10 @@ def _validate_options(mapping=None, ignore=()) -> tuple:
     return ignore
 
 
+# The reasons the structural reader writes into a row's row_error column (read.csv_structure, read.unnamed_cell).
+_STRUCTURE_REASONS = frozenset({'overflow_cell', 'short_row', 'unnamed_column', 'duplicate_datetime_disagrees'})
+
+
 class _SourceRow(dict):
     """Raw source columns. The reader's structural reasons are written into the row's own row_error cell (so a
     plain dict copy, JSON or a DataFrame keeps them); ``structure_errors`` repeats them only to avoid writing a
@@ -812,8 +816,11 @@ def adapt_rows(fills, fmt: str = "generic", *, bars=None, bars_format: str = "ge
         row = dict.fromkeys(OUT_FIELDS, "")
         row["row_error"] = _cell(r.get(cols.get("row_error")))
         if row['row_error']:
-            for reason in sorted(set(row['row_error'].split('; '))):
-                _bump(disagree, reason if re.fullmatch('[a-z_]+', reason) else 'source_row_error', i)
+            # The row's text stays in its row_error; the report counts it under source_row_error, apart from the
+            # row-structure reasons the reader writes into that column (a copied row keeps them there).
+            for reason in sorted({reason if reason in _STRUCTURE_REASONS else 'source_row_error'
+                                  for reason in row['row_error'].split('; ')}):
+                _bump(disagree, reason, i)
         listed = set(row['row_error'].split('; ')) if row['row_error'] else set()
         for reason in getattr(raw, 'structure_errors', ()):
             if reason not in listed:       # read_table already wrote it into the row's row_error cell
@@ -1059,14 +1066,30 @@ def _table(rows, spec: dict, need: tuple, what: str, fmt: str, converted):
 # the three mainland stock exchanges (XSHG, XSHE, BJSE): 00700.HK, HK.00700, AAPL.O, BRK.B, IF2406.CFFEX,
 # IF2406.CCFX (the mainland futures exchange), CI005001.WI, IO2406-C-3600.CCFX. The ticker is ASCII letters and
 # digits, in parts joined by single hyphens; the affix is ASCII letters. Such a row cannot name a security a fill
-# names. Two tickers are never one of these, as they could be a damaged mainland stock code and skipping the row
-# could let another row of that security look settled: six or more digits and nothing else (600000.XX, 6000000.HK,
-# HK.600000), and a mainland exchange spelling followed by six or more digits and nothing else (SH600000.X,
-# X.SH600000). Hyphens are removed before these two tests (600-000.HK is the first).
+# names. A ticker that could be a damaged mainland stock code is never one of these, as skipping the row could let
+# another row of that security look settled: with hyphens removed, one run of six or more digits and otherwise
+# only letters, where the letters are none (600000.XX, 6000000.HK, HK.600000, 600-000.HK), one letter (600000A.X,
+# A600000.X, 600000-A.HK), a mainland exchange spelling before or after the digits (SH600000.X, X.SH600000,
+# 600000SH.X), or such a spelling and one more letter (SH600000A.X, SHA600000.X, XSH600000.X).
 _FOREIGN_SUFFIXED = re.compile(r"([0-9A-Z]+(?:-[0-9A-Z]+)*)\.([A-Z]+)")
 _FOREIGN_PREFIXED = re.compile(r"([A-Z]+)\.([0-9A-Z]+(?:-[0-9A-Z]+)*)")
-_DIGITS_ONLY = re.compile(r"[0-9]{6,}")
-_SPELLING_THEN_DIGITS = re.compile(r"([A-Z]+)[0-9]{6,}")
+_ONE_DIGIT_RUN = re.compile(r"([A-Z]*)[0-9]{6,}([A-Z]*)")
+
+
+def _mainland_like(ticker: str) -> bool:
+    """Whether a ticker (hyphens removed) could be a damaged mainland stock code; see above."""
+    m = _ONE_DIGIT_RUN.fullmatch(ticker)
+    if not m:
+        return False
+    before, after = m.groups()
+    if len(before) + len(after) <= 1:
+        return True
+    for letters, other in ((before, after), (after, before)):
+        if letters in EXCHANGES and len(other) <= 1:
+            return True
+        if not other and (letters[1:] in EXCHANGES or letters[:-1] in EXCHANGES):
+            return True
+    return False
 
 
 def _foreign_code(cell) -> bool:
@@ -1082,10 +1105,7 @@ def _foreign_code(cell) -> bool:
     if token in EXCHANGES:
         return False
     ticker = ticker.replace("-", "")
-    if _DIGITS_ONLY.fullmatch(ticker):
-        return False
-    m = _SPELLING_THEN_DIGITS.fullmatch(ticker)
-    return not (m and m.group(1) in EXCHANGES)
+    return not _mainland_like(ticker)
 
 
 def _join_code(row, cols, what, fmt, n):
@@ -1173,8 +1193,9 @@ def _join_bars(out: list, bars, fmt: str, wanted: set, disagree: dict, converted
         if hit is None:
             continue
         # A fill of an unsettled code is compared with its bar but given nothing, and a bar whose cells are all
-        # empty gives nothing: neither is a fill with a bar.
-        matched += r["code"] not in unsettled and any(v != "" for v in hit.values())
+        # empty or blanks gives no fact: neither is a fill with a bar. (A blank value is still joined as written,
+        # and the checker refuses it.)
+        matched += r["code"] not in unsettled and any(v.strip(UNICODE_WHITE_SPACE) for v in hit.values())
         for k, v in hit.items():
             if v != "" and not r[k]:
                 if r["code"] not in unsettled:

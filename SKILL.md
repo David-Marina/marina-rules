@@ -478,10 +478,12 @@ digits, in parts joined by single hyphens, joined by one dot to an affix of ASCI
 XSHG, XSHE or BJSE, such as `00700.HK`, `HK.00700`, `AAPL.O`, `IF2406.CCFX`, `CI005001.WI`,
 `AAPL240621C00190000.US`, `IO2406-C-3600.CCFX`), is skipped and counted in `rows_skipped` (`empty_row` for a row
 whose every cell is empty, `code_not_read` for the others, a row of blank cells included; with source row numbers).
-Two kinds of ticker could be a damaged mainland code and are not skipped: six or more digits and nothing else
-(`600000.XX`, `6000000.HK`, `HK.600000`), and a mainland exchange spelling followed by six or more digits and
-nothing else (`SH600000.X`, `X.SH600000`); hyphens are disregarded for this (`600-000.HK`). Such a ticker, and any
-other code that cannot be read as a security (`60000X.SH`, a code carrying U+001C, a six-digit code with an exchange
+A ticker that could be a damaged mainland code is not skipped: with hyphens disregarded, one run of six or more
+digits and otherwise only letters, where the letters are none (`600000.XX`, `6000000.HK`, `HK.600000`,
+`600-000.HK`), one letter (`600000A.X`, `A600000.X`, `600000-A.HK`), a mainland exchange spelling before or after
+the digits (`SH600000.X`, `X.SH600000`, `600000SH.X`), or such a spelling and one more letter (`SH600000A.X`,
+`SHA600000.X`); two letters that are not such a spelling (`CI005001.WI`) or two runs of digits are skipped. A
+ticker of that kind, and any other code that cannot be read as a security (`60000X.SH`, a code carrying U+001C, a six-digit code with an exchange
 the adapter does not know), refuses the whole table, naming the row and the cell as written. In bars and listing tables, a row whose code is readable but whose day (`trade_date`,
 `list_date`) is not leaves that code unsettled: `codes_unsettled` lists it, keyed by the six-digit code whatever
 the exchange, the table supplies no fact for that code, and the code's readable rows are still compared with the
@@ -497,7 +499,9 @@ number, bytes, a dict, a set) is a ValueError. When a file has rows with structu
 reader's reasons (`overflow_cell`, `short_row`, `unnamed_column`) into the row itself: after the source's own text
 in its `row_error` column (the adapter writes that column out as `row_error`, whatever its source spelling), or in a
 `row_error` key on every row when the source has none. A reason the cell already lists is not repeated. Copies of
-the rows (plain dicts, JSON, a DataFrame) therefore keep the refusal. `adapt_rows` applies the same row structure
+the rows (plain dicts, JSON, a DataFrame) therefore keep the refusal. The adapter report counts what the source's
+own `row_error` column held under `rows_refused.source_row_error`, whatever the text says (the text stays in the
+row's `row_error`); a reason the reader wrote there keeps its own key. `adapt_rows` applies the same row structure
 to rows it is given, as `check_rows` does: a `csv.DictReader` passed as it is keeps its row widths, and in any
 mapping a value under the key None (cells beyond the header) or under a column name that is empty after blanks are
 removed refuses the row (`overflow_cell`, `unnamed_column`); None and an empty string there are no cell, nor is an
@@ -522,8 +526,9 @@ If a listing code is readable but any of its listing dates is unreadable, no dat
 regardless of row order; a `list_date` the fills give themselves is still compared with that code's readable
 dates and the row is refused when it differs. `listing.rows_skipped` counts the row and `listing.codes_unsettled`
 maps the code to its reason. Other codes still join normally. Bars follow the same rule (`bars.codes_unsettled`);
-a fill of an unsettled code is counted in `fills_without_a_bar`, as is a fill whose bar has every value empty;
-`fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
+a fill of an unsettled code is counted in `fills_without_a_bar`, as is a fill whose bar has every value empty or
+blanks only (a blank value is still written into a fill that lacks it, as it stands, and a log with such a fill gets
+no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
 `conversions`, `whitespace_trim` included.
 Two readable bars for one security and day of the fills are a file error, even when they are identical or only one
 of them has readable values; two different readable listing dates for one code of the fills are a file error too.

@@ -1,4 +1,5 @@
-"""Fixes from the independent boundary audit (2026-10-26). Each test names the probe or finding it closes."""
+"""Decision records against the published schema, overlapping market sets, convertible ticks, context constraints,
+fill checks and the stamp, the IPO regime in the bars audit, and the HK / US capabilities files."""
 import dataclasses
 import json
 import os

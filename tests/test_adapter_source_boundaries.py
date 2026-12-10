@@ -73,6 +73,22 @@ def test_structure_diagnostics_travel_in_the_row(reason, tmp_path):
     refused(table)
 
 
+@pytest.mark.parametrize('text', ['bad', 'main_board', 'prev_close_differs_from_bars', 'Bad text', 'bad; worse'])
+def test_a_source_row_error_is_counted_under_one_fixed_reason(text, tmp_path):
+    table, report = adapt.adapt_rows([dict(GOOD, row_error=text)])
+    assert table.to_records()[0]['row_error'] == text
+    assert report['rows_refused'] == {'source_row_error': {'rows': 1, 'first_rows': [1]},
+                                      'row_error': {'rows': 1, 'first_rows': [1], 'row_numbers': [1]}}
+    refused(table)
+    # Beside a reason the structural reader wrote into the same column, each is counted once under its own key.
+    path = tmp_path/'source.csv'
+    path.write_bytes(csv_bytes([dict(GOOD, row_error=text)]).replace(b'\n', b',EXTRA\n').replace(b',EXTRA\n', b'\n', 1))
+    table, report = adapt.adapt_rows(adapt.read_table(path))
+    assert table.to_records()[0]['row_error'] == text + '; overflow_cell'
+    assert {k: v['rows'] for k, v in report['rows_refused'].items()} == {
+        'source_row_error': 1, 'overflow_cell': 1, 'row_error': 1}
+
+
 @pytest.mark.parametrize('name', ['overflow_with_note.csv', 'source_error_with_note.csv'])
 def test_preserved_error_fixtures(name):
     table, _ = adapt.adapt_files(str(FIXTURES/name))
@@ -420,7 +436,13 @@ UNREADABLE_CODES = ['bad', '60000X.SH', '600000.SH\x1c', '\x1f600000.SH', '\ufef
                     '600000 .HK', '600000.H K', '600000\u200b.HK', '\uff16\uff10\uff10\uff10\uff10\uff10.HK',
                     '600000.\uff28\uff2b', '600000.SH.HK', '600-000.HK', '6000-00.HK', '600000-1.HK',
                     'SH-600000.X', 'HK.600-000', '600000-.HK', '-600000.HK', '600000--C.HK', '10004567.SH',
-                    'IO2406_C_3600.CCFX']
+                    'IO2406_C_3600.CCFX',
+                    # one run of six or more digits, otherwise letters: a mainland exchange spelling after the
+                    # digits, such a spelling and one more letter, or a single letter
+                    '600000SH.X', 'X.600000SH', '600000XSHG.HK', 'SH600000A.X', 'A600000SH.X', 'SHA600000.X',
+                    'XSH600000.X', '600000SHA.X', 'HK.SH600000A', 'SH600000-A.X', '600000A.X', 'A600000.X',
+                    '600000-A.HK', 'A-600000.X', 'X.600000-A', 'HK.A600000', 'HK.600000A', 'sh600000a.x',
+                    'X6000000.HK', 'S600000.X']
 
 
 @pytest.mark.parametrize('role', ['bars', 'listing'])
@@ -681,9 +703,12 @@ def test_ignore_must_be_a_column_name_or_a_list_of_them(value, entry, tmp_path):
                                   'H30269.CSI', 'hk.00700',
                                   # letters and digits mixed, six digits in a row among them
                                   'CI005001.WI', 'AAPL240621C00190000.US', 'US.AAPL240621C00190000',
-                                  'CU2410C100000.SHF', 'XSH600000.X',
+                                  'CU2410C100000.SHF', 'QQ6000000.X',
                                   # option codes whose parts are joined by hyphens
-                                  'IO2406-C-3600.CCFX', 'IO2406-C-3600.CFE', 'm2409-C-3500.DCE'])
+                                  'IO2406-C-3600.CCFX', 'IO2406-C-3600.CFE', 'm2409-C-3500.DCE',
+                                  '600000-C-3600.HK',
+                                  # fewer than six digits in a row
+                                  'SH60000.X', '60000A.HK'])
 def test_rows_of_securities_the_stock_tables_do_not_cover_are_skipped(code, tmp_path):
     for role in ('bars', 'listing'):
         spec = JOINS[role]
@@ -732,6 +757,17 @@ def test_a_bar_with_every_value_empty_is_not_a_bar_of_the_fill(cells, with_bar, 
     bars = report['bars']
     assert (bars['fills_with_a_bar'], bars['fills_without_a_bar']) == (with_bar, 3 - with_bar)
     assert bars['fields_joined'] == ([] if not with_bar else ['day_high'] if cells.startswith('10.2') else ['prev_close'])
+
+
+@pytest.mark.parametrize('cells', ['" "," "," "', '"　",,', '," ",'])
+def test_a_bar_with_every_value_blank_is_not_a_bar_of_the_fill_and_is_never_stamped(cells, tmp_path):
+    table, report = adapt.adapt_rows([without_facts()], **joined('bars', ['600000.SH,20240614,' + cells], tmp_path))
+    assert (report['bars']['fills_with_a_bar'], report['bars']['fills_without_a_bar']) == (0, 1)
+    # The blank value is still joined as written; the check refuses it, as it refuses the same value written in the
+    # fills.
+    assert check.check_rows(table.to_records())['stamp'] is None
+    blank = next(c.strip('"') for c in cells.split(',') if c)
+    assert check.check_rows([dict(GOOD, prev_close=blank)])['stamp'] is None
 
 
 def test_a_fill_with_its_own_values_still_has_its_bar(tmp_path):

@@ -101,7 +101,8 @@ the output differs.
   any dictionary a value under the key `None` (cells beyond the header) or under a column name that is empty after
   blanks are removed is `overflow_cell` / `unnamed_column`, as `check_rows` reads it (an unnamed cell was listed in
   `columns_not_used` and stamped). A `csv.DictReader` passed as it is follows the header rules of a file: a header
-  that names a column twice ends the run, and so does a reader with a custom `restkey` or `restval`. A row that is
+  that names a column twice ends the run (except the columns the selected format declares twice, such as the two
+  `datetime` columns of `rqalpha`), and so does a reader with a custom `restkey` or `restval`. A row that is
   not a mapping (a list of key-value pairs) ends the run. A dictionary has no width: a `None` value is an empty cell, so a short row of
   `list(csv.DictReader(f))` is seen by neither `check_rows` nor `adapt_rows`.
 - **Column names that are nearly a known one are refused.** A column the format does not read whose name differs
@@ -133,7 +134,9 @@ the output differs.
   width, an unnamed column). In Python, when a file has such rows, `read_table` appends the reasons to the
   source's own `row_error` column under the spelling the source uses, or adds a `row_error` key to every row when
   the source has none; a row copied into a plain dictionary or through JSON is still refused. A file without them
-  gets no added key. A joined table may not have such a column.
+  gets no added key. The report counts what the source's column held under `rows_refused.source_row_error`,
+  whatever the text says (it stays in the row's `row_error`); a reason the reader wrote there keeps its own key. A
+  joined table may not have such a column.
 - **Exchange names.** `Exchange.SSE`, `Exchange.SZSE` and `Exchange.BSE` are read by the `vnpy` format only
   (`exchange_enum_prefix`). Any other dotted value (`XSHE.XSHG`, `FOO.XSHG`) is not an exchange: 1.1.0 read the
   part after the last dot.
@@ -147,16 +150,19 @@ the output differs.
   empty or blanks only while other cells are not (a row of blank cells included), and a row for a security these
   stock tables do not cover - a ticker of ASCII letters and digits, in parts joined by single hyphens, joined by one
   dot to an affix of ASCII letters that is not a spelling of XSHG, XSHE or BJSE (`00700.HK`, `AAPL.O`,
-  `IF2406.CCFX`, `CI005001.WI`, `AAPL240621C00190000.US`, `IO2406-C-3600.CCFX`). Two kinds of ticker could be
-  damaged mainland codes and are not skipped: six or more digits and nothing else (`6000000.HK`, `HK.600000`), and
-  a mainland exchange spelling followed by six or more digits and nothing else (`SH600000.X`, `X.SH600000`);
-  hyphens are disregarded for this. They, and any other code that cannot be read, end the run with the row
-  number. A row whose code is read
+  `IF2406.CCFX`, `CI005001.WI`, `AAPL240621C00190000.US`, `IO2406-C-3600.CCFX`). A ticker that could be a
+  damaged mainland code is not skipped: with hyphens disregarded, one run of six or more digits and otherwise only
+  letters, where the letters are none (`6000000.HK`, `HK.600000`), one letter (`600000A.X`, `600000-A.HK`), a
+  mainland exchange spelling before or after the digits (`SH600000.X`, `X.SH600000`, `600000SH.X`), or such a
+  spelling and one more letter (`SH600000A.X`, `SHA600000.X`); two letters that are not such a spelling
+  (`CI005001.WI`) or two runs of digits are skipped. A ticker of that kind, and any other code that cannot be
+  read, end the run with the row number. A row whose code is read
   and whose date is not leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit
   code, whatever the exchange): the table supplies nothing for that code, whatever its other rows say, while a
   `list_date` or previous close written in the fills is still compared with the rows that were read; such a fill
-  is counted in `bars.fills_without_a_bar`, as is a fill whose bar has every value empty. Skipped rows add nothing
-  to `conversions`, `whitespace_trim` included. For the securities in the fills the table must say one thing: two
+  is counted in `bars.fills_without_a_bar`, as is a fill whose bar has every value empty or blanks only (a blank
+  value is still written into a fill that lacks it, as it stands, and a log with such a fill gets no stamp).
+  Skipped rows add nothing to `conversions`, `whitespace_trim` included. For the securities in the fills the table must say one thing: two
   readable bars for one security and day of the fills end the run even when they are identical, and two different readable listing dates for one code end the run; rows of securities the fills do
   not name are not compared. In an ST table every row must be read: a code of another market, an unreadable date
   or status ends the run. The name check uses each table's own fields, so the unrelated
@@ -358,6 +364,8 @@ and returned 0).
 - `check_rows` accepts any iterable of rows, including a generator. A six-digit integer code is accepted.
 - Checker arithmetic uses a fixed decimal context, independent of the caller's.
 - Python, the command line and the MCP tool pass the same rows through the same gate and return the same report.
+  A cell under an empty or blank column name in MCP `check_fills` is read as `check_rows` reads it (no cell when it
+  is empty, otherwise `unnamed_column` on its row), not as a reason to fail the call.
 - The data formats are unchanged apart from the files named above. Two registry declarations changed and the
   dataset digest with them: `BJSE` has `opened: 2021-11-15`, and `stock` on `BJSE` looks up the Beijing scope for
   the rules it holds. No rule record changed.

@@ -199,11 +199,9 @@ def test_s2_unsupported_market_does_not_parse_code(market, scope, code):
 @pytest.mark.parametrize('row,message', [
     ({**GOOD, **{'k%d' % i: '' for i in range(5000)}}, 'more than'),
     ({**GOOD, 'k' * 10000: ''}, 'longer than'),
-    ({**GOOD, '': ''}, 'non-empty string'),
-    ({**GOOD, ' \t': ''}, 'non-empty string'),
     ({**GOOD, 1: ''}, 'non-empty string'),
     ([], 'not an object'),
-], ids=['5000-keys', '10000-char-key', 'empty-key', 'blank-key', 'numeric-key', 'not-object'])
+], ids=['5000-keys', '10000-char-key', 'numeric-key', 'not-object'])
 def test_s3_mcp_envelope_limits(row, message):
     with pytest.raises(ValueError, match=message):
         check_fills([row])
@@ -215,6 +213,9 @@ def test_s3_mcp_envelope_boundary_and_cells():
     assert check_fills([row])['stamp']
     assert check_fills([{**GOOD, 'k' * MAX_NAME_LEN: ''}])['stamp']
     assert check_fills([dict(GOOD, price='1e1')])['unread_cells']['bad_number']['rows'] == 1
+    # an empty or blank column name is not an envelope error: its cell follows the row rule of check_rows
+    assert check_fills([{**GOOD, '': ''}])['stamp'] and check_fills([{**GOOD, ' \t': ''}])['stamp']
+    assert check_fills([{**GOOD, ' \t': 'X'}])['stamp'] is None
 
 
 def table_with_empty_headers(cells=',,'):

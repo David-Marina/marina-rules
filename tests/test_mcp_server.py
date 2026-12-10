@@ -155,6 +155,19 @@ def test_check_fills_is_check_rows_on_the_inline_rows():
     assert ms.run_tool("check_fills", {"rows": typed, "per_row": True}) == check_rows(as_text, per_row=True)
 
 
+@pytest.mark.parametrize("name", ["", " ", "　", "\x1c"])
+@pytest.mark.parametrize("value", [None, "", "X", " "])
+def test_check_fills_reads_a_cell_under_an_empty_column_name_as_check_rows_does(name, value):
+    rows = [dict(ROWS[0], **{name: value})]
+    got = ms.run_tool("check_fills", {"rows": rows})
+    assert got == check_rows([dict(r) for r in rows])
+    if value in (None, ""):
+        assert got["stamp"] == check_rows([dict(ROWS[0])])["stamp"]
+    else:
+        assert got["stamp"] is None and got["findings"][0]["check"] == "ROW_INVALID"
+        assert "unnamed_column" in json.dumps(got["findings"])
+
+
 @pytest.mark.parametrize("name,args,needle", [
     ("limit_price", {"prev_close": 10.0, "scope": "chinext", "date": "20200821"}, "2020-08-21"),
     ("resolve", {"rule": "price_limit_pct", "trade_date": "2024/06/14", "scope": "st_main"}, "2024-06-14"),

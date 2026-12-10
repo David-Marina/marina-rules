@@ -23,7 +23,7 @@ imports the SDK; ``main`` prints what to install (exit code 2) when it is missin
 """
 import math
 import json
-from .read import require, read_argument, read_argument_date, read_argument_number, read_argument_bool
+from .read import require, read_argument, read_argument_date, read_argument_number, read_argument_bool, unnamed_cell
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -145,6 +145,10 @@ def _rows(v):
         if len(row) > MAX_ROW_KEYS:
             raise ValueError(f"row {i} has more than {MAX_ROW_KEYS} columns")
         for key in row:
+            if isinstance(key, str) and unnamed_cell(key, None) is not None:
+                # A cell under an empty column name follows the row rule of check_rows: no cell when it is
+                # empty, otherwise unnamed_column on that row.
+                continue
             _text(f"row {i} column name", key)
     from .read import read_records
     return read_records(v)
