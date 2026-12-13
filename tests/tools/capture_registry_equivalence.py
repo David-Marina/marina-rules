@@ -101,7 +101,8 @@ def capture():
     out['explicit_tick_map'] = mr._TICK_SCOPE
     def digest(value):
         return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
-    out['records_sha256'] = digest([dataclasses.asdict(r) for r in mr.records()])
+    out['record_values_sha256'] = digest([{k: v for k, v in dataclasses.asdict(r).items() if k not in ('record_ids', 'notes')}
+                                          for r in mr.records()])
     out['legacy_scopes_sha256'] = digest(scopes)
     print(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 

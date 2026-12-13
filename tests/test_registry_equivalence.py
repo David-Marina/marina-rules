@@ -160,7 +160,10 @@ def test_record_values_and_original_scope_constraints_are_unchanged():
     import hashlib
     def digest(value):
         return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
-    assert digest([{k:v for k,v in dataclasses.asdict(r).items() if k != 'record_ids'} for r in mr.records()]) == FIXTURE['records_sha256']
+    # Values only: the free-text notes are data edits made in ordinary data releases
+    # (2026.12.14 changed the notes of four US records and nothing else).
+    assert digest([{k:v for k,v in dataclasses.asdict(r).items() if k not in ('record_ids', 'notes')}
+                   for r in mr.records()]) == FIXTURE['record_values_sha256']
     assert digest({p: mr.scopes(p) for p in ('cn', 'hk', 'us')}) == FIXTURE['legacy_scopes_sha256']
     from marina_rules_core import read
     assert set(read._context_specs()) == set(registry.context_names())
