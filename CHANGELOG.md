@@ -23,6 +23,63 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
+## [2026.12.14] - 2026-12-14
+
+**In three lines.** *Rules:* no recorded value changed, and no record was added or removed; the notes of four US
+records about the overnight session of 2026-12-06 were brought up to date (Nasdaq's confirming filing has been
+published; NYSE Arca's overnight trading started). *Format:* the first dataset in data schema 1.3 - the exchange
+registry, the code-prefix allocation and which scope answers which rule are now data (`data/markets.yaml`,
+`data/cn/code_allocation.yaml`, `data/cn/rules.yaml`). *Code:* needs `marina-rules-core` 1.2.0, released the same
+day (below), and no older one reads it; `pip install -U marina-rules` upgrades both.
+
+Dataset: `sha256:f2b4568f41524166` · 2947 records (1423 `verified`, 1523 `single-source`, 1 `unverified`).
+
+### Corrected (re-run needed)
+- None. `python -m marina_rules.diff 2026.12.07 2026.12.14` reports no `correction`; it reports the move to data
+  schema 1.3 as a schema migration and does not compare the registry files it introduces. Two declarations in them
+  differ from what 1.1.0 knew and change the dataset digest: `BJSE` has `opened: 2021-11-15`, and `stock` on `BJSE`
+  looks up the Beijing scope for the rules it holds (see marina-rules-core 1.2.0). No rule record changed.
+
+### Changed
+- **US overnight session, 2026-12-06** (`us.extended_hours.us_stock.xnas.2026-12-06`,
+  `us.extended_hours.us_etf.xnas.2026-12-06`, `us.luld_band_overnight.us_stock.2026-12-06`,
+  `us.luld_band_overnight.us_etf.2026-12-06`; notes only). Nasdaq's confirming rule change for its night session
+  (SR-NASDAQ-2026-108) was published in the Federal Register on 2026-12-09 (2026-24965); the SEC designated it
+  operative on 2026-12-06. Nasdaq had said it would withdraw the filing if the consolidated feeds were not ready on
+  2026-12-05; no withdrawal was found. NYSE Arca's overnight trading started on 2026-12-06: ICE's news release of
+  2026-12-07 says it "successfully launched extended trading hours". The two Nasdaq records stay "ANNOUNCED, NOT
+  OBSERVED": no document written after 2026-12-06 saying that Nasdaq's night session opened was found. The two
+  overnight-band records now begin "ANNOUNCED; OVERNIGHT TRADING OBSERVED ON NYSE ARCA"; the bands themselves were
+  not observed in operation. No value or date changed.
+
+### Announced, not yet in the data
+- **CAT fees from January 2027.** As in 2026.12.07: CAT Fee Alert 2026-3 (USD 0.000008 per executed equivalent
+  share) and CAT Fee Alert 2026-4 (Historical CAT Assessment 2, USD 0.000021) announce fees subject to fee filings;
+  no such filing was in the Federal Register by the issue of 2026-12-11 (every SEC document read). Not recorded.
+- **SHFE corrugated base paper futures (CM), listing 2026-12-18.** SHFE's preparatory notices of 2026-12-11 (delivery
+  fees and storage rent, supplementary delivery rules, market makers) set no margin, band or trading fee and do not
+  move the listing day; the six records written from the listing notice stay "ANNOUNCED, NOT OBSERVED".
+- **Consultations, not in force:** GFEX on three business rules including its trading-management rules (2026-12-11);
+  SHFE and INE on market-making rules (2026-12-11, comments until 2026-12-18); CZCE on futures companies'
+  market-making and hedging rules (2026-12-11).
+- **Hong Kong settlement on half-day trading days, 2027-01-29.** Unchanged from 2026.12.07.
+
+### Tracked through
+- SHFE (XSGE), INE (XINE), CZCE (XZCE), GFEX: 2026-12-07 → 2026-12-11. Every trading day's settlement and trading
+  parameters were compared with the records: no difference outside the listed gaps. GFEX set the trading fees of
+  PS2712 and LC2712 on 2026-12-10; they equal the records, and their close-today fees fall in the known gaps.
+  CZCE amended its methanol rules (in force from the listing of contract 2712) and its dried red jujube rules; the
+  amended texts were not read, so whether they touch a rule Marina records is not known (the daily parameters to
+  2026-12-11 show no change).
+- China A-shares (XSHG, XSHE) and BSE (BJSE) stock-trading scopes: 2026-12-04 → 2026-12-11. The weekly listing check
+  of 2026-12-13 found no new title matching rule keywords and no new document in BSE's trading-management column.
+- Hong Kong (XHKG): 2026-12-04 → 2026-12-11. HKEX's rule, fee, trading-hours, spread, short-selling and
+  settlement-cycle pages are unchanged; circulars of 2026-12-07 to 2026-12-11 read by title (none on fees, hours,
+  stamp duty, spreads, the closing auction, settlement or holidays).
+- US (XNYS, XNAS): stays at 2026-12-04. Every SEC document in the Federal Register to the issue of 2026-12-11 and
+  NYSE's trader updates to 2026-12-11 were read; no value changed. The date does not move past the overnight
+  session of 2026-12-06 until a document written after it shows Nasdaq's night session opened.
+
 ## [marina-rules-core 1.2.0] - 2026-12-14
 
 **In three lines.** *Code:* every cell of a fill log and every argument of a query - from Python, the command line
@@ -135,7 +192,7 @@ the output differs.
   source's own `row_error` column under the spelling the source uses, or adds a `row_error` key to every row when
   the source has none; a row copied into a plain dictionary or through JSON is still refused. A file without them
   gets no added key. The report counts what the source's column held under `rows_refused.source_row_error`,
-  whatever the text says (it stays in the row's `row_error`); a reason the reader wrote there keeps its own key. A
+  (the text stays in the row's `row_error`), except a part, between `; ` separators, that is exactly one of the four reasons the reader writes itself (`overflow_cell`, `short_row`, `unnamed_column`, `duplicate_datetime_disagrees`): that part is counted under the reason's own key. A
   joined table may not have such a column.
 - **Exchange names.** `Exchange.SSE`, `Exchange.SZSE` and `Exchange.BSE` are read by the `vnpy` format only
   (`exchange_enum_prefix`). Any other dotted value (`XSHE.XSHG`, `FOO.XSHG`) is not an exchange: 1.1.0 read the
@@ -160,8 +217,7 @@ the output differs.
   and whose date is not leaves that code unsettled (`bars.codes_unsettled`, `listing.codes_unsettled`; by six-digit
   code, whatever the exchange): the table supplies nothing for that code, whatever its other rows say, while a
   `list_date` or previous close written in the fills is still compared with the rows that were read; such a fill
-  is counted in `bars.fills_without_a_bar`, as is a fill whose bar has every value empty or blanks only (a blank
-  value is still written into a fill that lacks it, as it stands, and a log with such a fill gets no stamp).
+  is counted in `bars.fills_without_a_bar`, as is a fill whose bar has every value empty or blanks only (a blank value is still written into a fill that lacks it, as it stands, and compared with a value the fill has, which then differs and the row is refused; either way a log with such a fill gets no stamp).
   Skipped rows add nothing to `conversions`, `whitespace_trim` included. For the securities in the fills the table must say one thing: two
   readable bars for one security and day of the fills end the run even when they are identical, and two different readable listing dates for one code end the run; rows of securities the fills do
   not name are not compared. In an ST table every row must be read: a code of another market, an unreadable date
@@ -400,6 +456,10 @@ the real security. Open in 1.2.0:
   stamp). There is no option yet to declare a list complete.
 - **The adapters keep their own spellings** (dates such as `2021/03/01`, side aliases, yes / no aliases). They
   convert and never stamp; a stamp is obtained only by checking the file written with `adapt -o`.
+- **A joined table with a rare foreign code of one letter and six digits is refused whole.** The rule that keeps a
+  damaged mainland code from being skipped also catches real codes of that shape from other markets
+  (`A005930.KS`, `M202409.DCE`, `C202412.CBOT`): the run ends with the row number instead of skipping the row.
+  Remove such rows from the bars or listing table to proceed; the fills are not affected.
 
 ## [2026.12.07] - 2026-12-07
 

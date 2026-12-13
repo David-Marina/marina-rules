@@ -56,12 +56,12 @@ resumption or relisting itself, not a count since the original listing; give bot
 See [scope intervals and gaps](https://github.com/David-Marina/marina-rules/blob/main/docs/SCHEMA.md#main-board-listing-events-and-unreformed-s-shares).
 
 ```
-rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.14 sha256:f2b4568f41524166 code: marina-rules-core@1.2.0
 ```
 
 Marina is to trading rules what the [tz database](https://www.iana.org/time-zones) is to time zones and what [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars) is to trading days: small, boring, free, and meant to be the one copy everyone imports instead of the thousand copies everyone gets slightly wrong.
 
-> **Status: 2026.12.07.** 2947<!-- docnum:records.all --> records — 1423<!-- docnum:records.all.verified --> `verified`, 1523<!-- docnum:records.all.single-source --> `single-source`, 1<!-- docnum:records.all.unverified --> `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (21<!-- docnum:products.XSGE --> products, incl. night sessions), INE (5<!-- docnum:products.XINE --> products), CZCE (28<!-- docnum:products.XZCE --> products, mostly `single-source`) and GFEX (6<!-- docnum:products.GFEX --> products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
+> **Status: 2026.12.14.** 2947<!-- docnum:records.all --> records — 1423<!-- docnum:records.all.verified --> `verified`, 1523<!-- docnum:records.all.single-source --> `single-source`, 1<!-- docnum:records.all.unverified --> `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([counts per market](#coverage), [what the levels mean](#verification-levels)). China A-shares: price limits, fees, sessions, ticks and holding periods, measured from 2006-07-01; CFFEX stock-index futures from 2010; CFFEX treasury bond futures from 2013; SHFE (21<!-- docnum:products.XSGE --> products, incl. night sessions), INE (5<!-- docnum:products.XINE --> products), CZCE (28<!-- docnum:products.XZCE --> products, mostly `single-source`) and GFEX (6<!-- docnum:products.GFEX --> products, no sessions yet): margin, price limits, fees and same-day round trips from 2024-01-01; Hong Kong shares and ETFs from 2010; US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Details per market: [Coverage](#coverage). Treat the exchange's own notice as authoritative, always.
 
 What changed in each release, and which backtests a release asks you to re-run: [CHANGELOG.md](https://github.com/David-Marina/marina-rules/blob/main/CHANGELOG.md).
 
@@ -246,7 +246,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish. A result without it cannot be reproduced; a result with it can be re-run by anyone against the same bytes. For a reference list, [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project; the version and digest still come from `mr.citation()`.
 
 ```
-rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.14 sha256:f2b4568f41524166 code: marina-rules-core@1.2.0
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`, the version of the `marina-rules` package) and `sha256:…` the
@@ -440,8 +440,8 @@ Blank cells are blank on purpose. A missing rule raises `KeyError`; it does not 
   futures coverage starts 2024-01-01.
 - **DCE is not covered**: no Dalian Commodity Exchange product has a record or a coverage target.
 
-**Coverage statement (2026.12.07).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-07 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-07 --> of target-days**
-(837,564<!-- docnum:coverage.covered_days.2026-12-07 --> / 859,243<!-- docnum:coverage.target_days.2026-12-07 --> target-days to 2026-12-07; 149<!-- docnum:coverage.targets_complete.2026-12-07 --> targets complete; `python scripts/coverage_report.py`). Every gap that
+**Coverage statement (2026.12.14).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days**
+(838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 149<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete; `python scripts/coverage_report.py`). Every gap that
 remains is listed as `unresolved` in [`coverage/cn_targets.yaml`](https://github.com/David-Marina/marina-rules/blob/main/coverage/cn_targets.yaml) and counts as **not covered**:
 convertible-bond commission cap — SZSE 2006-07-01 → 2006-12-30 and 2014-08-25 → open, SSE 2021-12-31 → open — and minimum —
 SZSE 2006-07-01 → open, SSE 2021-12-31 → open (no official text states a level, or says there is none, for those periods); BJSE
@@ -459,13 +459,13 @@ each market's `known_gaps.yaml` are the statement.
 
 | Market group | `tracked_through` | Checked against |
 |---|---|---|
-| China A-share (XSHG, XSHE) | 2026-12-04 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
-| SHFE (XSGE) | 2026-12-07 | notices and daily settlement parameters, every trading day from 2024-01-02 |
-| INE (XINE) | 2026-12-07 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
-| CZCE (XZCE), GFEX | 2026-12-07 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of two CZCE rule amendments not read) |
-| Hong Kong (XHKG) | 2026-12-04 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases and stamp-duty rate page. The SFC's own news list and the circulars themselves were not read |
-| US equities (XNYS, XNAS) | 2026-12-04 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts, Nasdaq equity trader alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; every SEC document in the Federal Register. Whether the overnight session opened on 2026-12-06 as announced was not observed |
-| BSE (BJSE), stock-trading scopes | 2026-12-04 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
+| China A-share (XSHG, XSHE) | 2026-12-11 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
+| SHFE (XSGE) | 2026-12-11 | notices and daily settlement parameters, every trading day from 2024-01-02 |
+| INE (XINE) | 2026-12-11 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
+| CZCE (XZCE), GFEX | 2026-12-11 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of four CZCE rule amendments not read) |
+| Hong Kong (XHKG) | 2026-12-11 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases and stamp-duty rate page. The SFC's own news list and the circulars themselves were not read |
+| US equities (XNYS, XNAS) | 2026-12-04 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts, Nasdaq equity trader alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; every SEC document in the Federal Register. NYSE Arca's overnight trading was seen to start on 2026-12-06; whether Nasdaq's night session opened was not observed, so the date stays before it |
+| BSE (BJSE), stock-trading scopes | 2026-12-11 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
 | BJSE under scope `stock` (stamp duty, transfer fee), CFFEX (CCFX) | not tracked | open-ended answers are flagged on every date; closed answers are also flagged after the `data/VERSION` release day |
 
 Tracking follows each answering record’s storage scope and selected exchange. A query spanning tracked and untracked exchanges keeps both facts; it does not default to mainland tracking.
@@ -758,8 +758,7 @@ reader's reasons (`overflow_cell`, `short_row`, `unnamed_column`) into the row i
 in its `row_error` column (the adapter writes that column out as `row_error`, whatever its source spelling), or in a
 `row_error` key on every row when the source has none. A reason the cell already lists is not repeated. Copies of
 the rows (plain dicts, JSON, a DataFrame) therefore keep the refusal. The adapter report counts what the source's
-own `row_error` column held under `rows_refused.source_row_error`, whatever the text says (the text stays in the
-row's `row_error`); a reason the reader wrote there keeps its own key. `adapt_rows` applies the same row structure
+own `row_error` column held under `rows_refused.source_row_error`, (the text stays in the row's `row_error`), except a part, between `; ` separators, that is exactly one of the four reasons the reader writes itself (`overflow_cell`, `short_row`, `unnamed_column`, `duplicate_datetime_disagrees`): that part is counted under the reason's own key. `adapt_rows` applies the same row structure
 to rows it is given, as `check_rows` does: a `csv.DictReader` passed as it is keeps its row widths, and in any
 mapping a value under the key None (cells beyond the header) or under a column name that is empty after blanks are
 removed refuses the row (`overflow_cell`, `unnamed_column`); None and an empty string there are no cell, nor is an
@@ -785,8 +784,7 @@ regardless of row order; a `list_date` the fills give themselves is still compar
 dates and the row is refused when it differs. `listing.rows_skipped` counts the row and `listing.codes_unsettled`
 maps the code to its reason. Other codes still join normally. Bars follow the same rule (`bars.codes_unsettled`);
 a fill of an unsettled code is counted in `fills_without_a_bar`, as is a fill whose bar has every value empty or
-blanks only (a blank value is still written into a fill that lacks it, as it stands, and a log with such a fill gets
-no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
+blanks only (a blank value is still written into a fill that lacks it, as it stands, and compared with a value the fill has, which then differs and the row is refused; either way a log with such a fill gets no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
 `conversions`, `whitespace_trim` included.
 Two readable bars for one security and day of the fills are a file error, even when they are identical or only one
 of them has readable values; two different readable listing dates for one code of the fills are a file error too.

@@ -5509,21 +5509,23 @@ records:
       change to remove the rules that apply to the Night Session
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and 2026-72).
-    The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated data
-    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no document
-    showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
-    (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is known.
-    Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date 2026-12-07, and
-    effective_from is the announced calendar date, not a trade date. `overnight` is a half-open execution interval that
-    starts on the calendar day before its trade date; sessions start on the evenings named in `overnight_start_weekdays`,
-    so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open orders are cancelled; 03:55-04:00
-    is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since 2026-11-06 at the latest (the alert of
-    2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
-    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market closes at 20:00 on the eve of a closure
-    date and reopens at 21:00 on the closure date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
-    this value is not a trading calendar. Pre-market and post-market are unchanged. XNYS itself has no night session; NYSE
-    Arca is not XNYS.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and
+    2026-72). The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the
+    consolidated data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; the
+    confirming rule change (SR-NASDAQ-2026-108, Federal Register 2026-24965, published 2026-12-09) was filed and the SEC
+    designated it operative on 2026-12-06; Nasdaq would have withdrawn it had the SIPs found themselves unready on
+    2026-12-05, and no withdrawal was found by 2026-12-11. No document written after 2026-12-06 saying that the night
+    session opened was found. If the launch moves, this record will be corrected in the first release after the change
+    is known. Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date
+    2026-12-07, and effective_from is the announced calendar date, not a trade date. `overnight` is a half-open
+    execution interval that starts on the calendar day before its trade date; sessions start on the evenings named in
+    `overnight_start_weekdays`, so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open
+    orders are cancelled; 03:55-04:00 is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since
+    2026-11-06 at the latest (the alert of 2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and
+    is marked as subject to revision; published_at is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays:
+    the market closes at 20:00 on the eve of a closure date and reopens at 21:00 on the closure date, or on Sunday at
+    21:00 when that date is a Friday (Equity 1, Section 1(a)(19)); this value is not a trading calendar. Pre-market and
+    post-market are unchanged. XNYS itself has no night session; NYSE Arca is not XNYS.'
 - id: us.extended_hours.us_etf.xnas.2026-12-06
   scope: us_etf
   market: XNAS
@@ -5655,21 +5657,23 @@ records:
       change to remove the rules that apply to the Night Session
     content_sha256: 9623933c710356f3b8a36bf1d04a93da7f485c49a0c754521a8b14c549035837
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and 2026-72).
-    The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated data
-    plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no document
-    showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal Register
-    (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is known.
-    Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date 2026-12-07, and
-    effective_from is the announced calendar date, not a trade date. `overnight` is a half-open execution interval that
-    starts on the calendar day before its trade date; sessions start on the evenings named in `overnight_start_weekdays`,
-    so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open orders are cancelled; 03:55-04:00
-    is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since 2026-11-06 at the latest (the alert of
-    2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and is marked as subject to revision; published_at
-    is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays: the market closes at 20:00 on the eve of a closure
-    date and reopens at 21:00 on the closure date, or on Sunday at 21:00 when that date is a Friday (Equity 1, Section 1(a)(19));
-    this value is not a trading calendar. Pre-market and post-market are unchanged. XNYS itself has no night session; NYSE
-    Arca is not XNYS.'
+  notes: 'ANNOUNCED, NOT OBSERVED. The date is the one in Nasdaq''s notices (Equity Trader Alerts 2026-46, 2026-66 and
+    2026-72). The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the
+    consolidated data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; the
+    confirming rule change (SR-NASDAQ-2026-108, Federal Register 2026-24965, published 2026-12-09) was filed and the SEC
+    designated it operative on 2026-12-06; Nasdaq would have withdrawn it had the SIPs found themselves unready on
+    2026-12-05, and no withdrawal was found by 2026-12-11. No document written after 2026-12-06 saying that the night
+    session opened was found. If the launch moves, this record will be corrected in the first release after the change
+    is known. Production starts on Sunday 2026-12-06 at 21:00 America/New_York; that session belongs to trade date
+    2026-12-07, and effective_from is the announced calendar date, not a trade date. `overnight` is a half-open
+    execution interval that starts on the calendar day before its trade date; sessions start on the evenings named in
+    `overnight_start_weekdays`, so nothing opens on a Friday or Saturday evening. Trading ends at 03:55, when all open
+    orders are cancelled; 03:55-04:00 is the night-to-day handoff. The 03:55 end has been in Nasdaq''s alerts since
+    2026-11-06 at the latest (the alert of 2026-08-17 said 04:00; alerts 2026-47 and 2026-55 could not be retrieved) and
+    is marked as subject to revision; published_at is that date. Nothing trades on XNAS from 20:00 to 21:00. Holidays:
+    the market closes at 20:00 on the eve of a closure date and reopens at 21:00 on the closure date, or on Sunday at
+    21:00 when that date is a Friday (Equity 1, Section 1(a)(19)); this value is not a trading calendar. Pre-market and
+    post-market are unchanged. XNYS itself has no night session; NYSE Arca is not XNYS.'
 - id: us.luld_band_overnight.us_stock.2026-12-06
   scope: us_stock
   market: XNYS+XNAS
@@ -5843,29 +5847,32 @@ records:
       of Amendment 27 will not reopen during Overnight Protected Hours.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The operative date 2026-12-06 is the one in NYSE Arca''s regulatory memo RM-26-08 and
-    in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the conditions the SEC set for Nasdaq''s
-    night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated
-    data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no
-    document showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal
-    Register (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is
-    known. An overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs
-    to trade date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
+  notes: 'ANNOUNCED; OVERNIGHT TRADING OBSERVED ON NYSE ARCA. The operative date 2026-12-06 is the one in NYSE Arca''s
+    regulatory memo RM-26-08 and in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the
+    conditions the SEC set for Nasdaq''s night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s
+    night session start only once the consolidated data plans (SIPs) have told Nasdaq they are ready and Nasdaq has
+    filed a rule change confirming it; Nasdaq''s confirming rule change (Federal Register 2026-24965, published
+    2026-12-09) was designated operative on 2026-12-06, and NYSE Arca''s overnight trading started that evening (ICE
+    news release of 2026-12-07: "successfully launched extended trading hours"); the bands themselves were not observed
+    in operation. If the launch moves, this record will be corrected in the first release after the change is known. An
+    overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs to trade
+    date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
     are not covered by it. It applies to NMS stocks of both tiers wherever they trade overnight, so an XNYS-listed stock
-    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper = higher
-    reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the lower band
-    never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3 or USD 0.75
-    brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies both pct and
-    the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the consolidated
-    price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell out the Sunday
-    case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent during the session.
-    Touching a band starts no trading pause; the primary listing market may declare a regulatory halt. Amendment 27 (SEC
-    approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published 2026-10-13) changes it to
-    19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s operative date (anticipated 2026-12-06)
-    and no separate announcement was found, but the memo of 2026-11-10 and Nasdaq''s filing published 2026-11-27 both state
-    19:30. effective_to is that expiry as an exclusive calendar date: the session starting on 2027-02-09 is the last one
-    covered, and from 2027-02-10 the rule is a declared gap, with no reversion to 19:45 assumed. Kept at single-source:
-    the zero floor is explicit only in the NYSE Arca memo and the expiry only in the SEC order.'
+    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper =
+    higher reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the
+    lower band never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3
+    or USD 0.75 brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies
+    both pct and the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the
+    consolidated price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell
+    out the Sunday case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent
+    during the session. Touching a band starts no trading pause; the primary listing market may declare a regulatory
+    halt. Amendment 27 (SEC approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published
+    2026-10-13) changes it to 19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s
+    operative date (anticipated 2026-12-06) and no separate announcement was found, but the memo of 2026-11-10 and
+    Nasdaq''s filing published 2026-11-27 both state 19:30. effective_to is that expiry as an exclusive calendar date:
+    the session starting on 2027-02-09 is the last one covered, and from 2027-02-10 the rule is a declared gap, with no
+    reversion to 19:45 assumed. Kept at single-source: the zero floor is explicit only in the NYSE Arca memo and the
+    expiry only in the SEC order.'
   unit: USD
 - id: us.luld_band_overnight.us_etf.2026-12-06
   scope: us_etf
@@ -6040,27 +6047,30 @@ records:
       of Amendment 27 will not reopen during Overnight Protected Hours.
     content_sha256: 4513ae435c77123342de4466f3646f3e275a680dfc21e0156d64ebe53c40e6cd
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The operative date 2026-12-06 is the one in NYSE Arca''s regulatory memo RM-26-08 and
-    in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the conditions the SEC set for Nasdaq''s
-    night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s night session start only once the consolidated
-    data plans (SIPs) have told Nasdaq they are ready and Nasdaq has filed a rule change confirming it; by 2026-11-28 no
-    document showing those conditions met was found in Nasdaq''s alerts (to no. 2026-74) or by a subject search of the Federal
-    Register (to 2026-11-27). If the launch moves, this record will be corrected in the first release after the change is
-    known. An overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs
-    to trade date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
+  notes: 'ANNOUNCED; OVERNIGHT TRADING OBSERVED ON NYSE ARCA. The operative date 2026-12-06 is the one in NYSE Arca''s
+    regulatory memo RM-26-08 and in FINRA''s and Nasdaq''s rule filings. Overnight trading itself depends on the
+    conditions the SEC set for Nasdaq''s night session: The SEC''s approval (Federal Register 2026-07259) lets Nasdaq''s
+    night session start only once the consolidated data plans (SIPs) have told Nasdaq they are ready and Nasdaq has
+    filed a rule change confirming it; Nasdaq''s confirming rule change (Federal Register 2026-24965, published
+    2026-12-09) was designated operative on 2026-12-06, and NYSE Arca''s overnight trading started that evening (ICE
+    news release of 2026-12-07: "successfully launched extended trading hours"); the bands themselves were not observed
+    in operation. If the launch moves, this record will be corrected in the first release after the change is known. An
+    overlay for 21:00-04:00 Eastern (sessions starting on the evenings in `start_weekdays`; the first belongs to trade
+    date 2026-12-07), never a substitute for `luld_band`, whose daytime values are unchanged; pre-market and post-market
     are not covered by it. It applies to NMS stocks of both tiers wherever they trade overnight, so an XNYS-listed stock
-    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper = higher
-    reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the lower band
-    never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3 or USD 0.75
-    brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies both pct and
-    the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the consolidated
-    price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell out the Sunday
-    case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent during the session.
-    Touching a band starts no trading pause; the primary listing market may declare a regulatory halt. Amendment 27 (SEC
-    approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published 2026-10-13) changes it to
-    19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s operative date (anticipated 2026-12-06)
-    and no separate announcement was found, but the memo of 2026-11-10 and Nasdaq''s filing published 2026-11-27 both state
-    19:30. effective_to is that expiry as an exclusive calendar date: the session starting on 2027-02-09 is the last one
-    covered, and from 2027-02-10 the rule is a declared gap, with no reversion to 19:45 assumed. Kept at single-source:
-    the zero floor is explicit only in the NYSE Arca memo and the expiry only in the SEC order.'
+    has overnight bands although XNYS has no night session. Band: lower = lower reference price x (1 - pct), upper =
+    higher reference price x (1 + pct), each at least the minimum dollar width away from its reference price, and the
+    lower band never below zero. The class of minimum width is chosen by the official closing price; there are no USD 3
+    or USD 0.75 brackets and no doubling windows as in the daytime rule. For a leveraged product the caller multiplies
+    both pct and the minimum width by the leverage ratio. Both reference prices are adjusted for corporate actions; the
+    consolidated price is the last round-lot sale as of 19:30 Eastern before the session opens (the sources do not spell
+    out the Sunday case). `static` means the band is not recalculated from rolling trades; a corrected band may be sent
+    during the session. Touching a band starts no trading pause; the primary listing market may declare a regulatory
+    halt. Amendment 27 (SEC approval 2026-08-05) set the reference time at 19:45; Amendment 29 (summary order published
+    2026-10-13) changes it to 19:30 for no later than 2027-02-10. The Participants were to announce Amendment 29''s
+    operative date (anticipated 2026-12-06) and no separate announcement was found, but the memo of 2026-11-10 and
+    Nasdaq''s filing published 2026-11-27 both state 19:30. effective_to is that expiry as an exclusive calendar date:
+    the session starting on 2027-02-09 is the last one covered, and from 2027-02-10 the rule is a declared gap, with no
+    reversion to 19:45 assumed. Kept at single-source: the zero floor is explicit only in the NYSE Arca memo and the
+    expiry only in the SEC order.'
   unit: USD

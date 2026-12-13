@@ -340,7 +340,7 @@ number. Templates:
 - "Coverage for `main_board` / `session_schedule` on XSHG in 2024 is `unsupported` with `MISSING_EXCHANGE`; ask for the stock family or stop. REIT price limits on XSHG in 2024 are `complete`."
 - "Scope `unicorn` raises `ValueError` (unknown scope). Choose a name from the registry before querying; nothing was substituted."
 - "`price_limit_pct` is not a rule of `cffex_if`; the scope's daily limit is `price_limit_pct_of_prev_settlement` (0.10 of the previous settlement price on 2024-06-03). Answered under that name." — or, if that is not the quantity asked for: "not covered; nothing substituted."
-- "`session_schedule` / `shfe_cu` on 2026-12-10 is `BEYOND_TRACKING`: SHFE sources were checked only through 2026-12-07. Not answered."
+- "`session_schedule` / `shfe_cu` on 2026-12-17 is `BEYOND_TRACKING`: SHFE sources were checked only through 2026-12-11. Not answered."
 
 `cov["known_gap_ids"]` is the difference between *we know we don't cover this* (cite the `G-xxxx`, its
 `severity` says how wrong a substitute would be) and *nobody has looked* (no id). Both stop the run;
@@ -500,8 +500,7 @@ reader's reasons (`overflow_cell`, `short_row`, `unnamed_column`) into the row i
 in its `row_error` column (the adapter writes that column out as `row_error`, whatever its source spelling), or in a
 `row_error` key on every row when the source has none. A reason the cell already lists is not repeated. Copies of
 the rows (plain dicts, JSON, a DataFrame) therefore keep the refusal. The adapter report counts what the source's
-own `row_error` column held under `rows_refused.source_row_error`, whatever the text says (the text stays in the
-row's `row_error`); a reason the reader wrote there keeps its own key. `adapt_rows` applies the same row structure
+own `row_error` column held under `rows_refused.source_row_error`, (the text stays in the row's `row_error`), except a part, between `; ` separators, that is exactly one of the four reasons the reader writes itself (`overflow_cell`, `short_row`, `unnamed_column`, `duplicate_datetime_disagrees`): that part is counted under the reason's own key. `adapt_rows` applies the same row structure
 to rows it is given, as `check_rows` does: a `csv.DictReader` passed as it is keeps its row widths, and in any
 mapping a value under the key None (cells beyond the header) or under a column name that is empty after blanks are
 removed refuses the row (`overflow_cell`, `unnamed_column`); None and an empty string there are no cell, nor is an
@@ -527,8 +526,7 @@ regardless of row order; a `list_date` the fills give themselves is still compar
 dates and the row is refused when it differs. `listing.rows_skipped` counts the row and `listing.codes_unsettled`
 maps the code to its reason. Other codes still join normally. Bars follow the same rule (`bars.codes_unsettled`);
 a fill of an unsettled code is counted in `fills_without_a_bar`, as is a fill whose bar has every value empty or
-blanks only (a blank value is still written into a fill that lacks it, as it stands, and a log with such a fill gets
-no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
+blanks only (a blank value is still written into a fill that lacks it, as it stands, and compared with a value the fill has, which then differs and the row is refused; either way a log with such a fill gets no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
 `conversions`, `whitespace_trim` included.
 Two readable bars for one security and day of the fills are a file error, even when they are identical or only one
 of them has readable values; two different readable listing dates for one code of the fills are a file error too.

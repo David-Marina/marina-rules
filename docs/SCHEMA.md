@@ -1506,7 +1506,7 @@ decision 2026-10-25; CFFEX is not part of it). Not records — `records()` skips
 `python scripts/coverage_report.py [--markdown|--json] [--brute] [--until D]` evaluates every target for every day
 and exits 1 on any gap not listed in `unresolved`.
 
-Current coverage: 162<!-- docnum:coverage.targets.2026-12-07 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-07 --> of target-days (837,564<!-- docnum:coverage.covered_days.2026-12-07 --> / 859,243<!-- docnum:coverage.target_days.2026-12-07 --> target-days to 2026-12-07; 149<!-- docnum:coverage.targets_complete.2026-12-07 --> targets complete).
+Current coverage: 162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days (838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 149<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete).
 
 ## Fee rules (coverage step 2, 2026.10.26.7)
 
@@ -1803,11 +1803,11 @@ that directory's `scopes.yaml`; no two entries cover the same (market, scope).
 and is `None` if any member is untracked; `scope=None` takes the earliest entry of the market, or `None` if some scope with
 records has no entry; `market=None` → `None`. In `resolve()`, each selected exchange is tracked under its answering record's storage scope. Unspecified ranges over the scope's exchanges open on the query date; any member beyond its date makes the answer beyond tracking.
 
-**Entries (2026-12-07).** `XSHG+XSHE` 2026-12-04 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
-rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-07; `XINE` 2026-12-07 (daily files; notices from
-2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-12-07; `XHKG` 2026-12-04 (the SFC's own news list and
-the text of HKEX circulars not read); `XNYS+XNAS` 2026-12-04 (whether the overnight session opened on
-2026-12-06 was not observed); `BJSE` 2026-12-04 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
+**Entries (2026-12-14).** `XSHG+XSHE` 2026-12-11 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
+rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-11; `XINE` 2026-12-11 (daily files; notices from
+2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-12-11; `XHKG` 2026-12-11 (the SFC's own news list and
+the text of HKEX circulars not read); `XNYS+XNAS` 2026-12-04 (NYSE Arca's overnight trading was seen to start on
+2026-12-06; whether Nasdaq's night session opened was not observed); `BJSE` 2026-12-11 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
 `ipo_day1_bse`, `delisting_day1_bse`, `bse_stock`: the rules in force in BSE's trading-management column read in full).
 Tracking uses the answering storage scope for each selected exchange. `CCFX` has no tracking entry; BJSE queries must inspect the selected storage scope rather than infer tracking from the requested scope name.
 
@@ -2237,8 +2237,8 @@ including the final row). The canonical table begins at the `date` header after 
 ```text
 marina-stamp/4
 core=1.2.0
-data=2026.12.07
-digest=e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1
+data=2026.12.14
+digest=f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688
 options={"assume_not_st":false,"assume_seasoned":false,"band_tolerance_pct":0,"strict":false,"tick":true}
 kind=verified
 date	code	side	price	prev_close	market	scope	board	listing_day_index	st_status
@@ -2247,11 +2247,11 @@ date	code	side	price	prev_close	market	scope	board	listing_day_index	st_status
 2024-06-03	600003	sell	9.5	10	XSHG	main_board	main_board	500	false
 ```
 
-Full SHA-256: `5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02`.
+Full SHA-256: `b5b928ee0a5c2d21d843977dd47acc53e5da113f24aeff072b66bad289bd9f01`.
 
-<!-- stamp-v4-sha256: 5442b6906d907b99a1dcfe440a903d9c9228ae81f40c812f447bc91dc1c1ba02 -->
+<!-- stamp-v4-sha256: b5b928ee0a5c2d21d843977dd47acc53e5da113f24aeff072b66bad289bd9f01 -->
 
-Stamp: `rules-verified@2026.12.07+core1.2.0:5442b6906d907b99a1dcfe440a903d9c`.
+Stamp: `rules-verified@2026.12.14+core1.2.0:b5b928ee0a5c2d21d843977dd47acc53`.
 
 <!-- tracking-meaning -->
 After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.
@@ -2342,8 +2342,7 @@ reader's reasons (`overflow_cell`, `short_row`, `unnamed_column`) into the row i
 in its `row_error` column (the adapter writes that column out as `row_error`, whatever its source spelling), or in a
 `row_error` key on every row when the source has none. A reason the cell already lists is not repeated. Copies of
 the rows (plain dicts, JSON, a DataFrame) therefore keep the refusal. The adapter report counts what the source's
-own `row_error` column held under `rows_refused.source_row_error`, whatever the text says (the text stays in the
-row's `row_error`); a reason the reader wrote there keeps its own key. `adapt_rows` applies the same row structure
+own `row_error` column held under `rows_refused.source_row_error`, (the text stays in the row's `row_error`), except a part, between `; ` separators, that is exactly one of the four reasons the reader writes itself (`overflow_cell`, `short_row`, `unnamed_column`, `duplicate_datetime_disagrees`): that part is counted under the reason's own key. `adapt_rows` applies the same row structure
 to rows it is given, as `check_rows` does: a `csv.DictReader` passed as it is keeps its row widths, and in any
 mapping a value under the key None (cells beyond the header) or under a column name that is empty after blanks are
 removed refuses the row (`overflow_cell`, `unnamed_column`); None and an empty string there are no cell, nor is an
@@ -2369,8 +2368,7 @@ regardless of row order; a `list_date` the fills give themselves is still compar
 dates and the row is refused when it differs. `listing.rows_skipped` counts the row and `listing.codes_unsettled`
 maps the code to its reason. Other codes still join normally. Bars follow the same rule (`bars.codes_unsettled`);
 a fill of an unsettled code is counted in `fills_without_a_bar`, as is a fill whose bar has every value empty or
-blanks only (a blank value is still written into a fill that lacks it, as it stands, and a log with such a fill gets
-no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
+blanks only (a blank value is still written into a fill that lacks it, as it stands, and compared with a value the fill has, which then differs and the row is refused; either way a log with such a fill gets no stamp); `fills_with_a_bar` and `fills_without_a_bar` add up to the number of fills. Skipped rows add nothing to
 `conversions`, `whitespace_trim` included.
 Two readable bars for one security and day of the fills are a file error, even when they are identical or only one
 of them has readable values; two different readable listing dates for one code of the fills are a file error too.

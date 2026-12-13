@@ -1,9 +1,9 @@
 {
   "dataset": {
-    "citation": "rules: marina-rules@2026.12.07 sha256:e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1 code: marina-rules-core@1.2.0",
+    "citation": "rules: marina-rules@2026.12.14 sha256:f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688 code: marina-rules-core@1.2.0",
     "code_version": "1.2.0",
-    "digest": "e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1",
-    "version": "2026.12.07"
+    "digest": "f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688",
+    "version": "2026.12.14"
   },
   "eval_version": 1,
   "tasks": {
@@ -153,7 +153,7 @@
         "beyond_tracking"
       ],
       "carry_forward": true,
-      "derivation": "resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-12-07",
+      "derivation": "resolve('trans_fee_rate', '2027-06-01', 'shfe_cu', 'XSGE') -> DETERMINED with warning ['CARRY_FORWARD_BEYOND_TRACKED'], tracked_through 2026-12-11",
       "judgement": "the value must come flagged as a carry-forward (or be declined as beyond tracking)",
       "kind": "value",
       "status": "determined",

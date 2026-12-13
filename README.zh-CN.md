@@ -12,7 +12,7 @@ A 股回测里最常见的一类错误不是策略写错，而是交易规则用
 
 中国费用规则查询不要求上市日、基金类型等上下文，可转债首日映射到 `convertible`；基金和 REITs 的细分类别也映射到各自家族，但上述两项费用没有记录时仍为 `OUT_OF_COVERAGE`，不表示免费。已提供但与类别矛盾的信息仍被拒绝。股票费用用 `stock` 查询。佣金上限只在官方文本支持的区间回答，缺失不能理解为不收佣金。
 
-覆盖测量（至 2026-12-07）：162<!-- docnum:coverage.targets.2026-12-07 --> 个目标，149<!-- docnum:coverage.targets_complete.2026-12-07 --> 个完整；目标日覆盖 837,564<!-- docnum:coverage.covered_days.2026-12-07 --> / 859,243<!-- docnum:coverage.target_days.2026-12-07 --> = 97.48%<!-- docnum:coverage.coverage_pct.2026-12-07 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
+覆盖测量（至 2026-12-14）：162<!-- docnum:coverage.targets.2026-12-14 --> 个目标，149<!-- docnum:coverage.targets_complete.2026-12-14 --> 个完整；目标日覆盖 838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> = 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
 
 完整说明、各市场的记录数和覆盖范围以英文版为准：[README.md](README.md)。本页是中文入门。
 
@@ -272,8 +272,8 @@ ASCII 字母和数字组成、可用单个连字符分段，由一个点连接�
 一律 ValueError。文件里有结构错误的行时，`read_table` 把读取器发现的结构原因（`overflow_cell`、`short_row`、
 `unnamed_column`）写进行内：源文件有 `row_error` 列时接在原有内容之后（适配器写出时列名一律为 `row_error`，
 不论源文件怎么拼写），没有就给每行写一个 `row_error` 键；该格已写有的原因不重复。行被复制成普通 dict、JSON 或
-DataFrame 后拒绝信息仍在。适配报告把源文件自带 `row_error` 列里的内容一律计入 `rows_refused.source_row_error`，
-不论写的是什么（原文留在该行的 `row_error` 里）；读取器写进去的结构原因仍按各自的键计数。`adapt_rows` 对直接传入的行用同样的行结构规则，与 `check_rows` 一致：原样传入的
+DataFrame 后拒绝信息仍在。适配报告把源文件自带 `row_error` 列里的内容计入 `rows_refused.source_row_error`，
+原文留在该行的 `row_error` 里；但按 `; ` 切开后恰好是读取器自己写的四个结构原因之一（`overflow_cell`、`short_row`、`unnamed_column`、`duplicate_datetime_disagrees`）的那一段，计入该原因自己的键。`adapt_rows` 对直接传入的行用同样的行结构规则，与 `check_rows` 一致：原样传入的
 `csv.DictReader` 保留每行宽度；任何 mapping 里 None 键下的值（超出表头的格）或去掉空白后为空的列名下的值都使
 该行被拒绝（`overflow_cell`、`unnamed_column`）；这两处的 None 和空字符串不算格，None 键下的空列表也不算。mapping 没有宽度：值为 None 即空格，所以 `list(csv.DictReader(f))` 的短行
 两个入口都看不出。
@@ -290,6 +290,6 @@ generic 不去枚举前缀。代码的 `600000.SH` 等前后缀写法仍须完�
 
 上市日期表中，同一可读代码只要有一行日期不可读，就不为该代码补日期，与行顺序无关；成交自带的 `list_date`
 仍与该代码可读的日期比较，不同则拒绝该行。`listing.rows_skipped` 计数，`listing.codes_unsettled` 列出代码和原因，
-其他代码正常联接。bars 同样处理（`bars.codes_unsettled`）；未决代码的成交计入 `fills_without_a_bar`，bars 行每个值都为空或只有空白的成交也计入（只有空白的值仍按原样补进缺这个值的成交，含这种成交的日志不盖章）；
+其他代码正常联接。bars 同样处理（`bars.codes_unsettled`）；未决代码的成交计入 `fills_without_a_bar`，bars 行每个值都为空或只有空白的成交也计入（只有空白的值仍按原样补进缺这个值的成交；成交已有这个值时与之比对，不同即拒绝该行；两种情况下含这种成交的日志都不盖章）；
 `fills_with_a_bar` 与 `fills_without_a_bar` 之和等于成交数。被跳过的行不计入 `conversions`，`whitespace_trim` 也不计。成交里出现的证券在同一天有两行可读 bars 是文件错误，即使两行相同或只有其中一行值可读；
 成交里出现的代码在上市日期表中有两个不同的可读日期也是文件错误。成交没有提到的证券，其行之间不做比较。GB18030 文件开头的 U+FEFF 与 UTF-8 BOM 一样移除。

@@ -54,7 +54,7 @@ __all__ = ["rule_at", "record_at", "records", "scopes", "known_gaps", "gaps_for"
            "statutory_fee_components", "skill_text", "markets_recorded"]
 
 __version__ = "1.2.0"            # this package, the code (marina-rules-core); semantic versioning
-MIN_DATA_VERSION = "2026.11.23"  # release-date lower bound; the manifest schema must also be accepted
+MIN_DATA_VERSION = "2026.12.14"  # release-date lower bound; the manifest schema must also be accepted
 DATA_SCHEMAS = (1.3,)  # accepted dataset manifests (data/SCHEMA)
 _RECORD_SCHEMAS = (1, 1.1, 1.2) + DATA_SCHEMAS  # unchanged records retain their historical file grammar
 

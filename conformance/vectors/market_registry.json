@@ -17,7 +17,7 @@
    "market-semantics",
    "registry-rulings"
   ],
-  "ruleset_version_min": "2026.12.07",
+  "ruleset_version_min": "2026.12.14",
   "code_version_min": "1.2.0"
  },
  {
@@ -38,7 +38,7 @@
    "market-semantics",
    "registry-rulings"
   ],
-  "ruleset_version_min": "2026.12.07",
+  "ruleset_version_min": "2026.12.14",
   "code_version_min": "1.2.0"
  },
  {
@@ -58,7 +58,7 @@
    "market-semantics",
    "registry-rulings"
   ],
-  "ruleset_version_min": "2026.12.07",
+  "ruleset_version_min": "2026.12.14",
   "code_version_min": "1.2.0"
  },
  {
@@ -79,7 +79,7 @@
    "market-semantics",
    "registry-rulings"
   ],
-  "ruleset_version_min": "2026.12.07",
+  "ruleset_version_min": "2026.12.14",
   "code_version_min": "1.2.0"
  },
  {
@@ -106,7 +106,7 @@
    "market-semantics",
    "registry-rulings"
   ],
-  "ruleset_version_min": "2026.12.07",
+  "ruleset_version_min": "2026.12.14",
   "code_version_min": "1.2.0"
  }
 ]

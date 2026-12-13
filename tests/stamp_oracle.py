@@ -12,6 +12,7 @@ import json
 import re
 from decimal import Decimal
 
+import marina_rules_core as mr
 from marina_rules_core import registry
 
 STANDARD = ('date','code','side','price','prev_close','market','scope','fee','turnover',
@@ -252,6 +253,11 @@ def expected_report(case, *, core_version, data_version, digest, citation):
         if not basic:
             finding['detail'] = finding['detail'][len(opening):]
     report.update(code_version=core_version, marina_rules_version=data_version, dataset_sha256=digest, citation=citation)
+    # Tracked-through dates are release metadata that moves every week: the captured report keeps the markets it
+    # listed and its row counts, and takes each date from the registry of the dataset under test.
+    tracking=report['tracking']
+    tracking['tracked_through']={m: mr.tracked_through(m or None) for m in tracking['tracked_through']}
+    tracking['tracked_scopes']={m: mr.tracked_scopes(m) for m in tracking['tracked_scopes']}
     if 'boolean_case' in case:
         # Adapter inventory derives from captured base mapping plus the newly carried
         # context fields. These source rows use only already canonical values except

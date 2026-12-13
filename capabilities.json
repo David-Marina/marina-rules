@@ -1,7 +1,7 @@
 {
  "capabilities_version": "2",
- "ruleset_version": "2026.12.07",
- "ruleset_hash": "e4df0f675ce26f2c85c128ca2f44a01a7d72d0c5815d6a9d80063e0a4ba59ca1",
+ "ruleset_version": "2026.12.14",
+ "ruleset_hash": "f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -10140,9 +10140,9 @@
    {
     "market": "XSHG+XSHE",
     "scopes": null,
-    "tracked_through": "2026-12-04",
-    "basis": "Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-11-30 against the 2026-11-23 snapshot, no new title matching rule keywords; 2026-12-07 against the 2026-11-30 snapshot, one - CSDC Shenzhen's revised bond registration and settlement guide of 2026-12-04, in force 2026-12-07, whose notice concerns the listing-registration service; the guide itself was not read). A title-keyword check, not a reading of every notice.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "Listing pages of SSE trading rules and news, SZSE business rules and notices, CSDC notices and fee tables and MOF announcements, diffed weekly (2026-12-07 against the 2026-11-30 snapshot, one new title matching rule keywords - CSDC Shenzhen's revised bond registration and settlement guide of 2026-12-04, in force 2026-12-07, whose notice concerns the listing-registration service; the guide itself was not read; 2026-12-13 against the 2026-12-07 snapshot, none). A title-keyword check, not a reading of every notice.",
+    "updated": "2026-12-13"
    },
    {
     "market": "BJSE",
@@ -10154,37 +10154,37 @@
      "delisting_day1_bse",
      "bse_stock"
     ],
-    "tracked_through": "2026-12-04",
-    "basis": "The rules in force in BSE's trading-management column, followed document by document from the newest one read (by the source watch on 2026-12-04 and 2026-12-07 - the margin-financing ratio notice of 2026-11-22, in force 2026-11-30, which is not a rule Marina records, and no newer document). The 25 documents of 2021-11-02 to 2026-10-16 were read in full on 2026-11-19 and both editions of the trading rules compared article by article. Not read - superseded editions other than the 2021 trial rules, BSE notices outside that column, and BSE fee notices.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "The rules in force in BSE's trading-management column, followed document by document from the newest one read (by the source watch on 2026-12-04, 2026-12-07 and 2026-12-13 - the margin-financing ratio notice of 2026-11-22, in force 2026-11-30, which is not a rule Marina records, and no newer document). The 25 documents of 2021-11-02 to 2026-10-16 were read in full on 2026-11-19 and both editions of the trading rules compared article by article. Not read - superseded editions other than the 2021 trial rules, BSE notices outside that column, and BSE fee notices.",
+    "updated": "2026-12-13"
    },
    {
     "market": "XSGE",
     "scopes": null,
-    "tracked_through": "2026-12-07",
-    "basis": "SHFE notices (list page to 2026-12-07) and daily settlement-parameter and trade-argument files, every trading day from 2024-01-02 to 2026-12-07. Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "SHFE notices (list page to 2026-12-11) and daily settlement-parameter and trade-argument files, every trading day from 2024-01-02 to 2026-12-11. Corrugated base paper futures (CM) are recorded from their announced listing day, 2026-12-18, on the listing notice alone; the preparatory notices of 2026-12-11 (delivery fees and storage rent, supplementary delivery rules, market makers) set no margin, band or trading fee. The consultation of 2026-12-11 on market-making rules is not in force.",
+    "updated": "2026-12-13"
    },
    {
     "market": "XINE",
     "scopes": null,
-    "tracked_through": "2026-12-07",
-    "basis": "INE daily settlement-parameter / trade-argument files, every trading day from 2024-01-02 to 2026-12-07. INE notices to 2026-11-02; from 2026-11-03 only those republished on shfe.com.cn were read, because the INE notice list refuses automated access.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "INE daily settlement-parameter / trade-argument files, every trading day from 2024-01-02 to 2026-12-11. INE notices to 2026-11-02; from 2026-11-03 only those republished on shfe.com.cn were read, because the INE notice list refuses automated access.",
+    "updated": "2026-12-13"
    },
    {
     "market": "XZCE",
     "scopes": null,
-    "tracked_through": "2026-12-07",
-    "basis": "CZCE daily settlement-parameter files, every trading day from 2024-01-02 to 2026-12-07; the notice list read by title for 2026-11-18 to 2026-12-07 (minimum order sizes, a consultation, a risk reminder, training notices, delivery warehouses, and the notice of 2026-12-04 on thermal coal contract 2712, which keeps the margin and band of the listed contracts; none changes a rule Marina records). Not read - the attachments of the business-rule amendments of 2026-11-06 and 2026-11-17.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "CZCE daily settlement-parameter files, every trading day from 2024-01-02 to 2026-12-11; the notice list read by title for 2026-11-18 to 2026-12-11 (minimum order sizes, consultations, a risk reminder, training notices, delivery warehouses, thermal coal contract 2712 on the terms of the listed contracts, and amendments of the methanol rules, in force from the listing of contract 2712, and of the dried red jujube rules; none changes a rule Marina records as far as the notices say). Not read - the attachments of the business-rule amendments of 2026-11-06, 2026-11-17, 2026-12-10 and 2026-12-11.",
+    "updated": "2026-12-13"
    },
    {
     "market": "GFEX",
     "scopes": null,
-    "tracked_through": "2026-12-07",
-    "basis": "GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-12-07, and the notice list for 2026-10-28 to 2026-12-07 (changes since 2026-11-18 - a hedging margin of SI2612 and the delivery-month margins of the 2612 contracts, which Marina does not record; lithium hydroxide futures listed 2026-11-26). Daily bands are not published; bands rest on notices.",
-    "updated": "2026-12-07"
+    "tracked_through": "2026-12-11",
+    "basis": "GFEX daily settlement parameters, every trading day from 2024-01-02 to 2026-12-11, and the notice list for 2026-10-28 to 2026-12-11 (changes since 2026-11-18 - a hedging margin of SI2612 and the delivery-month margins of the 2612 contracts, which Marina does not record; lithium hydroxide futures listed 2026-11-26; the trading fees of PS2712 and LC2712 of 2026-12-10, equal to the records, their close-today fees in the known gaps; a consultation on three business rules of 2026-12-11, not in force). Daily bands are not published; bands rest on notices.",
+    "updated": "2026-12-13"
    }
   ],
   "untracked_markets": [
