@@ -1506,7 +1506,7 @@ decision 2026-10-25; CFFEX is not part of it). Not records — `records()` skips
 `python scripts/coverage_report.py [--markdown|--json] [--brute] [--until D]` evaluates every target for every day
 and exits 1 on any gap not listed in `unresolved`.
 
-Current coverage: 162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days (838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 149<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete).
+Current coverage: 162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days (838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 150<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete).
 
 ## Fee rules (coverage step 2, 2026.10.26.7)
 

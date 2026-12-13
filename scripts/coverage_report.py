@@ -15,7 +15,9 @@ identical intervals (tests/test_coverage_targets.py asserts this).
 Gaps the maintainer accepts as unresolvable from official sources are listed in the ``unresolved:``
 section of the targets file with a reason. They still count as NOT covered in the percentage; they only
 stop the run from failing. A target with ``not_applicable: {reason, sources: [hashed]}`` counts as fully covered
-and is listed separately in every output mode.
+and is listed separately in every output mode. A target with ``answered_by: [{from, to, targets, reason}]`` counts
+the days of that window as covered only while every listed target (same market and rule, exactly that window) is
+complete; the days stay in the denominator and are listed under ``answered_by`` in the JSON row.
 Targets are never shrunk to hide a gap.
 """
 from __future__ import annotations
@@ -91,11 +93,25 @@ def load(path: str = TARGETS) -> dict:
             raise ValueError(f"target {t['id']}: end must be after start")
         if "not_applicable" in t:
             _check_not_applicable(t["id"], t["not_applicable"])
+        for a in t.get("answered_by") or []:
+            if not (isinstance(a, dict) and str(a.get("reason", "")).strip() and a.get("targets")
+                    and _d(a.get("from")) and _d(a.get("to")) and _d(a["from"]) < _d(a["to"])):
+                raise ValueError(f"target {t['id']}: answered_by needs from < to, targets and a reason")
         out.append({**t, "start": start, "end": end})
     ids = [t["id"] for t in out]
     dup = {i for i in ids if ids.count(i) > 1}
     if dup:
         raise ValueError(f"duplicate target ids: {sorted(dup)}")
+    by_id = {t["id"]: t for t in out}
+    for t in out:
+        for a in t.get("answered_by") or []:
+            for o in a["targets"]:
+                x = by_id.get(o)
+                if x is None or o == t["id"]:
+                    raise ValueError(f"target {t['id']}: answered_by names unknown target {o}")
+                if (x["market"], x["rule"]) != (t["market"], t["rule"]) or (x["start"], x["end"]) != (_d(a["from"]), _d(a["to"])):
+                    raise ValueError(f"target {t['id']}: answered_by target {o} must have the same market and rule "
+                                     f"and run exactly from {a['from']} to {a['to']}")
     unresolved = doc.get("unresolved") or []
     known = set(ids)
     for u in unresolved:
@@ -190,8 +206,23 @@ def run(until: str | None = None, brute: bool = False, path: str = TARGETS) -> d
         allow.setdefault(x["target"], []).append(x)
     rows, failing = [], []
     tot = cov = 0
+    checked = {t["id"]: check_target(t, u, brute) for t in cfg["targets"]}
     for t in cfg["targets"]:
-        r = check_target(t, u, brute)
+        r = dict(checked[t["id"]])
+        answered = []
+        for a in t.get("answered_by") or []:
+            if any(checked[o]["gaps"] for o in a["targets"]):
+                continue                                   # a split target has a gap: the window stays uncovered
+            keep = []
+            for g in r["gaps"]:
+                if a["from"] <= g["from"] and g["to"] <= a["to"]:
+                    answered.append({**g, "targets": list(a["targets"])})
+                else:
+                    keep.append(g)
+            r["gaps"] = keep
+        if answered:
+            r["covered_days"] += sum(g["days"] for g in answered)
+        r["answered_by"] = answered
         tot += r["days"]; cov += r["covered_days"]
         allowed, unexplained = [], []
         for g in r["gaps"]:

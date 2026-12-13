@@ -440,17 +440,18 @@ Blank cells are blank on purpose. A missing rule raises `KeyError`; it does not 
   futures coverage starts 2024-01-01.
 - **DCE is not covered**: no Dalian Commodity Exchange product has a record or a coverage target.
 
-**Coverage statement (2026.12.14).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days**
-(838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 149<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete; `python scripts/coverage_report.py`). Every gap that
+**Coverage statement (2026.12.14).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days**
+(838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 150<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete; `python scripts/coverage_report.py`). Every gap that
 remains is listed as `unresolved` in [`coverage/cn_targets.yaml`](https://github.com/David-Marina/marina-rules/blob/main/coverage/cn_targets.yaml) and counts as **not covered**:
 convertible-bond commission cap — SZSE 2006-07-01 → 2006-12-30 and 2014-08-25 → open, SSE 2021-12-31 → open — and minimum —
 SZSE 2006-07-01 → open, SSE 2021-12-31 → open (no official text states a level, or says there is none, for those periods); BJSE
-stock commission cap / minimum 2021-11-15 → open (no official text sets one); the context-free ChiNext delisting scope
-2020-08-24 → 2020-12-31 (answered by the split scopes `delisting_chinext_pre0824` / `delisting_chinext_post0824`, G-0016);
+stock commission cap / minimum 2021-11-15 → open (no official text sets one);
 convertible handling fee — SSE 2009-12-01 → 2010-12-01 (G-0526, 365 days), SZSE 2006-07-01 → 2006-12-30 (G-0527, 182 days);
 SZSE fund and B-share handling fee 2006-07-01 → 2006-12-30 (G-0528, G-0529); money-market ETF handling fee from the first
 listing to 2015-08-01 — SSE from 2013-01-28 (G-0530), SZSE from 2014-10-20 (G-0531).
-CI fails on any gap not so listed.
+CI fails on any gap not so listed. The context-free ChiNext delisting scope has no record from 2020-08-24 to 2020-12-31
+(the band depended on the entry date, G-0016); those days count as covered because the split scopes
+`delisting_chinext_pre0824` / `delisting_chinext_post0824` answer them, and only while both are complete (`answered_by`).
 Coverage targets exist for China A-shares only; for the other markets the table above and
 each market's `known_gaps.yaml` are the statement.
 

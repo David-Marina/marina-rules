@@ -18,6 +18,11 @@
 # covered and the report lists it separately. Form: {reason: "...", sources: [{url, content_sha256 (64 hex, computed
 # with scripts/hash_source.py), hash_kind, quote}]}.
 #
+# A target may carry `answered_by: [{from, to, targets: [ids], reason}]` for a window in which its scope has no record
+# because the rule there depends on a context key, and other targets (same market and rule, each starting at `from`
+# and ending at `to`) answer it. Days of the window count as covered only while every listed target is complete over
+# the whole window; otherwise they stay gaps. The days stay in the denominator: the target is not shrunk.
+#
 # Transfer-fee mapping (step 2). For each market and day exactly one transfer-fee rule is expected:
 #   XSHG  2006-07-01..2015-08-01  transfer_fee_par_value   (fraction of traded PAR VALUE, CSDC portion)
 #   XSHG  2015-08-01..            transfer_fee_each_side   (fraction of turnover)
@@ -343,6 +348,15 @@ targets:
   rule: price_limit_pct
   start: '2012-12-17'
   existence: delisting_period_szse
+  answered_by:
+  - from: '2020-08-24'
+    to: '2020-12-31'
+    targets: [XSHE:delisting_chinext_pre0824:price_limit_pct, XSHE:delisting_chinext_post0824:price_limit_pct]
+    reason: 'The band in this window depended on the date the stock entered the delisting period (深证上〔2020〕620号:
+      10% if before 2020-08-24, 20% if on or after), so the context-free scope has no record here (G-0016). The split
+      scopes answer it, selected by context key delisting_entry_before_2020_08_24. These days count as covered only while
+      both split targets are complete over the whole window (maintainer decision 2026-12-13; until then counted as not
+      covered by the decision of 2026-10-26).'
 - id: XSHE:delisting_chinext_pre0824:price_limit_pct
   market: XSHE
   scope: delisting_chinext_pre0824
@@ -1267,11 +1281,6 @@ unresolved:
   from: '2021-11-15'
   to: null
   reason: "No official text found that sets a statutory cap / minimum for brokerage commission on BSE stocks. 证监发〔2002〕21号 covers a股、b股、证券投资基金 on the exchanges of 2002; whether BSE stocks (former NEEQ select-tier shares, settled by CSDC Beijing) fall under it is not stated by any CSRC/BSE/CSDC text located. Broker fee schedules disagree (some state a 3‰ cap with ¥5 minimum, others 2‰ or no minimum) and are not official. bse.cn / bseinfo.net / neeq.com.cn searched for 佣金 rules; only exchange handling fees (北证公告〔2021〕49号) were found. The BSE trading rules (2021 trial 9.1, 2026 9.1) say only 投资者买卖证券成交的，应当按规定向会员交纳佣金 and 9.3 收费…按有关规定执行 — no level. Searched again 2026-10-29 (step 4): CSRC Order 204 证券经纪业务管理办法 (in force 2023-02-28) art. 28 requires brokers to publish and follow their own schedule and forbids commissions 明显低于服务成本 — no cap, and no statement that commission is uncapped; art. 51 extends it to 国务院批准的其他证券交易场所 by analogy only. NEEQ 股转系统公告〔2013〕7号 (fee schedule) attachments: neeq.com.cn returns 403 to non-browser clients and no archived copy exists; a 2015 broker document claims NEEQ applied the 2002 3‰ cap (not official, and NEEQ ≠ BSE). bse.cn search for 佣金 returns only company disclosures."
-- target: XSHE:delisting_chinext:price_limit_pct
-  from: '2020-08-24'
-  to: '2020-12-31'
-  reason: 'Answered by the split scopes delisting_chinext_pre0824 (10%) / delisting_chinext_post0824 (20%), selected by context key delisting_entry_before_2020_08_24 (深证上〔2020〕620号; both targets complete). The context-free scope delisting_chinext cannot answer this window because the band depended on the entry date (G-0016). Kept as a target and counted as not covered by maintainer decision 2026-10-26.'
-
 - target: XSHG:convertible:handling_fee_each_side
   from: '2009-12-01'
   to: '2010-12-01'

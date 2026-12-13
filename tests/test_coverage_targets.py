@@ -137,12 +137,50 @@ def test_one_transfer_fee_rule_per_market_and_day():
     assert tg["XSHG:stock:transfer_fee_par_value"]["end"] == tg["XSHG:stock:transfer_fee_each_side"]["start"] == "2015-08-01"
 
 
-def test_chinext_delisting_window_split_targets_complete_and_parent_unresolved():
+def test_chinext_delisting_window_answered_by_complete_split_targets():
     rep = cr.run(UNTIL)
     rows = {r["id"]: r for r in rep["rows"]}
     for sc in ("delisting_chinext_pre0824", "delisting_chinext_post0824"):
         r = rows[f"XSHE:{sc}:price_limit_pct"]
         assert not r["gaps"] and r["days"] == 129
     parent = rows["XSHE:delisting_chinext:price_limit_pct"]
+    assert parent["gaps"] == [] and parent["covered_days"] == parent["days"]
+    assert [(g["from"], g["to"], g["days"]) for g in parent["answered_by"]] == [("2020-08-24", "2020-12-31", 129)]
+    with pytest.raises(KeyError):          # the context-free scope still has no record there
+        mr.record_at("price_limit_pct", "2020-09-01", "delisting_chinext", "XSHE")
+
+
+def test_answered_window_stays_uncovered_when_a_split_target_has_a_gap(monkeypatch):
+    rep = cr.run(UNTIL)
+    real = cr.check_target
+    def broken(t, until, brute=False):
+        r = real(t, until, brute)
+        if t["id"] == "XSHE:delisting_chinext_post0824:price_limit_pct":
+            r = {"days": r["days"], "covered_days": r["days"] - 1,
+                 "gaps": [{"from": "2020-09-01", "to": "2020-09-02", "days": 1}]}
+        return r
+    monkeypatch.setattr(cr, "check_target", broken)
+    rep2 = cr.run(UNTIL)
+    parent = {r["id"]: r for r in rep2["rows"]}["XSHE:delisting_chinext:price_limit_pct"]
     assert [(g["from"], g["to"]) for g in parent["gaps"]] == [("2020-08-24", "2020-12-31")]
-    assert parent["gaps"] == parent["allowed_gaps"]          # listed as unresolved, still not covered
+    assert parent["answered_by"] == []
+    assert rep2["covered_days"] == rep["covered_days"] - 129 - 1
+
+
+@pytest.mark.parametrize("change", ["unknown", "other_window", "other_rule", "no_reason"])
+def test_answered_by_is_validated(tmp_path, change):
+    doc = _doc()
+    t = next(t for t in doc["targets"] if t.get("answered_by"))
+    a = t["answered_by"][0]
+    if change == "unknown":
+        a["targets"] = a["targets"] + ["XSHE:no_such_scope:price_limit_pct"]
+    elif change == "other_window":
+        a["to"] = "2021-01-31"
+    elif change == "other_rule":
+        a["targets"] = ["XSHE:main_board:price_limit_pct"]
+    else:
+        a["reason"] = " "
+    p = tmp_path / "t.yaml"
+    p.write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ValueError, match="answered_by"):
+        cr.load(str(p))

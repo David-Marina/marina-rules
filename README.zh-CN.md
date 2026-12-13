@@ -12,7 +12,7 @@ A 股回测里最常见的一类错误不是策略写错，而是交易规则用
 
 中国费用规则查询不要求上市日、基金类型等上下文，可转债首日映射到 `convertible`；基金和 REITs 的细分类别也映射到各自家族，但上述两项费用没有记录时仍为 `OUT_OF_COVERAGE`，不表示免费。已提供但与类别矛盾的信息仍被拒绝。股票费用用 `stock` 查询。佣金上限只在官方文本支持的区间回答，缺失不能理解为不收佣金。
 
-覆盖测量（至 2026-12-14）：162<!-- docnum:coverage.targets.2026-12-14 --> 个目标，149<!-- docnum:coverage.targets_complete.2026-12-14 --> 个完整；目标日覆盖 838,614<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> = 97.48%<!-- docnum:coverage.coverage_pct.2026-12-14 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
+覆盖测量（至 2026-12-14）：162<!-- docnum:coverage.targets.2026-12-14 --> 个目标，150<!-- docnum:coverage.targets_complete.2026-12-14 --> 个完整；目标日覆盖 838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> = 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
 
 完整说明、各市场的记录数和覆盖范围以英文版为准：[README.md](README.md)。本页是中文入门。
 
