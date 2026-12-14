@@ -56,6 +56,10 @@ __all__ = ["rule_at", "record_at", "records", "scopes", "known_gaps", "gaps_for"
 __version__ = "1.2.0"            # this package, the code (marina-rules-core); semantic versioning
 MIN_DATA_VERSION = "2026.12.14"  # release-date lower bound; the manifest schema must also be accepted
 DATA_SCHEMAS = (1.3,)  # accepted dataset manifests (data/SCHEMA)
+# The newest released marina-rules-core that reads datasets older than MIN_DATA_VERSION (checked from PyPI:
+# marina-rules 2026.12.07 with marina-rules-core 1.1.0). Datasets up to 2026.12.07 accept any core below 2, so
+# pinning only such a dataset installs this core, which refuses it; the error names this version as the way back.
+OLDER_DATA_CORE = "1.1.0"
 _RECORD_SCHEMAS = (1, 1.1, 1.2) + DATA_SCHEMAS  # unchanged records retain their historical file grammar
 
 
@@ -158,6 +162,15 @@ def _check_code_version(data_dir, installed):
             "Run: pip install -U marina-rules-core")
 
 
+def _older_data_hint(version: str) -> str:
+    """The second way out for a dataset older than this code reads: keep it, and install the code it was released
+    with. Only the citation of an earlier result names that exactly; without one, only a checked pairing is offered."""
+    return (f" - or keep the dataset {version} and install the code it was released with: the citation of your earlier "
+            f"result names it (code: marina-rules-core@X.Y.Z), pip install \"marina-rules-core==X.Y.Z\"; without a "
+            f"citation, marina-rules-core {OLDER_DATA_CORE} reads datasets before {MIN_DATA_VERSION}: "
+            f"pip install \"marina-rules=={version}\" \"marina-rules-core=={OLDER_DATA_CORE}\"")
+
+
 def _check_data(data_dir: str) -> str:
     """The version of the dataset in ``data_dir`` after checking that this code can read it (data/VERSION is at least
     MIN_DATA_VERSION, data/SCHEMA is one of DATA_SCHEMAS). Raises IncompatibleData naming the package to upgrade."""
@@ -170,7 +183,8 @@ def _check_data(data_dir: str) -> str:
     if key < _version_key(MIN_DATA_VERSION):
         raise IncompatibleData(
             f"marina_rules: marina-rules-core {__version__} needs the dataset marina-rules {MIN_DATA_VERSION} or later; "
-            f"the installed dataset is {version}. Upgrade the data: pip install -U marina-rules")
+            f"the installed dataset is {version}. Upgrade the data: pip install -U marina-rules"
+            + _older_data_hint(version))
     num = float(schema) if _re.match(r"^\d+(\.\d+)?$", schema) else None
     if num is None or num not in DATA_SCHEMAS:
         newer = num is not None and num > max(DATA_SCHEMAS)
@@ -179,7 +193,7 @@ def _check_data(data_dir: str) -> str:
             f"{__version__} (the code) reads schema {', '.join(str(x) for x in DATA_SCHEMAS)}. "
             + ("The data is newer than this code. Upgrade the code: pip install -U marina-rules-core" if newer else
                "The data is older than this code reads. Upgrade the data: pip install -U marina-rules"
-               if num in (1, 1.1, 1.2) else "Reinstall the data: pip install --force-reinstall marina-rules"))
+               + _older_data_hint(version) if num in (1, 1.1, 1.2) else "Reinstall the data: pip install --force-reinstall marina-rules"))
     return version
 
 

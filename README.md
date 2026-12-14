@@ -83,6 +83,7 @@ Point the script at your own bars for your own count.
 ```bash
 pip install marina-rules       # the rules, and (as a dependency) the code that reads them — nothing is fetched at run time
 pip install -U marina-rules    # every week or so: newer rules; the code is upgraded only when they need it
+pip install "marina-rules==2026.12.07" "marina-rules-core==1.1.0"   # an older dataset: pin the code with it (see below)
 # or take the JSON / SQLite dump attached to each data release on GitHub — same bytes, same digest
 ```
 
@@ -94,7 +95,11 @@ usually weekly. **`marina-rules-core`** is the code that reads them (lookups, th
 command line): semantic versions from `1.0.0`, released only when a feature or a fix is ready. `marina-rules` depends
 on it, so `pip install marina-rules` installs both; `pip install -U marina-rules-core` takes a new code release
 without waiting for the next data release. You import `marina_rules` either way. At import the code checks that it can
-read the installed data and, if not, says which of the two packages to upgrade. This core requires datasets with schema 1.3 or later (currently supported: 1.3); older schemas fail at import with `IncompatibleData` and `pip install -U marina-rules`. Releases up to 2026.11.16 were one
+read the installed data and, if not, says which of the two packages to upgrade. This core requires datasets with schema 1.3 or later (currently supported: 1.3); older schemas fail at import with `IncompatibleData` and `pip install -U marina-rules`. **Pinning only an older
+dataset is not enough:** the datasets 2026.11.23 and 2026.12.07 accept any `marina-rules-core` below 2, so
+`pip install "marina-rules==2026.12.07"` installs core 1.2.0, which reads datasets from 2026.12.14 and refuses that one
+at import (`pip check` reports nothing). Pin both versions the citation names; without a citation,
+`marina-rules-core==1.1.0` reads the datasets before 2026.12.14. The import error says both. Releases up to 2026.11.16 were one
 package holding both; `pip install -U marina-rules` upgrades from them like from any other version.
 
 ```python
@@ -280,7 +285,8 @@ requires it, and pip installs it. Old versions of both stay installable — that
   changed record and the intervals to re-run.
 - **The code:** `pip install -U marina-rules` upgrades it only when the new data requires it. To take a code release
   sooner — a new function, a fix — run `pip install -U marina-rules-core`; its CHANGELOG entry
-  (`## [marina-rules-core X.Y.Z]`) says what changed and whether any answer differs.
+  (`## [marina-rules-core X.Y.Z]`) says what changed and whether any answer differs. Upgrading only the code works
+  while the installed dataset is one the new code reads: core 1.2.0 reads datasets from 2026.12.14 on.
 When `schema_migration` is present, `registry_answers_compared: false` means the new registry files were not compared;
 answers depending on them may differ. Read the newer version's changelog before deciding what to rerun.
 The text report says `no changes` for an empty comparison, labels every target by market and combines identical changes.

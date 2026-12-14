@@ -174,8 +174,27 @@ def test_newer_data_with_a_known_schema_is_accepted(tmp_path, version):
 
 
 def test_data_older_than_the_code_needs_says_upgrade_the_data(tmp_path):
-    with pytest.raises(mr.IncompatibleData, match=r"needs the dataset marina-rules .* or later.*pip install -U marina-rules$"):
+    with pytest.raises(mr.IncompatibleData, match=r"needs the dataset marina-rules .* or later.*pip install -U marina-rules - or"):
         mr._check_data(_meta_dir(tmp_path, "2026.01.01"))
+
+
+@pytest.mark.parametrize("schema", ["1.3", "1.2"])
+def test_data_older_than_the_code_needs_also_names_the_way_back(tmp_path, schema):
+    # The dataset 2026.12.07 accepts any core below 2: pinning only it installs this core. The refusal names both
+    # ways out: upgrade the data, or keep it with the core of its citation (or, without one, a checked pairing).
+    with pytest.raises(mr.IncompatibleData) as caught:
+        mr._check_data(_meta_dir(tmp_path, "2026.12.07", schema))
+    text = str(caught.value)
+    assert "pip install -U marina-rules" in text
+    assert "the citation of your earlier result names it (code: marina-rules-core@X.Y.Z)" in text
+    assert text.endswith('pip install "marina-rules==2026.12.07" "marina-rules-core==1.1.0"')
+
+
+def test_older_data_core_moves_with_min_data_version():
+    # Checked from PyPI on 2026-12-14: marina-rules 2026.12.07 + marina-rules-core 1.1.0 import and answer.
+    # Raising MIN_DATA_VERSION again needs a new checked pairing here and in OLDER_DATA_CORE.
+    assert {mr.MIN_DATA_VERSION: mr.OLDER_DATA_CORE} == {"2026.12.14": "1.1.0"}
+    assert tuple(map(int, mr.OLDER_DATA_CORE.split('.'))) < tuple(map(int, mr.__version__.split('.')))
 
 
 def test_data_newer_than_the_code_reads_says_upgrade_the_code(tmp_path):
@@ -363,7 +382,8 @@ def test_installed_data_older_than_the_code_needs_is_refused_at_import(layout, t
     shutil.copytree(layout["pkg"], pkg)
     (pkg / "marina_rules" / "data" / "VERSION").write_text("2026.01.01\n", encoding="ascii")
     p = _run([layout["site"], str(pkg)])
-    assert p.returncode != 0 and "IncompatibleData" in p.stderr and "pip install -U marina-rules\n" in p.stderr + "\n"
+    assert p.returncode != 0 and "IncompatibleData" in p.stderr and "Upgrade the data: pip install -U marina-rules - or" in p.stderr
+    assert p.stderr.rstrip().endswith('pip install "marina-rules==2026.01.01" "marina-rules-core==1.1.0"')
 
 
 def test_vendored_package_is_byte_identical_to_the_repository(layout):

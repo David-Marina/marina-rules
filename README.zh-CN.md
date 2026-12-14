@@ -49,11 +49,12 @@ Python 行对象没有行宽概念，`None` 是空单元格；检查 CSV 行宽�
 
 ## 安装和查询
 
-本版 core 需要 schema 1.3 或更高的数据集（datasets with schema 1.3 or later；当前支持 1.3）。旧 schema 在导入时抛出 `IncompatibleData`，提示 `pip install -U marina-rules`。未知 context 键会被 Python、CLI 和 MCP 拒绝，错误中列出最接近的已知键。
+本版 core 需要 schema 1.3 或更高的数据集（datasets with schema 1.3 or later；当前支持 1.3）。旧 schema 在导入时抛出 `IncompatibleData`，提示 `pip install -U marina-rules`。**只固定旧版数据包不够**：2026.11.23 和 2026.12.07 两版数据接受 2 以下的任何 `marina-rules-core`，所以 `pip install "marina-rules==2026.12.07"` 会配上最新的 1.x 代码；新代码不读这两版数据，导入时就拒绝（`pip check` 不报错）。请把引用行里的两个版本都固定；没有引用行时，用 `marina-rules-core==1.1.0`。导入报错里两条路都写着。未知 context 键会被 Python、CLI 和 MCP 拒绝，错误中列出最接近的已知键。
 
 ```bash
 pip install marina-rules       # 规则数据，读数据的代码（marina-rules-core）作为依赖一起装上；运行时不联网
 pip install -U marina-rules    # 以后每周升级这一个：规则更新；只有新数据需要时才会连带升级代码
+pip install "marina-rules==2026.12.07" "marina-rules-core==1.1.0"   # 用旧版数据：代码也要一起固定（见下）
 ```
 
 直接从源码仓库运行（git clone）时没有预编译数据，每个进程首次加载都会解析 YAML（通常几秒，慢机器更久）；`pip install marina-rules` 自带预编译文件。运行 `python scripts/vendor_data.py --data` 会生成 `packages/marina-rules/marina_rules/data/compiled.json`，将该文件复制到源码的 `data/compiled.json`，即可使用同样的快速加载路径；之后改动了 YAML，Marina 会给出警告并改读 YAML。
@@ -207,7 +208,7 @@ API 里传 `strict=True` 会拒绝 `unverified` 的记录。
 
 - **要发表的研究**：把引用行里的两个版本都固定下来（`pip install "marina-rules==<数据版本>" "marina-rules-core==<代码版本>"`），把 `mr.citation()` 写进结果。引用行里没有 `code:` 的，来自拆分之前代码和数据合一的版本，只固定 `marina-rules==<版本>` 即可。
 - **每天都在跑的东西**（模拟盘或实盘 Agent、每晚的回测）：每周升级（`pip install -U marina-rules`），并打开 `require_tracked=True`，超过维护者核对日期的查询会被拒绝，而不是沿用最后一条已知规则。
-- **代码**：`pip install -U marina-rules` 只在新数据需要时才升级代码。想早点用上新功能或修正，执行 `pip install -U marina-rules-core`；CHANGELOG 里 `## [marina-rules-core X.Y.Z]` 一节写明改了什么、哪些答案会变。
+- **代码**：`pip install -U marina-rules` 只在新数据需要时才升级代码。想早点用上新功能或修正，执行 `pip install -U marina-rules-core`；CHANGELOG 里 `## [marina-rules-core X.Y.Z]` 一节写明改了什么、哪些答案会变。只升级代码的前提是装着的数据新代码能读（导入时会检查，读不了就报错并给出两条路）。
 - **每次升级数据之后**：用 `python -m marina_rules.diff <旧数据目录> <新数据目录>` 查看哪些规则变了、哪些回测需要重跑，做法见英文版的 [Upgrading](README.md#upgrading-diff_rules)。
 
 ### 统一市场语义（decision contract 2）

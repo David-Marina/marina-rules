@@ -147,7 +147,8 @@ def test_schema_12_refused_at_import(tmp_path, command):
     assert result.returncode == 1 and not result.stdout and 'Traceback' in result.stderr
     last = result.stderr.strip().splitlines()[-1]
     assert 'IncompatibleData' in last and 'schema 1.2' in last
-    assert last.endswith('Upgrade the data: pip install -U marina-rules')
+    assert 'Upgrade the data: pip install -U marina-rules - or' in last
+    assert last.endswith('"marina-rules-core==1.1.0"')
 
 
 UNKNOWN = {
