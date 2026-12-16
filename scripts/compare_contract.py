@@ -50,7 +50,8 @@ def ask(fn, *a, **k):
         return {"raises": [c.__name__ for c in type(exc).__mro__ if c not in (object, BaseException, Exception)],
                 **{f: plain(getattr(exc, f)) for f in keep if hasattr(exc, f)}}
     if isinstance(got, dict):
-        got.pop("reason", None)      # wording, not contract
+        for k in ("reason", "citation"):      # wording, and the line that names the two versions being compared
+            got.pop(k, None)
     return got
 
 def schema(x):

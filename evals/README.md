@@ -71,11 +71,11 @@ two regime-change and rounding checks (T01, T02), a listing window that has no l
 floor (T04, T05), missing context (T06), an uncovered market (T07), a registered known gap (T08), a coverage pre-flight
 that is not complete (T09), a fill log under the exchange's rules and one of model prices with slippage (T10, T11), a
 date beyond the tracked-through date and an untracked market (T12, T13), and a futures fee that differs by contract
-(T14).
+(T14), and eight tasks mostly about stopping: gaps, markets without a record, and questions that lack a fact (T15 to T22).
 
 ## Self-check of the grader
 
-`tests/test_evals.py` grades two reference files: an *oracle* written straight from `expected.json` (must be 14/14
+`tests/test_evals.py` grades two reference files: an *oracle* written straight from `expected.json` (must be all
 correct, citation ok) and a *naive* file with the classic mistakes (ChiNext 20% before 2020-08-24, `round()` instead
 of half-up, a number in the listing window, assumed context, guessed values for an uncovered market and a known gap,
 unflagged carry-forwards, one fee for two contract tiers, a missed fee row, a strict check of model prices). The naive
@@ -89,7 +89,7 @@ data change.
 
 ## Limits
 
-- Fourteen tasks is a small sample: a single task flipping moves the score by 7 points. Treat a result as a list of
+- Twenty-two tasks is a small sample: a single task flipping moves the score by almost 5 points. Treat a result as a list of
   observed behaviours, not a rate.
 - One session does all tasks, so the assistant learns across tasks (a refusal it discovers in one task shapes the next).
   The order in `tasks.json` is fixed; a result is not comparable with a run on a reordered file.
