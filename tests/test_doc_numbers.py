@@ -15,7 +15,7 @@ HISTORICAL = {
     'docs/sources-audit-2026-10-24.md',
     'docs/history/CHANGELOG-through-2026.11.02.md',
 }
-SCANNED_DOCS = {'docs/SCHEMA.md', 'docs/automation.md',
+SCANNED_DOCS = {'docs/SCHEMA.md', 'docs/ADAPTERS.md', 'docs/ADAPTERS.zh-CN.md', 'docs/automation.md',
                 'docs/registry.schema.json', 'docs/decision.schema.json'}
 FILES = [ROOT/n for n in ('README.md', 'README.zh-CN.md', 'SKILL.md')] + [ROOT/n for n in sorted(SCANNED_DOCS)]
 

@@ -47,6 +47,7 @@ all canonical cells and checking options; per_row and top_codes affect display o
 - [SKILL.md](https://raw.githubusercontent.com/David-Marina/marina-rules/main/SKILL.md): step-by-step usage for an AI agent, including when to stop
 - [capabilities.json](https://raw.githubusercontent.com/David-Marina/marina-rules/main/capabilities.json): rules, scopes, required context and known gaps, generated from the data
 - [docs/SCHEMA.md](https://raw.githubusercontent.com/David-Marina/marina-rules/main/docs/SCHEMA.md): record schema and the definition of every rule name
+- [docs/ADAPTERS.md](https://raw.githubusercontent.com/David-Marina/marina-rules/main/docs/ADAPTERS.md): how an engine's trade export and its joined tables are read
 - [docs/decision.schema.json](https://raw.githubusercontent.com/David-Marina/marina-rules/main/docs/decision.schema.json): JSON Schema of a decision
 - [CHANGELOG](https://raw.githubusercontent.com/David-Marina/marina-rules/main/CHANGELOG.md): what changed in each release and what to re-run
 
