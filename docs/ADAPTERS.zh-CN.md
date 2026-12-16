@@ -1,7 +1,7 @@
 # 适配器：导出文件怎么读
 
-检查器的 `--format` 选项和 `adapt` 命令背后的具体读取规则。适配器是做什么的、怎么运行，先看中文 README 的
-「检查一份成交记录」。English: [ADAPTERS.md](ADAPTERS.md).
+检查器的 `--format` 选项和 `adapt` 命令背后的具体读取规则。适配器是做什么的、怎么运行，先看
+[成交检查器](CHECKER.zh-CN.md)。English: [ADAPTERS.md](ADAPTERS.md).
 
 ## 编码和分隔符
 

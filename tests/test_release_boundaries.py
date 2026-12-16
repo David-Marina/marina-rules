@@ -504,7 +504,7 @@ def test_every_command_help_is_plain_text(args, capsys):
 
 
 def test_readme_csv_example_executes(monkeypatch):
-    text = (ROOT/'README.md').read_text()
+    text = (ROOT/'docs/CHECKER.md').read_text()
     marker = 'Read a CSV file with its structural checks intact:'
     block = text.split(marker, 1)[1].split('```python', 1)[1].split('```', 1)[0]
     monkeypatch.chdir(ROOT)

@@ -1,7 +1,7 @@
 # Adapters: how an export is read
 
 The exact reading rules behind the checker's `--format` option and the `adapt` command. For what adapters are for and how to
-run them, start with the README section "Check a fill log". 中文：[ADAPTERS.zh-CN.md](ADAPTERS.zh-CN.md).
+run them, start with [CHECKER.md](CHECKER.md). 中文：[ADAPTERS.zh-CN.md](ADAPTERS.zh-CN.md).
 
 ## Encoding and delimiter
 

@@ -50,7 +50,7 @@ and both the regular core dependency and the `mcp` extra dependency have this ex
 in `marina_rules` (data-owned, also works with older cores) and `marina_rules_core` refuse lower or malformed core
 versions with `IncompatibleData` (`ImportError`). A missing file explicitly means legacy data declared no minimum.
 It is metadata outside the YAML rule digest. An already-published old core has no guard when imported directly;
-import `marina_rules` to use the data-owned guard. Python imports raise on incompatibility. Console scripts and `python -m …` exit 2 with one stderr line, no traceback, and the upgrade instruction.
+import `marina_rules` to use the data-owned guard. Python imports raise on incompatibility. Console scripts and `python -m …` exit 1 with Python's normal traceback ending in `IncompatibleData` and the upgrade instruction.
 
 Public Python arguments, CLI values and MCP tools use `read.py`. Refused arguments raise `ValueError` naming the
 argument, reason code and raw value (bounded to 64 characters); MCP retains its existing tool-error envelope.

@@ -6,11 +6,7 @@
 
 A 股回测里最常见的一类错误不是策略写错，而是交易规则用错：把创业板涨跌幅写死成 20%（2020-08-24 之前是 10%），忘了 ST 股另有涨跌幅（主板 ST 在 2026-07-06 之前是 5%），用今天的印花税率算十年前的成交，或者用 `round()` 算涨跌停价（沪深交易所四舍五入；北交所规则没写取整方式，按价格不得超出涨跌幅推得向前收盘价方向取整；`round()` 两样都不是）。Marina 把这些规则连同生效日期和出处放进一张公开的表里，查询时按交易日返回当天实际有效的规则；查不到就报错，不猜。
 
-可转债、上市基金和 REITs 的买卖印花税及交易过户费现有明确的 `0` 记录，表示该品种不征收，不表示交易总费用为零。经手费 `handling_fee_each_side` 和证管费 `regulatory_fee_each_side` 已收录沪深两所的 A 股、可转债、上市基金、REITs 和 B 股的竞价交易，以及北交所股票的经手费（范围 `bse_stock`，或用 `stock` 加市场 `BJSE` 查）。债券 ETF 和货币 ETF 的经手费是暂免的，单独记在 `etf_bond` / `etf_money` 下，值为 `0`；`etf` 下的费率是普通基金的费率，不能拿来回答这两类。北交所的证管费没有原文写明向投资者收不收，登记为缺口 G-0532，不能套用沪深的 0.02‰；北交所可转债、大宗交易和固定收益平台条款尚未收录。交易所经清算系统向会员收取，投资者通过券商承担；通常已含在佣金里，只有佣金报价明确为「规费另收」时才另加，不能在全包佣金上重复相加。这两项不进入 `statutory_fee_floor` 或 `marina-check` 的印花税加过户费底线。
-
-深交所股票在 2015-08-01 之前的经手费记录只含交易所自留部分（2012-06-01 前 0.122‰，之后 0.087‰、0.0696‰），另有记录的过户费 0.0255‰ 与它并行；0.122‰ 加 0.0255‰ 才是旧收费表上的 0.1475‰。这笔过户费当时随经手费一起向会员收取，全包佣金里已经含了，不能再加一次（`statutory_fee_floor` 仍把它算在内）。2012 年证管费调整自 2012-01-01 追溯生效、2012-07-13 公布；之前的 `as_of` 查询回答 `NOT_YET_PUBLISHED`；要算 2012-01-01 到 2012-08-31 当天实际清算的金额，用旧费率（股票 0.04‰、可转债 0.01‰），并说明事后公告了清退。上交所可转债经手费从 2010-12 到 2022-07 为 0.001‰，此后为 0.04‰，相差 40 倍；2018-08-01..2022-08-01 另有单笔 100 元上限，标量费率不包含该上限。2009-12-01..2010-12-01 是 G-0526 缺口。深交所可转债从 2006-12-30 起记 0.04‰（此前为 G-0527 缺口），费率来自抽样收费表，不是完整通知链；收费表只印标准费率，不能排除期间有过临时减免。基金：证管费 2012-01-01 起免收（同样是追溯生效）；经手费沪市 0.045‰、2021-07-19 起 0.04‰，深市 0.0975‰（2006-12-30 起，此前为 G-0528 缺口）、2015-08-01 起 0.0487‰、2021-07-19 起 0.04‰。沪市 2009 年前后到 2015-08-01 曾按券商的 ETF 成交量返还一部分 ETF 经手费，原通知没有取到，返还没有入库，记录的是标准费率。货币 ETF 从首只上市（沪 2013-01-28、深 2014-10-20）到 2015-08-01 是否收取经手费没有查清，是 G-0530、G-0531 缺口，不沿用基金费率。REITs 的经手费自设立起暂免（深 2021-01-29、沪 2021-02-05），证管费为 0。B 股经手费沪市 0.26‰、深市 0.301‰（2006-12-30 起，此前为 G-0529 缺口），2015-08-01 起与 A 股相同；证管费与 A 股相同。北交所股票经手费 0.5‰（2021-11-15 开市起）、0.25‰（2022-12-01 起）、0.125‰（2023-08-28 起）。这两项费用的 39<!-- docnum:records.handling_regulatory --> 条记录全部是 `single-source`。
-
-中国费用规则查询不要求上市日、基金类型等上下文，可转债首日映射到 `convertible`；基金和 REITs 的细分类别也映射到各自家族，但上述两项费用没有记录时仍为 `OUT_OF_COVERAGE`，不表示免费。已提供但与类别矛盾的信息仍被拒绝。股票费用用 `stock` 查询。佣金上限只在官方文本支持的区间回答，缺失不能理解为不收佣金。
+费用：可转债、上市基金和 REITs 的印花税和过户费记为 `0`，表示该品种不征收，不表示交易总费用为零；没有记录或已知缺口也不表示免费。经手费和证管费通常已含在佣金里，只有佣金报价明确为「规费另收」时才另加，不进入 `statutory_fee_floor`。佣金是券商合同的事，Marina 不给交易总成本。哪些日期容易算错（上交所可转债 2022-08-01 起经手费是此前的 40 倍、2012 年证管费追溯调整、深交所 2015-08-01 前的过户费），见 [A 股费用细节](docs/FEES.zh-CN.md)。
 
 覆盖测量（至 2026-12-14）：162<!-- docnum:coverage.targets.2026-12-14 --> 个目标，150<!-- docnum:coverage.targets_complete.2026-12-14 --> 个完整；目标日覆盖 838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> = 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
 
@@ -36,20 +32,7 @@ mr.rule_at("stamp_duty_sell", "2023-08-25")              # 0.001：2023-08-28 �
 
 有多常见？[`examples/fixed_parameters.py`](examples/fixed_parameters.py) 在日线上数：仓库自带的两只创业板股票、2020-08-24 之前的 786 根日线（两只股票合计）里，按当天 10% 有 7 天收在涨停、2 天收在跌停；涨跌幅固定成今天的 20%，这 9 天都被当成普通价格，单子照样成交。换成你自己的日线目录，数你自己的。
 
-
-查询 context 的命令行布尔值只接受小写文本 `true` / `false`；Python / MCP 只接受真正的 `bool`。
-`1`、`TRUE`、`yes`、传给 Python 的字符串和整数均为参数错误。
-Python 行对象没有行宽概念，`None` 是空单元格；检查 CSV 行宽用 `marina-check FILE` 或
-`check_rows(read_csv_table(path))` （导入： `from marina_rules.check import check_rows`; `from marina_rules.read import read_csv_table`），不要先 `list(csv.DictReader(f))`。
-`board_for_code` 读取纳入 digest 的 `data/cn/code_allocation.yaml`；代码段分配仍是推断。
-适配器不把代码段推断的 board / market 写成单元格，并保留 UTC+8 的完整成交时间。
-`coverage()` 的每个缺口都有 `market` 和 `reason_code`（`MISSING_EXCHANGE` 或 `EXCHANGE_NOT_OPEN`）。
-比较出现 `schema_migration.registry_answers_compared: false` 时，新引入的注册表没有参与比较；
-依赖它们的答案可能改变，应查看新版 CHANGELOG。无变化的文本比较输出 `no changes`。
-
 ## 安装和查询
-
-本版 core 需要 schema 1.3 或更高的数据集（datasets with schema 1.3 or later；当前支持 1.3）。旧 schema 在导入时抛出 `IncompatibleData`，提示 `pip install -U marina-rules`。**只固定旧版数据包不够**：2026.11.23 和 2026.12.07 两版数据接受 2 以下的任何 `marina-rules-core`，所以 `pip install "marina-rules==2026.12.07"` 会配上最新的 1.x 代码；新代码不读这两版数据，导入时就拒绝（`pip check` 不报错）。请把引用行里的两个版本都固定；没有引用行时，用 `marina-rules-core==1.1.0`。导入报错里两条路都写着。未知 context 键会被 Python、CLI 和 MCP 拒绝，错误中列出最接近的已知键。
 
 ```bash
 pip install marina-rules       # 规则数据，读数据的代码（marina-rules-core）作为依赖一起装上；运行时不联网
@@ -57,9 +40,7 @@ pip install -U marina-rules    # 以后每周升级这一个：规则更新；�
 pip install "marina-rules==2026.12.07" "marina-rules-core==1.1.0"   # 用旧版数据：代码也要一起固定（见下）
 ```
 
-直接从源码仓库运行（git clone）时没有预编译数据，每个进程首次加载都会解析 YAML（通常几秒，慢机器更久）；`pip install marina-rules` 自带预编译文件。运行 `python scripts/vendor_data.py --data` 会生成 `packages/marina-rules/marina_rules/data/compiled.json`，将该文件复制到源码的 `data/compiled.json`，即可使用同样的快速加载路径；之后改动了 YAML，Marina 会给出警告并改读 YAML。
-
-Marina 分成两个包，做法和时区数据库一样。**`marina-rules`** 是你安装和升级的那个：装的是规则数据，按日期编版本（`YYYY.MM.DD`），数据有变化就发，通常每周一次。**`marina-rules-core`** 是读数据的代码（查询接口、成交检查器、适配器、命令行），按语义化版本编号，只在新功能或修正做好时才发。`marina-rules` 依赖它，所以 `pip install marina-rules` 两个都装；想不等下一次数据发布就用上新代码，执行 `pip install -U marina-rules-core`。导入时一律写 `import marina_rules`。代码在导入时会检查装着的数据能不能读，读不了就直接报错并说明该装或该升级哪个包。拆分之前的版本是代码和数据合在一个包里，从那些版本 `pip install -U marina-rules` 照常升级即可。
+Marina 分成两个包，做法和时区数据库一样。**`marina-rules`** 是你安装和升级的那个：装的是规则数据，按日期编版本（`YYYY.MM.DD`），数据有变化就发，通常每周一次。**`marina-rules-core`** 是读数据的代码（查询接口、成交检查器、适配器、命令行），按语义化版本编号，只在新功能或修正做好时才发。`marina-rules` 依赖它，所以 `pip install marina-rules` 两个都装；想不等下一次数据发布就用上新代码，执行 `pip install -U marina-rules-core`。导入时一律写 `import marina_rules`。代码在导入时会检查装着的数据能不能读，读不了就直接报错并说明该装或该升级哪个包。拆分之前的版本是代码和数据合在一个包里，从那些版本 `pip install -U marina-rules` 照常升级即可。**只固定旧版数据包不够**：请把引用行里的两个版本（数据和代码）都固定，原因见[版本约定](docs/ARGUMENTS.zh-CN.md)。
 
 ```python
 import marina_rules as mr
@@ -75,17 +56,12 @@ mr.statutory_fee_floor(86420.00, "sell", "2023-08-28", "XSHG")   # 44.0742  一�
 mr.citation()   # 'rules: marina-rules@<数据版本> sha256:<16 位摘要> code: marina-rules-core@<代码版本>'
 ```
 
-三点约定：
+几条约定（完整规则见[查询参数、命令行和版本约定](docs/ARGUMENTS.zh-CN.md)）：
 
-- **查询日期与成交 date 共用完整语法**：`YYYY-MM-DD`，可加 `T` 或一个空格与合法 `HH:MM[:SS[.f{1,6}]]`，再可加且仅可加 `+08:00` / `+0800` / `+08`；两端 ASCII 空格和制表符会去除。Python `date`、`datetime` 及其子类可直接传入：无时区取日期；查询参数带时区时只接受偏移恰为 +08:00，取其本地日期，tzinfo 只收 datetime.timezone / zoneinfo.ZoneInfo。成交单元格仍换算到 UTC+8。拒绝垃圾尾巴、非法时间、外国文本时区（包括 `Z`）、紧凑日期及任意对象的字符串转换；不会截断尾巴。错误给出参数名、原因码和最多 64 字符的原值。
-- **三个入口共用参数读取规则**：`side` 收 ASCII 大小写的 `buy` / `sell`，统一为小写；`short` 拒绝。价格和前收须有限且在 `(0, 10000000]`，成交额在 `[0, 1000000000000000]`；数值文本只收无符号普通十进制，成交额最多 16 位整数（价格 12 位）、8 位小数，不收指数、分隔符和前导零。检查选项 `band_tolerance_pct` 同样遵守该文本语法；`top_codes` 文本必须为 0…99999 的整数，`1e1`、`20.0` 均拒绝。`-0`、`+0`、`020`、`0e0`、`1e-1` 等文本在三个入口均拒绝；Python / JSON 的数值对象按值读取，浮点 `-0.0` 与 `0` 相同，整数值浮点 `20.0` 可作 `top_codes`。Python 布尔参数只收 `bool`，数值不收布尔。市场只校验字母与 `+` 的语法，不允许空段或重复，大小写规范化；省略市场和联合市场按决策协议 v2 的共同答案语义处理。
-- **Python 类型**：字符串子类通过 `str.__str__` 读取；注册为 `numbers.Integral` / `numbers.Real` 的数值通过 `operator.index` / `float` 读取，转换失败则拒绝。`numpy.bool_` 不是 Python bool；`numpy.datetime64` 等仅可转成日期文本的对象仍拒绝。`round_half_up` 保留原运算：x 可为负数，绝对值不超过 1e15，decimals 为 -12…12 的整数（不收 bool 或 2.0）。
-- **注册表名称**：scopes / capabilities 共用读取器，忽略 ASCII 大小写，只接受数据集实际存在的注册表；未知名称报错。必填 market 不收 null 或空串；Python coverage 允许 None，并检查该 scope 在区间内已开市的所有市场，MCP coverage 必须提供市场。
-- **命令行**：带值选项可用 `--as-of DATE` 或 `--as-of=DATE`。`--strict`、`--require-tracked` 等开关不带值；`--require-tracked=true` 报错。上下文布尔文本为 `true` / `false`。未知选项、多余参数、重复的不可重复选项、缺值或坏 `--context key=value`：stderr 报错，退出 2，stdout 无答案。query / fees 的结构化决定均退出 0（必须读 `status`）；rules / scopes / capabilities / schema / skill / version / adapt / diff 成功为 0；check 为 0 无发现、1 有发现、2 输入错误；MCP 正常关闭为 0，坏参数或缺 SDK 为 2。
-- `--map` 可重复合并不同字段；同字段重复（含单个值内部）、`--side-values` 重复 buy/sell 均退出 2；`--ignore COLUMN` 也可重复；其他选项不重复。空或仅空白的 market 一律拒绝；只有允许省略的参数才接受 None/null/省略。Python、CLI、MCP 的 context 键都必须是无空白字符串。`--context` 只给一次，逗号分隔；键不能有空白，日序号只收 ASCII `-?[0-9]+`，最多 4096 位有效十进制数字（不计符号和前导零），合法整数的范围由 scope 语义决定，未知键会拒绝并提示最接近的已知键。
-- **版本互锁**：数据包的 `data/MIN_CODE_VERSION` 用无前导零的 ASCII `X.Y.Z` 整数及恰好一个 LF 换行声明最低核心版本，依赖与 MCP extra 下限必须与其相等。两个包的导入入口都检查；不兼容时抛出 `IncompatibleData` 并提示升级核心，导入始终抛出该异常（`ImportError`），不延迟处理。控制台入口和 `python -m …` 以退出码 1 结束，显示 Python 的正常 traceback，最后一行为 IncompatibleData 和升级提示；通过 runpy 导入也照常抛出异常。文件不计入规则摘要；旧数据没有该文件表示未声明最低版本。已发布旧核心的直接导入无法被追溯保护，请通过 `import marina_rules` 使用数据包自带的护栏。
+- **日期**写 `YYYY-MM-DD`（可带时间和 `+08:00`）；紧凑日期（如 `20230828`）、`Z` 等外国时区和任意对象一律拒绝，不会截断或猜测。
 - **市场用 ISO 10383 代码**：上交所 `XSHG`、深交所 `XSHE`、北交所 `BJSE`、港交所 `XHKG`、纽交所 `XNYS`、纳斯达克 `XNAS`、中金所 `CCFX`、上期所 `XSGE`、上期能源 `XINE`、郑商所 `XZCE`、广期所 `GFEX`。写 `SZSE`、`SSE` 会被拒绝，报错里会列出正确的代码。
-- **一只股票属于哪个范围（scope）由你提供**。主板、创业板、科创板、北交所、ST、新股上市前五日、退市整理期、主板恢复上市首日（`resumed_listing_day1_main`）、重新上市首日（`relisted_day1_main`）及未完成股改 S 股普通交易日（`s_unreformed_main`）各是不同的 scope。Marina 只存规则，不存某只股票哪天是 ST、哪天上市；它不会替你推断。新 scope 的 `listing_event`、`event_day_index`、`share_reform_completed` 必须由调用者提供；事件日序号从该事件起算。代码不能判断 S 股或重新上市日；只写 `main_board` 会按普通涨跌幅检查，除非行内带有上述事实字段，否则不会提示特殊身份。
+- **Python、命令行和 MCP 用同一套参数规则**：`side` 只收 `buy` / `sell`；上下文布尔值在命令行写 `true` / `false`，在 Python / MCP 里必须是真正的 `bool`；未知选项和未知 context 键会被拒绝。query / fees 对每个结构化结果都退出 0，要读 `status`；check 为 0 无发现、1 有发现、2 输入错误。
+- **一只股票属于哪个范围（scope）由你提供**。主板、创业板、科创板、北交所、ST、新股上市前五日、退市整理期、主板恢复上市首日、重新上市首日和未完成股改的 S 股各是不同的 scope。Marina 只存规则，不存某只股票哪天是 ST、哪天上市；它不会替你推断。代码看不出 S 股或重新上市日。
 
 ## 先问有什么，再问值是多少
 
@@ -132,47 +108,17 @@ resolve("price_limit_pct", "2024-06-14", "st_main", "XSHE", {"board": "main_boar
 
 ## 检查一份成交记录
 
-直接核验统一使用[单元格读取文法](docs/SCHEMA.md)：CSV 只收 UTF-8（可有 BOM），
-逗号分隔；只去掉单元格两端的 ASCII 空格和制表符。数值文本须为范围内的普通非负十进制数，
-不收指数、正负号、千位分隔符、下划线、前导零或全角数字；布尔值只收 `true` / `false`，不收 `1` / `yes`。
-日期须完整合法，`list_date` 只收 `YYYY-MM-DD` 或 `YYYYMMDD`；Python 带时区 datetime 先换算到 UTC+8。
-任何未读懂的单元格都会产生带 `unread` 明细的 `ROW_INVALID`，在 `unread_cells` 汇总，整次核验不发任何章。
-CSV 多格、缺格和超过 4096 字符的被解释单元格是行错误；重复表头、非法 UTF-8、含 NUL 字节和损坏的 CSV 是文件错误（退出码 2）。
-**零笔成交不算通过**：空文件、仅表头和空列表统一返回 `NO_FILLS`、`clean: false`、无章，CLI 退出码 1。
-所有旧章都会改变：v4 指纹覆盖完整规范表格、上下文、未知列原文、行顺序、所有选项、core 版本、数据版本和完整数据摘要。
-
 ```bash
 python -m marina_rules.check fills.csv
-```
-
-直接输入、非空、零 finding、零未读单元格且未放宽的日志，按各行最弱依据发章：`verified`（`rules-verified@<数据版本>+core<代码版本>:<hash32>`）要求规则需要的事实、scope 和单一 MIC 都由该行写明且相互一致；`as_inferred`（`rules-checked-as-inferred@…`）表示 scope、上市日序号、板块或交易所依赖推断，包括 `list_date` 的 60 日余量和代码分配约定；`as_declared`（`rules-checked-as-declared@…`）表示至少一个事实仅由 scope 名称声明，优先级最弱。只有 `verified` 的 `rules_verified` 为 true。`rows_by_basis` 统计已进入检查的行；`declared_facts` 和 `--rows` 的 `facts` 说明未从日志直接读到的部分，依据值为 `supplied`、`code`、`list_date`、`declared`、`assumed`。
-
-三种章都只描述**写下来的这些行**，不确认真实证券的上市日、ST 状态、板块或代码是否属实，也不保证不存在未来函数、幸存者偏差或过拟合。完整哈希为 `stamp_sha256`；v4 同时覆盖上下文和未知列，未知列不要求 `x_` 前缀，报告列在 `columns_not_interpreted`。`fees`、`prev-close` 等近似列名及适配器别名（如 `is_st`、`ipo_date`）会被拒绝；请改用规范列名或 `adapt` / `--format`，原来接受的大小写及首尾空白表头仍接受。重复归一化列名是文件错误。
-`per_row` 和 `top_codes` 只影响展示，不进入指纹；报告仍回显全部选项。`row_error` 是已知列，非空则拒绝该行，写出适配文件再读取也不会丢掉拒绝信息。
-
-
-适配器只转换：`--format`、Python `adapt_rows` / `adapt_files` 不发章。先 `marina-rules adapt <source.csv> -o FILE` 写成文件，再核验 FILE 可以发章，但只证明这个文件，不担保原始导出。适配报告的 `source_sha256` 追溯各输入文件，`columns_not_used` 列出未用列，`conversions` 计数转换。费用、成交额不再取绝对值或截小数，`fee=-5` 会被拒绝。零行、任何 finding、任何未读单元格、放宽选项或 decimals 覆盖均不发章，`stamp_withheld` 说明原因。
-
-逐笔核对回测或实盘的成交：买入价不高于涨停价、卖出价不低于跌停价、价格落在当日有效的最小报价单位上、费用不低于法定下限。目前只检查 A 股成交。`prev_close` 必须和成交价同一口径（都不复权；除权除息日用交易所公布的除权参考价）。`rules-verified` 印章不会建立在「仅凭声明」的事实、你自己改过的标准或读不出的输入上：`decimals` 与当日交易所最小报价单位不一致时，本次运行按放宽模式处理、不给印章；`scope` 与同一行的 ST / 板块 / 上市日信息或股票代码矛盾时报 `SCOPE_CONTEXT_CONFLICT`；同一行里两处说法不一致（`st` 与 `st_status`、`market` 与代码所属交易所），或 `fee`、`turnover`、`list_date` 填了但读不出（如 `nan`），报 `ROW_INVALID`；同一代码同一天的两行前收盘价不同，报 `ROWS_DISAGREE`。经适配器（`--format`）读入时，两列或两张表对同一项给出不同的值，也按 `ROW_INVALID` 拒绝，不替你挑一个（用 `--map 字段=列名` 指明用哪一列）；列名不区分大小写。费用只在 A 股股票、且同时给出 `fee` 和 `turnover` 的行上检查（基金、可转债、B 股的费用不检查），最小报价单位只在当日有记录的行上检查（没有记录时，A 股股票的涨跌停价按 0.01 取整，即 2006-07-01 之前，已知缺口 G-0005；基金和 B 股的行报 `RULE_MISSING`，不按 0.01 猜），输出里的 `fee_check`、`tick_check` 写明各检查了多少行、没检查多少行；检查器没有读的列列在 `columns_not_read` 里。全部选项和各类发现的含义见英文版的 [Check a fill log](README.md#check-a-fill-log)。
-
-回测引擎自己导出的成交记录不用手工改格式，直接读：
-
-```bash
 marina-check trades.csv --format rqalpha --bars daily.csv --bars-format tushare \
              --listing stock_basic.csv --listing-format tushare --st st_status.csv --st-format generic
-marina-rules adapt --list-formats      # 全部格式、各自读哪些列、依据是什么
 ```
 
-`--format` 支持 RQAlpha、vn.py、backtrader、掘金，以及按常见列名识别的通用表格（`generic`，列名不同时用 `--map 字段=列名` 指明）。成交记录里没有的前收盘价、ST 状态、上市日期，从行情数据源的表里补：`--bars`（Tushare `daily`、baostock、RQData 的日线）、`--st`、`--listing`。日线必须是不复权的；前收盘价只取数据源明确标为「前收盘」的那一列，不会用别的列推算。示例的 `st_status.csv` 明确列出 `code,date,st`，其中 st 为 true 或 false；Tushare 的 stock_st 格式只提供列出的 ST 证券。ST 表里没有列出的证券仍然是未知状态，不会自动写成非 ST。没有 ST 信息时这些行会报「范围无法确定」，加 `--assume-not-st` 可以按非 ST 检查，但那是放宽模式，不给验证印章。聚宽、米筐平台、PTrade、QMT 的导出格式没能从一手资料查实，暂时没有专门的格式，用 `generic` 加 `--map`。
+逐笔核对 A 股成交：买入价不高于涨停价、卖出价不低于跌停价、价格落在当日的最小报价单位上、费用不低于法定下限。`--format` 读 RQAlpha、vn.py、backtrader、掘金和通用表格的导出，前收盘价、ST 状态、上市日期从数据源的表里补，不推算、不猜；`prev_close` 必须和成交价同一口径（都不复权）。
 
-适配器显式选择编码和分隔符后与直接检查共用结构读取器（默认 UTF-8 逗号）；重复归一化表头除 rqalpha 声明的相同 datetime 对外都是文件错误，未闭合引号是文件错误，行宽错误保留在 row_error。编码、列映射、联接表哪些行跳过哪些行拒绝，见 [适配器读取规则](docs/ADAPTERS.zh-CN.md)。
-读不了的交易所原文保留在 market。未读取的列若近似规范列或所选格式的列名，文件级拒绝 COLUMN_NAME_AMBIGUOUS（退出 2，不写输出文件）。
-仅属于其他格式的别名仍列在 columns_not_used；例如 generic 不读取 backtrader 的 amount。选格式就是选该格式声明的读法，请核对报告。
-context 整数在 Python/MCP 只收 numbers.Integral（排除 bool），CLI 只收 ASCII -?[0-9]+；枚举只收大小写一致的登记值。
-Python 的 None / JSON 的 null 在类型检查前视为该键未提供；缺少必需事实时仍返回 MISSING_CONTEXT。
-合法整数保留原有范围语义，即使超出登记范围也不由参数层拒绝（例如 listing_day_index=0 返回 MISSING_CONTEXT）。
-两种入口的整数均最多 4096 位有效十进制数字（不计符号与前导零）。CLI 没有 null 写法，board= 空文本仍是参数错误。
-布尔值只收 bool，numpy.bool_ 请用 bool(x) 转换。
+直接输入、非空、没有发现、没有读不懂的单元格且未放宽的日志才发章：事实、范围和单一市场都由行内写明时为 `rules-verified@…`，依赖推断时为 `rules-checked-as-inferred@…`，有仅凭 scope 名称声明的事实时为 `rules-checked-as-declared@…`。三种章都只描述**写下来的这些行**，不确认真实证券的上市日、ST 状态或板块，也不说明回测没有未来函数、幸存者偏差或过拟合。放宽选项（`--no-tick`、容差、`--assume-seasoned`、`--assume-not-st`、与当日最小报价单位不一致的 `decimals`）、适配器读入和零笔成交都不发章；放宽模式下退出码 0 不算验证。费用和最小报价单位只在具备条件的行上检查（看 `fee_check`、`tick_check`）；港股、美股的行只报告、不检查。不要自己把没有 ST 记录的行写成非 ST。
+
+全部规则见[成交检查器](docs/CHECKER.zh-CN.md)，导出文件怎么读见[适配器读取规则](docs/ADAPTERS.zh-CN.md)；英文版的 [Check a fill log](README.md#check-a-fill-log) 指向完整的英文参考。
 
 ## 覆盖范围
 
@@ -186,7 +132,7 @@ Python 的 None / JSON 的 null 在类型检查前视为该键未提供；缺少
 | 美股（股票、ETF） | LULD 涨跌幅区间、全市场熔断、SEC 与 FINRA 费用、交易时段、最小报价单位、交收周期（T+3 → T+2 → T+1）、沽空价格测试 | 2010 |
 | 大商所、加密货币 | 未覆盖 | — |
 
-各市场的成熟度不同：A 股、中金所、上期所、上期能源的记录多数是 `verified`，郑商所、广期所、港股、美股多数是 `single-source`，属于初步覆盖。每个市场的记录数、已知缺口和「核对到哪一天」见英文版的 [Coverage](README.md#coverage)。空着的格子是有意空着：缺的规则会报 `KeyError`，不会返回一个猜测值。
+各市场的成熟度不同：A 股、中金所、上期所、上期能源的记录多数是 `verified`，郑商所、广期所、港股、美股多数是 `single-source`，属于初步覆盖。每个市场的记录数见英文版的 [Coverage](README.md#coverage)，各市场记录了什么、已知缺口和「核对到哪一天」见 [docs/COVERAGE.md](docs/COVERAGE.md)（英文）。空着的格子是有意空着：缺的规则会报 `KeyError`，不会返回一个猜测值。
 
 ## 每条记录可信到什么程度
 

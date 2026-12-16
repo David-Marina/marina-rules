@@ -16,7 +16,11 @@ HISTORICAL = {
     'docs/history/CHANGELOG-through-2026.11.02.md',
 }
 SCANNED_DOCS = {'docs/SCHEMA.md', 'docs/ADAPTERS.md', 'docs/ADAPTERS.zh-CN.md', 'docs/automation.md',
-                'docs/registry.schema.json', 'docs/decision.schema.json'}
+                'docs/registry.schema.json', 'docs/decision.schema.json',
+                'docs/CHECKER.md', 'docs/CHECKER.zh-CN.md', 'docs/COVERAGE.md', 'docs/ARGUMENTS.zh-CN.md',
+                'docs/FEES.zh-CN.md', 'docs/skill/names-and-context.md', 'docs/skill/markets.md',
+                'docs/skill/fees.md', 'docs/skill/dates-and-tracking.md', 'docs/skill/checking-fills.md',
+                'docs/skill/upgrading.md'}
 FILES = [ROOT/n for n in ('README.md', 'README.zh-CN.md', 'SKILL.md')] + [ROOT/n for n in sorted(SCANNED_DOCS)]
 
 
@@ -119,7 +123,7 @@ def test_tracking_meaning_is_shared_with_runtime_and_saved_capabilities():
 
 
 def test_tracking_example_uses_returned_date():
-    text=(ROOT/'README.md').read_text()
+    text=(ROOT/'docs/skill/dates-and-tracking.md').read_text()
     block=next(b for b in re.findall(r'```python\n(.*?)```',text,re.S) if 'after_tracking =' in b)
     lines=[l for l in block.splitlines() if not l.startswith('mr.rule_at(')]
     namespace={'mr':mr,'resolve':resolve}
