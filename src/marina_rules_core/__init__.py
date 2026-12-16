@@ -254,12 +254,6 @@ def _iter_files(data_dir: str | None = None) -> Iterable[str]:
     yield from sorted(paths, key=lambda p: os.path.relpath(p, base))
 
 
-def _norm_date(v) -> str | None:
-    if v is None:
-        return None
-    return v.isoformat() if hasattr(v, "isoformat") else str(v)[:10]
-
-
 def _iso_dates(v):
     """Recursively replace date/datetime objects (YAML parses unquoted dates) with ISO strings, so every
     Record — value, sources, evidence — is JSON-serialisable. Applied at load time to every record."""
@@ -454,10 +448,6 @@ _ORDER_MULTIPLE_REFERENCES = frozenset({"nominal_or_previous_close_for_opening"}
 _BOOL_RULES = frozenset({"retail_risk_disclosure_required"})
 
 
-def _is_pos_int(x) -> bool:
-    return isinstance(x, int) and not isinstance(x, bool) and x > 0
-
-
 def _check_fraction(rule: str, value, where: str = "fraction") -> None:
     """Validate a plain fraction rule from ``_FRACTION_RULES``: a finite number in [low, high) where the low end is
     inclusive, else in (low, high). Raises ``ValueError`` naming ``where`` otherwise."""
@@ -466,12 +456,6 @@ def _check_fraction(rule: str, value, where: str = "fraction") -> None:
     if not ok:
         rng = f"[{lo}, {hi})" if inclusive else f"({lo}, {hi})"
         raise ValueError(f"{where}: {rule} must be a number in {rng}: {value!r}")
-
-
-def _check_bool(rule: str, value, where: str = "flag") -> None:
-    """Validate a boolean flag rule from ``_BOOL_RULES``: exactly ``True`` or ``False``. Raises ``ValueError``."""
-    if not isinstance(value, bool):
-        raise ValueError(f"{where}: {rule} must be true or false: {value!r}")
 
 
 def _check_per_lot_fee(rule: str, value, unit, where: str = "per-lot fee") -> None:
@@ -604,26 +588,6 @@ class ContractRequired(KeyError):
         return self.args[0]
 
 
-def _scope_product(scope: str) -> str | None:
-    """'shfe_au' → 'au'. Only an ``<exchange>_<product>`` scope names one product; umbrella scopes return None."""
-    parts = scope.split("_")
-    return parts[1] if len(parts) == 2 and parts[1].isalpha() else None
-
-
-def parse_contract(code: str, trade_date: str, scope: str | None = None) -> tuple:
-    """Parse a futures contract code against a trade date → (product, delivery_year, delivery_month).
-
-    'au2606' (YYMM: SHFE, INE, DCE, GFEX, CFFEX) → ('au', 2026, 6). Three digits (YMM: CZCE, 'SR605') take the
-    first year ending in Y whose delivery month is not before the trade month. With ``scope``, the product
-    letters must be that scope's product (scope shfe_au accepts only au contracts). Bad input → ValueError."""
-    trade_date = require(read_argument(trade_date, 'trade_date', optional=False))
-    code = argument_text(code)
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _parse_contract_impl(code, trade_date, scope)
-
-
 def _parse_contract_impl(code: str, trade_date: str, scope: str | None = None) -> tuple:
     """Implementation of parse_contract for already-read arguments."""
     m = _CODE_RE.match(str(code or ""))
@@ -675,16 +639,6 @@ def _clause_holds(clause: dict, code: str, year: int, month: int, date: str) -> 
         if "max" in cond and v > cond["max"]:
             return False
     return True
-
-
-def contract_matches(selector: dict, contract: str, date: str, scope: str | None = None) -> bool:
-    """Does a ``contracts`` selector cover ``contract`` on trade date ``date``? (``scope`` checks the product.)"""
-    date = require(read_argument(date, 'date', optional=False))
-    contract = argument_text(contract)
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _contract_matches_impl(selector, contract, date, scope)
 
 
 def _contract_matches_impl(selector: dict, contract: str, date: str, scope: str | None = None) -> bool:
@@ -741,17 +695,6 @@ def _check_contracts(sel, scope: str, where: str) -> dict:
                 raise ValueError(f"{where}: months_to_delivery min > max")
         out.append(oc)
     return {mode: out}
-
-
-def _month_iter(start: str, end: str):
-    """First day of every calendar month that meets [start, end) — the grain at which selector features change."""
-    y, m = int(start[:4]), int(start[5:7])
-    while True:
-        first = f"{y:04d}-{m:02d}-01"
-        if first >= end:
-            return
-        yield max(first, start)
-        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 
 def _selector_overlap(a: dict, b: dict, scope: str, start: str, end: str | None) -> str | None:
@@ -899,11 +842,6 @@ def _records_from_yaml(data_dir: str) -> tuple[Record, ...]:
     return tuple(out)
 
 
-def _market_set(m: str | None) -> frozenset | None:
-    """'XSHG+XSHE' → {'XSHG', 'XSHE'}; None (any market) → None."""
-    return None if m is None else frozenset(m.split("+"))
-
-
 def _markets_intersect(a: str | None, b: str | None) -> bool:
     """Two market strings overlap if their SETS intersect ('XSHG+XSHE' and 'XSHE' do). None overlaps everything."""
     sa, sb = _market_set(a), _market_set(b)
@@ -947,19 +885,6 @@ from . import registry
 # Compatibility views: values are read exclusively from registry data.
 _CN_FEE_RULES = registry.RuleSet("fee", "trading_fee")
 _FAMILY_RULES = registry.RuleSet("fee", "trading_fee", "family")
-
-
-def market_prefix_for(market: str | None) -> str:
-    """The data/<prefix>/ directory holding the scope registry and known gaps for ``market``: 'hk' for XHKG,
-    'us' for XNYS, XNAS and XNYS+XNAS, 'cn' for everything else (including ``None`` and any '+' set that mixes
-    families)."""
-    market = require(read_argument(market, 'market', optional=True))
-    return _market_prefix_for_impl(market)
-
-
-def _market_prefix_for_impl(market: str | None) -> str:
-    """Implementation of market_prefix_for for already-read arguments."""
-    return registry.prefix_for(market)
 
 
 def scopes(market_prefix: str = "cn") -> dict:
@@ -1052,53 +977,6 @@ class PublicationUnknown(KeyError):
 _ISO_RE = _re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
-def _check_as_of(as_of):
-    return require(read_argument_date(as_of, "as_of", optional=True))
-
-
-def _check_date(date, name="date"):
-    return require(read_argument_date(date, name))
-
-
-def publication_state(rec: "Record", as_of: str | None) -> str:
-    """'visible' | 'unknown' (published_at null) | 'not_yet' (published after as_of). as_of None → 'visible'."""
-    if as_of is None:
-        return "visible"
-    if rec.published_at is None:
-        return "unknown"
-    return "visible" if rec.published_at <= as_of else "not_yet"
-
-
-def _require_published(rec: "Record", as_of: str | None) -> "Record":
-    st = publication_state(rec, as_of)
-    if st == "unknown":
-        raise PublicationUnknown(rec, as_of)
-    if st == "not_yet":
-        raise NotYetPublished(rec, as_of)
-    return rec
-
-
-def _market_matches(record_market: str | None, wanted: str | None) -> bool:
-    """A record applies to the wanted market iff the wanted set is a subset of the record's set.
-
-    'XSHG+XSHE' record ⊇ 'XSHE' request → match. 'XSHE' record vs 'XSHG+XSHE' request → NO match: a
-    ChiNext-only rule must never satisfy a query about both main boards. ``wanted=None`` matches all.
-    """
-    if wanted is None or record_market is None:
-        return True
-    return set(wanted.split("+")) <= set(record_market.split("+"))
-
-
-@lru_cache(maxsize=None)
-def known_gaps(market_prefix: str = "cn") -> tuple:
-    """Declared gaps: (market, scope, rule, interval) Marina knows it does not cover, with reason and status."""
-    registry.require_prefix(market_prefix)
-    c = _compiled()
-    if c is not None and market_prefix in c["known_gaps"]:
-        return c["known_gaps"][market_prefix]
-    return _gaps_from_yaml(DATA_DIR, market_prefix)
-
-
 def _gaps_from_yaml(data_dir: str, market_prefix: str) -> tuple:
     path = os.path.join(data_dir, market_prefix, "known_gaps.yaml")
     doc = registry.document(path)
@@ -1112,49 +990,6 @@ def _gaps_from_yaml(data_dir: str, market_prefix: str) -> tuple:
             g["contracts"] = _check_contracts(g["contracts"], g["scope"], f"{path}: {g.get('gap_id')}")
         out.append(g)
     return tuple(out)
-
-
-def gaps_for(market: str | None, scope: str, rule: str, start: str, end: str, market_prefix: str | None = None,
-             *, contract: str | None = None) -> list:
-    """Known gaps overlapping [start, end); both boundaries use the complete query-date grammar."""
-    market = require(read_argument(market, 'market', optional=True))
-    market_prefix = require(read_argument(market_prefix, 'market_prefix', optional=True))
-    start = require(read_argument(start, 'start', optional=False))
-    end = require(read_argument(end, 'end', optional=False))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    rule = argument_text(rule)
-    contract = argument_text(contract)
-    return _gaps_for_impl(market, scope, rule, start, end, market_prefix, contract=contract)
-
-
-def _gaps_for_impl(market: str | None, scope: str, rule: str, start: str, end: str, market_prefix: str | None = None,
-             *, contract: str | None = None) -> list:
-    """Implementation of gaps_for for already-read arguments."""
-    return _gaps_for(market, scope, rule, start, end, market_prefix, contract=contract)
-
-
-def _gaps_for(market: str | None, scope: str, rule: str, start: str, end: str, market_prefix: str | None = None,
-             *, contract: str | None = None) -> list:
-    """Known gaps overlapping [start, end) for this (market, scope, rule). Market matching is set-overlap.
-    ``market_prefix`` None: the registry of ``market`` (``market_prefix_for``). With ``contract``, a gap that carries
-    a ``contracts`` selector counts only if it covers that contract on ``start`` (callers cut ranges at month
-    boundaries, where selector features change); without one, every overlapping gap counts."""
-    # Internal callers may use [d, d + "\x00") for a single already-read day.
-    hits = []
-    for g in known_gaps(market_prefix or _market_prefix_for_impl(market)):
-        if g["scope"] != scope or g["rule"] != rule:
-            continue
-        if market is not None and g.get("market") and not (set(market.split("+")) & set(g["market"].split("+"))):
-            continue
-        g0, g1 = g["interval"]["from"] or "0000-01-01", g["interval"]["to"] or "9999-12-31"
-        if g0 < end and start < g1:
-            if contract is not None and g.get("contracts") is not None and \
-                    not _contract_matches_impl(g["contracts"], contract, max(start, g0)[:10], scope):
-                continue
-            hits.append(g)
-    return hits
 
 
 # ------------------------------------------------------------------------------------------------- tracking registry
@@ -1228,14 +1063,6 @@ def _load_tracking(path: str, prefix: str, known_markets: frozenset, data_dir: s
     return out
 
 
-@lru_cache(maxsize=None)
-def _tracking_entries() -> tuple:
-    c = _compiled()
-    if c is not None:
-        return c["tracking"]
-    return _tracking_from_yaml(DATA_DIR, records(), scopes)
-
-
 def _tracking_from_yaml(data_dir: str, recs, scopes_of) -> tuple:
     out: list = []
     missing = []
@@ -1250,105 +1077,6 @@ def _tracking_from_yaml(data_dir: str, recs, scopes_of) -> tuple:
         registry.document(missing[0])
     _check_tracking_overlaps(out)
     return tuple(out)
-
-
-def _check_tracking_overlaps(entries: list) -> None:
-    """No two entries may cover the same (market, scope); an entry without ``scopes`` covers every scope."""
-    for i, a in enumerate(entries):
-        for b in entries[i + 1:]:
-            common = set(a["markets"]) & set(b["markets"])
-            if not common:
-                continue
-            if a["scopes"] is None or b["scopes"] is None or a["scopes"] & b["scopes"]:
-                both = "every scope" if a["scopes"] is None or b["scopes"] is None else sorted(a["scopes"] & b["scopes"])
-                raise ValueError(f"tracking registry: entries for {a['market']} ({a['file']}) and {b['market']} "
-                                 f"({b['file']}) both cover market {sorted(common)} / {both}")
-
-
-def tracking_registry(market_prefix: str | None = None) -> list:
-    """The tracking registry as a list of ``{market, scopes, tracked_through, basis, updated}`` (``scopes`` None = every
-    scope of the market; otherwise the scope names or ``family_*`` patterns as written). ``market_prefix`` 'cn' / 'hk' /
-    'us' limits it to one data/<prefix>/tracking.yaml. A market that appears in no entry is untracked."""
-    if market_prefix is not None:
-        registry.require_prefix(market_prefix)
-    return [{"market": e["market"], "scopes": None if e["scope_patterns"] is None else list(e["scope_patterns"]),
-             "tracked_through": e["tracked_through"], "basis": e["basis"], "updated": e["updated"]}
-            for e in _tracking_entries() if market_prefix is None or e["file"].startswith(market_prefix + "/")]
-
-
-def _tracked_one(mic: str, scope: str | None) -> str | None:
-    es = [e for e in _tracking_entries() if mic in e["markets"]]
-    if scope is not None:
-        hit = [e for e in es if e["scopes"] is None or scope in e["scopes"]]
-        return hit[0]["tracked_through"] if hit else None
-    if not es:
-        return None
-    if any(e["scopes"] is None for e in es):
-        return next(e for e in es if e["scopes"] is None)["tracked_through"]
-    covered = frozenset().union(*(e["scopes"] for e in es))
-    needed = {r.scope for r in records() if mic in (r.market or "").split("+")}
-    return min(e["tracked_through"] for e in es) if needed <= covered else None
-
-
-def tracked_through(market: str | None, scope: str | None = None) -> str | None:
-    """Last date (ISO) up to which the official sources for ``market`` (and ``scope``) were checked for rule changes, or
-    ``None`` when untracked. A '+' market ('XNYS+XNAS') takes the earliest of its members and is untracked if any member
-    is. ``scope`` None asks about every scope of the market: the earliest date of the entries, or None if some scope with
-    records is not covered. ``market`` None → None (no market, no tracking statement).
-    Use ``tracked_scopes(market)`` for the scope → date map of scope-level entries, even when this returns None
-    for the whole market (for example BJSE)."""
-    market = require(read_argument(market, 'market', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _tracked_through_impl(market, scope)
-
-
-def _tracked_through_impl(market: str | None, scope: str | None = None) -> str | None:
-    """Implementation of tracked_through for already-read arguments."""
-    if market is None:
-        return None
-    dates = [_tracked_one(m, scope) for m in str(market).split("+")]
-    return None if any(d is None for d in dates) else min(dates)
-
-
-def tracked_scopes(market: str) -> dict[str, str]:
-    """Scope → tracked-through date for scope-level registry entries of ``market``; empty if none.
-
-    Family patterns are expanded by the registry loader. A '+' market includes only scopes tracked on every
-    member, using the earliest date, just like ``tracked_through(market, scope)``.
-    """
-    market = require(read_argument(market, 'market', optional=False))
-    return _tracked_scopes_impl(market)
-
-
-def _tracked_scopes_impl(market: str) -> dict[str, str]:
-    """Implementation of tracked_scopes for already-read arguments."""
-    members = set(str(market).split("+"))
-    names = {s for e in _tracking_entries() if members.intersection(e["markets"]) and e["scopes"] is not None
-             for s in e["scopes"]}
-    dates = {s: _tracked_through_impl(market, s) for s in sorted(names)}
-    return {s: date for s, date in dates.items() if date is not None}
-
-
-def tracking_state(market: str | None, scope: str | None, date: str) -> dict:
-    """``{tracked_through, beyond}`` for a query date: ``beyond`` is True when ``date`` > tracked_through, False when on
-    or before it, None when the market (or scope) is untracked."""
-    market = require(read_argument(market, 'market', optional=True))
-    date = require(read_argument(date, 'date', optional=False))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _tracking_state_impl(market, scope, date)
-
-
-def _tracking_state_impl(market: str | None, scope: str | None, date: str) -> dict:
-    """Implementation of tracking_state for already-read arguments."""
-    if scope is None:
-        tt = _tracked_through_impl(market, scope)
-        return markets.merge_tracking((tt,), date=date)
-    exchanges = markets.exchanges_for(scope, read.market_selection(market), date)
-    return markets.merge_tracking((_tracked_one(mic, scope) for mic in exchanges), date=date)
 
 
 class BeyondTracking(KeyError):
@@ -1368,910 +1096,7 @@ class BeyondTracking(KeyError):
         return self.args[0]
 
 
-def _release_date() -> str:
-    """Dataset release day, using the existing metadata reader (never the wall clock)."""
-    return _release_date_for(DATA_DIR)
-
-
-@lru_cache(maxsize=None)
-def _release_date_for(data_dir: str) -> str:
-    import datetime
-    return datetime.date(*_version_key(_read_data_meta(data_dir, "VERSION"))[:3]).isoformat()
-
-
-def _clear_release_date_cache():
-    """Internal hook for tests or callers replacing a dataset in place."""
-    _release_date_for.cache_clear()
-
-
-def _untracked_answer(rec: "Record", date: str) -> bool:
-    # Historical open-ended warnings stay intact, including dates before release.
-    return rec.effective_to is None or date > _release_date()
-
-
-def _require_tracked(rec: "Record", date: str, market: str | None, scope: str) -> "Record":
-    if market is None:
-        raise ValueError('tracking requires the exchange selected for this answer')
-    tt = _tracked_through_impl(market, scope)
-    if tt is None:
-        if _untracked_answer(rec, date):
-            raise BeyondTracking(rec, date, tt, market)
-    elif date > tt:                    # after tracked_through an end date is an announcement too, not yet checked
-        raise BeyondTracking(rec, date, tt, market)
-    return rec
-
-
-def record_at(rule: str, date: str, scope: str = "stock", market: str | None = None,
-              strict: bool = False, *, as_of: str | None = None, contract: str | None = None,
-              require_tracked: bool = False) -> Record:
-    """The record for ``rule``/``scope`` in force on ``date``.
-
-    ``market=None`` asserts a common answer on every exchange declared by the scope.
-    A joint market asserts a common answer on its members. ``strict=True`` ignores ``unverified`` records.
-    Raises ``KeyError`` if nothing is in force — callers must not substitute a default.
-    Raises ``RuleConflict`` for overlapping records within one exchange (data error),
-    and ``MarketRequired`` when the exchanges have different answers.
-
-    ``as_of`` (ISO date, keyword-only): answer using only rules officially published on or before ``as_of``.
-    The record in force on ``date`` is found exactly as without ``as_of``; then, if its ``published_at`` is
-    null → ``PublicationUnknown``, if later than ``as_of`` → ``NotYetPublished`` (both subclass ``KeyError``;
-    no fallback to an older record). ``as_of=None`` (default): unchanged. See docs/SCHEMA.md "as_of".
-
-    ``contract`` (keyword-only, futures): the exchange contract code, e.g. ``'au2606'``. Needed when the records in
-    force carry a ``contracts`` selector (the rule differs between contracts that day); otherwise
-    ``ContractRequired`` (a ``KeyError``). Records without a selector cover every contract, so passing a contract
-    is always safe for futures scopes. Its product must be the scope's (``ValueError`` otherwise).
-    See docs/SCHEMA.md "Contract selectors".
-
-    ``require_tracked`` (keyword-only, default False = unchanged): refuse a carry-forward. When ``date`` is after
-    ``tracked_through(market or record.market, scope)`` - or the market is untracked and the record is open-ended or the trade date is after the dataset release day - raise ``BeyondTracking`` (a ``KeyError``). A closed record answering a date on or before
-    ``tracked_through``, or on an untracked market on or before the dataset release day, is never refused.
-    See docs/SCHEMA.md "Tracking registry".
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    require_tracked = require(read_argument(require_tracked, 'require_tracked', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    rule = argument_text(rule)
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    contract = argument_text(contract)
-    return _record_at_impl(rule, date, scope, market, strict, as_of=as_of, contract=contract, require_tracked=require_tracked)
-
-
-def _record_at_impl(rule, date, scope="stock", market=None, strict=False, *, as_of=None,
-                    contract=None, require_tracked=False):
-    try:
-        return markets.answer_for(rule, scope, date, read.market_selection(market), strict=strict,
-                                  as_of=as_of, contract=contract, require_tracked=require_tracked,
-                                  lookup=False).record
-    except (markets.Missing, markets.NotForScope) as exc:
-        raise markets.public_error(exc) from exc
-
-
-
-def _record_one_impl(rule: str, date: str, scope: str = "stock", market: str | None = None,
-              strict: bool = False, *, as_of: str | None = None, contract: str | None = None,
-              require_tracked: bool = False) -> Record:
-    """Implementation of record_at for already-read arguments."""
-    d = date
-    if contract is not None:
-        _parse_contract_impl(contract, d, scope)
-    hits: list[Record] = []
-    for r in markets.records_for(rule, scope):
-        if not _market_matches(r.market, market):
-            continue
-        if strict and r.verification == "unverified":
-            continue
-        if r.active_on(d):
-            hits.append(r)
-    keyed = [h for h in hits if h.contracts is not None]
-    if keyed and contract is None:
-        raise ContractRequired(f"{rule}/{scope} differs by contract on {d} ({', '.join(h.id for h in keyed)}); "
-                               "supply contract=<code>", tuple(hits))
-    if contract is not None:
-        hits = [h for h in hits if h.applies_to(contract, d)]
-    if not hits:
-        raise KeyError(f"no {rule}/{scope} rule in force on {d}" + (" (strict)" if strict else "")
-                       + (f" for contract {contract}" if keyed else "") + _miss_hint(rule, scope, market, d))
-    if _conflicting(hits, market):
-        raise RuleConflict(f"{len(hits)} records of {rule}/{scope} in force on {d}: " + ", ".join(h.id for h in hits))
-    rec = _require_published(hits[0], as_of)
-    return _require_tracked(rec, d, market, scope) if require_tracked else rec
-
-
-def _conflicting(hits, market):
-    """Candidates have already been selected for one exchange."""
-    if len(hits) <= 1:
-        return False
-    if len(hits) > 1:
-        return True
-    raise AssertionError('invalid record count')
-
-
-def coverage(market: str | None, scope: str, rules: Iterable[str], start: str, end: str,
-             strict: bool = False, market_prefix: str | None = None, *, as_of: str | None = None,
-             contract: str | None = None, require_tracked: bool = False) -> dict:
-    """Pre-flight for a backtest window: can Marina answer every (rule, day) in [start, end)?
-
-    Returns a dict:
-      status            complete | partial | unsupported
-      gaps              [{rule, market, reason_code, from, to}] half-open date ranges with no record in force
-      conflicts         [{rule, date, record_ids}] days where more than one record is in force
-      verification      lowest level among records used (verified > single-source > unverified)
-      required_context  what the caller must know per security to legitimately select ``scope``
-      excludes          scopes that must not be selected together with ``scope``
-      records           ids of every record touched
-      known_gap_ids     declared gaps (data/<market>/known_gaps.yaml) overlapping the gaps/unsupported scope —
-                        a gap with an id is a known unknown; a gap without one is a genuine blind spot
-      dataset_digest / citation
-    The scope's own registry supplies the scope metadata and known gaps.
-    With ``as_of`` (ISO date, keyword-only) three more keys are returned — ``as_of``, ``publication_unknown``
-    and ``not_yet_published`` ([{rule, from, to, record_ids}]): ranges whose in-force record has
-    ``published_at`` null, or was published after ``as_of``. Both make the status ``partial``. Without
-    ``as_of`` the result is unchanged (these keys are absent).
-    Futures rules that differ by contract (records with a ``contracts`` selector): pass ``contract`` (keyword-only,
-    e.g. ``'au2606'``) to check that one contract; the result then carries ``contract``. Without it, the ranges
-    where the answer depends on the contract are listed under ``contract_required`` ([{rule, from, to,
-    record_ids}]), ``contract`` joins ``required_context`` and the status is ``partial``. Neither key appears
-    when no selector is involved, so existing output is unchanged.
-    Tracking (docs/SCHEMA.md "Tracking registry"; additive keys, always present): ``tracking`` = ``{tracked_through,
-    beyond}`` for (market, scope) — ``beyond`` is the part ``{from, to}`` of the window after ``tracked_through`` (None if
-    there is none; both None when the market is untracked) — and ``beyond_tracking`` ([{rule, from, to, record_ids}]):
-    ranges answered after ``tracked_through``; when untracked, open-ended records at any date
-    and closed records after the data package's release day are carry-forwards.
-    They do not change ``status`` unless ``require_tracked=True`` (keyword-only), which makes them ``partial``.
-    ``complete`` means: no gaps, no conflicts, for exactly these rules, this scope, this interval.
-    It says nothing about rules or scopes not asked for. ``unsupported`` means no record of any asked
-    rule exists for this scope at all — the scope/market is not covered, not merely gappy.
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    market_prefix = require(read_argument(market_prefix, 'market_prefix', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    require_tracked = require(read_argument(require_tracked, 'require_tracked', optional=False))
-    start = require(read_argument(start, 'start', optional=False))
-    end = require(read_argument(end, 'end', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    contract = argument_text(contract)
-    return _coverage_impl(market, scope, rules, start, end, strict, market_prefix, as_of=as_of, contract=contract, require_tracked=require_tracked)
-
-
-def _coverage_impl(market, scope, rules, start, end, strict=False, market_prefix=None, *,
-                   as_of=None, contract=None, require_tracked=False):
-    sel = read.market_selection(market)
-    if end <= start:
-        raise ValueError("end must be after start (half-open interval)")
-    ranges = markets.exchange_ranges(scope, sel, start, end)
-    exchanges = [mic for mic, _, _ in ranges]
-    rules = list(rules)
-    outputs = []
-    for mic, opened_start, named in ranges:
-        out = _coverage_one_impl(mic, scope, rules, opened_start, end, strict,
-            registry.scope(scope).registry, as_of=as_of, contract=contract,
-            require_tracked=require_tracked)
-        if named and opened_start > start:
-            out['status'] = 'partial'
-            out['gaps'][:0] = [dict(rule=rule, market=mic, **{'from':start, 'to':opened_start},
-                                   reason_code='EXCHANGE_NOT_OPEN', known_gap_ids=[], known=[])
-                               for rule in rules]
-        outputs.append(out)
-    if len(outputs) == 1:
-        out = outputs[0]
-        out['market'], out['start'] = market, start
-        return out
-    if len(outputs) > 1:
-        out = dict(outputs[0], market=market, start=start)
-        for key in ('gaps','conflicts','records','beyond_tracking','known_gap_ids',
-                    'publication_unknown','not_yet_published','contract_required','known'):
-            if any(key in item for item in outputs):
-                merged = []
-                for mic,item in zip(exchanges,outputs):
-                    for value in item.get(key,[]):
-                        if key in ('gaps','conflicts'):
-                            value = dict(value, market=mic)
-                        if value not in merged:
-                            merged.append(value)
-                out[key] = sorted(merged) if key in ('records','known_gap_ids') else merged
-        levels = {'verified':0,'single-source':1,'unverified':2,None:3}
-        out['verification'] = max((item['verification'] for item in outputs),key=levels.__getitem__)
-        statuses = {item['status'] for item in outputs}
-        if statuses == {'complete'}:
-            out['status'] = 'complete'
-        elif statuses == {'unsupported'}:
-            out['status'] = 'unsupported'
-        elif statuses <= {'complete','partial','unsupported'}:
-            out['status'] = 'partial'
-        else:
-            raise AssertionError('unknown coverage status')
-        states = [item['tracking'] for item in outputs]
-        out['tracking'] = markets.merge_tracking(
-            (state['tracked_through'] for state in states), start=start, end=end, states=states)
-        return out
-    raise AssertionError('empty coverage range')
-
-
-def _coverage_one_impl(market: str | None, scope: str, rules: Iterable[str], start: str, end: str,
-             strict: bool = False, market_prefix: str | None = None, *, as_of: str | None = None,
-             contract: str | None = None, require_tracked: bool = False) -> dict:
-    """Implementation of coverage for already-read arguments."""
-    import datetime as _dt
-    market_prefix = registry.scope(scope).registry
-    rules = list(rules)
-    s0, s1 = _dt.date.fromisoformat(start), _dt.date.fromisoformat(end)
-    if s1 < s0:
-        raise ValueError("end must be after start (half-open interval)")
-    reg = _scopes(market_prefix)[scope]
-    out = {"market": market, "scope": scope, "rules": rules, "start": s0.isoformat(), "end": s1.isoformat(),
-           "status": "complete", "gaps": [], "conflicts": [], "records": [], "verification": None,
-           "required_context": list(reg["requires"]), "excludes": list(reg["excludes"]),
-           "scope_known": True, "dataset_digest": dataset_digest(), "citation": _citation_impl()}
-    if as_of is not None:
-        out.update({"as_of": as_of, "publication_unknown": [], "not_yet_published": []})
-    out["beyond_tracking"] = []
-    levels = {"verified": 0, "single-source": 1, "unverified": 2}
-    worst = -1
-    touched: set[str] = set()
-    any_record_for_scope = False
-    need_contract: list = []
-    keyed_used = False
-    tracking_dates = []
-    release_next = _dt.date.fromisoformat(_release_date()) + _dt.timedelta(days=1)
-    for rule in rules:
-        targets = registry.storage_scopes(rule, scope, market)
-        if contract is not None:
-            for target in targets:
-                _parse_contract_impl(contract, s0.isoformat(), target)
-        cands = [r for r in records() if r.rule == rule and _market_matches(r.market, market)
-                 and r.scope in targets and not (strict and r.verification == "unverified")]
-        if cands:
-            any_record_for_scope = True
-        selectors = any(r.contracts is not None for r in cands) or any(
-            g.get("contracts") is not None for target in targets for g in _gaps_for_impl(market, target, rule, s0.isoformat(), s1.isoformat(), market_prefix))
-        # walk day by day over interval boundaries only (records change at effective_from/effective_to)
-        cuts = {s0, s1}
-        for r in cands:
-            for b in (r.effective_from, r.effective_to):
-                if b:
-                    bd = _dt.date.fromisoformat(b)
-                    if s0 < bd < s1:
-                        cuts.add(bd)
-        if contract is not None and selectors:   # selector features change at month boundaries
-            cuts.update(_dt.date.fromisoformat(x) for x in _month_iter(s0.isoformat(), s1.isoformat()))
-        cuts = sorted(cuts)
-        for a, b in zip(cuts, cuts[1:]):
-            try:
-                lscope = registry.lookup_scope(rule, scope, market, a.isoformat())
-            except registry.RecordLookupGap:
-                tt = None
-            else:
-                tt = _tracked_through_impl(market, lscope)
-            tracking_dates.append(tt)
-            tt_next = None if tt is None else _dt.date.fromisoformat(tt) + _dt.timedelta(days=1)
-            active = [r for r in cands if r.active_on(a.isoformat())]
-            if contract is None and any(r.contracts is not None for r in active):
-                need_contract.append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(),
-                                      "record_ids": [r.id for r in active]})
-                continue
-            if contract is not None:
-                keyed_used |= any(r.contracts is not None for r in active)
-                active = [r for r in active if r.applies_to(contract, a.isoformat())]
-            if not active:
-                kg = [g for target in targets
-                      for g in _gaps_for_impl(market, target, rule, a.isoformat(), b.isoformat(), market_prefix, contract=contract)]
-                out["gaps"].append({"rule": rule, "market": market, "reason_code": "MISSING_EXCHANGE",
-                                    "from": a.isoformat(), "to": b.isoformat(),
-                                    "known_gap_ids": [g["gap_id"] for g in kg],
-                                    "known": [{"gap_id": g["gap_id"], "severity": g["severity"], "status": g["status"],
-                                               "reason": g["reason"]} for g in kg]})
-            elif _conflicting(active, market):
-                out["conflicts"].append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(),
-                                         "record_ids": [r.id for r in active]})
-            else:
-                if as_of is not None:
-                    for key, st in (("publication_unknown", "unknown"), ("not_yet_published", "not_yet")):
-                        ids = [r.id for r in active if publication_state(r, as_of) == st]
-                        if ids:
-                            out[key].append({"rule": rule, "from": a.isoformat(), "to": b.isoformat(), "record_ids": ids})
-                # Tracked records share one boundary. Untracked open records retain
-                # their historical warning; closed records start at release day + 1.
-                carried = {}
-                for r in active:
-                    boundary = tt_next if tt_next is not None else (a if r.effective_to is None else release_next)
-                    lo = max(a, boundary)
-                    if lo < b:
-                        carried.setdefault(lo, []).append(r.id)
-                for lo, ids in sorted(carried.items()):
-                    out["beyond_tracking"].append({"rule": rule, "from": lo.isoformat(), "to": b.isoformat(),
-                                                   "record_ids": ids})
-            for r in active:
-                touched.add(r.id); worst = max(worst, levels[r.verification])
-    out["tracking"] = markets.merge_tracking(tracking_dates, start=start, end=end)
-    out["records"] = sorted(touched)
-    if contract is not None:
-        out["contract"] = contract
-    if need_contract:
-        out["contract_required"] = need_contract
-    if (need_contract or keyed_used) and "contract" not in out["required_context"]:
-        out["required_context"].append("contract")
-    out["known_gap_ids"] = sorted({gid for g in out["gaps"] for gid in g["known_gap_ids"]})
-    if not any_record_for_scope:
-        # unsupported — but is it a *known* unknown? An agent should report G-xxxx, not just "no rule".
-        kg = [g for r in rules
-              for target in registry.storage_scopes(r, scope, market)
-              for g in _gaps_for_impl(market, target, r, s0.isoformat(), s1.isoformat(), market_prefix)]
-        out["known_gap_ids"] = sorted({g["gap_id"] for g in kg})
-        out["known"] = [{"gap_id": g["gap_id"], "severity": g["severity"], "status": g["status"], "reason": g["reason"]} for g in kg]
-    out["verification"] = {0: "verified", 1: "single-source", 2: "unverified"}.get(worst)
-    if not any_record_for_scope:
-        out["status"] = "unsupported"
-    elif out["gaps"] or out["conflicts"] or out.get("publication_unknown") or out.get("not_yet_published") \
-            or out.get("contract_required") or (require_tracked and out["beyond_tracking"]):
-        out["status"] = "partial"
-    return out
-
-
-def rule_at(rule: str, date: str, scope: str = "stock", market: str | None = None, strict: bool = False,
-            *, as_of: str | None = None, contract: str | None = None, require_tracked: bool = False):
-    """Value of ``rule`` in force on ``date``. See ``record_at`` (including ``as_of``, ``contract`` and
-    ``require_tracked``). A rule recorded per instrument family (ticks, China member fees/holding/sessions)
-    is looked up under the family of ``scope``, as ``tick_size()``, ``resolve()`` and ``rules_for()`` do; ``record_at`` itself reads exactly the scope
-    it is given."""
-    market = require(read_argument(market, 'market', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    require_tracked = require(read_argument(require_tracked, 'require_tracked', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    rule = argument_text(rule)
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    contract = argument_text(contract)
-    return _rule_at_impl(rule, date, scope, market, strict, as_of=as_of, contract=contract, require_tracked=require_tracked)
-
-
-def _rule_at_impl(rule: str, date: str, scope: str = "stock", market: str | None = None, strict: bool = False,
-            *, as_of: str | None = None, contract: str | None = None, require_tracked: bool = False):
-    """Implementation of rule_at for already-read arguments."""
-    try:
-        return markets.answer_for(rule, scope, date, read.market_selection(market), strict=strict,
-                                  as_of=as_of, contract=contract, require_tracked=require_tracked,
-                                  lookup=True).record.value
-    except (markets.Missing, markets.NotForScope) as exc:
-        raise markets.public_error(exc) from exc
-
-
-
-@lru_cache(maxsize=None)
-def _rules_recorded(scope: str, market: str | None) -> dict:
-    """rule → sorted tuple of (effective_from, effective_to) of the records stored under exactly ``scope``."""
-    out: dict = {}
-    for r in records():
-        if r.scope == scope and _market_matches(r.market, market):
-            out.setdefault(r.rule, set()).add((r.effective_from, r.effective_to))
-    return {k: tuple(sorted(v, key=lambda t: (t[0], t[1] or "9999-12-31"))) for k, v in sorted(out.items())}
-
-
-def rules_for(scope: str = "stock", market: str | None = None) -> dict:
-    """Rule names the dataset holds for ``scope`` → their intervals ``[[effective_from, effective_to], …]``
-    (``effective_to`` None = open-ended), both sorted.
-
-    This inventory lists all matching records (None = all markets); it does not assert a common value.
-    Rules recorded per instrument family
-    (ticks, China member fees/holding/sessions) are listed from the family of ``scope``, as ``tick_size()`` and ``resolve()`` look them up. An empty dict means
-    the dataset holds nothing for that scope / market — not that the instrument has no rules.
-
-    Ask for a rule by the exact name listed here: a name that is absent cannot be answered, and a similar-looking
-    name is a different rule (``price_limit_pct`` is a fraction of the previous close; futures scopes carry
-    ``price_limit_pct_of_prev_settlement``)."""
-    market = require(read_argument(market, 'market', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _rules_for_impl(scope, market)
-
-
-def _rules_for_impl(scope: str = "stock", market: str | None = None) -> dict:
-    """Implementation of rules_for for already-read arguments."""
-    out = {k: [list(iv) for iv in v] for k, v in _rules_recorded(scope, market).items()}
-    for rule in _FAMILY_RULES:
-        targets = registry.storage_scopes(rule, scope, market)
-        ivs = {iv for target in targets for iv in _rules_recorded(target, market).get(rule, ())}
-        if ivs:
-            out[rule] = [list(iv) for iv in sorted(ivs, key=lambda iv: (iv[0], iv[1] or '9999-12-31'))]
-    return dict(sorted(out.items()))
-
-
-@lru_cache(maxsize=None)
-def _market_codes() -> tuple:
-    """Every market code a record carries (ISO 10383 MICs), sorted; a '+'-joined market counts once per code."""
-    return tuple(sorted({m for r in records() for m in r.market.split("+")}))
-
-
-@lru_cache(maxsize=None)
-def _scopes_recording(rule: str) -> tuple:
-    return tuple(sorted({r.scope for r in records() if r.rule == rule}))
-
-
-def markets_recorded(scope: str) -> list:
-    """Market codes on which the dataset holds any record stored under ``scope`` (sorted; [] = none)."""
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _markets_recorded_impl(scope)
-
-
-def _markets_recorded_impl(scope: str) -> list:
-    """Implementation of markets_recorded for already-read arguments."""
-    return sorted({m for r in records() if r.scope == scope for m in r.market.split("+")})
-
-
-def _family_scope(rule: str, scope: str, market: str | None, date: str) -> str | None:
-    """The family scope holding ``rule`` for ``scope`` when that is another scope, else None (see tick_family)."""
-    if rule not in _FAMILY_RULES:
-        return None
-    try:
-        fam = registry.lookup_scope(rule, scope, market, date)
-    except registry.RecordLookupGap:
-        return None  # No candidate exists: there is no alternative family to suggest.
-    return fam if fam != scope else None
-
-
-def similar_names(name: str, candidates: Iterable[str], n: int = 3) -> list:
-    """Candidates that contain ``name`` or are contained in it, then close spellings; at most ``n``."""
-    import difflib
-    cands = sorted(set(candidates) - {name})
-    hits = [c for c in cands if name in c or c in name]
-    hits += [c for c in difflib.get_close_matches(name, cands, n=n, cutoff=0.6) if c not in hits]
-    return hits[:n]
-
-
-def _miss_hint(rule: str, scope: str, market: str | None, date: str) -> str:
-    """Why a lookup found nothing, as a clause appended to the KeyError message ('' when there is nothing to add)."""
-    have = _rules_recorded(scope, market)
-    where = f"scope {scope!r}" + (f" on market {market}" if market else "")
-    if rule in have:
-        ivs = have[rule]
-        if any(a <= date and (b is None or date < b) for a, b in ivs):
-            return ""   # an interval covers the date: the miss is about strict / contract, already said
-        if len(ivs) <= 4:
-            return "; records of this rule exist for " + ", ".join(f"[{a}, {b or '∞'})" for a, b in ivs)
-        last = ivs[-1][1]
-        return f"; {len(ivs)} intervals of this rule exist between {ivs[0][0]} and {last or '∞'}, none covers {date}"
-    fam = _family_scope(rule, scope, market, date)
-    if fam:
-        return f"; {rule} is recorded per instrument family — ask under scope {fam!r} (tick queries and rule decisions select this family automatically)"
-    if not have:
-        on = _markets_recorded_impl(scope) if market else []
-        if on:   # the scope is recorded, only not on this market: say where, and whether the code is one we use at all
-            known = market in _market_codes()
-            return (f"; scope {scope!r} is recorded on market(s) {', '.join(on)}, not on {market!r}"
-                    + ("" if known else f" — {market!r} is not a market code used in the dataset (codes are ISO 10383 "
-                                        f"MICs: {', '.join(_market_codes())})"))
-        return f"; the dataset holds no rule at all for {where}"
-    close = similar_names(rule, have)
-    # the scopes of the asked market's own family first, and `stock` before the rest: a fee asked under a board scope
-    # (main_board) must be told to ask under `stock`, however many other scopes record the rule
-    own = _scopes(_market_prefix_for_impl(market))
-    others = sorted(_scopes_recording(rule), key=lambda x: (x not in own, x != "stock"))
-    return (f"; {where} has no rule named {rule!r}" + (f" — closest name(s): {', '.join(close)}" if close else "")
-            + f"; rules recorded for it: {', '.join(have)}"
-            + (f"; {rule} is recorded under scope(s): {', '.join(others[:5])}"
-               + (f" and {len(others) - 5} more" if len(others) > 5 else "") if others else ""))
-
-
-def _transfer_fee_record(date: str, market: str, strict: bool):
-    """The turnover transfer-fee record for one fill: ``bse_stock`` then ``stock`` for BJSE, ``stock`` otherwise."""
-    try:
-        target = registry.statutory_transfer_scope(market, date, strict)
-    except registry.RecordLookupGap as exc:
-        # The fee API documents a missing record as KeyError.
-        raise KeyError(str(exc) + _miss_hint("transfer_fee_each_side", registry.selection("default_scope"), market, date)) from exc
-    return _record_at_impl("transfer_fee_each_side", date, target, market, strict)
-
-
-def statutory_fee_components(turnover: float, side: str, date: str, market: str | None = None,
-                             strict: bool = False) -> list:
-    """The statutory fees of one A-share stock fill, one dict per component, in CNY:
-    ``{"rule", "record_id", "rate", "amount", "basis"}``.
-
-    Components: stamp duty of the fill's side (``stamp_duty_sell`` for ``side == "sell"``, ``stamp_duty_buy``
-    for ``buy``) and the transfer fee (``transfer_fee_each_side``), both fractions of ``turnover``;
-    ``amount = turnover * rate``, unrounded. Where the transfer fee was charged on traded PAR VALUE
-    (``transfer_fee_par_value``, SSE A shares before 2015-08-01) a fill's turnover cannot give the amount: that
-    component is returned with ``amount`` None and ``basis`` "par_value", and is left out of the floor.
-    Without ``market`` the complete component list must agree on every exchange in the stock scope
-    (including BJSE). A joint market requires agreement on its members; differing rates or bases
-    raise ``MarketRequired``; a missing component raises ``KeyError``. For market BJSE the transfer fee is looked up under the BSE
-    family scope ``bse_stock`` first (BSE-only rate, 2021-11-15..2022-04-29), then under ``stock``.
-
-    Handling and regulatory fees are recorded as rules but are not part of the floor, because the commission
-    that carries them is contractual.
-
-    Not included: broker commission and anything else that is contractual rather than statutory.
-    Raises KeyError when a turnover-based rule is missing and no par-value rule explains the gap."""
-    turnover = require(read_argument(turnover, 'turnover', optional=False))
-    side = require(read_argument(side, 'side', optional=False))
-    market = require(read_argument(market, 'market', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    return _statutory_fee_components_impl(turnover, side, date, market, strict)
-
-
-def _statutory_fee_components_impl(turnover: float, side: str, date: str, market: str | None = None,
-                             strict: bool = False) -> list:
-    """Implementation of statutory_fee_components for already-read arguments."""
-    return markets.common_results(registry.selection("default_scope"), read.market_selection(market), date,
-        lambda mic: _statutory_fee_components_one(turnover, side, date, mic, strict),
-        key=lambda items: [(item['rule'], item['rate'], item['basis']) for item in items],
-        rules=({'sell':'stamp_duty_sell', 'buy':'stamp_duty_buy'}[side],
-               'transfer_fee_each_side', 'transfer_fee_par_value'), calculation='the statutory fees')
-
-
-def _statutory_fee_components_one(turnover, side, date, market, strict):
-    scope = registry.selection("default_scope")
-    recs = [_record_one_impl({"sell":"stamp_duty_sell", "buy":"stamp_duty_buy"}[side],
-                            date, scope, market, strict)]
-    par_rows = [r for r in markets.records_for("transfer_fee_par_value", scope)
-                if _market_matches(r.market, market) and r.active_on(date)
-                and not (strict and r.verification == "unverified")]
-    par = None
-    if par_rows:
-        par = _record_one_impl("transfer_fee_par_value", date, scope, market, strict)
-    if not par_rows:
-        recs.append(_transfer_fee_record(date, market, strict))
-    out = [{"rule":r.rule, "record_id":r.id, "rate":r.value, "amount":turnover*r.value, "basis":"turnover"}
-           for r in recs]
-    if par is not None:
-        out.append({"rule":par.rule, "record_id":par.id, "rate":par.value, "amount":None, "basis":"par_value"})
-    return out
-
-
-def statutory_fee_floor(turnover: float, side: str, date: str, market: str | None = None, strict: bool = False) -> float:
-    """Lower bound on the statutory fees of one fill, in CNY: stamp duty of the fill's side + transfer fee on turnover
-    — the sum of the turnover-based amounts of ``statutory_fee_components()`` (same arguments, same errors).
-
-    Handling and regulatory fees are recorded as rules but are not part of the floor, because the commission
-    that carries them is contractual.
-
-    A fee below this is impossible; a fee above it is normal (commission is not included). On days when the transfer
-    fee was a fraction of traded par value the transfer component is omitted, so the result stays a valid lower bound."""
-    turnover = require(read_argument(turnover, 'turnover', optional=False))
-    side = require(read_argument(side, 'side', optional=False))
-    market = require(read_argument(market, 'market', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    return _statutory_fee_floor_impl(turnover, side, date, market, strict)
-
-
-def _statutory_fee_floor_impl(turnover: float, side: str, date: str, market: str | None = None, strict: bool = False) -> float:
-    """Implementation of statutory_fee_floor for already-read arguments."""
-    stat = None
-    for c in _statutory_fee_components_impl(turnover, side, date, market, strict):
-        if c["amount"] is not None:
-            stat = c["amount"] if stat is None else stat + c["amount"]
-    return stat
-
-
-def skill_text() -> str:
-    """The usage notes for assistants and backtest authors (SKILL.md), as shipped with this package."""
-    here = os.path.dirname(__file__)
-    # a source checkout reads the repository file; an installed package reads its vendored copy
-    for p in (os.path.join(here, "..", "..", "SKILL.md"), os.path.join(here, "SKILL.md")):
-        if os.path.isfile(p):
-            with open(p, encoding="utf-8") as fh:
-                return fh.read()
-    raise FileNotFoundError("SKILL.md is not part of this installation")
-
-
-def round_half_up(x: float, decimals: int = 2) -> float:
-    """Exchange rounding for limit prices (half away from zero), not banker's rounding."""
-    x = require(read_argument(x, 'x', optional=False))
-    decimals = require(read_rounding_decimals(decimals))
-    return _round_half_up_impl(x, decimals)
-
-
-def _round_half_up_impl(x: float, decimals: int = 2) -> float:
-    """Implementation of round_half_up for already-read arguments."""
-    f = 10.0 ** decimals
-    return math.floor(float(x) * f + 0.5 + 1e-9) / f
-
-
-def tick_family(scope: str, market: str | None = None, *, date: str | None = None) -> str:
-    """Instrument family storing tick_size for this scope and exchange.
-
-    A date is required when the declared candidates select different storage
-    scopes over time. Unknown scopes and indeterminate descriptors refuse.
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    date = require(read_argument(date, 'date', optional=True))
-    return _tick_family_impl(scope, market, date)
-
-
-def _tick_family_impl(scope: str, market: str | None = None, date: str | None = None) -> str:
-    """Implementation of tick_family for already-read arguments."""
-    return registry.lookup_scope("tick_size", scope, market, date)
-
-
-
-def lookup_scope(rule: str, scope: str, market: str | None = None, *, date: str | None = None) -> str:
-    """Storage scope selected by the registry for a rule and exchange.
-
-    Pass date when storage changes over time. An undated descriptor requires
-    exactly one candidate storage scope; ambiguity or absence asks for a date.
-    Inventory APIs enumerate candidates without selecting an undated winner.
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    rule = argument_text(rule)
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    date = require(read_argument(date, 'date', optional=True))
-    return _lookup_scope_impl(rule, scope, market, date)
-
-
-def _lookup_scope_impl(rule: str, scope: str, market: str | None = None, date: str | None = None) -> str:
-    """Implementation of lookup_scope for already-read arguments."""
-    return registry.lookup_scope(rule, scope, market, date)
-
-
-def tick_size(scope: str, date: str, market: str | None = None, strict: bool = False,
-              *, as_of: str | None = None) -> float:
-    """Minimum price increment for ``scope`` on ``date`` (CNY for A-shares/funds/convertibles; USD/HKD for B shares).
-
-    Looks up rule ``tick_size`` under the instrument family of ``scope`` (stock / bse_stock / etf / b_share /
-    convertible; BSE board scopes, and family stock with market BJSE, map to ``bse_stock``).
-    Raises ``KeyError`` when no tick is recorded for that date — callers must not assume 0.01.
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _tick_size_impl(scope, date, market, strict, as_of=as_of)
-
-
-def _tick_size_impl(scope: str, date: str, market: str | None = None, strict: bool = False,
-              *, as_of: str | None = None) -> float:
-    """Implementation of tick_size for already-read arguments."""
-    try:
-        return markets.answer_for("tick_size", scope, date, read.market_selection(market), strict=strict,
-                                  as_of=as_of).record.value
-    except (markets.Missing, markets.NotForScope) as exc:
-        raise markets.public_error(exc) from exc
-
-
-
-@lru_cache(maxsize=None)
-def _tick_intervals(family: str) -> tuple:
-    """[effective_from, effective_to) of every ``tick_size`` record of ``family``, whatever its verification."""
-    return tuple((r.effective_from, r.effective_to) for r in records() if r.rule == "tick_size" and r.scope == family)
-
-
-def _rounding_tick(scope: str, date: str, market: str | None = None, strict: bool = False,
-                   as_of: str | None = None) -> float:
-    """The tick ``limit_price`` rounds at when the caller gives no ``decimals``: the ``tick_size`` in force
-    (``tick_size``), with one substitution.
-
-    Family ``stock`` on a date before the first ``tick_size`` record of that family (before 2006-07-01) rounds
-    at 0.01: the A-share tick before the 2006 rules is not sourced, and 0.01 is the only value it ever had (known gap
-    G-0005). Nothing else is substituted — every other family (funds, B shares, convertible bonds, BSE stocks), and a
-    stock date whose record exists but may not be used (``strict`` and ``unverified``), raises ``KeyError``: those
-    instruments traded on 0.001 or on a grid that differs by exchange, so 0.01 would be a guess that moves the limit
-    price. ``NotYetPublished`` / ``PublicationUnknown`` and ``RuleConflict`` propagate unchanged."""
-    basis, value = registry.rounding_tick_basis(scope, market, date)
-    if basis == "substitute":
-        return value
-    if basis != "record":
-        raise registry.RegistryGap(f"unknown rounding tick basis {basis!r}")
-    try:
-        return _tick_size_impl(scope, date, market, strict, as_of=as_of)
-    except (NotYetPublished, PublicationUnknown):
-        raise
-    except KeyError as e:
-        fam = registry.lookup_scope("tick_size", scope, market, date)
-        why = e.args[0] if e.args else str(e)
-        raise KeyError(f"the limit price cannot be rounded for scope {scope!r} on {date}: no usable tick_size for "
-                       f"instrument family {fam!r}{' (strict: unverified records are not used)' if strict else ''} "
-                       f"— {why}. 0.01 is assumed only for A-share stocks before their first tick record (known gap "
-                       "G-0005); pass decimals= only if you know the grid the exchange used") from e
-
-
-def _min_tick_value(scope, date, market, as_of=None):
-    try:
-        return markets.answer_for("limit_price_min_tick", scope, date, read.market_selection(market),
-                                  as_of=as_of, lookup="price").record.value
-    except (markets.Missing, markets.NotForScope) as exc:
-        raise markets.public_error(exc) from exc
-
-
-def min_tick_band(scope: str, date: str, market: str | None = None, *, as_of: str | None = None) -> bool:
-    """Does the exchange floor the band at one tick on ``date``? (SZSE since 2011-02-28, SSE since 2023-04-10;
-    SSE delisting board 2013-01-01..2023-04-10 conditionally, see ``limit_price``.)
-
-    Uses the registry's declared lookup order separately for every selected exchange. False requires an
-    explicit false record (rounding only); a missing record raises KeyError. A conditional (dict) value
-    counts as True. None and joint markets require common record values, or raise MarketRequired.
-    """
-    market = require(read_argument(market, 'market', optional=True))
-    date = require(read_argument(date, 'date', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _min_tick_band_impl(scope, date, market, as_of=as_of)
-
-
-def _min_tick_band_impl(scope: str, date: str, market: str | None = None, *, as_of: str | None = None) -> bool:
-    """Implementation of min_tick_band for already-read arguments."""
-    return bool(_min_tick_value(scope, date, market, as_of))
-
-
 _ROUNDING = ("half_up_2dp", "toward_prev_close")   # values of limit_price_rounding; the decimals come from the tick
-
-
-def _rounding_record(scope: str, date: str, market: str | None, strict: bool, as_of: str | None):
-    """The ``limit_price_rounding`` record in force for ``scope``: the scope's own record, then the BSE family
-    ``bse_stock`` (a BSE scope, or market BJSE), then ``stock``. No record: ``KeyError`` - Marina has no rounding to
-    substitute."""
-    try:
-        rec = markets.answer_for("limit_price_rounding", scope, date, read.market_selection(market),
-                                 strict=strict, as_of=as_of, lookup="price").record
-    except (markets.Missing, markets.NotForScope) as exc:
-        raise markets.public_error(exc) from exc
-    if rec.value not in _ROUNDING:
-        raise ValueError(f"limit_price_rounding {rec.value!r} is not one of {_ROUNDING}")
-    return rec
-
-
-def _rounding_mode(scope: str, date: str, market: str | None, strict: bool, as_of: str | None) -> str:
-    return _rounding_record(scope, date, market, strict, as_of).value
-
-
-def _decimal(value):
-    from decimal import Decimal
-    return value if isinstance(value, Decimal) else Decimal(str(value))
-
-
-def _round_limits(prev_close, up, dn, decimals, mode):
-    """Exact decimal endpoints; public limit_price converts only the final pair to floats."""
-    from decimal import Decimal, localcontext, ROUND_FLOOR, ROUND_CEILING, ROUND_HALF_UP
-    prev_close, up, dn = map(_decimal, (prev_close, up, dn))
-    with localcontext() as ctx:
-        ctx.prec = max(50, *(len(x.as_tuple().digits) + abs(x.adjusted()) + abs(decimals) + 10
-                             for x in (prev_close, up, dn)))
-        quantum = Decimal(1).scaleb(-decimals)
-        if mode == "toward_prev_close":
-            up_round, down_round = ROUND_FLOOR, ROUND_CEILING
-        elif mode == "half_up_2dp":
-            up_round = down_round = ROUND_HALF_UP
-        else:
-            raise ValueError(f"unknown limit-price rounding {mode!r}")
-        return ((prev_close * (1 + up)).quantize(quantum, rounding=up_round),
-                (prev_close * (1 - dn)).quantize(quantum, rounding=down_round))
-
-
-def limit_price(prev_close: float, scope: str, date: str, market: str | None = None,
-                decimals: int | None = None, strict: bool = False,
-                *, as_of: str | None = None) -> tuple[float, float] | None:
-    """(limit_up, limit_down) for ``scope`` on ``date``; ``None`` when the band is unlimited.
-
-    Four separately-sourced rules compose here:
-      price_limit_pct        the band
-      tick_size              rounding unit (``decimals`` overrides it only if you pass one explicitly)
-      limit_price_rounding   how the band is put on that grid: ``half_up_2dp`` (SSE, SZSE: half up) or
-                             ``toward_prev_close`` (BSE: limit-up rounded down, limit-down rounded up). Looked up for
-                             ``scope``, then ``bse_stock`` (a BSE scope or market BJSE), then ``stock``; none in force:
-                             ``KeyError``. ``as_of`` does not apply to it (see the comment in the body).
-      limit_price_min_tick   exchange floor: if |limit − prev_close| rounds below one tick, use ± one tick.
-                             Looked up for ``scope`` first, then ``bse_stock`` (market BJSE), then ``stock``. A dict value
-                             ``{prev_close_lt|prev_close_lte: x, band: b}`` is a board-specific absolute band
-                             (SSE delisting board 2013-01-01..2023-04-10: ±¥0.01 when preclose < / ≤ ¥0.05).
-    Compute the complete band separately for every selected exchange, then compare the price pairs.
-    Equal pairs are returned; unequal pairs raise MarketRequired. A missing minimum-band record
-    refuses only when applying the floor could change an endpoint; min_tick_band itself always requires a record.
-    ``as_of``: every composed record must have been published by then (see ``record_at``); otherwise
-    ``NotYetPublished`` / ``PublicationUnknown`` propagate — the 0.01 pre-2006 tick fallback never masks them.
-
-    Where no ``tick_size`` is usable and ``decimals`` is not given: an A-share stock scope on a date with no tick
-    record at all rounds at 0.01 (known gap G-0005, the one value Marina substitutes); any other case raises
-    ``KeyError`` — a fund, a B share or a convertible bond did not trade on the 0.01 grid, so there is nothing to
-    round at. See ``_rounding_tick``.
-    """
-    prev_close = require(read.read_argument_number(prev_close, 'prev_close', preserve_decimal=True))
-    market = require(read_argument(market, 'market', optional=True))
-    decimals = require(read_argument(decimals, 'decimals', optional=True))
-    strict = require(read_argument(strict, 'strict', optional=False))
-    date = require(read_argument(date, 'date', optional=False))
-    as_of = require(read_argument(as_of, 'as_of', optional=True))
-    scope = argument_text(scope)
-    if scope is not None:
-        registry.scope(scope)
-    return _limit_price_impl(prev_close, scope, date, market, decimals, strict, as_of=as_of)
-
-
-def _limit_price_impl(prev_close, scope, date, market=None, decimals=None, strict=False, *, as_of=None):
-    return markets.common_results(scope, read.market_selection(market), date,
-        lambda mic: _limit_price_one(prev_close, scope, date, mic, decimals, strict, as_of=as_of),
-        rules=('price_limit_pct', 'tick_size', 'limit_price_rounding', 'limit_price_min_tick'),
-        calculation='the limit price')
-
-
-def _limit_price_one(prev_close, scope, date, market=None, decimals=None, strict=False, *, as_of=None):
-    from decimal import Context, localcontext
-    price = _decimal(prev_close)
-    precision = max(50, len(price.as_tuple().digits) + abs(price.as_tuple().exponent) + 20)
-    with localcontext(Context(prec=precision)):
-        return _limit_price_decimal(price, scope, date, market, decimals, strict, as_of=as_of)
-
-
-def _limit_price_decimal(prev_close: float, scope: str, date: str, market: str | None = None,
-                decimals: int | None = None, strict: bool = False,
-                *, as_of: str | None = None) -> tuple[float, float] | None:
-    """Implementation of limit_price for already-read arguments."""
-    from decimal import Decimal, ROUND_HALF_UP
-    prev_close = _decimal(prev_close)
-    v = _rule_at_impl("price_limit_pct", date, scope, market, strict, as_of=as_of)
-    if v == "unlimited":
-        return None
-    up = v["up"] if isinstance(v, dict) else v
-    dn = v["down"] if isinstance(v, dict) else v
-    if decimals is None:
-        tick = _decimal(_rounding_tick(scope, date, market, strict, as_of))
-        decimals = max(0, -tick.normalize().as_tuple().exponent)
-        if tick != Decimal(1).scaleb(-decimals):
-            raise ValueError(f"unsupported non-decimal limit-price tick {tick}")
-    else:
-        tick = Decimal(1).scaleb(-decimals)
-    # The rounding record is looked up without as_of: the 1996 SSE/SZSE record has no located publication date (its
-    # wording is restated in the 2012 and 2026 rules), and before 1.0.0 rounding was not a looked-up record at all.
-    hi, lo = _round_limits(prev_close, up, dn, decimals, _rounding_mode(scope, date, market, strict, None))
-    floor_hit = (hi - prev_close < tick) or (prev_close - lo < tick)
-    rounded = hi, lo
-    missing_minimum = None
-    try:
-        mt = _min_tick_value(scope, date, market, as_of)
-    except KeyError as exc:
-        if getattr(exc, 'reason_code', None) != 'MISSING_EXCHANGE':
-            raise
-        # Evaluate the floor-on alternative using the unchanged arithmetic below.
-        # The already rounded pair is floor-off. Only their common result is usable.
-        missing_minimum = markets.minimum_band_missing(scope, date, market, exc)
-        mt = True
-    if isinstance(mt, dict):
-        # Board-specific absolute band (SSE risk-warning-board measures art. 7): applies when the previous
-        # close is below (2013 text) / at or below (2020 text) the threshold, regardless of rounding.
-        if "prev_close_lt" in mt:
-            applies = prev_close < _decimal(mt["prev_close_lt"])
-        elif "prev_close_lte" in mt:
-            applies = prev_close <= _decimal(mt["prev_close_lte"])
-        else:
-            raise ValueError("minimum-band rule requires prev_close_lt or prev_close_lte")
-        if applies:
-            band = _decimal(mt["band"])
-            hi = (prev_close + band).quantize(tick, rounding=ROUND_HALF_UP)
-            lo = (prev_close - band).quantize(tick, rounding=ROUND_HALF_UP)
-    elif mt is True and floor_hit:
-        if hi - prev_close < tick:
-            hi = (prev_close + tick).quantize(tick, rounding=ROUND_HALF_UP)
-        if prev_close - lo < tick:
-            lo = (prev_close - tick).quantize(tick, rounding=ROUND_HALF_UP)
-    elif mt is False or mt is True:
-        pass
-    else:
-        raise ValueError(f"unknown minimum-band rule {mt!r}")
-    if missing_minimum is not None and (hi, lo) != rounded:
-        raise missing_minimum
-    return float(hi), float(lo)
 
 
 # ------------------------------------------------------------------------------------------ precompiled dataset
@@ -2298,40 +1123,118 @@ def _compiled_for(data_dir: str):
                       RuntimeWarning, stacklevel=4)
         return None
 
-
-def _digest_dir(data_dir: str) -> str:
-    h = hashlib.sha256()
-    for path in _iter_files(data_dir):
-        h.update(os.path.relpath(path, data_dir).encode())
-        with open(path, "rb") as fh:
-            h.update(fh.read())
-    return h.hexdigest()
-
-
-@lru_cache(maxsize=None)
-def dataset_digest() -> str:
-    """SHA-256 over all data files (sorted by relative path). This is what a citation pins. The tracking registries
-    (``data/<prefix>/tracking.yaml``) are excluded: they record how far the sources were checked, not a rule."""
-    return _digest_dir(DATA_DIR)
-
-
-def citation(short: bool = True) -> str:
-    """One line to put in any backtest result: which rules, byte-exactly, and which code read them.
-
-    ``rules: marina-rules@<data version> sha256:<digest> code: marina-rules-core@<code version>`` — the data version is
-    the marina-rules package (the dataset), the digest the first 16 hex of ``dataset_digest()`` (all 64 with
-    ``short=False``), the code version the marina-rules-core package that read it."""
-    short = require(read_argument(short, 'short', optional=False))
-    return _citation_impl(short)
-
-
-def _citation_impl(short: bool = True) -> str:
-    """Implementation of citation for already-read arguments."""
-    dg = dataset_digest()
-    return f"rules: marina-rules@{DATA_VERSION} sha256:{dg[:16] if short else dg} code: marina-rules-core@{__version__}"
-
 # Legacy private names retained as data-backed views for downstream introspection.
 _CN_MEMBER_SCOPE = registry.MemberScopes()
+
+
+
+# Re-export moved definitions; their runtime dependencies still belong to this package.
+from ._contracts import (
+    _scope_product,
+    parse_contract,
+    contract_matches,
+    _month_iter,
+)
+from ._loading import (
+    _norm_date,
+    _is_pos_int,
+    _check_bool,
+    market_prefix_for,
+    _market_prefix_for_impl,
+    known_gaps,
+    skill_text,
+    _digest_dir,
+    dataset_digest,
+    citation,
+    _citation_impl,
+)
+from ._tracking import (
+    _tracking_entries,
+    _check_tracking_overlaps,
+    tracking_registry,
+    _tracked_one,
+    tracked_through,
+    _tracked_through_impl,
+    tracked_scopes,
+    _tracked_scopes_impl,
+    tracking_state,
+    _tracking_state_impl,
+    _release_date,
+    _release_date_for,
+    _clear_release_date_cache,
+    _untracked_answer,
+    _require_tracked,
+)
+from ._lookup import (
+    _market_set,
+    _check_as_of,
+    _check_date,
+    publication_state,
+    _require_published,
+    _market_matches,
+    gaps_for,
+    _gaps_for_impl,
+    _gaps_for,
+    record_at,
+    _record_at_impl,
+    _record_one_impl,
+    _conflicting,
+    coverage,
+    _coverage_impl,
+    _coverage_one_impl,
+    rule_at,
+    _rule_at_impl,
+    _rules_recorded,
+    rules_for,
+    _rules_for_impl,
+    _market_codes,
+    _scopes_recording,
+    markets_recorded,
+    _markets_recorded_impl,
+    _family_scope,
+    similar_names,
+    _miss_hint,
+)
+from ._fees import (
+    _transfer_fee_record,
+    statutory_fee_components,
+    _statutory_fee_components_impl,
+    _statutory_fee_components_one,
+    statutory_fee_floor,
+    _statutory_fee_floor_impl,
+)
+from ._prices import (
+    round_half_up,
+    _round_half_up_impl,
+    tick_family,
+    _tick_family_impl,
+    lookup_scope,
+    _lookup_scope_impl,
+    tick_size,
+    _tick_size_impl,
+    _tick_intervals,
+    _rounding_tick,
+    _min_tick_value,
+    min_tick_band,
+    _min_tick_band_impl,
+    _rounding_record,
+    _rounding_mode,
+    _decimal,
+    _round_limits,
+    limit_price,
+    _limit_price_impl,
+    _limit_price_one,
+    _limit_price_decimal,
+)
+
+# Keep public introspection and pickling under the original package name.
+for _moved_module in (_contracts, _loading, _tracking, _lookup, _fees, _prices):
+    for _moved_name, _moved_value in vars(_moved_module).items():
+        if callable(_moved_value) and getattr(_moved_value, "__module__", None) == _moved_module.__name__:
+            _moved_value.__module__ = __name__
+            if hasattr(_moved_value, "__wrapped__"):
+                _moved_value.__wrapped__.__module__ = __name__
+del _moved_module, _moved_name, _moved_value
 
 
 _records_cache_clear = records.cache_clear

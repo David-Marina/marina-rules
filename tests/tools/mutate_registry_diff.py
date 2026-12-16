@@ -7,7 +7,8 @@ import subprocess
 import sys
 
 D = 'src/marina_rules_core/diff.py'
-I = 'src/marina_rules_core/__init__.py'
+I = 'src/marina_rules_core/_tracking.py'
+L = 'src/marina_rules_core/_lookup.py'
 M = 'src/marina_rules_core/markets.py'
 C = 'src/marina_rules_core/contract.py'
 N = 'tests/test_doc_numbers.py'
@@ -20,7 +21,7 @@ MUTATIONS = [
  ('unknown tracking keys accepted',D,[("or set(entry) - _TRACKING_KEYS", "or False")],'tests/test_diff_release_routes.py'),
  ('partial tracking files accepted',D,[("if missing:","if False:")],'tests/test_diff_release_routes.py'),
  ('query scope ignores storage routes',D,[("selected.targets.update((mic, target, name) for target in targets)", "selected.targets.add((mic, requested, name))")],'tests/test_diff_release_routes.py'),
- ('release cache bypassed',I,[("return _release_date_for(DATA_DIR)","return _release_date_for.__wrapped__(DATA_DIR)")],'tests/test_tracking_release.py'),
+ ('release cache bypassed',I,[("return _mr._release_date_for(_mr.DATA_DIR)","return _mr._release_date_for.__wrapped__(_mr.DATA_DIR)")],'tests/test_tracking_release.py'),
  ('tracking omitted',D,[("tracking = _tracking_changes(old, new, scope)","tracking = []")],'tests/test_diff_registry.py'),
  ('tracking leaks into rerun intervals',D,[("+ doc_intervals)","+ doc_intervals + [dict(key=[x['market'], x['scope'], None], **iv) for x in tracking for iv in x['intervals']])")],'tests/test_diff_registry.py'),
  ('tracking end one day early',D,[("'to': _next_day(max(a, b))","'to': max(a, b)")],'tests/test_diff_registry.py'),
@@ -47,11 +48,11 @@ MUTATIONS = [
  ('registry compares serialized key order',D,[("if x == y:\n                continue","if json.dumps(x) == json.dumps(y):\n                continue")],'tests/test_diff_registry.py'),
  ('dedupe removed',D,[("return changes, _aggregate_all_dates(all_dates), intervals, migration","return changes, all_dates, intervals, migration")],'tests/test_diff_registry.py'),
  ('null-rule subsumption removed',D,[("if key[2] is not None and (key[0], key[1], None) in grouped:","if False:")],'tests/test_diff_registry.py'),
- ('release boundary one day early',I,[("date > _release_date()","date >= _release_date()")],'tests/test_tracking_release.py'),
- ('release boundary one day late',I,[("date > _release_date()","date > (__import__('datetime').date.fromisoformat(_release_date()) + __import__('datetime').timedelta(days=1)).isoformat()")],'tests/test_tracking_release.py'),
- ('release rule overrides tracked markets',I,[("if tt is None:\n        if _untracked_answer", "if True:\n        if _untracked_answer")],'tests/test_tracking_release.py'),
- ('historical closed records flagged',I,[("rec.effective_to is None or date > _release_date()","True")],'tests/test_tracking_release.py'),
- ('coverage closed records not split',I,[("else release_next)","else b)")],'tests/test_tracking_release.py'),
+ ('release boundary one day early',I,[("date > _mr._release_date()","date >= _mr._release_date()")],'tests/test_tracking_release.py'),
+ ('release boundary one day late',I,[("date > _mr._release_date()","date > (__import__('datetime').date.fromisoformat(_mr._release_date()) + __import__('datetime').timedelta(days=1)).isoformat()")],'tests/test_tracking_release.py'),
+ ('release rule overrides tracked markets',I,[("if tt is None:\n        if _mr._untracked_answer", "if True:\n        if _mr._untracked_answer")],'tests/test_tracking_release.py'),
+ ('historical closed records flagged',I,[("rec.effective_to is None or date > _mr._release_date()","True")],'tests/test_tracking_release.py'),
+ ('coverage closed records not split',L,[("else release_next)","else b)")],'tests/test_tracking_release.py'),
  ('closed warning omitted',M,[("and _untracked_answer(rec, date)", "and rec.effective_to is None")],'tests/test_tracking_release.py'),
  ('history folder silently ignored',N,[("for p in (root/'docs').rglob('*') if p.is_file()", "for p in (root/'docs').glob('*') if p.is_file()")],'tests/test_doc_numbers.py'),
 ]

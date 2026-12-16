@@ -1,0 +1,390 @@
+"""Regression proof for the package split: binding, identity, and cache ownership."""
+import ast
+import importlib
+import inspect
+from pathlib import Path
+import pickle
+import subprocess
+import symtable
+import sys
+import types
+
+import pytest
+import marina_rules as mr
+import marina_rules_core as core
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT / 'src/marina_rules_core'
+# Snapshot before the split, including imported and private package attributes.
+FORMER_GLOBALS = frozenset(['Any', 'BeyondTracking', 'ContractRequired', 'DATA_DIR', 'DATA_SCHEMAS', 'DATA_VERSION', 'DataNotInstalled', 'IncompatibleData', 'Iterable', 'MIN_DATA_VERSION', 'MarketRequired', 'NotYetPublished', 'OLDER_DATA_CORE', 'PublicationUnknown', 'Record', 'RuleConflict', 'TRACKING_FILE', 'TRACKING_PREFIXES', 'VERSION', '_BAND_TABLE_RULES', '_BOOL_RULES', '_CN_FEE_RULES', '_CN_MEMBER_SCOPE', '_CODE_RE', '_FAMILY_RULES', '_FRACTION_RULES', '_GROUP_RE', '_HHMM_RE', '_ISO_RE', '_LEVELS', '_LULD_RULES', '_LULD_SEGMENT_KEYS', '_MIN_CODE_PATTERN', '_ORDER_LIMIT_MARKETS', '_ORDER_MULTIPLE_REFERENCES', '_ORDER_MULTIPLE_RULES', '_ORDER_SPREAD_REFERENCES', '_ORDER_SPREAD_RULES', '_PAUSE_RULES', '_PAUSE_SEGMENT_KEYS', '_PDT_RULES', '_PER_LOT_FEE_RULES', '_PER_LOT_FEE_UNITS', '_PRE_SPLIT', '_RECORD_SCHEMAS', '_ROUNDING', '_SCHEMA_SELECTORS', '_SEL_OPS', '_SHA_RE', '_SHORT_SALE_ENUMS', '_SHORT_SALE_HK_ENUMS', '_SHORT_SALE_RULES', '_SHORT_SALE_US_MARKETS', '_TRACKING_KEYS', '_VERSION_PATTERN', '_VERSION_RE', '__all__', '__builtins__', '__cached__', '__doc__', '__file__', '__loader__', '__name__', '__package__', '__path__', '__spec__', '__version__', '_canonical', '_check_as_of', '_check_band_table', '_check_bool', '_check_code_version', '_check_contracts', '_check_data', '_check_date', '_check_fraction', '_check_luld_band', '_check_order_limit_market', '_check_order_price_multiple_limit', '_check_order_spread_limit', '_check_pattern_day_trader', '_check_per_lot_fee', '_check_price_brackets', '_check_short_sale_price_test', '_check_single_stock_pause', '_check_tracking_overlaps', '_check_window', '_citation_impl', '_clause_holds', '_clear_records', '_clear_release_date_cache', '_clear_scopes', '_compiled', '_compiled_for', '_conflicting', '_contract_matches_impl', '_coverage_impl', '_coverage_one_impl', '_decimal', '_digest_dir', '_expand_scopes', '_family_scope', '_gaps_for', '_gaps_for_impl', '_gaps_from_yaml', '_is_digest_path', '_is_number', '_is_pos_int', '_iso_dates', '_iter_files', '_limit_price_decimal', '_limit_price_impl', '_limit_price_one', '_load_tracking', '_locate_data', '_lookup_scope_impl', '_market_codes', '_market_matches', '_market_prefix_for_impl', '_market_set', '_markets_intersect', '_markets_recorded_impl', '_min_tick_band_impl', '_min_tick_value', '_miss_hint', '_month_iter', '_norm_date', '_older_data_hint', '_parse_code_version', '_parse_contract_impl', '_re', '_read_data_meta', '_record_at_impl', '_record_one_impl', '_records_cache_clear', '_records_from_yaml', '_reject_overlaps', '_release_date', '_release_date_for', '_require_published', '_require_tracked', '_round_half_up_impl', '_round_limits', '_rounding_mode', '_rounding_record', '_rounding_tick', '_rule_at_impl', '_rules_for_impl', '_rules_recorded', '_schema_error', '_scope_product', '_scopes', '_scopes_from_yaml', '_scopes_impl', '_scopes_recording', '_selector_overlap', '_statutory_fee_components_impl', '_statutory_fee_components_one', '_statutory_fee_floor_impl', '_strict_date', '_tick_family_impl', '_tick_intervals', '_tick_size_impl', '_tracked_one', '_tracked_scopes_impl', '_tracked_through_impl', '_tracking_entries', '_tracking_from_yaml', '_tracking_state_impl', '_transfer_fee_record', '_untracked_answer', '_version_integer', '_version_key', 'annotations', 'argument_text', 'citation', 'contract_matches', 'coverage', 'dataclass', 'dataset_digest', 'gaps_for', 'hashlib', 'known_gaps', 'limit_price', 'lookup_scope', 'lru_cache', 'market_prefix_for', 'markets', 'markets_recorded', 'math', 'min_tick_band', 'os', 'parse_contract', 'publication_state', 'read', 'read_argument', 'read_argument_date', 'read_rounding_decimals', 'record_at', 'records', 'registry', 'require', 'round_half_up', 'rule_at', 'rules_for', 'scopes', 'similar_names', 'skill_text', 'statutory_fee_components', 'statutory_fee_floor', 'tick_family', 'tick_size', 'tracked_scopes', 'tracked_through', 'tracking_registry', 'tracking_state', 'yaml'])
+EXISTING_MODULES = frozenset({
+    '__init__', '__main__', '_precompiled', 'adapt', 'check', 'cli', 'contract',
+    'diff', 'equity', 'markets', 'mcp_server', 'read', 'registry', 'sourcehash',
+})
+# No runtime global binding is exempt. Loader leaves have no former-global
+# dependencies. Their builtins and function-local imports were never package
+# bindings. Deferred annotations are not executed; decorators run once at import,
+# as before (and use _mr as well). symtable distinguishes both from runtime loads.
+DIRECT_BINDING_EXCEPTIONS = {
+    ('_lookup.py', '<import>', 'from . import Record, Iterable'):
+        'Deferred annotations only: preserve typing.get_type_hints; runtime loads remain forbidden.',
+    ('_tracking.py', '<import>', 'from . import Record'):
+        'Deferred annotations only: preserve typing.get_type_hints; runtime loads remain forbidden.',
+}
+
+
+def new_modules():
+    return sorted(p for p in CORE.glob('*.py') if p.stem not in EXISTING_MODULES)
+
+
+def direct_bindings(source, filename):
+    tree = ast.parse(source, filename=filename)
+    symbols = symtable.symtable(source, filename, 'exec')
+    found = set()
+    # Module-level aliases can hide a stale binding behind a new spelling.
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            if [(a.name, a.asname) for a in node.names] != [('marina_rules_core', '_mr')]:
+                found.add((filename, '<import>', ast.unparse(node)))
+        elif isinstance(node, ast.ImportFrom):
+            if node.module != '__future__':
+                found.add((filename, '<import>', ast.unparse(node)))
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            found.add((filename, '<alias>', ast.unparse(node)))
+    def walk(table, owner):
+        for symbol in table.get_symbols():
+            if symbol.is_global() and symbol.is_referenced() and symbol.get_name() in FORMER_GLOBALS:
+                found.add((filename, owner, symbol.get_name()))
+        for child in table.get_children():
+            walk(child, owner)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            for default in node.args.defaults + [d for d in node.args.kw_defaults if d is not None]:
+                for value in ast.walk(default):
+                    if ((isinstance(value, ast.Name) and value.id in FORMER_GLOBALS) or
+                            (isinstance(value, ast.Attribute) and isinstance(value.value, ast.Name)
+                             and value.value.id == '_mr')):
+                        found.add((filename, getattr(node, 'name', '<lambda>'), '<captured default>'))
+    for child in symbols.get_children():
+        walk(child, child.get_name())
+    return found
+
+
+def test_no_stale_package_global_bindings():
+    found = set().union(*(direct_bindings(p.read_text(), p.name) for p in new_modules()))
+    assert found == set(DIRECT_BINDING_EXCEPTIONS), sorted(found)
+
+
+def test_binding_guard_rejects_direct_import_and_nested_load():
+    source = (CORE / '_tracking.py').read_text()
+    mutant = source.replace('import marina_rules_core as _mr',
+                            'import marina_rules_core as _mr\nfrom . import _tracking_entries')
+    mutant = mutant.replace('_mr._tracking_entries()', '_tracking_entries()')
+    assert direct_bindings(source, '_tracking.py') == {key for key in DIRECT_BINDING_EXCEPTIONS if key[0] == '_tracking.py'}
+    assert ('_tracking.py', 'tracking_registry', '_tracking_entries') in direct_bindings(mutant, '_tracking.py')
+    hidden = source + '\nalias = _mr.records\ndef example():\n    return alias()\n'
+    assert direct_bindings(hidden, '_tracking.py')
+
+
+@pytest.mark.parametrize('package', [core, mr])
+def test_patch_tracking_and_records(package, monkeypatch):
+    entries = ({'markets': ('XSHG',), 'scopes': frozenset({'stock'}),
+                'tracked_through': '2020-01-02'},)
+    monkeypatch.setattr(package, '_tracking_entries', lambda: entries)
+    monkeypatch.setattr(package, 'records', lambda: ())
+    assert core._tracked_one('XSHG', None) == '2020-01-02'
+    monkeypatch.setattr(package, '_tracking_entries', lambda: ())
+    assert core._tracked_one('XSHG', 'stock') is None
+
+
+@pytest.mark.parametrize('package', [core, mr])
+def test_patch_gaps_and_provenance(package, monkeypatch):
+    gap = {'scope': 'stock', 'rule': 'test', 'interval': {'from': None, 'to': None}}
+    monkeypatch.setattr(package, 'known_gaps', lambda prefix: (gap,))
+    assert core._gaps_for(None, 'stock', 'test', '2020-01-01', '2020-02-01', 'cn') == [gap]
+    monkeypatch.setattr(package, 'dataset_digest', lambda: 'z' * 64)
+    monkeypatch.setattr(package, '__version__', 'test-version')
+    assert core.citation().endswith('sha256:' + 'z' * 16 + ' code: marina-rules-core@test-version')
+
+
+@pytest.mark.parametrize('package', [core, mr])
+def test_patch_release_metadata_and_data_dir(package, monkeypatch):
+    calls = []
+    monkeypatch.setattr(package, 'DATA_DIR', 'patched-data')
+    monkeypatch.setattr(package, '_read_data_meta', lambda d, n: calls.append((d, n)) or '2020.01.02')
+    core._release_date_for.cache_clear()
+    try:
+        assert core._release_date() == '2020-01-02'
+        assert calls == [('patched-data', 'VERSION')]
+    finally:
+        core._release_date_for.cache_clear()
+
+
+@pytest.mark.parametrize('package', [core, mr])
+def test_patch_calculation_callbacks(package, monkeypatch):
+    monkeypatch.setattr(package, '_limit_price_one', lambda *a, **k: (111., 99.))
+    assert core.limit_price(100, 'main_board', '2026-01-02', 'XSHG') == (111., 99.)
+    row = {'rule': 'x', 'rate': .123, 'basis': 'turnover', 'amount': 123}
+    monkeypatch.setattr(package, '_statutory_fee_components_one', lambda *a, **k: [row])
+    assert core.statutory_fee_components(1000, 'sell', '2026-01-02', 'XSHG') == [row]
+    monkeypatch.setattr(package, '_min_tick_value', lambda *a, **k: False)
+    assert core.min_tick_band('main_board', '2026-01-02', 'XSHG') is False
+
+
+@pytest.mark.parametrize('package', [core, mr])
+def test_patch_iter_files(package, monkeypatch):
+    import hashlib
+    monkeypatch.setattr(package, '_iter_files', lambda *a: ())
+    assert core._digest_dir(core.DATA_DIR) == hashlib.sha256().hexdigest()
+
+
+def test_records_cache_clear_reaches_every_original_cache(monkeypatch):
+    from marina_rules_core import contract
+    clear = core.records.cache_clear
+    called = []
+    targets = [(core, n) for n in (
+        '_release_date_for', 'dataset_digest', 'known_gaps', '_compiled_for', '_scopes',
+        '_rules_recorded', '_market_codes', '_scopes_recording', '_tick_intervals', '_tracking_entries')]
+    targets += [(core.read, '_context_specs'), (core.read, '_registry_prefixes'),
+                (core.registry, '_load'), (contract, '_by_id')]
+    for module, name in targets:
+        monkeypatch.setattr(module, name, types.SimpleNamespace(cache_clear=lambda n=name: called.append(n)))
+    monkeypatch.setattr(core, '_records_cache_clear', lambda: called.append('records'))
+    clear()
+    assert sorted(called) == sorted([n for _, n in targets] + ['records'])
+
+
+def test_reexports_and_cache_instances():
+    for path in new_modules():
+        module = importlib.import_module('marina_rules_core.' + path.stem)
+        for node in ast.parse(path.read_text()).body:
+            if isinstance(node, ast.FunctionDef):
+                value = getattr(module, node.name)
+                assert getattr(core, node.name) is value
+                assert getattr(mr, node.name) is value
+                assert value.__module__ == 'marina_rules_core'
+                assert value.__qualname__ == node.name
+                assert pickle.loads(pickle.dumps(value)) is value
+                if hasattr(value, '__wrapped__'):
+                    assert value.__wrapped__.__module__ == 'marina_rules_core'
+    assert FORMER_GLOBALS <= set(dir(core))
+    assert FORMER_GLOBALS <= set(dir(mr))
+
+
+def test_record_and_exception_identity():
+    record = core.Record('id', 'XSHG', 'stock', 'x', 1, '2020-01-01', None, 'unverified', (), '', 'x.yaml')
+    assert pickle.loads(pickle.dumps(record)) == record
+    assert isinstance(record, mr.Record)
+    for name in core.__all__:
+        value = getattr(core, name)
+        if isinstance(value, type) and (issubclass(value, BaseException) or value is core.Record):
+            # MarketRequired has always lived in markets.py.
+            expected = 'marina_rules_core.markets' if name == 'MarketRequired' else 'marina_rules_core'
+            assert value.__module__ == expected
+            assert getattr(mr, name) is value
+            assert pickle.loads(pickle.dumps(value)) is value
+
+
+def test_loader_hash_detects_one_character_in_moved_validator(monkeypatch):
+    import test_precompiled as test
+    original = inspect.getsource
+    def changed(module):
+        source = original(module)
+        if module.__name__ == 'marina_rules_core._loading':
+            source = source.replace('must be true or false', 'must be True or false')
+        return source
+    with monkeypatch.context() as patch:
+        patch.setattr(test.inspect, 'getsource', changed)
+        with pytest.raises(AssertionError, match='loader code changed'):
+            test.test_loader_revision_pins_the_loader_source()
+    test.test_loader_revision_pins_the_loader_source()
+
+
+@pytest.mark.parametrize('path', sorted(p for p in CORE.glob('*.py') if p.name != '__init__.py'), ids=lambda p: p.stem)
+def test_submodule_first_import(path):
+    # __main__ is a CLI; run it with its read-only version command.
+    code = ('import sys; sys.argv = ["marina-rules", "version"]; '
+            'import importlib; importlib.import_module(' + repr('marina_rules_core.' + path.stem) + ')')
+    result = subprocess.run([sys.executable, '-B', '-c', code], cwd=ROOT,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+# Original public callable metadata; docstrings are represented by their byte digest.
+PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tracked: \'str | None\', market: \'str\')',
+                    'marina_rules_core',
+                    'BeyondTracking',
+                    '6ce0689f0f2e570711f205245b17baa9ee26242739909a65f15f4ebfd12a675d'),
+ 'ContractRequired': ("(msg: 'str', records: 'tuple' = ())",
+                      'marina_rules_core',
+                      'ContractRequired',
+                      'b83729ba18b685ccd515e6a6956e42f999d2a5403cc9cf0b21ba87bcffe67e66'),
+ 'DataNotInstalled': (None,
+                      'marina_rules_core',
+                      'DataNotInstalled',
+                      '503266fa3c84a110336d249c0537aa8423abcb48b355ec606f35266cb29f7e83'),
+ 'IncompatibleData': (None,
+                      'marina_rules_core',
+                      'IncompatibleData',
+                      '5df6abd5bc591df33e53d5938e4b1397a1f01b28fb545dc9d30ba825ab92a96c'),
+ 'MarketRequired': ('(values, records=())',
+                    'marina_rules_core.markets',
+                    'MarketRequired',
+                    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'),
+ 'NotYetPublished': ('(record: "\'Record\'", as_of: \'str\')',
+                     'marina_rules_core',
+                     'NotYetPublished',
+                     'f50a3d49e61e16aca041a1ebc5cbf0fb4064744313df41bc3966b153bf75585e'),
+ 'PublicationUnknown': ('(record: "\'Record\'", as_of: \'str\')',
+                        'marina_rules_core',
+                        'PublicationUnknown',
+                        'b0b905f3c7ec12db2e19e9b0c1cd48a4188a058891d5080181eacfd9100f147b'),
+ 'Record': ("(id: 'str', market: 'str', scope: 'str', rule: 'str', value: 'Any', effective_from: 'str', "
+            "effective_to: 'str | None', verification: 'str', sources: 'tuple', notes: 'str', file: 'str', "
+            "published_at: 'str | None' = None, recorded_at: 'str | None' = None, unit: 'str | None' = None, "
+            "contracts: 'Any' = None, record_ids: 'tuple' = ()) -> None",
+            'marina_rules_core',
+            'Record',
+            '479cf5b9533060ddcc419b0db1d86f9a0d77e2b490dc6788b57169c7d228c9b4'),
+ 'RuleConflict': (None,
+                  'marina_rules_core',
+                  'RuleConflict',
+                  '8924dde5e74210ef65941cefdae33c83cea40d2e5c72910b7213aea003b1545d'),
+ 'citation': ("(short: 'bool' = True) -> 'str'",
+              'marina_rules_core',
+              'citation',
+              '127d82db8a3a8511a1f2a404a475680c162f263eed6c2c2b0bfad9b2d16ab960'),
+ 'contract_matches': ("(selector: 'dict', contract: 'str', date: 'str', scope: 'str | None' = None) -> "
+                      "'bool'",
+                      'marina_rules_core',
+                      'contract_matches',
+                      '18be5d9d536cd2f55adc2e962a4d533295553a497512d0883537dda1b4114f43'),
+ 'coverage': ("(market: 'str | None', scope: 'str', rules: 'Iterable[str]', start: 'str', end: 'str', "
+              "strict: 'bool' = False, market_prefix: 'str | None' = None, *, as_of: 'str | None' = None, "
+              "contract: 'str | None' = None, require_tracked: 'bool' = False) -> 'dict'",
+              'marina_rules_core',
+              'coverage',
+              'c78349868bf4d46227feca19e22c179fa7bedfd0f6bcd047f78314b4d4c44fc5'),
+ 'dataset_digest': ("() -> 'str'",
+                    'marina_rules_core',
+                    'dataset_digest',
+                    'f511a7302e687d965764e8a72e15ecf2a3f8ce79f15c69e09a3fd0f72a1dc528'),
+ 'gaps_for': ("(market: 'str | None', scope: 'str', rule: 'str', start: 'str', end: 'str', market_prefix: "
+              "'str | None' = None, *, contract: 'str | None' = None) -> 'list'",
+              'marina_rules_core',
+              'gaps_for',
+              '299dc2c664204c3daa54c09d9b15b5c027e4131600a23f3211afdadcd48770c8'),
+ 'known_gaps': ("(market_prefix: 'str' = 'cn') -> 'tuple'",
+                'marina_rules_core',
+                'known_gaps',
+                'edf4e74739e61b239c2053b6a74d0739e5a63a8e8834e8358a43c60719186fb9'),
+ 'limit_price': ("(prev_close: 'float', scope: 'str', date: 'str', market: 'str | None' = None, decimals: "
+                 "'int | None' = None, strict: 'bool' = False, *, as_of: 'str | None' = None) -> "
+                 "'tuple[float, float] | None'",
+                 'marina_rules_core',
+                 'limit_price',
+                 'd19e873bc497c04412268f42939436d772bd7fc61237896919eb4839c63ced2b'),
+ 'lookup_scope': ("(rule: 'str', scope: 'str', market: 'str | None' = None, *, date: 'str | None' = None) -> "
+                  "'str'",
+                  'marina_rules_core',
+                  'lookup_scope',
+                  '6da69acbf9ef77a1c2bf9eaaa4f547f6b26c7525d363ef996211b3e63b73c33e'),
+ 'market_prefix_for': ("(market: 'str | None') -> 'str'",
+                       'marina_rules_core',
+                       'market_prefix_for',
+                       'd5fa288532f70ddb56e5ba362d429bffb005432369613563dba3a33a00fec522'),
+ 'markets_recorded': ("(scope: 'str') -> 'list'",
+                      'marina_rules_core',
+                      'markets_recorded',
+                      '287e5efa692e6eb02db96ac6170933e0aa49a68bef158dd2c32707fcb79a679e'),
+ 'min_tick_band': ("(scope: 'str', date: 'str', market: 'str | None' = None, *, as_of: 'str | None' = None) "
+                   "-> 'bool'",
+                   'marina_rules_core',
+                   'min_tick_band',
+                   '1ea72b7de24f643922ab914e50cbc90769e7c18ed25c6800ddf435c6732417ca'),
+ 'parse_contract': ("(code: 'str', trade_date: 'str', scope: 'str | None' = None) -> 'tuple'",
+                    'marina_rules_core',
+                    'parse_contract',
+                    '0ac211d2c3fb1cbb94261045350f964b2b59139c7d8f62638eb113232fa9d338'),
+ 'record_at': ("(rule: 'str', date: 'str', scope: 'str' = 'stock', market: 'str | None' = None, strict: "
+               "'bool' = False, *, as_of: 'str | None' = None, contract: 'str | None' = None, "
+               "require_tracked: 'bool' = False) -> 'Record'",
+               'marina_rules_core',
+               'record_at',
+               'debc35cc028f799f425b337925004789b39bcbce9506203c68816cf412886a55'),
+ 'records': ("() -> 'tuple[Record, ...]'",
+             'marina_rules_core',
+             'records',
+             'bd94bbb6d5838db7dfcb8711d38ee017ab139b837d4e56b517cd3df72eac3508'),
+ 'round_half_up': ("(x: 'float', decimals: 'int' = 2) -> 'float'",
+                   'marina_rules_core',
+                   'round_half_up',
+                   'e51e66e1574f5bbec9616a25d98482f72133c9589483275aa2c8e55b223d18ad'),
+ 'rule_at': ("(rule: 'str', date: 'str', scope: 'str' = 'stock', market: 'str | None' = None, strict: 'bool' "
+             "= False, *, as_of: 'str | None' = None, contract: 'str | None' = None, require_tracked: 'bool' "
+             '= False)',
+             'marina_rules_core',
+             'rule_at',
+             'bdf3bc28459f7d3ed84c74c912f3bd7068c38df01ac897b6c33b939a0ca22670'),
+ 'rules_for': ("(scope: 'str' = 'stock', market: 'str | None' = None) -> 'dict'",
+               'marina_rules_core',
+               'rules_for',
+               'b7942a6f118b85003c038419f8b327e65293a1e8c4d87771ed035c22f156deb4'),
+ 'scopes': ("(market_prefix: 'str' = 'cn') -> 'dict'",
+            'marina_rules_core',
+            'scopes',
+            '79565d4b587021e52047cf8073e975f618e69233a808ff038bb60e9dd6e1f325'),
+ 'skill_text': ("() -> 'str'",
+                'marina_rules_core',
+                'skill_text',
+                'db4d715040d6e2edc7fe7299c851553e8ff009cd1f70e43edb409efa42f927af'),
+ 'statutory_fee_components': ("(turnover: 'float', side: 'str', date: 'str', market: 'str | None' = None, "
+                              "strict: 'bool' = False) -> 'list'",
+                              'marina_rules_core',
+                              'statutory_fee_components',
+                              'dd588cab933ebf374f084cfbb4de59aa42d27cae29a50e566f3afabd2008a59b'),
+ 'statutory_fee_floor': ("(turnover: 'float', side: 'str', date: 'str', market: 'str | None' = None, strict: "
+                         "'bool' = False) -> 'float'",
+                         'marina_rules_core',
+                         'statutory_fee_floor',
+                         'a5785ef8a7a2d5ff94412a12434b91d1e038b7742af41163da213056ebd4c478'),
+ 'tick_family': ("(scope: 'str', market: 'str | None' = None, *, date: 'str | None' = None) -> 'str'",
+                 'marina_rules_core',
+                 'tick_family',
+                 '1a79996e8bbcb13805c5ffea360bfd748160835efe7932e9ccc997d9344e92b2'),
+ 'tick_size': ("(scope: 'str', date: 'str', market: 'str | None' = None, strict: 'bool' = False, *, as_of: "
+               "'str | None' = None) -> 'float'",
+               'marina_rules_core',
+               'tick_size',
+               'a627af279afab781cdda544a941d79f8c7310c95e0367d88d0f7611260dad17d'),
+ 'tracked_scopes': ("(market: 'str') -> 'dict[str, str]'",
+                    'marina_rules_core',
+                    'tracked_scopes',
+                    '3486eb9d3e316374d89582e7f9be3019f409b9720abc206a923cc13922cc6323'),
+ 'tracked_through': ("(market: 'str | None', scope: 'str | None' = None) -> 'str | None'",
+                     'marina_rules_core',
+                     'tracked_through',
+                     '49e2fd7a042cea18209acc69b933e4104015ee16c252e26069cdbe6de750841f'),
+ 'tracking_registry': ("(market_prefix: 'str | None' = None) -> 'list'",
+                       'marina_rules_core',
+                       'tracking_registry',
+                       'f86718ca149f2d68fde4e4d6a545b3376d8d8ad547d170530a2d99db81398f2e'),
+ 'tracking_state': ("(market: 'str | None', scope: 'str | None', date: 'str') -> 'dict'",
+                    'marina_rules_core',
+                    'tracking_state',
+                    'd4a1a5918333fc8dc5793396a5f355eaa82786e0926d7aa1596cb1a194773617')}
+
+
+def test_public_metadata_matches_before_split():
+    import hashlib
+    import typing
+    for name, (signature, module, qualname, doc_digest) in PUBLIC_METADATA.items():
+        value = getattr(core, name)
+        if signature is not None:
+            assert str(inspect.signature(value)) == signature, name
+        assert value.__module__ == module, name
+        assert value.__qualname__ == qualname, name
+        assert hashlib.sha256((value.__doc__ or '').encode()).hexdigest() == doc_digest, name
+        if inspect.isfunction(value) and sys.version_info >= (3, 10):
+            # The original deferred union annotations require 3.10 to evaluate.
+            typing.get_type_hints(value)

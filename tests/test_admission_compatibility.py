@@ -141,9 +141,17 @@ def test_N2_internal_calls_bypass_public_admission():
     paths = list((ROOT/'src/marina_rules_core').glob('*.py'))
     trees = {p.stem: ast.parse(p.read_text()) for p in paths}
     wrappers = {m: {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and
-                   any(isinstance(c,ast.Call) and isinstance(c.func,ast.Name) and
-                       c.func.id == '_'+n.name+'_impl' for c in ast.walk(n))}
+                   any(isinstance(c,ast.Call) and
+                       ((isinstance(c.func,ast.Name) and c.func.id == '_'+n.name+'_impl') or
+                        (isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and
+                         c.func.value.id == '_mr' and c.func.attr == '_'+n.name+'_impl'))
+                       for c in ast.walk(n))}
                 for m, tree in trees.items()}
+    # Public wrappers re-exported by the package retain the package's call boundary.
+    for node in trees['__init__'].body:
+        if isinstance(node, ast.ImportFrom) and node.level == 1:
+            wrappers['__init__'].update(alias.asname or alias.name for alias in node.names
+                                        if alias.name in wrappers.get(node.module, set()))
     failures = []
     for path in paths:
         tree = trees[path.stem]
@@ -161,7 +169,7 @@ def test_N2_internal_calls_bypass_public_admission():
                 f=node.func
                 if isinstance(f,ast.Name) and f.id in bindings:
                     failures.append((path.name,fn.name,f.id))
-                if isinstance(f,ast.Attribute) and isinstance(f.value,ast.Name) and f.value.id=='mr' and f.attr in wrappers['__init__']:
+                if isinstance(f,ast.Attribute) and isinstance(f.value,ast.Name) and f.value.id in {'mr', '_mr'} and f.attr in wrappers['__init__']:
                     failures.append((path.name,fn.name,f.attr))
     assert not failures
     assert 'signature.bind' not in (ROOT/'src/marina_rules_core/read.py').read_text()

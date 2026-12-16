@@ -371,11 +371,19 @@ def _referenced(node, module_alias=None) -> set:
     return names
 
 
+def _core_source():
+    # Keep the historical __init__ labels and definition text in the digest.
+    # Only the physical locations of these definitions have changed.
+    from marina_rules_core import _contracts, _loading, _tracking, _lookup, _fees, _prices
+    return "\n".join(inspect.getsource(module) for module in
+                     (core, _contracts, _loading, _tracking, _lookup, _fees, _prices))
+
+
 def _loader_source_sha256() -> str:
     """sha256 over the source text of the loader code: all of marina_rules_core/_precompiled.py except the LOADER_REVISION
     line, and every module-level definition of marina_rules/__init__.py reachable from the loaders."""
     pc_src = inspect.getsource(pc)
-    mr_src = inspect.getsource(core)       # the code module; marina_rules is the forwarding module
+    mr_src = _core_source()       # the code module; marina_rules is the forwarding module
     pc_tree, mr_tree = ast.parse(pc_src), ast.parse(mr_src)
     pc_defs, mr_defs = _definitions(pc_tree), _definitions(mr_tree)
     todo = list(_LOADER_ROOTS)
@@ -418,7 +426,7 @@ def test_loader_revision_pins_the_loader_source():
 
 def test_loader_source_hash_covers_the_loaders():
     # the closure must reach the validation the loaders call, and must not reach the query side
-    src = inspect.getsource(core)
+    src = _core_source()
     defs = _definitions(ast.parse(src))
     seen, todo = set(), list(_LOADER_ROOTS)
     while todo:
