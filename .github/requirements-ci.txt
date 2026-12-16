@@ -1,0 +1,8 @@
+# The tools CI and the release job run, at fixed versions, so that a new tool release cannot turn a build red or green.
+# Raise them on purpose, in a change of their own. What the packages need at run time is in the two pyproject.toml.
+pytest==8.4.2; python_version < "3.10"
+pytest==9.2.0; python_version >= "3.10"
+PyYAML==6.0.3
+build==1.6.1; python_version >= "3.10"
+packaging==26.4; python_version >= "3.10"
+ruff==0.17.7

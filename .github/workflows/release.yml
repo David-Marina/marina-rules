@@ -32,7 +32,7 @@ jobs:
           echo "kind=$K" >> "$GITHUB_OUTPUT"; echo "releasing the $K package"
       - name: install both packages from this checkout (the marina-rules content is generated from data/)
         run: |
-          pip install build packaging pytest pyyaml
+          pip install -r .github/requirements-ci.txt
           python scripts/vendor_data.py
           pip install -e .
           pip install ./packages/marina-rules

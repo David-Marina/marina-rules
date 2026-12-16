@@ -63,6 +63,16 @@ package-dir = {"" = "src"}
 pythonpath = ["src"]
 testpaths = ["tests"]
 
+# Defects only (syntax errors, undefined or unused names, bare except), not style.
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E722", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_site_questions.py" = ["F811"]   # fixtures imported from test_site and used as arguments
+
 # This wheel is the code only, with no data and no commands; the dataset package marina-rules (generated from data/ by
 # scripts/vendor_data.py into packages/marina-rules/) depends on it. A source checkout reads data/ directly.
 # SKILL.md (the usage notes) is copied into the package by `scripts/vendor_data.py --code` and is read by
