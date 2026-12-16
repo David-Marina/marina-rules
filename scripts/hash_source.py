@@ -7,7 +7,7 @@ sha256, detected title, and — if --quote is given — whether the quote appear
 Never paste a hash you did not compute from the document yourself.
 """
 from __future__ import annotations
-import argparse, hashlib, html, os, re, subprocess, sys, tempfile
+import argparse, html, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from marina_rules.sourcehash import content_sha256, html_to_text  # noqa: E402
 

@@ -44,16 +44,14 @@ force differ by contract (a ``contracts`` selector, docs/SCHEMA.md); there, leav
 """
 from __future__ import annotations
 
-from .read import require, read_argument, read_rounding_decimals, argument_text
+from .read import require, read_argument, argument_text
 
 import json
 import numbers
 from functools import lru_cache
-from typing import Any
 
-from . import (DATA_VERSION, _rules_for_impl as rules_for, similar_names, _markets_recorded_impl as markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, _check_as_of, _check_date,
-               dataset_digest, _gaps_for_impl as gaps_for, _lookup_scope_impl as lookup_scope, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, records, _scopes_impl as scopes, _tracked_through_impl as tracked_through,
-               tracking_registry, _tracking_state_impl as tracking_state)
+from . import (DATA_VERSION, _rules_for_impl as rules_for, similar_names, _markets_recorded_impl as markets_recorded, ContractRequired, RuleConflict, Record, NotYetPublished, PublicationUnknown, dataset_digest, records, _tracked_through_impl as tracked_through,
+               tracking_registry)
 from . import registry, markets, read
 
 VERSION = DATA_VERSION   # kept: marina_rules.contract.VERSION existed (an import) up to 2026.11.16
@@ -573,7 +571,7 @@ def _capabilities_impl(market_prefix: str = "cn") -> dict:
                        "rules_for": "marina_rules.rules_for(scope, market=None) — rule names a scope has, with intervals",
                        "statutory_fee_floor": "marina_rules.statutory_fee_floor(turnover, side, date, market=None); "
                                               "statutory_fee_components(...) for the per-rule amounts and record ids",
-                       "skill_text": "marina_rules.skill_text() — the usage notes shipped with the package",
+                       "skill_text": "marina_rules.skill_text(topic=None) — the usage notes shipped with the package, or one topic of them",
                        "cli": "marina-rules | python -m marina_rules: query, rules, scopes, fees, check, adapt, mcp, capabilities, "
                               "schema, skill, version",
                        "limit_price": "marina_rules.limit_price(prev_close, scope, date, market, as_of=None)",
@@ -639,7 +637,7 @@ def _capabilities_impl(market_prefix: str = "cn") -> dict:
 
 
 from . import _gaps_for, _scopes
-from .cli import argument_parser, cli_errors, cli_value, CLIInputError
+from .cli import argument_parser, cli_errors, cli_value
 
 
 @cli_errors

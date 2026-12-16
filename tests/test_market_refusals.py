@@ -1,8 +1,5 @@
 """public refusals and explicitly declared tracking."""
-import copy
 from dataclasses import asdict
-import json
-from pathlib import Path
 import shutil
 
 import pytest

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import pytest
 import marina_rules_core as mr
-from marina_rules_core import contract, mcp_server, registry, read
+from marina_rules_core import contract, mcp_server
 
 FIXTURES = Path(__file__).parent / 'fixtures'
 

@@ -1257,7 +1257,6 @@ def _hk_tick(price: float, date: str, scope: str = "hk_stock") -> float:
 
 
 def test_hk_second_batch_spread_table_cas_vcm():
-    from marina_rules.contract import resolve
 
     # spread table (Part A): 2025-08-04 phase 1 (10-20 -> 0.01, 20-50 -> 0.02), 2026-08-03 phase 2 (0.50-10 -> 0.005)
     assert _hk_tick(15.00, "2025-08-01") == 0.02 and _hk_tick(15.00, "2025-08-04") == 0.01

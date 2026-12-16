@@ -244,7 +244,7 @@ def layout(tmp_path_factory):
     base = tmp_path_factory.mktemp("layout")
     site, pkg = base / "site", base / "pkg"
     shutil.copytree(os.path.join(ROOT, "src", "marina_rules_core"), site / "marina_rules_core",
-                    ignore=shutil.ignore_patterns("__pycache__", "SKILL.md"))
+                    ignore=shutil.ignore_patterns("__pycache__", "SKILL.md", "skill"))
     vd = _load_script("vendor_data")
     data = vd.vendor_data(str(pkg))
     assert not os.path.exists(base / "data")   # nothing the code could take for a source checkout
@@ -287,6 +287,27 @@ def test_generated_package_is_found_and_used_precompiled(layout):
     for name, ref in (("LICENSE", "LICENSE"), ("LICENSE-DATA", "LICENSE-DATA"), ("README.md", "README.md")):
         with open(os.path.join(layout["pkg"], name), encoding="utf-8") as fh:
             assert fh.read() == _read(ref)
+
+
+def test_the_installed_code_reads_its_vendored_notes_and_topics(layout, tmp_path, monkeypatch):
+    """vendor_data.py --code puts SKILL.md and docs/skill/ beside the code; skill_text() reads those copies."""
+    vd = _load_script("vendor_data")
+    root = tmp_path / "root"
+    shutil.copytree(os.path.join(layout["site"], "marina_rules_core"), root / "src" / "marina_rules_core")
+    shutil.copytree(os.path.join(ROOT, "docs", "skill"), root / "docs" / "skill")
+    shutil.copyfile(os.path.join(ROOT, "SKILL.md"), root / "SKILL.md")
+    monkeypatch.setattr(vd, "ROOT", str(root))
+    (root / "src" / "marina_rules_core" / "skill").mkdir()
+    (root / "src" / "marina_rules_core" / "skill" / "stale.md").write_text("old")
+    vd.vendor_skill()
+    site = tmp_path / "site"
+    shutil.copytree(root / "src", site)
+    p = _run([str(site), layout["pkg"]], "import json, marina_rules as mr; "
+             "print(json.dumps([mr.skill_text(), mr.skill_text('fees')]))")
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == [_read("SKILL.md"), _read("docs/skill/fees.md")]
+    p = _run([str(site), layout["pkg"]], "import marina_rules as mr; mr.skill_text('stale')")
+    assert p.returncode == 1 and "unknown topic 'stale'" in p.stderr
 
 
 def test_sdist_file_lists_include_changelogs_and_runnable_conformance(layout, tmp_path):

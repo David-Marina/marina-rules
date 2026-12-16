@@ -1,6 +1,5 @@
 """Release-independent evidence, registry remedies and checker option grammar."""
 import dataclasses
-import json
 from pathlib import Path
 
 import pytest

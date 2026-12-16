@@ -1,7 +1,6 @@
 """Explicit non-levy records and China-only fee family/context semantics."""
 import datetime as dt
 from pathlib import Path
-import re
 
 import pytest
 import yaml
@@ -9,7 +8,6 @@ import yaml
 import marina_rules as mr
 from marina_rules.contract import resolve
 from marina_rules_core import _CN_FEE_RULES
-from marina_rules_core.sourcehash import content_sha256, html_to_text
 
 ROOT = Path(__file__).resolve().parents[1]
 ZERO_RULES = ('stamp_duty_sell', 'stamp_duty_buy', 'transfer_fee_each_side')

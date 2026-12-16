@@ -124,7 +124,6 @@ def test_not_applicable_needs_hashed_sources_and_is_reported_separately(tmp_path
 
 def test_one_transfer_fee_rule_per_market_and_day():
     """XSHG: transfer_fee_par_value before 2015-08-01, transfer_fee_each_side from it; never both, never neither."""
-    import datetime as dt
     for day in ("2006-07-03", "2012-06-01", "2015-07-31", "2015-08-03", "2022-04-29"):
         hits = []
         for rule in ("transfer_fee_par_value", "transfer_fee_each_side"):

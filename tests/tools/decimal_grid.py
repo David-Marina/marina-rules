@@ -1,6 +1,5 @@
 """Offline arithmetic investigation. Run from repo; JSON output is an audit artifact, not a fixture."""
 import argparse
-from datetime import date,timedelta
 from decimal import Decimal,localcontext
 from fractions import Fraction
 import json

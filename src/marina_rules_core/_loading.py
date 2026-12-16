@@ -47,14 +47,24 @@ def known_gaps(market_prefix: str = "cn") -> tuple:
     return _mr._gaps_from_yaml(_mr.DATA_DIR, market_prefix)
 
 
-def skill_text() -> str:
-    """The usage notes for assistants and backtest authors (SKILL.md), as shipped with this package."""
+def skill_text(topic: str | None = None) -> str:
+    """The usage notes for assistants and backtest authors (SKILL.md), as shipped with this package; with ``topic``,
+    one of the detail pages its section "Read on demand" lists. An unknown topic raises ``ValueError`` naming the
+    topics there are."""
     here = _mr.os.path.dirname(_mr.__file__)
-    # a source checkout reads the repository file; an installed package reads its vendored copy
-    for p in (_mr.os.path.join(here, "..", "..", "SKILL.md"), _mr.os.path.join(here, "SKILL.md")):
-        if _mr.os.path.isfile(p):
-            with open(p, encoding="utf-8") as fh:
-                return fh.read()
+    # a source checkout reads the repository files; an installed package reads its vendored copies
+    for notes, details in ((_mr.os.path.join(here, "..", "..", "SKILL.md"), _mr.os.path.join(here, "..", "..", "docs", "skill")),
+                           (_mr.os.path.join(here, "SKILL.md"), _mr.os.path.join(here, "skill"))):
+        if not _mr.os.path.isfile(notes):
+            continue
+        path = notes
+        if topic is not None:
+            topics = sorted(n[:-3] for n in _mr.os.listdir(details) if n.endswith(".md"))
+            if topic not in topics:
+                raise ValueError(f"unknown topic {topic!r}; topics: {', '.join(topics)}")
+            path = _mr.os.path.join(details, topic + ".md")
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
     raise FileNotFoundError("SKILL.md is not part of this installation")
 
 

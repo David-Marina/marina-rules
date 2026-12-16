@@ -150,6 +150,27 @@ def test_skill_text_is_the_repository_file():
         assert mr.skill_text() == fh.read()
 
 
+def test_every_topic_skill_md_lists_can_be_read_by_name(capsys):
+    folder = os.path.join(ROOT, "docs", "skill")
+    topics = sorted(n[:-3] for n in os.listdir(folder))
+    assert topics
+    for topic in topics:
+        with open(os.path.join(folder, topic + ".md"), encoding="utf-8") as fh:
+            want = fh.read()
+        assert mr.skill_text(topic) == want and mr.skill_text(topic=topic) == want
+        assert _run(capsys, "skill", topic) == (0, want + "\n")
+
+
+@pytest.mark.parametrize("topic", ["nonsense", "", "../SKILL", "Fees", "fees.md", 3])
+def test_an_unknown_topic_is_refused_with_the_topics_there_are(topic, capsys):
+    with pytest.raises(ValueError, match="unknown topic .*; topics: checking-fills, .*upgrading$"):
+        mr.skill_text(topic)
+    if isinstance(topic, str):
+        assert cli(["skill", topic]) == 2
+        captured = capsys.readouterr()
+        assert captured.out == "" and "topics: checking-fills" in captured.err
+
+
 def test_module_docstring_points_to_the_entry_points():
     for name in ("skill_text", "rules_for", "statutory_fee_floor", "python -m marina_rules"):
         assert name in mr.__doc__
@@ -222,9 +243,10 @@ def test_packaging_declares_the_script_and_the_notes():
     with open(os.path.join(ROOT, "packages", "marina-rules", "pyproject.toml"), encoding="utf-8") as fh:
         assert 'marina-rules = "marina_rules.cli:main"' in fh.read()
     with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
-        assert 'marina_rules_core = ["SKILL.md"]' in fh.read()
+        assert 'marina_rules_core = ["SKILL.md", "skill/*.md"]' in fh.read()
     with open(os.path.join(ROOT, "scripts", "vendor_data.py"), encoding="utf-8") as fh:
-        assert "SKILL.md" in fh.read()
+        text = fh.read()
+        assert "SKILL.md" in text and "\"docs\", \"skill\"" in text
     with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as fh:
         assert "src/marina_rules_core/SKILL.md" in fh.read()
 

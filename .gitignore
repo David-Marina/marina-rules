@@ -21,6 +21,7 @@ packages/marina-rules/marina_rules/data/compiled.json
 data/compiled.json
 # the usage notes copied into the code wheel (scripts/vendor_data.py --code); never commit
 src/marina_rules_core/SKILL.md
+src/marina_rules_core/skill/
 dist/
 build/
 *.egg-info/

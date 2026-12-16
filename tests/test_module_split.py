@@ -334,10 +334,10 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
             'marina_rules_core',
             'scopes',
             '79565d4b587021e52047cf8073e975f618e69233a808ff038bb60e9dd6e1f325'),
- 'skill_text': ("() -> 'str'",
+ 'skill_text': ("(topic: 'str | None' = None) -> 'str'",
                 'marina_rules_core',
                 'skill_text',
-                'db4d715040d6e2edc7fe7299c851553e8ff009cd1f70e43edb409efa42f927af'),
+                '09ae7b5363cd1a4bfff03f11c53ae4573cf231ae5def4496dc08625c6c4d5562'),
  'statutory_fee_components': ("(turnover: 'float', side: 'str', date: 'str', market: 'str | None' = None, "
                               "strict: 'bool' = False) -> 'list'",
                               'marina_rules_core',

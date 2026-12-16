@@ -213,7 +213,7 @@ names are file errors. Existing known header case and padding aliases remain acc
 """
 from __future__ import annotations
 
-from .read import require, read_argument, read_rounding_decimals, argument_text
+from .read import require
 
 import hashlib
 import json
@@ -225,8 +225,7 @@ from decimal import (Context, Decimal, DecimalException, DivisionByZero, Invalid
 from functools import wraps
 from functools import lru_cache
 
-from . import (RuleConflict, _citation_impl as citation, dataset_digest, _limit_price_impl as limit_price, _market_prefix_for_impl as market_prefix_for, _record_at_impl as record_at, _scopes_impl as scopes, _tick_family_impl as tick_family,
-               _tick_size_impl as tick_size, _tracked_through_impl as tracked_through, _tracked_scopes_impl as tracked_scopes, VERSION, __version__, MarketRequired, _rounding_tick,
+from . import (RuleConflict, _citation_impl as citation, dataset_digest, _limit_price_impl as limit_price, _market_prefix_for_impl as market_prefix_for, _scopes_impl as scopes, _tick_size_impl as tick_size, _tracked_through_impl as tracked_through, _tracked_scopes_impl as tracked_scopes, VERSION, __version__, MarketRequired, _rounding_tick,
                _statutory_fee_floor_impl as statutory_fee_floor)
 from .equity import (LIST_DATE_MARGIN_DAYS, SECURITIES_EXCHANGES, all_context_keys, board_for_code,
                      checkable_scopes, code_digits, code_exchanges, context_keys, equity_scopes, listing_index_bounds,
@@ -444,7 +443,7 @@ def derive_scope(r: dict, date: str, assume_seasoned: bool = False) -> tuple:
 
 
 def _validate_tolerance(x) -> float:
-    from .read import require, read_argument_number
+    from .read import read_argument_number
     return require(read_argument_number(x, "band_tolerance_pct"))
 
 
@@ -517,10 +516,6 @@ def _basis_hints(out_of_range: dict, full: bool) -> list:
 def _spread_ok(items: list) -> bool:
     ratios = [it[1] for it in items]
     return min(ratios) > 0 and max(ratios) / min(ratios) <= HINT_MAX_SPREAD
-
-
-def _uses_day_range(rows: list) -> bool:
-    return any(_s(r.cells.get(k)) != "" for r in rows for k in DAY_RANGE_FIELDS)
 
 
 def scope_conflict(r: dict, scope: str, date: str, code: str = "", market: str = "") -> tuple:
@@ -773,7 +768,6 @@ def check_table(table, options):
         options.values[k] for k in ('strict', 'tick', 'band_tolerance_pct', 'per_row',
                                     'assume_seasoned', 'top_codes', 'assume_not_st'))
     rows_by_basis = dict.fromkeys(STAMP_PREFIXES, 0)
-    day_range = _uses_day_range(rows)
     findings: list[dict] = []
     unread_cells = {}
     if not rows:
@@ -1256,7 +1250,6 @@ from .cli import argument_parser, cli_errors, cli_value, CLIInputError
 @cli_errors
 def main(argv: list[str] | None = None) -> int:
     from . import adapt
-    from .read import read_int, require
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv in (["-h"], ["--help"]):
         from .cli import help_text

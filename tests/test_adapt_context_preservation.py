@@ -1,7 +1,6 @@
 """Adapter context preservation, exact values, provenance and traceable transformations."""
 import hashlib
 import json
-from pathlib import Path
 
 import pytest
 from marina_rules_core import adapt, check, read, registry

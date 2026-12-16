@@ -1,6 +1,5 @@
 """Release-only answer changes, legacy scope upgrades, strict inputs and query routes."""
 from copy import deepcopy
-import json
 
 import pytest
 import yaml

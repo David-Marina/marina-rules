@@ -12,7 +12,7 @@ writes MANIFEST.in to include the changelog and conformance runner/vectors in th
 check; invalid data stops the build here. The repository's data/ stays the only source: the copy is git-ignored and
 must give the same dataset_digest() (the release workflow checks the installed wheel).
 
-marina-rules-core (the repository root): copies SKILL.md into src/marina_rules_core/ (read by skill_text()). The code
+marina-rules-core (the repository root): copies SKILL.md and docs/skill/ into src/marina_rules_core/ (read by skill_text()). The code
 wheel carries no data.
 """
 import os
@@ -75,9 +75,13 @@ def vendor_data(out_pkg: str = DATA_PKG) -> str:
 
 
 def vendor_skill() -> None:
-    """The usage notes travel with the code wheel (skill_text()); a copy, never committed."""
-    shutil.copyfile(os.path.join(ROOT, "SKILL.md"), os.path.join(ROOT, "src", "marina_rules_core", "SKILL.md"))
-    print("vendored SKILL.md into src/marina_rules_core")
+    """The usage notes and their topics travel with the code wheel (skill_text()); copies, never committed."""
+    dst = os.path.join(ROOT, "src", "marina_rules_core")
+    shutil.copyfile(os.path.join(ROOT, "SKILL.md"), os.path.join(dst, "SKILL.md"))
+    if os.path.isdir(os.path.join(dst, "skill")):
+        shutil.rmtree(os.path.join(dst, "skill"))
+    shutil.copytree(os.path.join(ROOT, "docs", "skill"), os.path.join(dst, "skill"))
+    print("vendored SKILL.md and docs/skill into src/marina_rules_core")
 
 
 def main(argv: list) -> int:

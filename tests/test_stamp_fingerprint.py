@@ -1,8 +1,6 @@
 """V4 commits to every admitted cell and every declared option."""
 import datetime as dt
 import hashlib
-import itertools
-import json
 import random
 import re
 from dataclasses import FrozenInstanceError
@@ -11,7 +9,6 @@ from pathlib import Path
 
 import pytest
 from marina_rules_core import check, read
-from stamp_oracle import fingerprint, OPTIONS
 
 GOOD=dict(date='2024-06-03',code='600001',side='buy',price='10',prev_close='10',scope='main_board',
           market='XSHG',board='main_board',st_status='false',listing_day_index='500')

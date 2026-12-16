@@ -1,5 +1,4 @@
 """China A-share investor suitability: retail_risk_disclosure_required under the STAR growth-tier scopes."""
-import os
 
 import pytest
 import yaml

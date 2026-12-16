@@ -1227,6 +1227,8 @@ from ._prices import (
     _limit_price_decimal,
 )
 
+from . import _contracts, _loading, _tracking, _lookup, _fees, _prices
+
 # Keep public introspection and pickling under the original package name.
 for _moved_module in (_contracts, _loading, _tracking, _lookup, _fees, _prices):
     for _moved_name, _moved_value in vars(_moved_module).items():

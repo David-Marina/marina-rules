@@ -26,7 +26,6 @@ Usage:
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import html
 import json
 import os

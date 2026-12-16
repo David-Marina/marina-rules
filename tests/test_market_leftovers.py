@@ -1,6 +1,4 @@
 """Prerequisites for market decisions: reject ambiguity and invalidate derivations."""
-import copy
-from pathlib import Path
 import shutil
 import pytest
 import yaml
@@ -56,7 +54,6 @@ def test_scope_market_validation_refuses_inconsistent_records():
 
 
 def test_unknown_coverage_scope_has_same_refusal(capsys):
-    from marina_rules_core import cli
     with pytest.raises(registry.RegistryGap): mr.coverage('XSHG','bogus',['tick_size'],'2024-01-01','2025-01-01')
     with pytest.raises(mcp_server.ToolFailure,match='unknown scope'):
         mcp_server.run_tool('coverage',dict(market='XSHG',scope='bogus',rules=['tick_size'],start='2024-01-01',end='2025-01-01'))

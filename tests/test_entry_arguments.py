@@ -1,5 +1,4 @@
 """P1b audit regressions and Python / command-line / MCP parity."""
-import datetime as dt
 import itertools
 import json
 from pathlib import Path

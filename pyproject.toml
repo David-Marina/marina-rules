@@ -71,11 +71,13 @@ target-version = "py39"
 select = ["E722", "E9", "F"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/test_site_questions.py" = ["F811"]   # fixtures imported from test_site and used as arguments
+"src/marina_rules_core/__init__.py" = ["F401"]    # re-exports: every name the package had stays importable from it
+"src/marina_rules_core/registry.py" = ["F841"]    # its source is pinned per loader revision (tests/test_precompiled.py)
+"tests/test_site_questions.py" = ["F401", "F811"]   # fixtures imported from test_site and used as arguments
 
 # This wheel is the code only, with no data and no commands; the dataset package marina-rules (generated from data/ by
 # scripts/vendor_data.py into packages/marina-rules/) depends on it. A source checkout reads data/ directly.
-# SKILL.md (the usage notes) is copied into the package by `scripts/vendor_data.py --code` and is read by
-# `marina_rules.skill_text()`; the copy is git-ignored.
+# SKILL.md (the usage notes) and docs/skill/ (its topics) are copied into the package by
+# `scripts/vendor_data.py --code` and are read by `marina_rules.skill_text()`; the copies are git-ignored.
 [tool.setuptools.package-data]
-marina_rules_core = ["SKILL.md"]
+marina_rules_core = ["SKILL.md", "skill/*.md"]

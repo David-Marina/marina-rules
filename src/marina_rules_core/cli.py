@@ -15,7 +15,7 @@
                               tables (--help; --list-formats)
   capabilities [cn|hk|us]     everything that can be asked, as JSON
   schema                      JSON Schema of the decision returned by query
-  skill                       the usage notes shipped with the package (SKILL.md)
+  skill [topic]               the usage notes shipped with the package (SKILL.md), or one of the topics they list
   version                     the citation line: data version, dataset digest, code version
   mcp                         run the MCP server on stdio, for AI assistants (needs: pip install "marina-rules[mcp]";
                               same as marina-rules-mcp)
@@ -25,7 +25,7 @@ JSON on stderr), skill, version and this help.
 """
 from __future__ import annotations
 
-from .read import require, read_argument, read_rounding_decimals, argument_text
+from .read import require, read_argument, argument_text
 
 import json
 import sys
@@ -213,13 +213,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             raise AssertionError("unhandled registry command")
         return 0
-    if cmd in ("schema", "skill", "version"):
+    if cmd == "skill":
+        parser.add_argument("topic", nargs="?")
+        print(cli_value(mr.skill_text, parser.parse_args(rest).topic))
+        return 0
+    if cmd in ("schema", "version"):
         parser.parse_args(rest)
         if cmd == "schema":
             from .contract import contract_schema
             _dump(contract_schema())
-        elif cmd == "skill":
-            print(mr.skill_text())
         elif cmd == "version":
             print(mr._citation_impl())
         else:

@@ -1,5 +1,4 @@
 """Schema 1.2 contract selectors: parsing, matching, load-time disjointness, lookup, coverage and resolve."""
-import textwrap
 import shutil
 from pathlib import Path
 import yaml

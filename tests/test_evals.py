@@ -1,7 +1,6 @@
 """Agent evaluation (evals/): expected answers follow the data, and the grader grades its own reference files right."""
 from __future__ import annotations
 
-import copy
 import importlib.util
 import json
 import os

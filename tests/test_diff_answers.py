@@ -2,9 +2,7 @@
 from copy import deepcopy
 from datetime import date, timedelta
 from pathlib import Path
-import json
 import subprocess
-import sys
 import yaml
 import pytest
 import marina_rules_core as mr

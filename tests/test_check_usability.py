@@ -1,7 +1,6 @@
 """``marina-check`` on model-price logs: relaxed options, numeric band findings, per-row view, summary, scope
 derivation from context, board_for_code, and the price-basis hint."""
 import csv
-import hashlib
 import io
 import json
 import os
@@ -9,7 +8,7 @@ import os
 import pytest
 
 from marina_rules import dataset_digest, VERSION
-from marina_rules.check import (CANON_FIELDS, HINT_MIN_ROWS, canonical_row, check_rows, main, scope_help)
+from marina_rules.check import (HINT_MIN_ROWS, check_rows, main, scope_help)
 from marina_rules.equity import board_for_code, checkable_scopes, equity_scopes, pick_scope
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

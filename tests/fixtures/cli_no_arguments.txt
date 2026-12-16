@@ -15,7 +15,7 @@ One command line for the package: ``marina-rules <command> …`` or ``python -m 
                               tables (--help; --list-formats)
   capabilities [cn|hk|us]     everything that can be asked, as JSON
   schema                      JSON Schema of the decision returned by query
-  skill                       the usage notes shipped with the package (SKILL.md)
+  skill [topic]               the usage notes shipped with the package (SKILL.md), or one of the topics they list
   version                     the citation line: data version, dataset digest, code version
   mcp                         run the MCP server on stdio, for AI assistants (needs: pip install "marina-rules[mcp]";
                               same as marina-rules-mcp)

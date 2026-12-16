@@ -5,7 +5,7 @@ outcome of each selected input, without building a ten-million-key map.
 This file is for mutation runs only; the default equivalence test uses every
 one of the 10,324,272 full-fixture cases.
 """
-import json,sys,importlib.util,base64,zlib
+import json,importlib.util,base64,zlib
 from pathlib import Path
 root=Path.cwd()
 spec=importlib.util.spec_from_file_location('cap',root/'tests/tools/capture_market_equivalence.py');cap=importlib.util.module_from_spec(spec);spec.loader.exec_module(cap)

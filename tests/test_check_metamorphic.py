@@ -12,9 +12,9 @@ from decimal import Decimal, InvalidOperation
 import pytest
 
 from marina_rules_core import adapt
-from marina_rules_core.check import check_rows, main
+from marina_rules_core.check import check_rows
 from marina_rules_core.mcp_server import check_fills
-from marina_rules_core.read import InputUnreadable, read_csv_table, read_records
+from marina_rules_core.read import read_csv_table, read_records
 from test_check_stamp_boundary import BASE
 from test_declared_facts import MAIN
 

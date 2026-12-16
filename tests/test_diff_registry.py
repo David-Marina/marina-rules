@@ -1,6 +1,5 @@
 """Entry-sized weekly changes; expected spans are hand rules plus query-layer oracles."""
 from copy import deepcopy
-from datetime import date, timedelta
 from pathlib import Path
 import shutil
 import yaml

@@ -71,7 +71,7 @@ marina-rules scopes                            # scope → description and requi
 marina-rules rules cffex_if CCFX               # rule names of one scope, first / last date (--intervals for all)
 marina-rules query price_limit_pct 2024-06-14 st_main XSHE --context board=main_board,st_status=true
 marina-rules fees 86420 sell 2023-08-28 XSHG   # stamp duty + transfer fee: components, record ids, sum
-marina-rules skill                             # the usage notes for agents (SKILL.md; mr.skill_text())
+marina-rules skill                             # the usage notes for agents (SKILL.md; mr.skill_text()); skill <topic>: its details
 ```
 
 In Python: `mr.scopes()`, `mr.rules_for(scope, market)`. A refusal names what does exist (`alternatives`), never a

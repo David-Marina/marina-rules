@@ -1,6 +1,5 @@
 """Security facts are provenance, distinct from verification of the rules or of a supplied security history."""
 import datetime
-import hashlib
 import json
 
 import pytest

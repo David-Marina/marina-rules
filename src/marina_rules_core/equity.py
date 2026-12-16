@@ -22,7 +22,7 @@ import re
 from functools import lru_cache
 from . import registry
 
-from . import _check_date, records, _scopes_impl as _scopes, _tick_family_impl as tick_family
+from . import _check_date, records, _scopes_impl as _scopes
 from .contract import check_context, event_conflicts, special_scope_facts  # noqa: F401  (special_scope_facts re-exported)
 
 _TRUE = frozenset({"true", "t", "yes", "y", "1"})

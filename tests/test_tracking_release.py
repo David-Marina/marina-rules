@@ -1,6 +1,5 @@
 """data release day, not today's date, bounds untracked closed answers."""
 from datetime import date, timedelta
-from pathlib import Path
 import pytest
 import marina_rules_core as mr
 from marina_rules_core.contract import resolve

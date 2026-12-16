@@ -2,11 +2,10 @@
 import re
 import json
 from datetime import date,timedelta
-from pathlib import Path
 import pytest
 import marina_rules_core as mr
 from marina_rules_core.contract import capabilities,resolve
-from doc_numbers import ROOT, value, metrics
+from doc_numbers import ROOT, value
 
 # Dated audit/release records describe the dataset then, not today's inventory.
 # Name each exclusion explicitly: a newly added history file must be reviewed.
