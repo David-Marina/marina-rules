@@ -18,6 +18,8 @@ also carry a schema.org Dataset description (JSON-LD, a data block: the pages ru
 
 Output: index.html, zh/index.html, q/index.html, q/<slug>.html and .md, zh/q/<slug>.html and .md,
 <prefix>/index.html, <prefix>/<scope>/index.html, <prefix>/<scope>/<rule>.html and .md,
+verify/index.html and .md and verify/<market>/<rule>.html and .md (the verification queue: every record below
+verified, in an order computed from the data; 'in force' there means on the date of the data version),
 llms.txt, site.json and, with --base-url, sitemap.xml (lastmod from recorded_at) and robots.txt.
 Question pairs have FAQPage JSON-LD and, with --base-url, reciprocal hreflang links.
 Known gaps whose (scope, rule) has records are on that fact
@@ -649,6 +651,255 @@ def query_snippet(r) -> str:
     return f"pip install marina-rules\n\nimport marina_rules as mr\n{py}\n\n{cli}"
 
 
+# --- the verification queue ---------------------------------------------------------------------------------------
+# Rules the China A-share fill checker (marina_rules.check) reads: the four that compose limit_price() and the
+# statutory fee components. tests/test_site_queue.py runs the checker and compares this list with what it looks up.
+CHECKER_RULES = ("limit_price_min_tick", "limit_price_rounding", "price_limit_pct", "stamp_duty_buy", "stamp_duty_sell",
+                 "tick_size", "transfer_fee_each_side", "transfer_fee_par_value")
+A_SHARE_EXCHANGES = ("BJSE", "XSHE", "XSHG")
+NOTES_LABEL = "The records' own notes (where a record says what was inferred, not found or disputed, it says it here)"
+NEXT_LEVEL = {"unverified": "single-source", "single-source": "verified"}
+QUEUE_GROUPS = ("has an unverified record", "read by the China A-share fill checker", "in force on the release date",
+                "other")
+
+
+def release_date() -> str:
+    """The date of this data release, from its version (YYYY.MM.DD): what 'in force today' means on these pages, so
+    that two builds of the same data are the same."""
+    m = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})", mr.VERSION)
+    if not m:
+        raise SystemExit(f"data version {mr.VERSION!r} is not YYYY.MM.DD")
+    return "-".join(m.groups())
+
+
+def _days(a: str, b: str) -> int:
+    import datetime as _dt
+    return (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days
+
+
+def queue_rows(recs, today: str) -> list:
+    """Records below 'verified', grouped by (family, market, scope, rule), in queue order. Each row:
+    {key, records, group, span}. group indexes QUEUE_GROUPS; span is the number of days from the earliest
+    effective_from to the latest end of the row's records (an open end counts up to ``today``, or to its own
+    effective_from when that is later)."""
+    rows: dict = defaultdict(list)
+    for r in recs:
+        if r.verification == "verified":
+            continue
+        if r.verification not in NEXT_LEVEL:
+            raise SystemExit(f"{r.id}: unknown verification level {r.verification!r}")
+        rows[(r.file.split("/", 1)[0], r.market, r.scope, r.rule)].append(r)
+    out = []
+    for key, rs in rows.items():
+        rs.sort(key=lambda r: (r.effective_from, r.id))
+        pfx, market, _scope, rule = key
+        if any(r.verification == "unverified" for r in rs):
+            group = 0
+        elif pfx == "cn" and rule in CHECKER_RULES and set(market.split("+")) <= set(A_SHARE_EXCHANGES):
+            group = 1
+        elif any(r.effective_from <= today and (r.effective_to is None or today < r.effective_to) for r in rs):
+            group = 2
+        else:
+            group = 3
+        ends = [r.effective_to or max(today, r.effective_from) for r in rs]
+        span = _days(rs[0].effective_from, max(ends))
+        out.append({"key": key, "records": rs, "group": group, "span": span})
+    out.sort(key=lambda x: (x["group"], -x["span"], x["key"][1], x["key"][2], x["key"][3], x["key"][0]))
+    return out
+
+
+def queue_order_sentence(today: str) -> str:
+    return ("Rows are in this order: rows with an `unverified` record first; then rows of a rule that the China "
+            "A-share fill checker reads (" + ", ".join(f"`{r}`" for r in CHECKER_RULES) + ") on "
+            + ", ".join(A_SHARE_EXCHANGES) + f"; then rows with a record in force on {today}, the date of this data "
+            f"release; then the rest; within each group the row whose records span the most days comes first (an open "
+            f"end counts up to {today}), then by market, scope and rule.")
+
+
+def _market_slug(market: str) -> str:
+    slug = market.lower().replace("+", "-")
+    if not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", slug):
+        raise SystemExit(f"market {market!r} gives no usable page name")
+    return slug
+
+
+def _source_key(s: dict) -> tuple:
+    return tuple(s.get(k) or "" for k in ("publisher", "title", "date", "kind", "url"))
+
+
+def _sources_summary(rs: list) -> str:
+    srcs = {_source_key(s) for r in rs for s in r.sources}
+    kinds = Counter(k[3] for k in srcs)
+    pubs = sorted({k[0] for k in srcs})
+    if not srcs:
+        return "No source is on record for these records."
+    return (f"{len(srcs)} distinct source(s) on record: " + ", ".join(f"{kinds[k]} {k}" for k in sorted(kinds))
+            + f"; publisher(s): {', '.join(pubs)}.")
+
+
+def queue_pages(recs, levels: list, zh: dict, base_url: str | None, fact_path) -> tuple:
+    """(files, manifest pages) of verify/index and verify/<market>: every record below 'verified', with what it has
+    and what its level needs. Nothing here is a judgement about which document is missing."""
+    today = release_date()
+    rows = queue_rows(recs, today)
+    lvl = dict(levels)
+    for name in ("verified", "single-source", "unverified"):
+        if name not in lvl:
+            raise SystemExit(f"README 'Verification levels' has no row for {name}")
+    order = queue_order_sentence(today)
+    loader = ("The loader refuses to load a `single-source` or `verified` record unless it has at least one source "
+              "and every source carries a verbatim `quote` and a `content_sha256`; whether a source states the value "
+              "and the date is checked by a person against the source.")
+    by_page: dict = defaultdict(list)
+    for rank, row in enumerate(rows, 1):
+        row["rank"] = rank
+        by_page[(row["key"][1], row["key"][3])].append(row)
+    slugs = {mk: _market_slug(mk) for mk, _rule in by_page}
+    if len(set(slugs.values())) != len(slugs):
+        raise SystemExit("two markets give the same queue page name")
+
+    def qpath(mk, rule, ext="html"):
+        return f"verify/{slugs[mk]}/{rule}.{ext}"
+
+    def levels_html():
+        return table_html(["level", "meaning (README)", "to reach the next level"],
+                          [[f"<code>{esc(k)}</code>", md_inline(lvl[k]),
+                            (f"meet the meaning of <code>{esc(NEXT_LEVEL[k])}</code>" if k in NEXT_LEVEL else "")]
+                           for k in ("verified", "single-source", "unverified")])
+
+    def levels_md():
+        return table_md(["level", "meaning (README)", "to reach the next level"],
+                        [[f"`{k}`", lvl[k], f"meet the meaning of `{NEXT_LEVEL[k]}`" if k in NEXT_LEVEL else ""]
+                         for k in ("verified", "single-source", "unverified")])
+
+    intro_en = ("Every record below `verified`, grouped by market, scope and rule. Each row shows what is on record "
+                "now and what its level needs. It does not say which document is missing: a record moves up when a "
+                "source that meets the definition of the next level is added and checked.")
+    files, pages = {}, []
+
+    # ---- one page per market and rule ----
+    for (mk, rule), prows in sorted(by_page.items()):
+        path, mdpath = qpath(mk, rule), qpath(mk, rule, "md")
+        n_rec = sum(len(r["records"]) for r in prows)
+        h1 = f"Verification queue · {mk} · {rule}"
+        zline = f"核验队列 · {zh_markets(zh, mk)} · {zh['rule'][rule]}：{len(prows)} 行，{n_rec} 条记录。"
+        b = [f"<p>{md_inline(intro_en)}</p>", f"<p>{md_inline(order)}</p>", f"<p>{md_inline(loader)}</p>",
+             '<h2 id="levels">Levels</h2>', levels_html(), "<h2>Rows</h2>"]
+        m = [f"# {h1}", "", zline, "", intro_en, "", order, "", loader, "", "## Levels", "", levels_md(), "",
+             "## Rows", ""]
+        notes: dict = {}                      # note text → number on this page, in order of first use
+        for row in prows:
+            pfx, _mk, scope, _rule = row["key"]
+            rs = row["records"]
+            have = sorted({r.verification for r in rs}, key=lambda v: list(NEXT_LEVEL).index(v))
+            name_zh = zh_join(zh["scope"][scope], zh["rule"][rule])
+            title = f"{row['rank']}. {scope} / {rule}"
+            fact, fact_md = fact_path(pfx, scope, rule), fact_path(pfx, scope, rule, "md")
+            group = QUEUE_GROUPS[row["group"]]
+            need = ("; ".join(f"`{v}` (next: `{NEXT_LEVEL[v]}`)" for v in have)
+                    + "; a record reaches the next level with sources that meet that level's meaning (Levels, above)")
+            b.append(f'<h3 class="row" id="row-{esc(scope)}">{esc(title)} <span lang="zh">{esc(name_zh)}</span></h3>')
+            b.append(f"<p>Group: {esc(group)} · span {esc(str(row['span']))} days · level now: {md_inline(need)} · "
+                     f'<a href="{esc(rel(path, fact))}">every record of this rule, with quotes</a></p>')
+            m += [f"### {title} · {name_zh}", "",
+                  f"Group: {group} · span {row['span']} days · level now: {need} · "
+                  f"[every record of this rule, with quotes]({rel(mdpath, fact_md)})", ""]
+            head = ["record", "value", "unit", "from", "to (exclusive)", "level", "contracts", "notes"]
+            rh, rm = [], []
+            for r in rs:
+                fr, to = iv(r.effective_from, r.effective_to)
+                text = " ".join((r.notes or "").split())
+                n = notes.setdefault(text, len(notes) + 1) if text else None
+                rh.append([f'<a href="{esc(rel(path, fact))}#{esc(r.id)}"><code>{esc(r.id)}</code></a>',
+                           record_value_html(r), esc(r.unit or ""), esc(fr), esc(to), esc(r.verification),
+                           esc(compact(r.contracts)) if r.contracts else "",
+                           f'<a href="#note-{n}">note {n}</a>' if n else ""])
+                rm.append([f"`{r.id}`", record_value_md(r), r.unit or "", fr, to, r.verification,
+                           compact(r.contracts) if r.contracts else "", f"note {n}" if n else ""])
+            b.append(table_html(head, rh))
+            m += [table_md(head, rm), ""]
+            srcs: dict = {}
+            for r in rs:
+                for s in r.sources:
+                    srcs.setdefault(_source_key(s), set()).add(r.id)
+            summary = _sources_summary(rs)
+            b.append(f"<p>{esc(summary)}</p>")
+            m += [summary, ""]
+            if srcs:
+                sh, sm = [], []
+                for (pub, ttl, dt, kind, url), ids in sorted(srcs.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1], kv[0][4])):
+                    sh.append([f"<span{lang_attr(pub)}>{esc(pub)}</span>", f"<span{lang_attr(ttl)}>{esc(ttl)}</span>",
+                               esc(dt or "none"), esc(kind), f'<a href="{esc(url)}">{esc(url)}</a>', esc(str(len(ids)))])
+                    sm.append([pub, ttl, dt or "none", kind, f"<{url}>", str(len(ids))])
+                shead = ["publisher", "title", "date", "kind", "link", "records citing it"]
+                b.append(table_html(shead, sh))
+                m += [table_md(shead, sm), ""]
+        if notes:
+            b += [f"<h2>{esc(NOTES_LABEL)}</h2>", "<ol>"]
+            m += [f"## {NOTES_LABEL}", ""]
+            for text, n in notes.items():
+                b.append(f'<li id="note-{n}"><span{lang_attr(text)}>{esc(text)}</span></li>')
+                m.append(f"{n}. {text}")
+            b.append("</ol>")
+            m.append("")
+        b.append('<p><a href="../index.html">Whole queue</a> · '
+                 f'<a href="{esc(rule)}.md">this page as Markdown</a></p>')
+        files[path] = page(f"核验队列 {zh_markets(zh, mk)} {zh['rule'][rule]} · {h1} — marina-rules", h1, "\n".join(b),
+                           path=path, base_url=base_url,
+                           nav=[("marina-rules", "index.html"), ("Verification queue", "verify/index.html"),
+                                (f"{mk} · {rule}", None)],
+                           zh_line=zline, description=f"{zline} {len(prows)} rows of {mk} {rule} records below "
+                                                      "verified: values, intervals, sources on record and what each "
+                                                      "level needs.")
+        files[mdpath] = "\n".join(m).rstrip("\n") + "\n"
+        pages.append({"path": path, "md": mdpath, "kind": "queue", "market": mk, "rule": rule,
+                      "queue_ids": [r.id for row in prows for r in row["records"]]})
+
+    # ---- index ----
+    path, mdpath = "verify/index.html", "verify/index.md"
+    n_rec = sum(len(r["records"]) for r in rows)
+    counts = Counter(r.verification for row in rows for r in row["records"])
+    zline = (f"核验队列：{len(rows)} 行，{n_rec} 条记录（" + "，".join(f"{k} {counts[k]}" for k in sorted(counts)) + "）。")
+    per, per_md = [], []
+    for (mk, rule), prows in sorted(by_page.items()):
+        nr, nrec = str(len(prows)), str(sum(len(r["records"]) for r in prows))
+        per.append([f'<a href="{esc(rel(path, qpath(mk, rule)))}">{esc(mk)} · <code>{esc(rule)}</code></a>',
+                    f'<span lang="zh">{esc(zh_markets(zh, mk))} · {esc(zh["rule"][rule])}</span>', esc(nr), esc(nrec)])
+        per_md.append([f"[{mk} · {rule}]({rel(mdpath, qpath(mk, rule, 'md'))})", f"{zh_markets(zh, mk)} · {zh['rule'][rule]}",
+                       nr, nrec])
+    oh, om = [], []
+    for row in rows:
+        pfx, mk, scope, rule = row["key"]
+        rs = row["records"]
+        lv = ", ".join(f"{k} {v}" for k, v in sorted(Counter(r.verification for r in rs).items()))
+        fr = rs[0].effective_from
+        name_zh = zh_join(zh["scope"][scope], zh["rule"][rule])
+        oh.append([esc(str(row["rank"])), f'<a href="{esc(rel(path, qpath(mk, rule)))}#row-{esc(scope)}">{esc(mk)} · '
+                   f"<code>{esc(scope)}</code> / <code>{esc(rule)}</code></a>", f'<span lang="zh">{esc(name_zh)}</span>',
+                   esc(QUEUE_GROUPS[row["group"]]), esc(str(row["span"])), esc(fr), esc(lv)])
+        om.append([str(row["rank"]), f"[{mk} · {scope} / {rule}]({rel(mdpath, qpath(mk, rule, 'md'))})", name_zh,
+                   QUEUE_GROUPS[row["group"]], str(row["span"]), fr, lv])
+    ohead = ["#", "row", "中文名", "group", "span (days)", "first effective_from", "records by level"]
+    phead = ["page", "中文名", "rows", "records"]
+    howto_url = f"{REPO_URL}/blob/main/CONTRIBUTING.md#verify-an-existing-record"
+    b = [f"<p>{md_inline(intro_en)}</p>", f"<p>{md_inline(order)}</p>", f"<p>{md_inline(loader)}</p>",
+         f'<p>How to check one record, with or without editing YAML: <a href="{esc(howto_url)}">'
+         "CONTRIBUTING.md, “Verify an existing record”</a>.</p>",
+         '<h2 id="levels">Levels</h2>', levels_html(), "<h2>The queue</h2>", table_html(ohead, oh),
+         "<h2>Pages by market and rule</h2>", table_html(phead, per)]
+    m = ["# Verification queue", "", zline, "", intro_en, "", order, "", loader, "",
+         f"How to check one record, with or without editing YAML: [CONTRIBUTING.md, “Verify an existing record”]({howto_url}).",
+         "", "## Levels", "", levels_md(), "", "## The queue", "", table_md(ohead, om), "",
+         "## Pages by market and rule", "", table_md(phead, per_md), ""]
+    files[path] = page("核验队列 · Verification queue — marina-rules", "Verification queue", "\n".join(b), path=path,
+                       base_url=base_url, nav=[("marina-rules", "index.html"), ("Verification queue", None)],
+                       zh_line=zline, description=f"{zline} Records below verified, in an order computed from the "
+                                                  "data, with the sources each has and what its level needs.")
+    files[mdpath] = "\n".join(m).rstrip("\n") + "\n"
+    pages.append({"path": path, "md": mdpath, "kind": "queue_index", "rows": len(rows), "records": n_rec})
+    return files, pages
+
+
 def build(base_url: str | None = None) -> dict:
     """site path → bytes. Pure function of the data and the repository's README / docs/SCHEMA.md."""
     if base_url is not None and not base_url.endswith("/"):
@@ -1036,6 +1287,11 @@ def build(base_url: str | None = None) -> dict:
                            description=f"{fz} Point-in-time trading rules for {FAMILY[pfx]}, as data. {citation}")
         manifest_pages.append({"path": path, "kind": "family", "prefix": pfx, "gap_ids": [g["gap_id"] for g in orphan]})
 
+    # ---- verification queue ----
+    qfiles, qpages = queue_pages(recs, levels, zh, base_url, fact_path)
+    files.update(qfiles)
+    manifest_pages.extend(qpages)
+
     # ---- root ----
     fam_counts = {p: sum(len(v) for (q, _s, _r), v in groups.items() if q == p) for p in PREFIXES}
     ver_counts = dict(sorted(Counter(r.verification for r in recs).items()))
@@ -1052,6 +1308,8 @@ def build(base_url: str | None = None) -> dict:
          "<h2>Verification levels</h2>",
          table_html(["level", "records", "meaning (README)"],
                     [[f"<code>{esc(k)}</code>", esc(str(v)), md_inline(lvl.get(k, ""))] for k, v in ver_counts.items()]),
+         '<p>Records below <code>verified</code>, what each has and what its level needs: '
+         '<a href="verify/index.html">verification queue</a> <span lang="zh">核验队列</span>.</p>',
          "<h2>Install and query</h2>",
          "<pre><code>pip install marina-rules\nmarina-rules query &lt;rule&gt; &lt;date&gt; &lt;scope&gt; [market]"
          "</code></pre>",
@@ -1082,6 +1340,7 @@ def build(base_url: str | None = None) -> dict:
           "## Market families", ""]
     lt += [f"- [{FAMILY[p]} ({p})]({url(p + '/index.html')})" for p in PREFIXES]
     lt += [f"- [中文介绍与问题]({url('zh/index.html')})", f"- [English questions]({url('q/index.html')})",
+           f"- [Verification queue: records below verified, and what each needs]({url('verify/index.md')})",
            "", "## Questions", ""]
     lt += [f"- [{x['title']}]({url(x['md'])})" for x in manifest_pages if x["kind"] == "question"]
     lt += ["", "## Rule pages (Markdown)", ""]
@@ -1107,6 +1366,7 @@ def build(base_url: str | None = None) -> dict:
     counts = {"records": len(recs), "fact_pages": len(facts), "scope_pages": sum(1 for x in manifest_pages if x["kind"] == "scope"),
               "family_pages": len(PREFIXES), "known_gaps": sum(len(gaps[p]) for p in PREFIXES),
               "questions": len(qs), "question_pages": len(qs) * 2,
+              "queue_pages": sum(1 for x in manifest_pages if x["kind"] == "queue"),
               "by_family": fam_counts, "by_verification": ver_counts}
     files["site.json"] = json.dumps({"citation": citation, "version": mr.VERSION, "code_version": mr.__version__,
                                      "counts": counts,

@@ -1,0 +1,53 @@
+name: A record checked against its source
+description: You opened the source of an existing record and checked it — it agrees, or it cannot be found.
+title: "Checked: <record id>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CONTRIBUTING.md, "Verify an existing record", has the steps. If the source states another value or
+        date than the record, use the form "A rule is wrong" instead.
+  - type: input
+    id: record
+    attributes:
+      label: Record id
+      description: As in the data or on the rule page, e.g. cn.limit.relisted_day1_main.szse.2026-07-06.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source you opened (URL)
+      description: The record's own source, or a further source that states the value and the date.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What you found
+      options:
+        - The source says what the record says
+        - The page or the sentence cannot be found, or the hash differs
+    validations:
+      required: true
+  - type: input
+    id: hash
+    attributes:
+      label: Hash you computed
+      description: The content_sha256 and hash_kind printed by scripts/hash_source.py (or shasum -a 256 of the saved file).
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence
+      description: Copied from the source, unchanged, in its original language — or, if it is not there, what the page says instead.
+    validations:
+      required: true
+  - type: input
+    id: citation
+    attributes:
+      label: Rules version
+      description: The output of `marina-rules version`.
+    validations:
+      required: true
