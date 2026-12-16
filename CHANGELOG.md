@@ -23,6 +23,52 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
+## [marina-rules-core 1.2.1] - 2026-12-21
+
+**In three lines.** *Code:* the error for a dataset this code cannot read now says how to keep that dataset; two
+additions, the usage notes by topic and a list of what a version comparison did not cover. *Behaviour:* no answer, no
+refusal and no finding of the checker changed. *Compatibility:* reads the same datasets as 1.2.0 (data schema 1.3,
+from 2026.12.14); every documented call written for 1.2.0 works as before.
+
+Compared with 1.2.0 on the same data by `scripts/compare_contract.py` (below): the decision schema, every public name
+and 3306 answers are the same, apart from the new optional argument of `skill_text`.
+
+### Added
+- **The usage notes by topic.** `marina-rules skill <topic>` and `marina_rules.skill_text("<topic>")` print one of the
+  detail pages that SKILL.md lists under "Read on demand"; they ship in the package and need no network. An unknown
+  topic is refused with the list of topics (`ValueError`; exit status 2).
+- **`diff` says what it did not compare.** The result of `diff_rules` has `layers` (`records`, `registry`, `tracking`,
+  `core_behaviour`, each `compared` or `needs_review` with a reason) and `needs_review`, the names of the latter; the
+  text output ends with them. The behaviour of the code is never compared by this tool and is always listed, with the
+  oldest code each dataset accepts (`min_code_version`). All earlier fields are unchanged.
+
+### Fixed
+- **A dataset older than this code reads now names the way back.** The datasets 2026.11.23 and 2026.12.07 accept any
+  marina-rules-core below 2, so `pip install "marina-rules==2026.12.07"` alone installs the newest code, which refuses
+  that dataset at import (`pip check` reports nothing). The error said only to upgrade the data; it now also says how
+  to keep the dataset: install the code its citation names, or, without a citation, `marina-rules-core==1.1.0`.
+  Released packages cannot be changed, so pinning only an older dataset still ends in this error: pin both versions.
+
+### Changed
+- **SKILL.md, the notes an assistant loads first, is about a fifth of its former length.** The rules for when to stop
+  stay in it; details moved to the topics above.
+- **The package is divided into more modules.** Lookups, prices, fees, tracking and contract selection left
+  `marina_rules_core/__init__.py` for modules whose names begin with an underscore. Import from `marina_rules` as
+  before; results pickled by 1.2.0 load.
+- A few names that `marina_rules.check`, `.contract`, `.cli`, `.diff` and `.equity` imported and did not use are gone
+  from those modules (for example `marina_rules.check.record_at`). They were never documented; use
+  `marina_rules.record_at`.
+
+### Documentation and development
+- [docs/MIGRATING-DECISIONS-V2.md](docs/MIGRATING-DECISIONS-V2.md): four worked cases for programs that read decisions
+  and were written for 1.1.0 or earlier.
+- A [verification queue](https://david-marina.github.io/marina-rules/verify/index.html): every record below `verified`,
+  with the sources it has; CONTRIBUTING.md says how to check one, and there is an issue form for the result.
+- `examples/markets.py`: questions on futures, Hong Kong and US instruments, with invented prices.
+- The READMEs are shorter; the checker, coverage, adapters, arguments and (Chinese) fees have pages of their own.
+- `scripts/compare_contract.py` compares the code with an earlier release on the same data, before a release. CI also
+  runs Python 3.14 and a lint check, with fixed versions of its tools.
+
 ## [2026.12.14] - 2026-12-14
 
 **In three lines.** *Rules:* no recorded value changed, and no record was added or removed; the notes of four US

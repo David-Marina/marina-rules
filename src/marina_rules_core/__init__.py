@@ -53,7 +53,7 @@ __all__ = ["rule_at", "record_at", "records", "scopes", "known_gaps", "gaps_for"
            "tracking_registry", "tracking_state", "BeyondTracking", "rules_for", "statutory_fee_floor",
            "statutory_fee_components", "skill_text", "markets_recorded"]
 
-__version__ = "1.2.0"            # this package, the code (marina-rules-core); semantic versioning
+__version__ = "1.2.1"            # this package, the code (marina-rules-core); semantic versioning
 MIN_DATA_VERSION = "2026.12.14"  # release-date lower bound; the manifest schema must also be accepted
 DATA_SCHEMAS = (1.3,)  # accepted dataset manifests (data/SCHEMA)
 # The newest released marina-rules-core that reads datasets older than MIN_DATA_VERSION (checked from PyPI:

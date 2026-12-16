@@ -25,7 +25,7 @@ A source checkout has no precompiled dataset, so the first load in each process 
 This core requires datasets with schema 1.3 or later (currently supported: 1.3); older schemas fail at import with
 `IncompatibleData` and `pip install -U marina-rules`. **Pinning only an older dataset is not enough:** the datasets
 2026.11.23 and 2026.12.07 accept any `marina-rules-core` below 2, so `pip install "marina-rules==2026.12.07"`
-installs core 1.2.0, which reads datasets from 2026.12.14 and refuses that one at import (`pip check`
+installs the newest core, which reads datasets from 2026.12.14 and refuses that one at import (`pip check`
 reports nothing). Pin both versions the citation names; without a citation, `marina-rules-core==1.1.0` reads the
 datasets before 2026.12.14. The import error says both. A citation without `code:` comes from a release up to
 2026.11.16, which carried its own code: `marina-rules==<version>` alone pins it.
@@ -48,7 +48,7 @@ already-published older core; that older core cannot protect a direct `import ma
 - **The code:** `pip install -U marina-rules` upgrades it only when the new data requires it. To take a code release
   sooner — a new function, a fix — run `pip install -U marina-rules-core`; its CHANGELOG entry
   (`## [marina-rules-core X.Y.Z]`) says what changed and whether any answer differs. Upgrading only the code works
-  while the installed dataset is one the new code reads: core 1.2.0 reads datasets from 2026.12.14 on.
+  while the installed dataset is one the new code reads: core 1.2.0 and 1.2.1 read datasets from 2026.12.14 on.
 
 A published version is not deleted. When one turns out to give wrong answers, the release that fixes it says so at
 the top of its [CHANGELOG](https://github.com/David-Marina/marina-rules/blob/main/CHANGELOG.md) entry, with what to

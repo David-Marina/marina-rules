@@ -120,7 +120,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish; a result without it cannot be reproduced. [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project for a reference list.
 
 ```
-rules: marina-rules@2026.12.14 sha256:f2b4568f41524166 code: marina-rules-core@1.2.0
+rules: marina-rules@2026.12.14 sha256:f2b4568f41524166 code: marina-rules-core@1.2.1
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`), `sha256:…` the first 16 hex of `mr.dataset_digest()` over the
