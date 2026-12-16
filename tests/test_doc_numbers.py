@@ -19,7 +19,7 @@ SCANNED_DOCS = {'docs/SCHEMA.md', 'docs/ADAPTERS.md', 'docs/ADAPTERS.zh-CN.md', 
                 'docs/CHECKER.md', 'docs/CHECKER.zh-CN.md', 'docs/COVERAGE.md', 'docs/ARGUMENTS.zh-CN.md',
                 'docs/FEES.zh-CN.md', 'docs/skill/names-and-context.md', 'docs/skill/markets.md',
                 'docs/skill/fees.md', 'docs/skill/dates-and-tracking.md', 'docs/skill/checking-fills.md',
-                'docs/skill/upgrading.md'}
+                'docs/skill/upgrading.md', 'docs/MIGRATING-DECISIONS-V2.md'}
 FILES = [ROOT/n for n in ('README.md', 'README.zh-CN.md', 'SKILL.md')] + [ROOT/n for n in sorted(SCANNED_DOCS)]
 
 

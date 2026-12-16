@@ -78,6 +78,13 @@ python -m marina_rules.diff old/marina_rules/data "$(python -c 'import marina_ru
 
 Keep both citations (old and new) in the re-run report.
 
+## Decisions written for contract 1
+
+Code that reads decisions and was written for `marina-rules-core` 1.1.0 or earlier meets three new things from 1.2.0: a
+`DETERMINED` decision may have `record_id: null` and `record_ids`, the status `MARKET_REQUIRED` (in Python
+`MarketRequired`, not a `KeyError`), and `reason_code` on refusals. Worked examples for Python, the command line and MCP:
+[docs/MIGRATING-DECISIONS-V2.md](https://github.com/David-Marina/marina-rules/blob/main/docs/MIGRATING-DECISIONS-V2.md).
+
 ## Reading the diff
 
 Read the `kind` of each change for its record or registry explanation; use `rerun_intervals` for the
@@ -114,6 +121,12 @@ release-date dates. The two causes have disjoint intervals whose union is the ac
 causes are omitted. `intervals` gives the exact runs, while `from`/`to` gives their envelope. `intervals: null` with
 null endpoints and a `note` means a required release date is unknown, so closed-record dates cannot be bounded.
 Tracking has its own hash and does not change the dataset digest.
+
+`layers` says, for each of `records`, `registry`, `tracking` and `core_behaviour`, whether it was `compared` or
+`needs_review` (with a `reason`), and `needs_review` lists the latter. An empty list of changes says nothing about a
+layer named there. `core_behaviour` always is: this tool compares data, and `min_code_version: {from, to}` (null when a
+version declares none) shows whether the newer data needs a newer `marina-rules-core`. If the core you run changed too,
+read its CHANGELOG entries.
 
 A new registry file kind is reported once in `schema_migration`; record comparison still runs in full. When
 `schema_migration` is present, `registry_answers_compared: false` means the new registry files were not compared;

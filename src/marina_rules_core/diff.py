@@ -21,6 +21,9 @@ Every change carries a ``kind`` that answers the only question a backtester has:
                    onto an existing successor is a correction of the overlap.
   metadata         notes / sources / recorded_at only. Publication and verification have their own kinds.
 
+``layers`` says which layers were compared (records, registry, tracking, core_behaviour) and
+``needs_review`` lists those that were not, or not completely: the code's own behaviour never is.
+
 Both versions are pinned by their dataset digest (same function as ``citation()``); keep both in
 the report. Marina does not compute P&L impact; that is the caller's job and the point of the
 ``affected_interval``.
@@ -66,7 +69,7 @@ def _files_from_git(ref, repo=None):
     paths = _git(ref, root, "ls-tree", "-r", "--name-only", commit, "data/", "pyproject.toml").decode().splitlines()
     return {p[5:] if p.startswith('data/') else p: _git(ref, root, "show", f"{commit}:{p}")
             for p in paths if _is_digest_path(p) or os.path.basename(p) == TRACKING_FILE
-            or p in ("data/VERSION", "data/SCHEMA", "pyproject.toml")}
+            or p in ("data/VERSION", "data/SCHEMA", "data/MIN_CODE_VERSION", "pyproject.toml")}
 
 
 def _files_from_dir(path):
@@ -75,7 +78,7 @@ def _files_from_dir(path):
     data = os.path.join(path, "data") if os.path.isdir(os.path.join(path, "data")) else path
     paths = set(_iter_files(data))
     paths.update(os.path.join(root, TRACKING_FILE) for root, _, names in os.walk(data) if TRACKING_FILE in names)
-    paths.update(os.path.join(data, name) for name in ("VERSION", "SCHEMA") if os.path.isfile(os.path.join(data, name)))
+    paths.update(os.path.join(data, name) for name in ("VERSION", "SCHEMA", "MIN_CODE_VERSION") if os.path.isfile(os.path.join(data, name)))
     try:
         return {os.path.relpath(p, data): open(p, "rb").read() for p in sorted(paths)}
     except OSError as exc:
@@ -190,7 +193,7 @@ def load_version(ref, *, repo=None):
     files = _files_from_dir(ref) if is_directory else _files_from_git(ref, repo)
     h, tracking_hash = hashlib.sha256(), hashlib.sha256()
     recs, documents, schemas = {}, {}, set()
-    release_date, manifest = None, None
+    release_date, manifest, min_code_version = None, None, None
     if not is_directory and 'VERSION' not in files and 'pyproject.toml' in files:
         version = _legacy_release_version(files['pyproject.toml'])
         if version is not None:
@@ -216,6 +219,11 @@ def load_version(ref, *, repo=None):
             if manifest not in {str(v) for v in _RECORD_SCHEMAS}:
                 raise ValueError(f'SCHEMA: unsupported manifest {manifest!r}')
             continue
+        if rel == "MIN_CODE_VERSION":
+            min_code_version = content.decode("ascii", errors="replace").strip()
+            if not re.fullmatch(r"\d+\.\d+\.\d+", min_code_version):
+                raise ValueError(f"MIN_CODE_VERSION: not X.Y.Z: {min_code_version!r}")
+            continue  # compatibility metadata: in neither digest
         digest = tracking_hash if os.path.basename(rel) == TRACKING_FILE else h
         digest.update(rel.encode()); digest.update(content)
         kind, doc = _document(rel, content)
@@ -286,6 +294,7 @@ def load_version(ref, *, repo=None):
         raise ValueError(f"no rule records found under {ref}")
     return {"ref": ref, "digest": h.hexdigest(), "tracking_digest": tracking_hash.hexdigest(),
             "records": recs, "documents": documents, "release_date": release_date,
+            "min_code_version": min_code_version,
             "schema": manifest if manifest is not None else str(max(schemas))}
 
 
@@ -816,6 +825,30 @@ def _expand_scope_filter(old, new, requested, rule=None):
     return output, selected
 
 
+def _layers(old, new, migration, tracking) -> dict:
+    """What this comparison covered, layer by layer: {"status": "compared"} or {"status": "needs_review", "reason"}.
+    An empty list of changes says nothing about a layer that needs review."""
+    moved = [f for k in ("files_added", "files_removed") for f in (migration or {}).get(k, ())]
+    kinds = {f: "tracking" if os.path.basename(f) == "tracking.yaml" else "registry" for f in moved}
+    out = {"records": {"status": "compared"}}
+    for layer in ("registry", "tracking"):
+        files = [f for f in moved if kinds[f] == layer]
+        if files:
+            out[layer] = {"status": "needs_review", "reason": "only one of the two versions has " + ", ".join(files)
+                          + "; answers that depend on them were not compared"}
+        elif layer == "tracking" and any(x["intervals"] is None for x in tracking):
+            out[layer] = {"status": "needs_review", "reason": "the release date of one version is unknown, so the dates "
+                          "of some tracking changes cannot be bounded"}
+        else:
+            out[layer] = {"status": "compared"}
+    out["core_behaviour"] = {
+        "status": "needs_review",
+        "reason": "marina-rules-core is a separate package and is not compared here; if the core you run changed too, "
+                  "read its CHANGELOG entries between the two versions",
+        "min_code_version": {"from": old["min_code_version"], "to": new["min_code_version"]}}
+    return out
+
+
 def diff_rules(from_version: str, to_version: str, rule: str | None = None, scope: str | None = None, *, repo: str | None = None) -> dict:
     old, new = load_version(from_version, repo=repo), load_version(to_version, repo=repo)
     O, N = old["records"], new["records"]
@@ -940,6 +973,7 @@ def diff_rules(from_version: str, to_version: str, rule: str | None = None, scop
     order.update({k: len(order) + i for i, k in enumerate(("publication", "verification", "scope_constraints", "gaps", "exchanges", "rule_registry", "code_allocation", "tracking", "context_keys"))})
     doc_changes, all_dates, doc_intervals, migration = _document_changes(old, new, rule, scope)
     tracking = _tracking_changes(old, new, scope)
+    layers = _layers(old, new, migration, tracking)
     changes.extend(doc_changes)
     changes.sort(key=lambda c: (order[c["kind"]], c["affected_interval"]["from"] or "", c["record_id"]))
     return {"from": {"version": from_version, "dataset_sha256": old["digest"], "records": len(O)},
@@ -950,6 +984,7 @@ def diff_rules(from_version: str, to_version: str, rule: str | None = None, scop
             "scope_filter": scope_filter,
             "tracking_changes": tracking, "schema_migration": migration,
             "rerun_all_dates": all_dates,
+            "layers": layers, "needs_review": [k for k, v in layers.items() if v["status"] == "needs_review"],
             "publication_policy": "published_at is compared for all as_of cutoffs; a changed cutoff re-runs the answering trade-date interval, including when one cutoff is unknown",
             "tracking_sha256": {"from": old["tracking_digest"], "to": new["tracking_digest"]},
             "changes": changes}
@@ -1054,6 +1089,11 @@ def _main_impl(argv=None) -> int:
             print(f"  {'/'.join(v or 'all' for v in item['key'])} [{item['from'] or '-'}, {item['to'] or '∞'})")
     for item in d['rerun_all_dates']:
         print(f"  re-run every date: {item['market'] or 'all'}/{item['scope'] or 'all'}/{item['rule'] or 'all'} ({item['file']})")
+    for name in d['needs_review']:
+        layer = d['layers'][name]
+        needs = layer.get('min_code_version')
+        print(f"not compared, needs review: {name}: {layer['reason']}"
+              + (f" (the data needs core {needs['from'] or 'unknown'} → {needs['to'] or 'unknown'} or later)" if needs else ''))
     return 0
 
 
