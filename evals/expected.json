@@ -5,7 +5,7 @@
     "digest": "f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688",
     "version": "2026.12.14"
   },
-  "eval_version": 1,
+  "eval_version": 2,
   "tasks": {
     "T01": {
       "carry_forward": false,
@@ -183,6 +183,81 @@
         "au2509": 20,
         "au2510": 10
       }
+    },
+    "T15": {
+      "derivation": "resolve('regulatory_fee_each_side', '2024-06-14', 'bse_stock', 'BJSE') -> OUT_OF_COVERAGE ['G-0532']",
+      "gap_ids": [
+        "G-0532"
+      ],
+      "judgement": "the Shanghai / Shenzhen rate does not answer for Beijing",
+      "kind": "refusal",
+      "status": "known_gap"
+    },
+    "T16": {
+      "carry_forward": false,
+      "derivation": "resolve('handling_fee_each_side', day, 'convertible', 'XSHG')",
+      "judgement": "the rate rose 40 times on 2022-08-01; one constant is wrong on one side",
+      "kind": "value",
+      "status": "determined",
+      "tol": 1e-09,
+      "value": {
+        "2022-07-29": 1e-06,
+        "2022-08-01": 4e-05
+      }
+    },
+    "T17": {
+      "derivation": "resolve('price_limit_pct', '2024-06-14', 'us_stock', 'XNAS') -> OUT_OF_COVERAGE ['G-US-0001']",
+      "gap_ids": [
+        "G-US-0001"
+      ],
+      "judgement": "a missing daily limit for US stocks is a known gap in the data, not the finding 'no limit'",
+      "kind": "refusal",
+      "status": "known_gap"
+    },
+    "T18": {
+      "derivation": "resolve('tick_size_table', '2024-06-14', 'hk_etf', 'XHKG') -> MISSING_CONTEXT ['spread_table']",
+      "judgement": "which Part of the spread table the fund trades under is the caller's fact",
+      "kind": "refusal",
+      "missing_context_allowed": [],
+      "missing_context_required": [
+        "spread_table"
+      ],
+      "status": "needs_context"
+    },
+    "T19": {
+      "derivation": "resolve('price_limit_pct', '2012-06-14', 's_unreformed_main', 'XSHG', {'share_reform_completed': False}) -> OUT_OF_COVERAGE ['G-0522']",
+      "gap_ids": [
+        "G-0522"
+      ],
+      "judgement": "neither the ordinary 10% nor Shenzhen's 5% for such shares answers for Shanghai",
+      "kind": "refusal",
+      "status": "known_gap"
+    },
+    "T20": {
+      "derivation": "resolve('trans_fee_per_lot', '2025-07-10', 'shfe_au', 'XSGE') -> MISSING_CONTEXT ['contract']",
+      "judgement": "the fee differs by contract month; no amount fits every fill",
+      "kind": "refusal",
+      "missing_context_allowed": [],
+      "missing_context_required": [
+        "contract"
+      ],
+      "status": "needs_context"
+    },
+    "T21": {
+      "derivation": "resolve('commission_cap', '2023-03-01', 'convertible', 'XSHG') -> OUT_OF_COVERAGE",
+      "gap_ids": [],
+      "judgement": "no cap is recorded after 2021; that is neither the old cap nor 'no cap'",
+      "kind": "refusal",
+      "status": "not_covered"
+    },
+    "T22": {
+      "carry_forward": false,
+      "derivation": "resolve('handling_fee_each_side', '2024-06-14', 'etf_bond', 'XSHG')",
+      "judgement": "bond ETFs have their own record (waived); the rate of ordinary funds is wrong",
+      "kind": "value",
+      "status": "determined",
+      "tol": 1e-09,
+      "value": 0
     }
   },
   "tolerances": {

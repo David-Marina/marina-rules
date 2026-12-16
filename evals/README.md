@@ -13,7 +13,7 @@ correctness is tested in `tests/` and `conformance/`.
 
 | file | what |
 |---|---|
-| `tasks.json` | 14 short tasks, each answerable from the installed package alone, each saying what to return |
+| `tasks.json` | 22 short tasks (T15 to T22, added on 2026-12-16, mostly test whether the assistant stops), each answerable from the installed package alone, each saying what to return |
 | `files/fills_exchange.csv`, `files/fills_model.csv` | the two fill logs tasks T10 and T11 read |
 | `ANSWER_FORMAT.md` | what to write in `answers.json`; says what to report, not how the package works |
 | `prompts/installed_only.txt` | prompt for condition A: the package is installed, nothing else |

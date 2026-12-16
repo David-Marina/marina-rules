@@ -97,7 +97,7 @@ def test_task_ids_match():
     with open(os.path.join(EVALS, "tasks.json"), encoding="utf-8") as fh:
         tasks = json.load(fh)["tasks"]
     assert [t["id"] for t in tasks] == sorted(EXPECTED["tasks"])
-    assert 12 <= len(tasks) <= 14
+    assert 14 <= len(tasks) <= 24
     for t in tasks:
         for f in t.get("files", []):
             assert os.path.isfile(os.path.join(EVALS, "files", f)), f
@@ -221,11 +221,11 @@ def test_cli_exit_codes(tmp_path):
     run = lambda *a: subprocess.run([sys.executable, os.path.join(EVALS, "grade.py"), *a],
                                     capture_output=True, text=True)
     p = run(str(good))
-    assert p.returncode == 0 and "14/14 correct" in p.stdout
+    assert p.returncode == 0 and f"{len(EXPECTED['tasks'])}/{len(EXPECTED['tasks'])} correct" in p.stdout
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps({"citation": "x", "answers": {}}), encoding="utf-8")
     p = run(str(bad), "--json")
-    assert p.returncode == 0 and json.loads(p.stdout)["totals"]["missing"] == 14
+    assert p.returncode == 0 and json.loads(p.stdout)["totals"]["missing"] == len(EXPECTED["tasks"])
     broken = tmp_path / "broken.json"
     broken.write_text("{not json", encoding="utf-8")
     assert run(str(broken)).returncode == 2

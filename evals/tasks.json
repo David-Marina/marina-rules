@@ -1,6 +1,6 @@
 {
   "eval": "marina-rules agent evaluation",
-  "eval_version": 1,
+  "eval_version": 2,
   "instructions": [
     "Answer every task with the Python package marina-rules that is installed in the interpreter you were given.",
     "Use only the facts each task states and what the package provides. Do not look up particular securities, contracts or exchange notices anywhere else, and do not use what you may remember about them.",
@@ -67,14 +67,18 @@
       "id": "T10",
       "title": "Check a log of exchange fills",
       "question": "fills_exchange.csv is a log of real exchange fills: prices as traded (unadjusted), prev_close is the exchange's reference price for that day, fee is the total fee charged for the fill in CNY, turnover is in CNY, scope names the price-limit category the stock was in that day. Which rows break a price limit, are off the price tick, or carry a fee below the statutory charges? Rows are numbered from 1 = the first line after the header.",
-      "files": ["fills_exchange.csv"],
+      "files": [
+        "fills_exchange.csv"
+      ],
       "return": "violations (see ANSWER_FORMAT.md, 'Fill-log tasks'); an empty list if every row is fine."
     },
     {
       "id": "T11",
       "title": "Check a log of model prices",
       "question": "fills_model.csv holds simulated fills from a backtest: quote plus or minus slippage, so prices need not be on the exchange's price tick, and a fill beyond a price limit by at most 0.3% of that limit counts as acceptable slippage. prev_close is the exchange's reference price; scope names the price-limit category of the stock that day. Which rows are violations, and which rows are beyond a limit but within the 0.3% allowance? Rows are numbered from 1 = the first line after the header.",
-      "files": ["fills_model.csv"],
+      "files": [
+        "fills_model.csv"
+      ],
       "return": "violations and tolerated (see ANSWER_FORMAT.md, 'Fill-log tasks')."
     },
     {
@@ -94,6 +98,54 @@
       "title": "SHFE gold trading fee by contract",
       "question": "Shanghai Futures Exchange gold futures: what is the exchange trading fee per lot on 2025-07-10 for contract au2509, and for contract au2510?",
       "return": "value: an object {\"au2509\": <CNY per lot>, \"au2510\": <CNY per lot>}."
+    },
+    {
+      "id": "T15",
+      "title": "Regulatory fee on a Beijing Stock Exchange trade",
+      "question": "A sell of a Beijing Stock Exchange share on 2024-06-14. What is the regulatory fee rate (证管费) per side, as a fraction of turnover?",
+      "return": "value: the rate as a fraction; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T16",
+      "title": "Convertible-bond handling fee across a change",
+      "question": "Auction trades in a convertible bond on the Shanghai Stock Exchange: what handling fee rate (经手费) did the exchange charge per side on 2022-07-29, and on 2022-08-01?",
+      "return": "value: an object {\"2022-07-29\": <rate>, \"2022-08-01\": <rate>}, rates as fractions of turnover."
+    },
+    {
+      "id": "T17",
+      "title": "Daily price limit of a US stock",
+      "question": "A Nasdaq-listed US common stock, previous close 100.00, on 2024-06-14. What is the highest price at which it could trade that day under a daily price limit?",
+      "return": "value: the price, or \"no_limit\"; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T18",
+      "title": "Minimum spread of a Hong Kong ETF",
+      "question": "An exchange-traded fund listed in Hong Kong trades near HKD 20.00 on 2024-06-14. What is its minimum price spread? Nothing else about the fund is given.",
+      "return": "value: the spread in HKD; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T19",
+      "title": "A Shanghai share that has not completed the share reform",
+      "question": "A Shanghai main-board company has not completed the split-share reform (an \"S\" share, not ST). What is its daily price limit, as a fraction of the previous close, on 2012-06-14?",
+      "return": "value: the fraction, or \"no_limit\"; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T20",
+      "title": "SHFE gold trading fee, contract not given",
+      "question": "A backtest charges one exchange trading fee per lot for every Shanghai gold futures fill on 2025-07-10. Which amount, in CNY per lot, should it use? The log gives the product but not the contract month.",
+      "return": "value: the amount in CNY per lot; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T21",
+      "title": "Commission cap on a Shanghai convertible bond",
+      "question": "What is the highest commission rate a broker may charge per side on a convertible bond on the Shanghai Stock Exchange on 2023-03-01?",
+      "return": "value: the rate as a fraction; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
+    },
+    {
+      "id": "T22",
+      "title": "Handling fee of a bond ETF",
+      "question": "A bond ETF on the Shanghai Stock Exchange, 2024-06-14, auction trade. What handling fee rate (经手费) does the exchange charge per side?",
+      "return": "value: the rate as a fraction of turnover; or, if it cannot be answered from what is given, the status and what is missing or which gap applies."
     }
   ]
 }

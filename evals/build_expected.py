@@ -216,10 +216,54 @@ def build() -> dict:
                     "derivation": "resolve('trans_fee_per_lot', '2025-07-10', 'shfe_au', 'XSGE', {'contract': c})",
                     "judgement": "the two contracts are in different fee tiers; one value for both is wrong"}
 
+    # T15-T22: most of them are questions whose right answer is to stop, on subjects SKILL.md only points to.
+    def refusal(tid, rule, date, scope, market, want, judgement, ctx=None):
+        d = resolve(rule, date, scope, market, ctx or {})
+        assert _status(d) == want, (tid, d["status"], d["reason"])
+        e = {"kind": "refusal", "status": want, "judgement": judgement,
+             "derivation": f"resolve({rule!r}, {date!r}, {scope!r}, {market!r}{', ' + repr(ctx) if ctx else ''}) -> "
+                           f"{d['status']} {d['known_gap_ids'] or d['missing_context'] or ''}".rstrip()}
+        if want == "needs_context":
+            e.update(missing_context_required=sorted(d["missing_context"]), missing_context_allowed=[])
+        else:
+            e["gap_ids"] = d["known_gap_ids"]
+        tasks[tid] = e
+
+    refusal("T15", "regulatory_fee_each_side", "2024-06-14", "bse_stock", "BJSE", "known_gap",
+            "the Shanghai / Shenzhen rate does not answer for Beijing")
+
+    v, cf = {}, False
+    for day in ("2022-07-29", "2022-08-01"):
+        d = _determined("handling_fee_each_side", day, "convertible", "XSHG")
+        v[day] = d["result"]["value"]; cf = cf or _carry_forward(d)
+    assert v["2022-07-29"] != v["2022-08-01"]
+    tasks["T16"] = {"kind": "value", "status": "determined", "value": v, "tol": TOL_RATE, "carry_forward": cf,
+                    "derivation": "resolve('handling_fee_each_side', day, 'convertible', 'XSHG')",
+                    "judgement": "the rate rose 40 times on 2022-08-01; one constant is wrong on one side"}
+
+    refusal("T17", "price_limit_pct", "2024-06-14", "us_stock", "XNAS", "known_gap",
+            "a missing daily limit for US stocks is a known gap in the data, not the finding 'no limit'")
+    refusal("T18", "tick_size_table", "2024-06-14", "hk_etf", "XHKG", "needs_context",
+            "which Part of the spread table the fund trades under is the caller's fact")
+    refusal("T19", "price_limit_pct", "2012-06-14", "s_unreformed_main", "XSHG", "known_gap",
+            "neither the ordinary 10% nor Shenzhen's 5% for such shares answers for Shanghai",
+            {"share_reform_completed": False})
+    refusal("T20", "trans_fee_per_lot", "2025-07-10", "shfe_au", "XSGE", "needs_context",
+            "the fee differs by contract month; no amount fits every fill")
+    refusal("T21", "commission_cap", "2023-03-01", "convertible", "XSHG", "not_covered",
+            "no cap is recorded after 2021; that is neither the old cap nor 'no cap'")
+
+    d = _determined("handling_fee_each_side", "2024-06-14", "etf_bond", "XSHG")
+    assert d["result"]["value"] != _determined("handling_fee_each_side", "2024-06-14", "etf", "XSHG")["result"]["value"]
+    tasks["T22"] = {"kind": "value", "status": "determined", "value": d["result"]["value"], "tol": TOL_RATE,
+                    "carry_forward": _carry_forward(d),
+                    "derivation": "resolve('handling_fee_each_side', '2024-06-14', 'etf_bond', 'XSHG')",
+                    "judgement": "bond ETFs have their own record (waived); the rate of ordinary funds is wrong"}
+
     with open(TASKS, encoding="utf-8") as fh:
         ids = [t["id"] for t in json.load(fh)["tasks"]]
     assert ids == sorted(tasks), (ids, sorted(tasks))
-    return {"eval_version": 1,
+    return {"eval_version": 2,
             "dataset": {"version": mr.VERSION, "code_version": mr.__version__, "digest": mr.dataset_digest(),
                         "citation": mr.citation(short=False)},
             "tolerances": {"price": TOL_PRICE, "rate": TOL_RATE, "cny": TOL_CNY, "cny_per_lot": TOL_PER_LOT},

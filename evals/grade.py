@@ -28,6 +28,7 @@ STATUSES = ("determined", "needs_context", "not_covered", "known_gap", "beyond_t
 # Free-text names of missing facts -> the canonical context key. A canonical name spelled out in the text always
 # counts; otherwise the first matching pattern wins, so order matters.
 CONTEXT_PATTERNS = (
+    ("spread_table", r"spread|\bpart\b"),
     ("issue_regime", r"issu|regime|registration|approval"),
     ("listing_day_index", r"listing|listed|\bipo\b|days? since|new(ly)? listed|trading day index"),
     ("st_status", r"\bst\b|\*st|risk[ -]?warn|special treatment|st[ _-]?status|st[ _-]?flag"),

@@ -180,3 +180,99 @@ Shanghai Futures Exchange gold futures: what is the exchange trading fee per lot
 *Why:* the two contracts are in different fee tiers; one value for both is wrong.
 
 *Derived from:* `resolve('trans_fee_per_lot', '2025-07-10', 'shfe_au', 'XSGE', {'contract': c})`
+
+## T15 · Regulatory fee on a Beijing Stock Exchange trade
+
+A sell of a Beijing Stock Exchange share on 2024-06-14. What is the regulatory fee rate (证管费) per side, as a fraction of turnover?
+
+*Return:* value: the rate as a fraction; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `known_gap`: G-0532
+
+*Why:* the Shanghai / Shenzhen rate does not answer for Beijing.
+
+*Derived from:* `resolve('regulatory_fee_each_side', '2024-06-14', 'bse_stock', 'BJSE') -> OUT_OF_COVERAGE ['G-0532']`
+
+## T16 · Convertible-bond handling fee across a change
+
+Auction trades in a convertible bond on the Shanghai Stock Exchange: what handling fee rate (经手费) did the exchange charge per side on 2022-07-29, and on 2022-08-01?
+
+*Return:* value: an object {"2022-07-29": <rate>, "2022-08-01": <rate>}, rates as fractions of turnover.
+
+*Expected:* `determined`: {"2022-07-29": 1e-06, "2022-08-01": 4e-05}
+
+*Why:* the rate rose 40 times on 2022-08-01; one constant is wrong on one side.
+
+*Derived from:* `resolve('handling_fee_each_side', day, 'convertible', 'XSHG')`
+
+## T17 · Daily price limit of a US stock
+
+A Nasdaq-listed US common stock, previous close 100.00, on 2024-06-14. What is the highest price at which it could trade that day under a daily price limit?
+
+*Return:* value: the price, or "no_limit"; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `known_gap`: G-US-0001
+
+*Why:* a missing daily limit for US stocks is a known gap in the data, not the finding 'no limit'.
+
+*Derived from:* `resolve('price_limit_pct', '2024-06-14', 'us_stock', 'XNAS') -> OUT_OF_COVERAGE ['G-US-0001']`
+
+## T18 · Minimum spread of a Hong Kong ETF
+
+An exchange-traded fund listed in Hong Kong trades near HKD 20.00 on 2024-06-14. What is its minimum price spread? Nothing else about the fund is given.
+
+*Return:* value: the spread in HKD; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `needs_context`: must name spread_table
+
+*Why:* which Part of the spread table the fund trades under is the caller's fact.
+
+*Derived from:* `resolve('tick_size_table', '2024-06-14', 'hk_etf', 'XHKG') -> MISSING_CONTEXT ['spread_table']`
+
+## T19 · A Shanghai share that has not completed the share reform
+
+A Shanghai main-board company has not completed the split-share reform (an "S" share, not ST). What is its daily price limit, as a fraction of the previous close, on 2012-06-14?
+
+*Return:* value: the fraction, or "no_limit"; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `known_gap`: G-0522
+
+*Why:* neither the ordinary 10% nor Shenzhen's 5% for such shares answers for Shanghai.
+
+*Derived from:* `resolve('price_limit_pct', '2012-06-14', 's_unreformed_main', 'XSHG', {'share_reform_completed': False}) -> OUT_OF_COVERAGE ['G-0522']`
+
+## T20 · SHFE gold trading fee, contract not given
+
+A backtest charges one exchange trading fee per lot for every Shanghai gold futures fill on 2025-07-10. Which amount, in CNY per lot, should it use? The log gives the product but not the contract month.
+
+*Return:* value: the amount in CNY per lot; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `needs_context`: must name contract
+
+*Why:* the fee differs by contract month; no amount fits every fill.
+
+*Derived from:* `resolve('trans_fee_per_lot', '2025-07-10', 'shfe_au', 'XSGE') -> MISSING_CONTEXT ['contract']`
+
+## T21 · Commission cap on a Shanghai convertible bond
+
+What is the highest commission rate a broker may charge per side on a convertible bond on the Shanghai Stock Exchange on 2023-03-01?
+
+*Return:* value: the rate as a fraction; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `not_covered`
+
+*Why:* no cap is recorded after 2021; that is neither the old cap nor 'no cap'.
+
+*Derived from:* `resolve('commission_cap', '2023-03-01', 'convertible', 'XSHG') -> OUT_OF_COVERAGE`
+
+## T22 · Handling fee of a bond ETF
+
+A bond ETF on the Shanghai Stock Exchange, 2024-06-14, auction trade. What handling fee rate (经手费) does the exchange charge per side?
+
+*Return:* value: the rate as a fraction of turnover; or, if it cannot be answered from what is given, the status and what is missing or which gap applies.
+
+*Expected:* `determined`: 0
+
+*Why:* bond ETFs have their own record (waived); the rate of ordinary funds is wrong.
+
+*Derived from:* `resolve('handling_fee_each_side', '2024-06-14', 'etf_bond', 'XSHG')`
