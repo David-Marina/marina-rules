@@ -8,7 +8,8 @@ both reading this checkout's data/:
   schema     the JSON Schema of a decision (texts of descriptions apart)
   signatures every public name (marina_rules.__all__ and marina_rules.contract's functions) and its parameters
   answers    the complete answer or refusal (exception type and fields, not the message) to every query of the
-             conformance vectors, with and without a market, and to fee, coverage and tracking questions for each scope
+             conformance vectors, with and without a market, and to fee, coverage and tracking questions for each scope,
+             and the checker's report on the two example fill logs (not the adapters, the MCP server or diff)
 
 Only additions are compatible: a new public name, and a new optional parameter after the existing ones. Anything else
 is printed and the exit code is 1: decide whether it is a correction the CHANGELOG must explain or needs a new major
@@ -98,6 +99,17 @@ for prefix in ("cn", "hk", "us"):
         for market, rule in seen:
             add("coverage", mr.coverage, market, scope, [rule], "2015-01-01", "2027-01-01")
             add("tracked", mr.tracked_through, market, scope)
+# the checker's whole report on the example logs, stamp included: both sides under one code version, which a stamp names
+import contextlib, io
+from marina_rules import check
+check.__version__ = "0.0.0"
+for name in ("fills_ok.csv", "fills_bad.csv"):
+    for options in ([], ["--no-tick"], ["--assume-seasoned"]):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = check.main([root + "/examples/" + name] + options)
+        text = out.getvalue().replace("marina-rules-core@" + mr.__version__, "marina-rules-core@0.0.0")
+        answers["check " + " ".join([name] + options)] = [code] + text.splitlines()
 print(json.dumps({"code": mr.__version__, "data": mr.VERSION, "schema": schema(contract.contract_schema()),
                   "names": names, "answers": answers}))
 '''

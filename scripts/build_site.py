@@ -657,6 +657,9 @@ def query_snippet(r) -> str:
 CHECKER_RULES = ("limit_price_min_tick", "limit_price_rounding", "price_limit_pct", "stamp_duty_buy", "stamp_duty_sell",
                  "tick_size", "transfer_fee_each_side", "transfer_fee_par_value")
 A_SHARE_EXCHANGES = ("BJSE", "XSHE", "XSHG")
+# Fees are checked for A-share stocks only: the fee records of funds, REITs and convertible bonds are not read.
+CHECKER_FEE_RULES = ("stamp_duty_buy", "stamp_duty_sell", "transfer_fee_each_side", "transfer_fee_par_value")
+CHECKER_FEE_SCOPES = ("bse_stock", "stock")
 NOTES_LABEL = "The records' own notes (where a record says what was inferred, not found or disputed, it says it here)"
 NEXT_LEVEL = {"unverified": "single-source", "single-source": "verified"}
 QUEUE_GROUPS = ("has an unverified record", "read by the China A-share fill checker", "in force on the release date",
@@ -692,10 +695,11 @@ def queue_rows(recs, today: str) -> list:
     out = []
     for key, rs in rows.items():
         rs.sort(key=lambda r: (r.effective_from, r.id))
-        pfx, market, _scope, rule = key
+        pfx, market, scope, rule = key
         if any(r.verification == "unverified" for r in rs):
             group = 0
-        elif pfx == "cn" and rule in CHECKER_RULES and set(market.split("+")) <= set(A_SHARE_EXCHANGES):
+        elif pfx == "cn" and rule in CHECKER_RULES and set(market.split("+")) <= set(A_SHARE_EXCHANGES) \
+                and (rule not in CHECKER_FEE_RULES or scope in CHECKER_FEE_SCOPES):
             group = 1
         elif any(r.effective_from <= today and (r.effective_to is None or today < r.effective_to) for r in rs):
             group = 2
@@ -711,7 +715,7 @@ def queue_rows(recs, today: str) -> list:
 def queue_order_sentence(today: str) -> str:
     return ("Rows are in this order: rows with an `unverified` record first; then rows of a rule that the China "
             "A-share fill checker reads (" + ", ".join(f"`{r}`" for r in CHECKER_RULES) + ") on "
-            + ", ".join(A_SHARE_EXCHANGES) + f"; then rows with a record in force on {today}, the date of this data "
+            + ", ".join(A_SHARE_EXCHANGES) + f", the fee rules only for stocks; then rows with a record in force on {today}, the date of this data "
             f"release; then the rest; within each group the row whose records span the most days comes first (an open "
             f"end counts up to {today}), then by market, scope and rule.")
 

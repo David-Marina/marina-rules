@@ -319,8 +319,16 @@ def test_in_memory_lists_every_tool_read_only_with_schemas(sdk):
         assert t.output_schema["type"] == "object"
     assert by_name["limit_price"].input_schema["required"] == ["prev_close", "scope", "date"]
     assert by_name["resolve"].input_schema["properties"]["trade_date"]["description"] == "YYYY-MM-DD"
-    assert [r.uri for r in resources.resources] == [ms.SKILL_URI]
+    topics = sorted(os.listdir(os.path.join(ROOT, "docs", "skill")))
+    assert sorted(str(r.uri) for r in resources.resources) == [ms.SKILL_URI] + [f"{ms.SKILL_URI}/{t[:-3]}" for t in topics]
     assert skill.contents[0].text == mr.skill_text() and skill.contents[0].mime_type == "text/markdown"
+
+
+def test_in_memory_each_topic_is_a_resource(sdk):
+    async def body(c):
+        return {t: await c.read_resource(f"{ms.SKILL_URI}/{t}") for t in mr._skill_topics()}
+    got = _in_memory(sdk, body)
+    assert got and all(r.contents[0].text == mr.skill_text(t) for t, r in got.items())
 
 
 def test_in_memory_answers_are_the_library_answers(sdk):

@@ -51,8 +51,9 @@ def test_a_malformed_code_minimum_is_refused(pair):
         diff.diff_rules(*pair)
 
 
-def test_a_registry_file_one_side_lacks_needs_review(pair):
-    (pair[0] / "cn" / "code_allocation.yaml").unlink()
+@pytest.mark.parametrize("side", [0, 1])
+def test_a_registry_file_one_side_lacks_needs_review(pair, side):
+    (pair[side] / "cn" / "code_allocation.yaml").unlink()
     d = diff.diff_rules(*pair)
     assert d["needs_review"] == ["registry", "core_behaviour"]
     assert "code_allocation.yaml" in d["layers"]["registry"]["reason"]

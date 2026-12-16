@@ -132,7 +132,7 @@ Templates:
 ## Read on demand
 
 Read a topic when the task reaches it: `marina-rules skill <topic>` or `mr.skill_text("<topic>")` (code 1.2.1 or later; no
-network), or `https://raw.githubusercontent.com/David-Marina/marina-rules/main/docs/skill/<topic>.md`:
+network), over MCP the resource `marina-rules://skill/<topic>`, or `https://raw.githubusercontent.com/David-Marina/marina-rules/main/docs/skill/<topic>.md`:
 
 - `names-and-context` — refused names, context values and conflicts, listing events, S shares, argument grammar
 - `markets` — choosing a market; futures contracts and fees; Hong Kong and US rules

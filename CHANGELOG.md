@@ -30,17 +30,19 @@ additions, the usage notes by topic and a list of what a version comparison did 
 refusal and no finding of the checker changed. *Compatibility:* reads the same datasets as 1.2.0 (data schema 1.3,
 from 2026.12.14); every documented call written for 1.2.0 works as before.
 
-Compared with 1.2.0 on the same data by `scripts/compare_contract.py` (below): the decision schema, every public name
-and 3306 answers are the same, apart from the new optional argument of `skill_text`.
+Compared with 1.2.0 on the same data by `scripts/compare_contract.py` (below): the decision schema, every public name,
+3306 answers and the checker's reports on the two example logs (the version in a stamp set aside) are the same, apart from the new optional argument of `skill_text`.
 
 ### Added
 - **The usage notes by topic.** `marina-rules skill <topic>` and `marina_rules.skill_text("<topic>")` print one of the
-  detail pages that SKILL.md lists under "Read on demand"; they ship in the package and need no network. An unknown
+  detail pages that SKILL.md lists under "Read on demand"; they ship in the package and need no network; the MCP server
+  offers each as the resource `marina-rules://skill/<topic>`. An unknown
   topic is refused with the list of topics (`ValueError`; exit status 2).
 - **`diff` says what it did not compare.** The result of `diff_rules` has `layers` (`records`, `registry`, `tracking`,
   `core_behaviour`, each `compared` or `needs_review` with a reason) and `needs_review`, the names of the latter; the
   text output ends with them. The behaviour of the code is never compared by this tool and is always listed, with the
-  oldest code each dataset accepts (`min_code_version`). All earlier fields are unchanged.
+  oldest code each dataset accepts (`min_code_version`). All earlier fields are unchanged. A data directory whose `MIN_CODE_VERSION` is malformed is
+  now refused; the file was ignored.
 
 ### Fixed
 - **A dataset older than this code reads now names the way back.** The datasets 2026.11.23 and 2026.12.07 accept any
@@ -48,6 +50,8 @@ and 3306 answers are the same, apart from the new optional argument of `skill_te
   that dataset at import (`pip check` reports nothing). The error said only to upgrade the data; it now also says how
   to keep the dataset: install the code its citation names, or, without a citation, `marina-rules-core==1.1.0`.
   Released packages cannot be changed, so pinning only an older dataset still ends in this error: pin both versions.
+- **`skill_text()` reads only Marina's own notes.** Installed with `pip install --target <project>/lib`, it returned a
+  `SKILL.md` lying in `<project>`, if there was one.
 
 ### Changed
 - **SKILL.md, the notes an assistant loads first, is about a fifth of its former length.** The rules for when to stop

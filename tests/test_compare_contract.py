@@ -48,7 +48,7 @@ def test_a_changed_answer_in_real_code_is_seen(tmp_path):
     shutil.copyfile(os.path.join(ROOT, "pyproject.toml"), tmp_path / "pyproject.toml")
     os.symlink(os.path.join(ROOT, "data"), tmp_path / "data")
     new = cc.probe(ROOT)
-    assert "error" not in new and len(new["answers"]) > 2000
+    assert "error" not in new and len(new["answers"]) > 2000 and new["answers"]["check fills_bad.csv"][0] == 1
     assert cc.compare(cc.probe(str(tmp_path)), new)["incompatible"] == []
     path = tmp_path / "src" / "marina_rules_core" / "_prices.py"
     text = path.read_text(encoding="utf-8")
@@ -56,3 +56,8 @@ def test_a_changed_answer_in_real_code_is_seen(tmp_path):
     path.write_text(text.replace("ROUND_HALF_UP", "ROUND_HALF_DOWN"), encoding="utf-8")
     out = cc.compare(cc.probe(str(tmp_path)), new)
     assert any(x.startswith("answer limit_price") for x in out["incompatible"])
+
+
+def test_the_checker_reports_compared_are_real():
+    got = cc.probe(ROOT)["answers"]
+    assert got["check fills_ok.csv"][0] == 0 and any("rules-" in line for line in got["check fills_ok.csv"][1:])

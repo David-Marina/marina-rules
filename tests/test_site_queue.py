@@ -56,6 +56,26 @@ def test_checker_rules_are_what_the_checker_looks_up(monkeypatch):
     assert seen == set(site.CHECKER_RULES)
 
 
+def test_the_checker_reads_fee_rules_for_stocks_only(monkeypatch, tmp_path):
+    """So the queue must not say it reads the fee records of funds, REITs and convertible bonds."""
+    assert set(site.CHECKER_FEE_RULES) < set(site.CHECKER_RULES)
+    seen = set()
+    common_results = markets.common_results
+    monkeypatch.setattr(markets, "common_results", lambda *a, rules, **k: (seen.update(rules), common_results(*a, rules=rules, **k))[1])
+    log = tmp_path / "fills.csv"
+    log.write_text("date,code,side,price,qty,prev_close,market,scope,fee,turnover\n"
+                   "2024-06-14,113050,buy,110,10,110,XSHG,convertible,1,1100\n"
+                   "2024-06-14,510300,sell,3.5,100,3.5,XSHG,etf,1,350\n")
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        check.main([str(log)])
+    assert json.loads(out.getvalue())["fee_check"]["rows_checked"] == 0
+    assert not seen & set(site.CHECKER_FEE_RULES)
+    rows = site.queue_rows(mr.records(), site.release_date())
+    fee = [r for r in rows if r["key"][3] in site.CHECKER_FEE_RULES and r["key"][0] == "cn"]
+    assert {r["key"][2] for r in fee if r["group"] == 1} <= {"stock", "bse_stock"}
+    assert any(r["key"][2] == "convertible" and r["group"] > 1 for r in fee)
+
+
 def test_release_date_is_the_data_version():
     assert site.release_date() == mr.VERSION.replace(".", "-")
 
@@ -78,7 +98,8 @@ def _group(rs, today):
     r0 = rs[0]
     if any(r.verification == "unverified" for r in rs):
         return 0
-    if r0.file.startswith("cn/") and r0.rule in site.CHECKER_RULES and set(r0.market.split("+")) <= {"XSHG", "XSHE", "BJSE"}:
+    if r0.file.startswith("cn/") and r0.rule in site.CHECKER_RULES and (
+            r0.rule not in site.CHECKER_FEE_RULES or r0.scope in ("stock", "bse_stock")) and set(r0.market.split("+")) <= {"XSHG", "XSHE", "BJSE"}:
         return 1
     if any(r.effective_from <= today and (r.effective_to is None or today < r.effective_to) for r in rs):
         return 2
@@ -174,7 +195,7 @@ def test_the_worked_example_is_a_record_of_the_data():
 
 def test_the_steps_name_the_script_and_each_outcome():
     sec = _section()
-    for words in ("scripts/hash_source.py", "--quote", "shasum -a 256", "**It agrees**", "**It disagrees**",
+    for words in ("scripts/hash_source.py", "--quote", "--file", "**It agrees**", "**It disagrees**",
                   "**It cannot be found**"):
         assert words in sec, words
     assert not re.search(r"\bwithin \d+|\b\d+ (hours|days|weeks)\b", sec)

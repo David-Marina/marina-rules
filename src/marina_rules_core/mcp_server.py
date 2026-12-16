@@ -72,7 +72,7 @@ How to ask:
 4. Dates are YYYY-MM-DD. Markets are ISO 10383 codes: XSHG (Shanghai), XSHE (Shenzhen), BJSE, XHKG, XNYS, XNAS,
    CCFX, XSGE, XINE, XZCE, GFEX.
 5. Quote the citation line with every answer. Treat the exchange's own notice as authoritative.
-The usage notes are the resource marina-rules://skill."""
+The usage notes are the resource marina-rules://skill; its topics are marina-rules://skill/<topic>."""
 
 
 class ToolFailure(Exception):
@@ -539,6 +539,16 @@ def build_server():
                                  "but DETERMINED, cite the dataset.", mime_type="text/markdown")
     def skill() -> str:
         return mr.skill_text()
+
+    def add_topic(topic):
+        @server.resource(f"{SKILL_URI}/{topic}", name=f"skill-{topic}", title=f"Marina rules: usage notes, {topic}",
+                         description="A topic of the usage notes; the main resource says when to read it.",
+                         mime_type="text/markdown")
+        def read() -> str:
+            return mr.skill_text(topic)
+
+    for topic in mr._skill_topics():
+        add_topic(topic)
 
     return server
 

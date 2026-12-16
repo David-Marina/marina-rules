@@ -1142,6 +1142,8 @@ from ._loading import (
     market_prefix_for,
     _market_prefix_for_impl,
     known_gaps,
+    _notes,
+    _skill_topics,
     skill_text,
     _digest_dir,
     dataset_digest,

@@ -35,10 +35,15 @@ def to_text(b: bytes) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("url"); ap.add_argument("--quote")
+    ap.add_argument("--file", help="a saved copy of the document, hashed as if fetched from the URL (no network)")
     a = ap.parse_args()
-    b = fetch(a.url)
+    if a.file:
+        with open(a.file, "rb") as fh:
+            b = fh.read()
+    else:
+        b = fetch(a.url)
     if len(b) < 200:
-        print(f"fetch failed or empty ({len(b)} bytes). Try opening in a browser and saving the file, then: shasum -a 256 <file>", file=sys.stderr)
+        print(f"fetch failed or empty ({len(b)} bytes). Open it in a browser, save the file as the site sends it (not a rewritten 'complete' page), then add --file <file>", file=sys.stderr)
         return 1
     h, kind = content_sha256(b, a.url)
     print(f"bytes:          {len(b)}")

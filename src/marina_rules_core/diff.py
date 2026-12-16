@@ -825,14 +825,15 @@ def _expand_scope_filter(old, new, requested, rule=None):
     return output, selected
 
 
-def _layers(old, new, migration, tracking) -> dict:
+def _layers(old, new, tracking) -> dict:
     """What this comparison covered, layer by layer: {"status": "compared"} or {"status": "needs_review", "reason"}.
     An empty list of changes says nothing about a layer that needs review."""
-    moved = [f for k in ("files_added", "files_removed") for f in (migration or {}).get(k, ())]
-    kinds = {f: "tracking" if os.path.basename(f) == "tracking.yaml" else "registry" for f in moved}
+    kinds = [{kind for kind, _ in side["documents"].values()} for side in (old, new)]
+    alone = {path: kind for a, b in ((old, kinds[1]), (new, kinds[0]))
+             for path, (kind, _) in a["documents"].items() if kind not in b}
     out = {"records": {"status": "compared"}}
     for layer in ("registry", "tracking"):
-        files = [f for f in moved if kinds[f] == layer]
+        files = sorted(path for path, kind in alone.items() if (kind == "tracking") == (layer == "tracking"))
         if files:
             out[layer] = {"status": "needs_review", "reason": "only one of the two versions has " + ", ".join(files)
                           + "; answers that depend on them were not compared"}
@@ -973,7 +974,7 @@ def diff_rules(from_version: str, to_version: str, rule: str | None = None, scop
     order.update({k: len(order) + i for i, k in enumerate(("publication", "verification", "scope_constraints", "gaps", "exchanges", "rule_registry", "code_allocation", "tracking", "context_keys"))})
     doc_changes, all_dates, doc_intervals, migration = _document_changes(old, new, rule, scope)
     tracking = _tracking_changes(old, new, scope)
-    layers = _layers(old, new, migration, tracking)
+    layers = _layers(old, new, tracking)
     changes.extend(doc_changes)
     changes.sort(key=lambda c: (order[c["kind"]], c["affected_interval"]["from"] or "", c["record_id"]))
     return {"from": {"version": from_version, "dataset_sha256": old["digest"], "records": len(O)},

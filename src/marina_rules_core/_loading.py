@@ -47,25 +47,36 @@ def known_gaps(market_prefix: str = "cn") -> tuple:
     return _mr._gaps_from_yaml(_mr.DATA_DIR, market_prefix)
 
 
+def _notes() -> tuple:
+    """(SKILL.md, the directory of its topics): a source checkout's own files, recognised as _locate_data() does, else
+    the copies in the installed package; never a SKILL.md that happens to sit two levels above an installed package."""
+    here = _mr.os.path.dirname(_mr.os.path.abspath(_mr.__file__))
+    root = _mr.os.path.normpath(_mr.os.path.join(here, "..", ".."))
+    if (_mr.os.path.basename(_mr.os.path.dirname(here)) == "src" and _mr.os.path.isfile(_mr.os.path.join(root, "pyproject.toml"))
+            and _mr.os.path.isfile(_mr.os.path.join(root, "data", "VERSION"))):
+        return _mr.os.path.join(root, "SKILL.md"), _mr.os.path.join(root, "docs", "skill")
+    return _mr.os.path.join(here, "SKILL.md"), _mr.os.path.join(here, "skill")
+
+
+def _skill_topics() -> list:
+    folder = _mr._notes()[1]
+    return sorted(n[:-3] for n in _mr.os.listdir(folder) if n.endswith(".md")) if _mr.os.path.isdir(folder) else []
+
+
 def skill_text(topic: str | None = None) -> str:
     """The usage notes for assistants and backtest authors (SKILL.md), as shipped with this package; with ``topic``,
     one of the detail pages its section "Read on demand" lists. An unknown topic raises ``ValueError`` naming the
     topics there are."""
-    here = _mr.os.path.dirname(_mr.__file__)
-    # a source checkout reads the repository files; an installed package reads its vendored copies
-    for notes, details in ((_mr.os.path.join(here, "..", "..", "SKILL.md"), _mr.os.path.join(here, "..", "..", "docs", "skill")),
-                           (_mr.os.path.join(here, "SKILL.md"), _mr.os.path.join(here, "skill"))):
-        if not _mr.os.path.isfile(notes):
-            continue
-        path = notes
-        if topic is not None:
-            topics = sorted(n[:-3] for n in _mr.os.listdir(details) if n.endswith(".md"))
-            if topic not in topics:
-                raise ValueError(f"unknown topic {topic!r}; topics: {', '.join(topics)}")
-            path = _mr.os.path.join(details, topic + ".md")
-        with open(path, encoding="utf-8") as fh:
-            return fh.read()
-    raise FileNotFoundError("SKILL.md is not part of this installation")
+    path, folder = _mr._notes()
+    if not _mr.os.path.isfile(path):
+        raise FileNotFoundError("SKILL.md is not part of this installation")
+    if topic is not None:
+        topics = _mr._skill_topics()
+        if topic not in topics:
+            raise ValueError(f"unknown topic {topic!r}; topics: {', '.join(topics)}")
+        path = _mr.os.path.join(folder, topic + ".md")
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
 
 
 def _digest_dir(data_dir: str) -> str:

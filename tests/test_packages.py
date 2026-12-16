@@ -306,6 +306,12 @@ def test_the_installed_code_reads_its_vendored_notes_and_topics(layout, tmp_path
              "print(json.dumps([mr.skill_text(), mr.skill_text('fees')]))")
     assert p.returncode == 0, p.stderr
     assert json.loads(p.stdout) == [_read("SKILL.md"), _read("docs/skill/fees.md")]
+    # a SKILL.md two levels above an installed package is someone else's
+    (tmp_path / "app" / "lib").mkdir(parents=True)
+    shutil.copytree(site / "marina_rules_core", tmp_path / "app" / "lib" / "marina_rules_core")
+    (tmp_path / "app" / "SKILL.md").write_text("mine")
+    p = _run([str(tmp_path / "app" / "lib"), layout["pkg"]], "import marina_rules as mr; print(mr.skill_text()[:22])")
+    assert p.returncode == 0 and p.stdout.startswith("---\nname: marina-rules"), p.stderr
     p = _run([str(site), layout["pkg"]], "import marina_rules as mr; mr.skill_text('stale')")
     assert p.returncode == 1 and "unknown topic 'stale'" in p.stderr
 
