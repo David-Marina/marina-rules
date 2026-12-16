@@ -37,9 +37,17 @@ def new_modules():
     return sorted(p for p in CORE.glob('*.py') if p.stem not in EXISTING_MODULES)
 
 
+class WithoutLocalAnnotations(ast.NodeTransformer):
+    """The annotation of a local variable is never evaluated, but symtable counts its names as loads on Python 3.9."""
+    def visit_AnnAssign(self, node):
+        node.annotation = ast.Constant(None)
+        return self.generic_visit(node)
+
+
 def direct_bindings(source, filename):
     tree = ast.parse(source, filename=filename)
-    symbols = symtable.symtable(source, filename, 'exec')
+    runtime = ast.unparse(WithoutLocalAnnotations().visit(ast.parse(source)))
+    symbols = symtable.symtable(runtime, filename, 'exec')
     found = set()
     # Module-level aliases can hide a stale binding behind a new spelling.
     for node in tree.body:
@@ -82,6 +90,9 @@ def test_binding_guard_rejects_direct_import_and_nested_load():
     mutant = mutant.replace('_mr._tracking_entries()', '_tracking_entries()')
     assert direct_bindings(source, '_tracking.py') == {key for key in DIRECT_BINDING_EXCEPTIONS if key[0] == '_tracking.py'}
     assert ('_tracking.py', 'tracking_registry', '_tracking_entries') in direct_bindings(mutant, '_tracking.py')
+    # the assigned value of an annotated local is a load like any other
+    annotated = source + '\ndef example():\n    x: int = records()\n    return x\n'
+    assert ('_tracking.py', 'example', 'records') in direct_bindings(annotated, '_tracking.py')
     hidden = source + '\nalias = _mr.records\ndef example():\n    return alias()\n'
     assert direct_bindings(hidden, '_tracking.py')
 
@@ -210,15 +221,16 @@ def test_submodule_first_import(path):
     assert result.returncode == 0, result.stderr
 
 
-# Original public callable metadata; docstrings are represented by their byte digest.
+# Original public callable metadata; docstrings are represented by the digest of inspect.cleandoc(), because the
+# compiler strips their indentation from Python 3.13 on. Computed from the code before the split (skill_text: 1.2.1).
 PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tracked: \'str | None\', market: \'str\')',
                     'marina_rules_core',
                     'BeyondTracking',
-                    '6ce0689f0f2e570711f205245b17baa9ee26242739909a65f15f4ebfd12a675d'),
+                    '2eb2c1534e873131b12c241d51a1b9740b49f19481d360cc8de65aa6677ed9f7'),
  'ContractRequired': ("(msg: 'str', records: 'tuple' = ())",
                       'marina_rules_core',
                       'ContractRequired',
-                      'b83729ba18b685ccd515e6a6956e42f999d2a5403cc9cf0b21ba87bcffe67e66'),
+                      'f88f507d160ccab0463cbf7b4e9d5c0738808161e94290e94700a86a940e7bc7'),
  'DataNotInstalled': (None,
                       'marina_rules_core',
                       'DataNotInstalled',
@@ -234,11 +246,11 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
  'NotYetPublished': ('(record: "\'Record\'", as_of: \'str\')',
                      'marina_rules_core',
                      'NotYetPublished',
-                     'f50a3d49e61e16aca041a1ebc5cbf0fb4064744313df41bc3966b153bf75585e'),
+                     '1e931fd2e0dbc563ebf4580814df5cd4b1cc86c513ef78d334dffaf31fe89221'),
  'PublicationUnknown': ('(record: "\'Record\'", as_of: \'str\')',
                         'marina_rules_core',
                         'PublicationUnknown',
-                        'b0b905f3c7ec12db2e19e9b0c1cd48a4188a058891d5080181eacfd9100f147b'),
+                        '806d229e60072073fa357938ff2a61eeafa744566420c7529869056de7f45db4'),
  'Record': ("(id: 'str', market: 'str', scope: 'str', rule: 'str', value: 'Any', effective_from: 'str', "
             "effective_to: 'str | None', verification: 'str', sources: 'tuple', notes: 'str', file: 'str', "
             "published_at: 'str | None' = None, recorded_at: 'str | None' = None, unit: 'str | None' = None, "
@@ -249,11 +261,11 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
  'RuleConflict': (None,
                   'marina_rules_core',
                   'RuleConflict',
-                  '8924dde5e74210ef65941cefdae33c83cea40d2e5c72910b7213aea003b1545d'),
+                  '18782aed4764d73624abfcd8b15bb47bf81875037c2b523189aee82d742d7a3b'),
  'citation': ("(short: 'bool' = True) -> 'str'",
               'marina_rules_core',
               'citation',
-              '127d82db8a3a8511a1f2a404a475680c162f263eed6c2c2b0bfad9b2d16ab960'),
+              '5f7626b89c1bbf4ee68b72bfd89f2b453df441cd1e492acfeb0cfc03a9d989c3'),
  'contract_matches': ("(selector: 'dict', contract: 'str', date: 'str', scope: 'str | None' = None) -> "
                       "'bool'",
                       'marina_rules_core',
@@ -264,11 +276,11 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
               "contract: 'str | None' = None, require_tracked: 'bool' = False) -> 'dict'",
               'marina_rules_core',
               'coverage',
-              'c78349868bf4d46227feca19e22c179fa7bedfd0f6bcd047f78314b4d4c44fc5'),
+              'fdba3e2c2dca57fbaf0169901a9e584cf3271aa7637601a1d99163bf4ec45464'),
  'dataset_digest': ("() -> 'str'",
                     'marina_rules_core',
                     'dataset_digest',
-                    'f511a7302e687d965764e8a72e15ecf2a3f8ce79f15c69e09a3fd0f72a1dc528'),
+                    'fc7ee509196d0bad4df3f361bfdd25a7c835dbe0f18f1387ca9b52bc68c2284c'),
  'gaps_for': ("(market: 'str | None', scope: 'str', rule: 'str', start: 'str', end: 'str', market_prefix: "
               "'str | None' = None, *, contract: 'str | None' = None) -> 'list'",
               'marina_rules_core',
@@ -283,16 +295,16 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
                  "'tuple[float, float] | None'",
                  'marina_rules_core',
                  'limit_price',
-                 'd19e873bc497c04412268f42939436d772bd7fc61237896919eb4839c63ced2b'),
+                 'b9e11091dd4edbedbcfd03f11032184801b08e3bd1f5d1149a7fee91d152ff59'),
  'lookup_scope': ("(rule: 'str', scope: 'str', market: 'str | None' = None, *, date: 'str | None' = None) -> "
                   "'str'",
                   'marina_rules_core',
                   'lookup_scope',
-                  '6da69acbf9ef77a1c2bf9eaaa4f547f6b26c7525d363ef996211b3e63b73c33e'),
+                  '29d193df205c95a4b62dc257c6b7ffeb1a0ce7f7ee0751b6e4a9e1a7d24f5a42'),
  'market_prefix_for': ("(market: 'str | None') -> 'str'",
                        'marina_rules_core',
                        'market_prefix_for',
-                       'd5fa288532f70ddb56e5ba362d429bffb005432369613563dba3a33a00fec522'),
+                       '40e61ff82ca6e9663c3cd956911752d3c0c0a9bf302ced56c6cbac4770a96ca4'),
  'markets_recorded': ("(scope: 'str') -> 'list'",
                       'marina_rules_core',
                       'markets_recorded',
@@ -301,21 +313,21 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
                    "-> 'bool'",
                    'marina_rules_core',
                    'min_tick_band',
-                   '1ea72b7de24f643922ab914e50cbc90769e7c18ed25c6800ddf435c6732417ca'),
+                   'a644b332975faa9c53fc5d18340eb3ced4f255f4b71fd869711ef8dafb57f53b'),
  'parse_contract': ("(code: 'str', trade_date: 'str', scope: 'str | None' = None) -> 'tuple'",
                     'marina_rules_core',
                     'parse_contract',
-                    '0ac211d2c3fb1cbb94261045350f964b2b59139c7d8f62638eb113232fa9d338'),
+                    'cb8285316403956d2dfd6422590588901985a98cd1ebdd20f640cf7ced397d93'),
  'record_at': ("(rule: 'str', date: 'str', scope: 'str' = 'stock', market: 'str | None' = None, strict: "
                "'bool' = False, *, as_of: 'str | None' = None, contract: 'str | None' = None, "
                "require_tracked: 'bool' = False) -> 'Record'",
                'marina_rules_core',
                'record_at',
-               'debc35cc028f799f425b337925004789b39bcbce9506203c68816cf412886a55'),
+               '181af73910d785d4c56cee5b408a9d7042a199a2020d7734630c592943292277'),
  'records': ("() -> 'tuple[Record, ...]'",
              'marina_rules_core',
              'records',
-             'bd94bbb6d5838db7dfcb8711d38ee017ab139b837d4e56b517cd3df72eac3508'),
+             'e82485d6134d841d9d6ad1f11c4a5ff896c47d1e4b95fbf796d0659d65b6ee6e'),
  'round_half_up': ("(x: 'float', decimals: 'int' = 2) -> 'float'",
                    'marina_rules_core',
                    'round_half_up',
@@ -325,11 +337,11 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
              '= False)',
              'marina_rules_core',
              'rule_at',
-             'bdf3bc28459f7d3ed84c74c912f3bd7068c38df01ac897b6c33b939a0ca22670'),
+             '060480264604db8def34a2619831ad8e5f48b53ed55e2a34d868c1f657edc493'),
  'rules_for': ("(scope: 'str' = 'stock', market: 'str | None' = None) -> 'dict'",
                'marina_rules_core',
                'rules_for',
-               'b7942a6f118b85003c038419f8b327e65293a1e8c4d87771ed035c22f156deb4'),
+               '55acfe0c0b3bd5690275a3db2889937277e9bd56e3441ed992b54bdddcd161a5'),
  'scopes': ("(market_prefix: 'str' = 'cn') -> 'dict'",
             'marina_rules_core',
             'scopes',
@@ -337,42 +349,42 @@ PUBLIC_METADATA = {'BeyondTracking': ('(record: "\'Record\'", date: \'str\', tra
  'skill_text': ("(topic: 'str | None' = None) -> 'str'",
                 'marina_rules_core',
                 'skill_text',
-                '09ae7b5363cd1a4bfff03f11c53ae4573cf231ae5def4496dc08625c6c4d5562'),
+                '2d430dcfe9ba293207e524c624d531002f9e96cdec03e4fdd4ccafe89a8113e3'),
  'statutory_fee_components': ("(turnover: 'float', side: 'str', date: 'str', market: 'str | None' = None, "
                               "strict: 'bool' = False) -> 'list'",
                               'marina_rules_core',
                               'statutory_fee_components',
-                              'dd588cab933ebf374f084cfbb4de59aa42d27cae29a50e566f3afabd2008a59b'),
+                              '9911ec50308a8ef5a01fd4067b61667e164db561a1cacf2e832dcdd7c095e958'),
  'statutory_fee_floor': ("(turnover: 'float', side: 'str', date: 'str', market: 'str | None' = None, strict: "
                          "'bool' = False) -> 'float'",
                          'marina_rules_core',
                          'statutory_fee_floor',
-                         'a5785ef8a7a2d5ff94412a12434b91d1e038b7742af41163da213056ebd4c478'),
+                         '07d2e0f99068c7fb22d32891878c65c078f44214c060845777486592c67c0ece'),
  'tick_family': ("(scope: 'str', market: 'str | None' = None, *, date: 'str | None' = None) -> 'str'",
                  'marina_rules_core',
                  'tick_family',
-                 '1a79996e8bbcb13805c5ffea360bfd748160835efe7932e9ccc997d9344e92b2'),
+                 'e4652a2f4f29d3e4ef5d57c6f4ffe1d7132970694841ed0452af2ec20cb2607f'),
  'tick_size': ("(scope: 'str', date: 'str', market: 'str | None' = None, strict: 'bool' = False, *, as_of: "
                "'str | None' = None) -> 'float'",
                'marina_rules_core',
                'tick_size',
-               'a627af279afab781cdda544a941d79f8c7310c95e0367d88d0f7611260dad17d'),
+               'a98865e934e520aba6a1b469dabe37ae3084135b0ec0913488f5610c35641cae'),
  'tracked_scopes': ("(market: 'str') -> 'dict[str, str]'",
                     'marina_rules_core',
                     'tracked_scopes',
-                    '3486eb9d3e316374d89582e7f9be3019f409b9720abc206a923cc13922cc6323'),
+                    '606902bf8e0c3d516603253a2f0c9eb9b099399c208b176ec81bc6448fc60401'),
  'tracked_through': ("(market: 'str | None', scope: 'str | None' = None) -> 'str | None'",
                      'marina_rules_core',
                      'tracked_through',
-                     '49e2fd7a042cea18209acc69b933e4104015ee16c252e26069cdbe6de750841f'),
+                     '1660d80180d549f882833b691e50ab87634eca3e2c2a09cb9d672606147057b7'),
  'tracking_registry': ("(market_prefix: 'str | None' = None) -> 'list'",
                        'marina_rules_core',
                        'tracking_registry',
-                       'f86718ca149f2d68fde4e4d6a545b3376d8d8ad547d170530a2d99db81398f2e'),
+                       'f43bb5169dbe67be06990f0906f6cd1cdbfdd5a388adf6d8426cb6fb1439e60a'),
  'tracking_state': ("(market: 'str | None', scope: 'str | None', date: 'str') -> 'dict'",
                     'marina_rules_core',
                     'tracking_state',
-                    'd4a1a5918333fc8dc5793396a5f355eaa82786e0926d7aa1596cb1a194773617')}
+                    'f47a3c2effa65aa5f7db27e93d064ae8fde52ac90dd307f016a00eb5669c0682')}
 
 
 def test_public_metadata_matches_before_split():
@@ -384,7 +396,7 @@ def test_public_metadata_matches_before_split():
             assert str(inspect.signature(value)) == signature, name
         assert value.__module__ == module, name
         assert value.__qualname__ == qualname, name
-        assert hashlib.sha256((value.__doc__ or '').encode()).hexdigest() == doc_digest, name
+        assert hashlib.sha256(inspect.cleandoc(value.__doc__ or '').encode()).hexdigest() == doc_digest, name
         if inspect.isfunction(value) and sys.version_info >= (3, 10):
             # The original deferred union annotations require 3.10 to evaluate.
             typing.get_type_hints(value)
