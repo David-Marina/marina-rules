@@ -454,8 +454,9 @@ Data file: `data/cn/shfe_futures.yaml`. Market `XSGE` (ISO 10383 MIC of the Shan
 `shfe_bu` (bitumen), `shfe_ru` (natural rubber), `shfe_sp` (pulp), `shfe_br` (butadiene rubber), `shfe_op` (offset printing
 paper), `shfe_cm` (corrugated base paper). **Coverage starts 2024-01-01**: earlier queries find no record (`KeyError`, `OUT_OF_COVERAGE`). Products listed
 later are covered from their listing day — cast aluminium alloy **2025-06-10**, offset printing paper **2025-09-10**, corrugated base paper **2026-12-18**
-(6<!-- docnum:records.cm --> records written on 2026-12-01 from the listing notice alone, before the listing: `single-source`, notes beginning
-"ANNOUNCED, NOT OBSERVED") — and
+(6<!-- docnum:records.cm --> records written on 2026-12-01 from the listing notice, before the listing: `single-source`. The margin, the
+trading fee and the band were then seen in the exchange's daily files of 2026-12-18 and 2026-12-21; the close-today fee, the
+sessions and the holding period have no field there and still rest on the notice; each record's notes say which) — and
 queries before it also find no record. The margin and band records in force on 2024-01-01 start at the real change dates
 (margin 2023-10-09 / band 2023-10-10, also natural rubber and pulp; alumina, fuel oil, bitumen and butadiene rubber
 2023-12-28 / 2023-12-29; wire rod 2023-07-19 / 2023-07-20), not at the floor. `session_schedule` and `min_holding_days`
@@ -1506,7 +1507,7 @@ decision 2026-10-25; CFFEX is not part of it). Not records — `records()` skips
 `python scripts/coverage_report.py [--markdown|--json] [--brute] [--until D]` evaluates every target for every day
 and exits 1 on any gap not listed in `unresolved`.
 
-Current coverage: 162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days (838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 150<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete).
+Current coverage: 162<!-- docnum:coverage.targets.2026-12-21 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-21 --> of target-days (839,793<!-- docnum:coverage.covered_days.2026-12-21 --> / 861,427<!-- docnum:coverage.target_days.2026-12-21 --> target-days to 2026-12-21; 150<!-- docnum:coverage.targets_complete.2026-12-21 --> targets complete).
 
 ## Fee rules (coverage step 2, 2026.10.26.7)
 
@@ -1803,11 +1804,11 @@ that directory's `scopes.yaml`; no two entries cover the same (market, scope).
 and is `None` if any member is untracked; `scope=None` takes the earliest entry of the market, or `None` if some scope with
 records has no entry; `market=None` → `None`. In `resolve()`, each selected exchange is tracked under its answering record's storage scope. Unspecified ranges over the scope's exchanges open on the query date; any member beyond its date makes the answer beyond tracking.
 
-**Entries (2026-12-14).** `XSHG+XSHE` 2026-12-11 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
-rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-11; `XINE` 2026-12-11 (daily files; notices from
-2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-12-11; `XHKG` 2026-12-11 (the SFC's own news list and
+**Entries (2026-12-21).** `XSHG+XSHE` 2026-12-18 (weekly diff of the SSE, SZSE, CSDC and MOF listing pages; titles matching
+rule keywords reviewed by title, not every notice read); `XSGE` 2026-12-18; `XINE` 2026-12-18 (daily files; notices from
+2026-11-03 only as republished on shfe.com.cn); `XZCE`, `GFEX` 2026-12-18; `XHKG` 2026-12-18 (the SFC's own news list and
 the text of HKEX circulars not read); `XNYS+XNAS` 2026-12-04 (NYSE Arca's overnight trading was seen to start on
-2026-12-06; whether Nasdaq's night session opened was not observed); `BJSE` 2026-12-11 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
+2026-12-06; whether Nasdaq's night session opened was not observed); `BJSE` 2026-12-18 for its own stock-trading scopes only (`bse`, `st_bse`, `delisting_bse`,
 `ipo_day1_bse`, `delisting_day1_bse`, `bse_stock`: the rules in force in BSE's trading-management column read in full).
 Tracking uses the answering storage scope for each selected exchange. `CCFX` has no tracking entry; BJSE queries must inspect the selected storage scope rather than infer tracking from the requested scope name.
 
@@ -2236,9 +2237,9 @@ including the final row). The canonical table begins at the `date` header after 
 <!-- stamp-v4-example -->
 ```text
 marina-stamp/4
-core=1.2.0
-data=2026.12.14
-digest=f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688
+core=1.2.1
+data=2026.12.21
+digest=b2fada0db93138f825b6cb72971e4c81d22ddc07bd6acb7e2c365931b7e54c47
 options={"assume_not_st":false,"assume_seasoned":false,"band_tolerance_pct":0,"strict":false,"tick":true}
 kind=verified
 date	code	side	price	prev_close	market	scope	board	listing_day_index	st_status
@@ -2247,11 +2248,11 @@ date	code	side	price	prev_close	market	scope	board	listing_day_index	st_status
 2024-06-03	600003	sell	9.5	10	XSHG	main_board	main_board	500	false
 ```
 
-Full SHA-256: `b5b928ee0a5c2d21d843977dd47acc53e5da113f24aeff072b66bad289bd9f01`.
+Full SHA-256: `9ce0c3692e7d3043e56cca0dad6ee0666b43c835319be8eb4e602a66c9a640df`.
 
-<!-- stamp-v4-sha256: b5b928ee0a5c2d21d843977dd47acc53e5da113f24aeff072b66bad289bd9f01 -->
+<!-- stamp-v4-sha256: 9ce0c3692e7d3043e56cca0dad6ee0666b43c835319be8eb4e602a66c9a640df -->
 
-Stamp: `rules-verified@2026.12.14+core1.2.0:b5b928ee0a5c2d21d843977dd47acc53`.
+Stamp: `rules-verified@2026.12.21+core1.2.1:9ce0c3692e7d3043e56cca0dad6ee066`.
 
 <!-- tracking-meaning -->
 After tracked_through, every answering record is a carry-forward, including a closed record. On an untracked market or scope, open-ended answers remain flagged on every date; closed answers are also flagged after the data/VERSION release day. require_tracked refuses those carry-forwards.

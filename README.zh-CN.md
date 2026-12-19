@@ -8,7 +8,7 @@ A 股回测里最常见的一类错误不是策略写错，而是交易规则用
 
 费用：可转债、上市基金和 REITs 的印花税和过户费记为 `0`，表示该品种不征收，不表示交易总费用为零；没有记录或已知缺口也不表示免费。经手费和证管费通常已含在佣金里，只有佣金报价明确为「规费另收」时才另加，不进入 `statutory_fee_floor`。佣金是券商合同的事，Marina 不给交易总成本。哪些日期容易算错（上交所可转债 2022-08-01 起经手费是此前的 40 倍、2012 年证管费追溯调整、深交所 2015-08-01 前的过户费），见 [A 股费用细节](docs/FEES.zh-CN.md)。
 
-覆盖测量（至 2026-12-14）：162<!-- docnum:coverage.targets.2026-12-14 --> 个目标，150<!-- docnum:coverage.targets_complete.2026-12-14 --> 个完整；目标日覆盖 838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> = 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
+覆盖测量（至 2026-12-21）：162<!-- docnum:coverage.targets.2026-12-21 --> 个目标，150<!-- docnum:coverage.targets_complete.2026-12-21 --> 个完整；目标日覆盖 839,793<!-- docnum:coverage.covered_days.2026-12-21 --> / 861,427<!-- docnum:coverage.target_days.2026-12-21 --> = 97.49%<!-- docnum:coverage.coverage_pct.2026-12-21 -->（`python scripts/coverage_report.py`），G-0526 的 365 天和 G-0527 的 182 天计为未覆盖。
 
 完整说明、各市场的记录数和覆盖范围以英文版为准：[README.md](README.md)。本页是中文入门。
 

@@ -10954,9 +10954,15 @@ gaps:
     is the SSE fee notice in force from 2015-08-01 (上证发〔2015〕67号, item 九). The SSE rule base was searched for money-market
     fund titles of 2012-2015: the texts found deal with real-time subscription and redemption, not with the fee on a trade.
     Whether trades in this interval were charged the fund rate (0.045‰) or already waived is not established; the fund rate
-    is not carried over.'
+    is not carried over. Four archived copies of the SSE fee table (2013-02-18 to 2015-04-16) print 0.0045% for funds and
+    ETFs and refer for ETF fee reductions to an SSE notice of 2009-01-06, 关于交易型开放式指数基金相关交易费用减免的通知 (上证产字〔2009〕1号);
+    none of them names money-market ETFs, and the table left out at least one waiver then in force (bond ETFs, from
+    2013-02-08). The text of the 2009 notice was not found (searched 2026-12-13 and 2026-12-17: the SSE site and its
+    archived copies; an SSE guide of 2011 lists it by title and date only).'
   evidence:
   - https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20150803_10784953.shtml
+  - https://web.archive.org/web/20130218142509id_/http://www.sse.com.cn:80/marketservices/tradingservice/charge/
+  - https://web.archive.org/web/20150416024633id_/http://www.sse.com.cn:80/marketservices/tradingservice/charge/
   status: open
 - gap_id: G-0531
   market: XSHE

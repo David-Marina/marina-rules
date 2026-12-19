@@ -599,7 +599,8 @@ def test_shfe_energy_chem_futures_rules():
     with pytest.raises(KeyError):
         mr.rule_at("margin_ratio", "2025-09-09", "shfe_op", "XSGE")
     assert resolve("margin_ratio", "2025-09-09", "shfe_op", "XSGE")["status"] == "OUT_OF_COVERAGE"
-    # corrugated base paper, announced for 2026-12-18 and recorded from the listing notice before the listing
+    # corrugated base paper, recorded from the listing notice before the listing of 2026-12-18; margin, fee and band
+    # were then seen in the exchange's daily files, the other three have no field there
     assert mr.rule_at("margin_ratio", "2026-12-18", "shfe_cm", "XSGE") == 0.08
     assert mr.rule_at(band, "2026-12-21", "shfe_cm", "XSGE") == 0.06
     assert mr.rule_at("trans_fee_rate", "2026-12-18", "shfe_cm", "XSGE") == 0.00005
@@ -608,10 +609,12 @@ def test_shfe_energy_chem_futures_rules():
     assert mr.rule_at("session_schedule", "2026-12-18", "shfe_cm", "XSGE")["night"] == ["21:00", "23:00"]
     assert resolve("margin_ratio", "2026-12-17", "shfe_cm", "XSGE")["status"] == "OUT_OF_COVERAGE"
     cm = [r for r in mr.records() if r.scope == "shfe_cm"]
-    assert len(cm) == 6 and all(r.verification == "single-source" and r.notes.startswith("ANNOUNCED, NOT OBSERVED.")
+    assert len(cm) == 6 and all(r.verification == "single-source" and r.notes.startswith("Listed on 2026-12-18 as announced")
                                 and r.effective_from == "2026-12-18" and r.effective_to is None for r in cm)
-    d = resolve("margin_ratio", "2026-12-18", "shfe_cm", "XSGE")   # beyond what the sources were checked through
-    assert d["status"] == "DETERMINED" and d["tracking"]["beyond"] is True
+    assert {r.rule for r in cm if " OBSERVED: " in r.notes} == {"margin_ratio", "trans_fee_rate", band}
+    assert sum("NOT OBSERVED IN THE DAILY FILES" in r.notes for r in cm) == 3
+    d = resolve("margin_ratio", "2026-12-18", "shfe_cm", "XSGE")   # beyond tracking until the sources were checked to that day
+    assert d["status"] == "DETERMINED" and d["tracking"]["beyond"] is ("2026-12-18" > mr.tracked_through("XSGE"))
     # 2026-10-12 named BU contracts raised on their own: general months carry two values, declared gap, no guess
     with pytest.raises(KeyError):
         mr.rule_at("margin_ratio", "2026-10-20", "shfe_bu", "XSGE")

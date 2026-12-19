@@ -56,11 +56,11 @@ means for an answer: [dates and tracking](https://github.com/David-Marina/marina
 
 | Market group | `tracked_through` | Checked against |
 |---|---|---|
-| China A-share (XSHG, XSHE) | 2026-12-11 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
-| SHFE (XSGE) | 2026-12-11 | notices and daily settlement parameters, every trading day from 2024-01-02 |
-| INE (XINE) | 2026-12-11 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
-| CZCE (XZCE), GFEX | 2026-12-11 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of four CZCE rule amendments not read) |
-| Hong Kong (XHKG) | 2026-12-11 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases and stamp-duty rate page. The SFC's own news list and the circulars themselves were not read |
+| China A-share (XSHG, XSHE) | 2026-12-18 | listing pages of SSE, SZSE, CSDC and MOF rules and notices, diffed weekly; new titles matching rule keywords reviewed by title |
+| SHFE (XSGE) | 2026-12-18 | notices and daily settlement parameters, every trading day from 2024-01-02 |
+| INE (XINE) | 2026-12-18 | daily settlement and trading parameters, every trading day from 2024-01-02; notices from 2026-11-03 only as republished on shfe.com.cn |
+| CZCE (XZCE), GFEX | 2026-12-18 | daily settlement parameters, every trading day from 2024-01-02; notice lists read for the window (attachments of four CZCE rule amendments not read) |
+| Hong Kong (XHKG) | 2026-12-18 | HKEX register of rule amendments, fee, trading-hours and minimum-spread pages, HKEX news releases and circular titles; government press releases and stamp-duty rate page. The SFC's own news list and the circulars themselves were not read |
 | US equities (XNYS, XNAS) | 2026-12-04 | SEC fee-rate advisories, FINRA trading-activity-fee page, CAT fee alerts, Nasdaq equity trader alerts; NYSE trader updates and FINRA regulatory notices screened for hours, bands, circuit breakers and fees; every SEC document in the Federal Register. NYSE Arca's overnight trading was seen to start on 2026-12-06; whether Nasdaq's night session opened was not observed, so the date stays before it |
-| BSE (BJSE), stock-trading scopes | 2026-12-11 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
+| BSE (BJSE), stock-trading scopes | 2026-12-18 | the rules in force in BSE's trading-management column, read in full; superseded editions, other BSE notices and fee notices not read |
 | BJSE under scope `stock` (stamp duty, transfer fee), CFFEX (CCFX) | not tracked | open-ended answers are flagged on every date; closed answers are also flagged after the `data/VERSION` release day |

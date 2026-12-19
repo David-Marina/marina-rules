@@ -120,7 +120,7 @@ hard-code a rule value; act only on status DETERMINED.
 Put `mr.citation()` in every result you publish; a result without it cannot be reproduced. [`CITATION.cff`](https://github.com/David-Marina/marina-rules/blob/main/CITATION.cff) names the project for a reference list.
 
 ```
-rules: marina-rules@2026.12.14 sha256:f2b4568f41524166 code: marina-rules-core@1.2.1
+rules: marina-rules@2026.12.21 sha256:b2fada0db93138f8 code: marina-rules-core@1.2.1
 ```
 
 `marina-rules@…` is the data version (`mr.VERSION`), `sha256:…` the first 16 hex of `mr.dataset_digest()` over the
@@ -160,7 +160,7 @@ Findings, output, auditing the rules against your own bars:
 
 ## Coverage
 
-> **Status: 2026.12.14.** 2947<!-- docnum:records.all --> records — 1423<!-- docnum:records.all.verified --> `verified`, 1523<!-- docnum:records.all.single-source --> `single-source`, 1<!-- docnum:records.all.unverified --> `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([what the levels mean](#verification-levels)). China A-shares from 2006-07-01; CFFEX from each product's listing (2010, 2013); SHFE, INE, CZCE and GFEX from 2024-01-01; Hong Kong and US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Treat the exchange's own notice as authoritative, always.
+> **Status: 2026.12.21.** 2947<!-- docnum:records.all --> records — 1423<!-- docnum:records.all.verified --> `verified`, 1523<!-- docnum:records.all.single-source --> `single-source`, 1<!-- docnum:records.all.unverified --> `unverified` — each traced to primary sources with quotes and content hashes. **Maturity differs by market:** China A-share, CFFEX, SHFE and INE records are mostly `verified`; CZCE, GFEX, Hong Kong and US records are mostly `single-source` — a first pass, to be read as such ([what the levels mean](#verification-levels)). China A-shares from 2006-07-01; CFFEX from each product's listing (2010, 2013); SHFE, INE, CZCE and GFEX from 2024-01-01; Hong Kong and US stocks and ETFs from 2010. DCE, crypto and other markets are not covered. Treat the exchange's own notice as authoritative, always.
 
 | Market | Records (`verified` / `single-source` / `unverified`) | Recorded | From |
 |---|---|---|---|
@@ -179,8 +179,8 @@ Findings, output, auditing the rules against your own bars:
 A missing rule raises `KeyError`, never a guess. Details:
 [docs/COVERAGE.md](https://github.com/David-Marina/marina-rules/blob/main/docs/COVERAGE.md).
 
-**Coverage statement (2026.12.14).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-14 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-14 --> of target-days**
-(838,743<!-- docnum:coverage.covered_days.2026-12-14 --> / 860,335<!-- docnum:coverage.target_days.2026-12-14 --> target-days to 2026-12-14; 150<!-- docnum:coverage.targets_complete.2026-12-14 --> targets complete; `python scripts/coverage_report.py`). Every gap that
+**Coverage statement (2026.12.21).** China A-shares from 2006-07-01: **162<!-- docnum:coverage.targets.2026-12-21 --> targets, 97.49%<!-- docnum:coverage.coverage_pct.2026-12-21 --> of target-days**
+(839,793<!-- docnum:coverage.covered_days.2026-12-21 --> / 861,427<!-- docnum:coverage.target_days.2026-12-21 --> target-days to 2026-12-21; 150<!-- docnum:coverage.targets_complete.2026-12-21 --> targets complete; `python scripts/coverage_report.py`). Every gap that
 remains is listed as `unresolved` in [`coverage/cn_targets.yaml`](https://github.com/David-Marina/marina-rules/blob/main/coverage/cn_targets.yaml) and counts as **not covered**
 ([the list](https://github.com/David-Marina/marina-rules/blob/main/docs/COVERAGE.md#china-a-share-gaps-that-remain)).
 Coverage targets exist for China A-shares only; for the other markets the table and each market's `known_gaps.yaml`

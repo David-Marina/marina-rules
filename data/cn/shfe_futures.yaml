@@ -36837,12 +36837,12 @@ records:
     quote: 成交金额的万分之零点五，免收日内平今仓交易手续费。自上市之日起至2026年12月31日止，套期保值交易手续费实施减半优惠，交易所认定的高频交易者除外。
     content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. Exchange speculative/general-position fee only; excludes hedge-position fees (halved from
-    listing to 2026-12-31 by the same notice, high-frequency traders excepted), declaration fees and broker commissions. The
-    two quotations are passages of one notice, not independent sources. A null end means no later change is established, not
-    a forecast.'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    OBSERVED: the exchange''s settlement-parameter file of 2026-12-18 prints 0.05‰ for each of the eight contracts listed
+    (CM2705 to CM2712). Exchange speculative/general-position fee only; excludes hedge-position fees (halved from listing
+    to 2026-12-31 by the same notice, high-frequency traders excepted), declaration fees and broker commissions. The two
+    quotations are passages of one notice, not independent sources. A null end means no later change is established, not a
+    forecast.'
 - id: cn.futures.close_today_fee_rate.shfe_cm.2026-12-18
   scope: shfe_cm
   rule: close_today_fee_rate
@@ -36861,10 +36861,9 @@ records:
     quote: 成交金额的万分之零点五，免收日内平今仓交易手续费。自上市之日起至2026年12月31日止，套期保值交易手续费实施减半优惠，交易所认定的高频交易者除外。
     content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. The listing notice waives the fee for closing a position opened the same day. Daily settlement
-    files have no close-today field, so this value will rest on the notice after listing as well.'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    NOT OBSERVED IN THE DAILY FILES, which have no such field: the value still rests on the notice. The listing notice
+    waives the fee for closing a position opened the same day.'
 - id: cn.futures.margin_ratio.shfe_cm.2026-12-18
   scope: shfe_cm
   rule: margin_ratio
@@ -36891,12 +36890,13 @@ records:
     quote: 交易保证金为合约价值的8%（套保交易保证金为合约价值的7%）；涨跌停板幅度为±6%，首日涨跌停板幅度为其2倍。
     content_sha256: fcc1b23d1e5e2261781ec2253aa544e63b35936a3eb6deda1ef6ff7b9c9252eb
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. Exchange speculative (一般持仓 / 投机) trading margin as a fraction of contract value for general
-    contract months; the hedging margin of 7% in the same sentence is not recorded. Brokers add their own markup. Contract-level
-    increases near delivery follow the product rules and are not encoded (the first listed contract is CM2705); nor are one-sided-market
-    increases under the risk-control rules. The two quotations are passages of one notice, not independent sources.'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    OBSERVED: the exchange''s settlement-parameter and trade-argument files of 2026-12-18 print a speculative margin of
+    0.08 for each of the eight contracts listed (CM2705 to CM2712). Exchange speculative (一般持仓 / 投机) trading margin as a
+    fraction of contract value for general contract months; the hedging margin of 7% in the same sentence is not recorded.
+    Brokers add their own markup. Contract-level increases near delivery follow the product rules and are not encoded (the
+    first listed contract is CM2705); nor are one-sided-market increases under the risk-control rules. The two quotations
+    are passages of one notice, not independent sources.'
 - id: cn.futures.price_limit_pct_of_prev_settlement.shfe_cm.2026-12-18
   scope: shfe_cm
   rule: price_limit_pct_of_prev_settlement
@@ -36931,13 +36931,13 @@ records:
     quote: 第三十七条新上市合约挂盘当日涨跌停板为正常涨跌停板的二倍（交易保证金维持合约规定比例） … 如当日无成交，下一交易日继续执行前一交易日涨跌停板和保证金
     content_sha256: 755b6ab01ffbc18ad084a436f378995aed6a981050407960b4f4317095761cd9
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. Ordinary-day symmetric band against the previous trading day''s settlement price. As for
-    the other SHFE products, the listing-day band (twice the ordinary band, against the listing benchmark price, and continued
-    while a new contract has not traded: 交易管理办法 art. 37) and one-sided-market expansions are larger and are not encoded: on
-    2026-12-18 itself, and for a contract that has not yet traded, the band in force is 12%, not this value. Which contracts
-    trade on the listing day cannot be known before it.'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    OBSERVED: the exchange''s trade-argument file of 2026-12-18 prints 0.12 for each of the eight contracts listed (CM2705
+    to CM2712), the listing-day band; the file of 2026-12-21 prints 0.06 for six of them and still 0.12 for CM2709 and
+    CM2711. Ordinary-day symmetric band against the previous trading day''s settlement price. As for the other SHFE
+    products, the listing-day band (twice the ordinary band, against the listing benchmark price, and continued while a
+    new contract has not traded: 交易管理办法 art. 37) and one-sided-market expansions are larger and are not encoded: on
+    2026-12-18 itself, and for a contract that has not yet traded, the band in force is 12%, not this value.'
 - id: cn.futures.session_schedule.shfe_cm.2026-12-18
   scope: shfe_cm
   rule: session_schedule
@@ -36991,13 +36991,13 @@ records:
       … 第十七条 本细则自2023年5月26日起实施。
     content_sha256: a8b8de9978ce5d720cd288a287c925970aa1745c5971856829566dbc0e980464
     hash_kind: bytes
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. Day sessions and the night session (21:00-23:00) are as the listing notice states; the
-    call-auction windows follow 交易管理办法 art. 33 and the continuous-trading rules, as for the other SHFE night-session products.
-    On the listing day there is no preceding night session: the call auction is 08:55-09:00 and trading opens at 09:00. No
-    night session on the last working day before a public holiday. The exchange''s trading-hours page did not yet list the
-    product when this record was written.'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    NOT OBSERVED IN THE DAILY FILES, which carry no trading hours: the value still rests on the notice. Day sessions and
+    the night session (21:00-23:00) are as the listing notice states; the call-auction windows follow 交易管理办法 art. 33 and
+    the continuous-trading rules, as for the other SHFE night-session products. On the listing day there is no preceding
+    night session: the call auction is 08:55-09:00 and trading opens at 09:00. No night session on the last working day
+    before a public holiday. The exchange''s trading-hours page did not yet list the product when this record was
+    written.'
 - id: cn.futures.min_holding_days.shfe_cm.2026-12-18
   scope: shfe_cm
   rule: min_holding_days
@@ -37024,9 +37024,9 @@ records:
     quote: 当某期货合约以涨跌停板价格成交时，成交撮合实行平仓优先和时间优先的原则，但平当日新开仓位不适用平仓优先的原则
     content_sha256: ecd05b7dace91ba4bf844105f04e491e4ad2862d0bf57a8b56bfe25d0d844bc6
     hash_kind: text
-  notes: 'ANNOUNCED, NOT OBSERVED. The product lists on 2026-12-18, after this record was written (2026-12-01): the value
-    is what the listing notice of 2026-11-27 states, and no settlement-parameter or trade-argument file with a CM contract
-    exists yet to compare it with. Inferred from the listing notice''s waiver of the close-today fee (免收日内平今仓交易手续费), which
-    presupposes closing a position opened on the same trading day. The risk-control rules also recognize closing same-day
-    new positions in their matching-priority exception; this is corroboration, not an explicit minimum-holding-period rule.
-    This does not imply unlimited opening: the exchange may set intraday opening limits (交易限额).'
+  notes: 'Listed on 2026-12-18 as announced: the record was written on 2026-12-01 from the listing notice of 2026-11-27.
+    NOT OBSERVED IN THE DAILY FILES, which have no such field: the value still rests on the notice. Inferred from the
+    listing notice''s waiver of the close-today fee (免收日内平今仓交易手续费), which presupposes closing a position opened on the
+    same trading day. The risk-control rules also recognize closing same-day new positions in their matching-priority
+    exception; this is corroboration, not an explicit minimum-holding-period rule. This does not imply unlimited opening:
+    the exchange may set intraday opening limits (交易限额).'

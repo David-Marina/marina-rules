@@ -1,7 +1,7 @@
 {
  "capabilities_version": "2",
- "ruleset_version": "2026.12.14",
- "ruleset_hash": "f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688",
+ "ruleset_version": "2026.12.21",
+ "ruleset_hash": "b2fada0db93138f825b6cb72971e4c81d22ddc07bd6acb7e2c365931b7e54c47",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -479,9 +479,9 @@
    {
     "market": "XHKG",
     "scopes": null,
-    "tracked_through": "2026-12-11",
-    "basis": "HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism, short-selling and settlement-cycle pages (text unchanged between 2026-11-28 and 2026-12-13), HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-11, the government's daily press-release index and its stamp-duty rate page, read on 2026-11-28, 2026-12-04, 2026-12-07 and 2026-12-13. Announced in the window - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27, \"treated as normal settlement days\"); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the VCM securities list effective 2026-12-07, the year-end holiday arrangements and the designated short-selling list effective 2026-12-18) and the SFC's own news list; the SFC levy was checked on HKEX's fee page only.",
-    "updated": "2026-12-13"
+    "tracked_through": "2026-12-18",
+    "basis": "HKEX register of amendments to the Rules of the Exchange (latest entry in force 2026-11-16), HKEX trading-fee, settlement-fee, trading-hours, minimum-spread, trading-mechanism, short-selling and settlement-cycle pages (text unchanged between 2026-11-28 and 2026-12-19, except that the settlement-cycle page added an industry briefing and a call for working-group members and still targets the second half of 2028), HKEX news releases, the titles of HKEX circulars of 2026-11-19 to 2026-12-18, the government's daily press-release index and its stamp-duty rate page, read on 2026-12-04, 2026-12-07, 2026-12-13 and 2026-12-19. Announced earlier and unchanged - settlement services on half-day trading days from 2027-01-29 (news release of 2026-11-27); a discussion paper on longer trading hours (2026-12-03, no date proposed for any change). Not read - the circulars themselves (titles only, including the planned initiatives for the securities market in 2027, of 2026-12-18, and the year-end holiday arrangements) and the SFC's own news list; the SFC levy was checked on HKEX's fee page only.",
+    "updated": "2026-12-19"
    }
   ],
   "untracked_markets": [],

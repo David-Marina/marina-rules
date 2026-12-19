@@ -1,7 +1,7 @@
 {
  "capabilities_version": "2",
- "ruleset_version": "2026.12.14",
- "ruleset_hash": "f2b4568f41524166ec0dd46c77f8437f80e43a381cf294241f1bffc71d8f0688",
+ "ruleset_version": "2026.12.21",
+ "ruleset_hash": "b2fada0db93138f825b6cb72971e4c81d22ddc07bd6acb7e2c365931b7e54c47",
  "entrypoints": {
   "python": {
    "resolve": "marina_rules.contract.resolve(rule, trade_date, scope, market, context, min_verification, as_of=None, require_tracked=False)",
@@ -539,8 +539,8 @@
     "market": "XNYS+XNAS",
     "scopes": null,
     "tracked_through": "2026-12-04",
-    "basis": "The Federal Register - every SEC document published from 2026-11-20 to 2026-12-11, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); Nasdaq equity trader alerts to no. 2026-77 (2026-12-04); NYSE trader updates and CTA announcements to 2026-12-11; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts; the SEC's fee-rate advisories and FINRA's regulatory notices (latest 2026-11-30), read on 2026-12-07; FINRA's trading-activity-fee page, read on 2026-12-04. Not moved past 2026-12-04 - NYSE Arca's overnight trading was seen to start on 2026-12-06 (ICE news release of 2026-12-07), and Nasdaq's confirming rule change for its night session was published (Federal Register 2026-24965), but no document written after 2026-12-06 says that Nasdaq's night session opened, and Nasdaq's own alerts after 2026-12-04 were not read. Not read - UTP plan alerts, and Nasdaq alerts 2026-47 and 2026-55 (not retrievable).",
-    "updated": "2026-12-13"
+    "basis": "The Federal Register - every SEC document published from 2026-11-20 to 2026-12-18, besides searches by subject (overnight trading, Limit Up-Limit Down, circuit breakers, CAT fees, Section 31, the trading activity fee); Nasdaq equity trader alerts to no. 2026-77 (2026-12-04); NYSE trader updates and CTA announcements to 2026-12-18; CAT fee alerts to no. 2026-4 (2026-12-02) and CAT alerts, last read on 2026-12-13 (the site refused access on 2026-12-19); the SEC's fee-rate advisories and FINRA's regulatory notices (latest 2026-11-30), read on 2026-12-07; FINRA's trading-activity-fee page, read on 2026-12-04. Not moved past 2026-12-04 - NYSE Arca's overnight trading was seen to start on 2026-12-06 (ICE news release of 2026-12-07), Nasdaq's confirming rule change for its night session was published (Federal Register 2026-24965), and a CTA alert of 2026-12-17 speaks of \"the start of the Overnight Trading Session starting this evening\" without naming an exchange, but no document written after 2026-12-06 says that Nasdaq's night session opened, and Nasdaq's own alerts after 2026-12-04 were not read. Not read - UTP plan alerts, Nasdaq alerts 2026-47 and 2026-55 (not retrievable), and whether the SEC or FINRA have published 2027 rates for the Section 31 fee and the trading activity fee (nothing in the Federal Register by 2026-12-18).",
+    "updated": "2026-12-19"
    }
   ],
   "untracked_markets": [],

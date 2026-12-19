@@ -40,8 +40,8 @@ Do one of two things, never neither:
   status), `rule_at` / `record_at(..., require_tracked=True)` raise `BeyondTracking` (a `KeyError`),
   `coverage(..., require_tracked=True)` turns the `beyond_tracking` ranges into `partial`.
 
-A refusal reported to the user: "`session_schedule` / `shfe_cu` on 2026-12-17 is `BEYOND_TRACKING`: SHFE sources were
-checked only through 2026-12-11. Not answered."
+A refusal reported to the user: "`session_schedule` / `shfe_cu` on 2026-12-24 is `BEYOND_TRACKING`: SHFE sources were
+checked only through 2026-12-18. Not answered."
 
 A record answering a date on or before `tracked_through` is never flagged. After it every answer is, also from a record
 with an end date (`effective_to` set): the end is announced, not yet checked. Tracking dates per market are in capabilities

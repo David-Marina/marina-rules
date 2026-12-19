@@ -23,6 +23,80 @@ How to read an entry:
 - **Compatibility.** A code entry says which data it reads (the oldest data version and the data
   formats); a data entry that needs a newer code release says so.
 
+## [2026.12.21] - 2026-12-21
+
+**In three lines.** *Rules:* no recorded value changed, and no record was added or removed; the notes of the six
+corrugated base paper records now say what was seen after the listing of 2026-12-18. *Tracking:* every tracked
+market except the US moves from 2026-12-11 to 2026-12-18. *Code:* read by `marina-rules-core` 1.2.0 and by 1.2.1,
+released the same day (below); `pip install -U marina-rules` installs the newer one.
+
+Dataset: `sha256:b2fada0db93138f8` · 2947 records (1423 `verified`, 1523 `single-source`, 1 `unverified`).
+
+### Corrected (re-run needed)
+- None. `python -m marina_rules.diff 2026.12.14 2026.12.21` reports no `correction`: six `metadata` changes (the
+  notes below), one changed gap entry (G-0530, below) and the tracking dates.
+
+### Changed
+- **SHFE corrugated base paper futures (CM) listed on 2026-12-18, as announced** (scope `shfe_cm`, six records; notes
+  only). The records were written on 2026-12-01 from the listing notice and began "ANNOUNCED, NOT OBSERVED". SHFE's
+  files of 2026-12-18 list eight contracts, CM2705 to CM2712, and print the recorded speculative margin (8%) and
+  trading fee (0.05‰) for each. The band printed that day is 12%, the listing-day band, which the record's notes
+  describe and its value (6%, the ordinary band) does not encode; the file of 2026-12-21 prints 6% for six of the
+  contracts and still 12% for CM2709 and CM2711. The close-today fee, the trading sessions and the holding period
+  have no field in the daily files and still rest on the notice; each record's notes now say which of the two it
+  is. All six stay `single-source`: the notice and the files have one publisher. No value or date changed.
+- **Known gap G-0530, the SSE handling fee of money-market ETFs from 2013-01-28 to 2015-08-01: what a second search
+  found.** Four archived copies of the SSE fee table (2013-02-18 to 2015-04-16) print the fund rate and refer for
+  ETF fee reductions to an SSE notice of 2009-01-06 (上证产字〔2009〕1号); none names money-market ETFs. The text of that
+  notice was not found. The gap stays open, and its interval is unchanged.
+- **Coverage statement: the ChiNext delisting window counts as covered.** The context-free scope `delisting_chinext`
+  has no `price_limit_pct` record from 2020-08-24 to 2020-12-31: the band depended on the date the stock entered the
+  delisting period (深证上〔2020〕620号; G-0016). The split scopes `delisting_chinext_pre0824` (10%) and
+  `delisting_chinext_post0824` (20%) answer it. The 129 days stayed in the denominator as not covered; they now count
+  as covered through a target field, `answered_by`, which credits a window only while every target it names (same
+  market and rule, exactly that window) is complete. No record changed; a query under `delisting_chinext` in that
+  window still finds no record. Coverage to 2026-12-21: 839,793 / 861,427 target-days (97.49%), 150 of 162 targets
+  complete. The statement of 2026.12.14 read 97.48%, 149 targets complete.
+
+### Announced, not yet in the data
+- **CAT fees from January 2027.** As in 2026.12.14: no fee filing for CAT Fee 2027-1 or Historical CAT Assessment 2
+  was in the Federal Register by the issue of 2026-12-18 (every SEC document read). The CAT plan's own alert pages
+  could not be read this week. Not recorded.
+- **Section 31 fee and FINRA trading activity fee for 2027.** Nothing in the Federal Register by 2026-12-18; the
+  SEC's and FINRA's own pages were not read this week. The records in force carry forward.
+- **Holiday closures for 2027** (SHFE, INE, CZCE and GFEX notices of 2026-12-18; NYSE's of 2026-12-14). Marina
+  records no holiday calendar. SHFE and INE hold no night session on the evenings of 2026-12-31 and 2027-02-04,
+  which the `session_schedule` notes already state as the general rule for the evening before a holiday.
+- **Consultations, not in force:** as in 2026.12.14 (GFEX, SHFE, INE and CZCE, all of 2026-12-11). No final text was
+  seen.
+- **Hong Kong settlement on half-day trading days, 2027-01-29.** Unchanged from 2026.12.14.
+
+### Tracked through
+- SHFE (XSGE), INE (XINE), CZCE (XZCE), GFEX: 2026-12-11 → 2026-12-18. Every trading day's settlement and trading
+  parameters were compared with the records: no difference in margins or fees outside the listed gaps. The 2712
+  contracts listed on CZCE and GFEX on 2026-12-15 carry the recorded margins and fees. On CZCE, the bands of newly
+  listed contracts that had not traded and of the day after a one-sided market are wider than the records, as in
+  earlier weeks: the records hold the ordinary band. CZCE's notice page answered with an access challenge, so its
+  notices of 2026-12-12 to 2026-12-18 were read by title only (none names a margin, a band or a fee).
+- China A-shares (XSHG, XSHE) and BSE (BJSE) stock-trading scopes: 2026-12-11 → 2026-12-18. The weekly listing check
+  of 2026-12-19 found one new title matching rule keywords, a CSDC notice that its online service halls are
+  suspended on 2026-12-19, and no new document in BSE's trading-management column.
+- Hong Kong (XHKG): 2026-12-11 → 2026-12-18. HKEX's rule, fee, trading-hours, spread, short-selling and
+  trading-mechanism pages are unchanged; the settlement-cycle page added an industry briefing and still targets the
+  second half of 2028. Circulars of 2026-12-14 to 2026-12-18 read by title (none on fees, hours, stamp duty,
+  spreads, the closing auction or settlement of the securities market; the planned initiatives for 2027, of
+  2026-12-18, were not read).
+- US (XNYS, XNAS): stays at 2026-12-04. Every SEC document in the Federal Register to the issue of 2026-12-18 and
+  NYSE's trader updates to 2026-12-18 were read; no value changed. A CTA alert of 2026-12-17 speaks of "the start of
+  the Overnight Trading Session starting this evening" without naming an exchange. No document written after
+  2026-12-06 was found that says Nasdaq's night session opened, so the date does not move.
+
+### Known issues
+- **Pinning only an older dataset installs a core that refuses it.** `pip install "marina-rules==2026.12.07"` (or
+  `2026.11.23`) alone installs marina-rules-core 1.2.x, which reads datasets from 2026.12.14 on and stops at import
+  with the way back. Pin both versions the citation names: `pip install "marina-rules==2026.12.07"
+  "marina-rules-core==1.1.0"`. Released wheels cannot be changed.
+
 ## [marina-rules-core 1.2.1] - 2026-12-21
 
 **In three lines.** *Code:* the error for a dataset this code cannot read now says how to keep that dataset; two
